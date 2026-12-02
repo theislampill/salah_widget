@@ -304,13 +304,20 @@ function mentions(name, tokens) {
       // R0040 candidate rebind (issue 145): native rain-only change; the executed force branches retain their assertions.
       // R0035 candidate rebind (issue 102): 006f87fa... -> f2c38ac2... (qaState/debugMotion star rows read the real-sky producer).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
-      assert.equal(digest(body),"12e22c2057eb163e514ec2a1b391bcec205437bb3c64eccf4f4c002efd56243f",'delegated native script changed');
+      // R0022 compact-aureole candidate rebind (issue 34): moonTruth disclosure, painted lunar geometry, committed-frame observation and slot-receipt renewal.
+      // R0022 target-epoch candidate rebind (issue 34): bd30e2c1... -> 765b4a74... (native target record and epoch, geometry preparation before capture; the executed force branches retain their assertions).
+      // R0022 candidate rebind (issue 34): 765b4a74... -> c5620a9b... (the target record moves outside the accepted Moon material section; no behaviour change).
+      // R0022 candidate rebind (issue 34): c5620a9b... -> 61eb9447... (end marker after the target record for the VM harnesses).
+      assert.equal(digest(body),"61eb944726c86c82477a5c67471192b4d0a1e31bfbc1e0d3caa57e06860a9c30",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
-      assert.equal(digest(source),"9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",'delegated current generated entry changed');
+      // R0022 target-epoch candidate rebind (issue 34): generated entry 1c574c1c... -> f741a6bb... (rebuilt from the target-epoch authored sources).
+      // R0022 candidate rebind (issue 34): generated entry f741a6bb... -> 6137e14c... (rebuilt with the target record outside the accepted Moon material section).
+      // R0022 candidate rebind (issue 34): generated entry 6137e14c... -> d7e21553... (same end marker).
+      assert.equal(digest(source),"d7e21553d031196b7e3ff7c0a3ea6e155a4d7021f0d4a52e6fe4f518600b1217",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

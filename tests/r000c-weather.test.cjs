@@ -31,6 +31,12 @@ const runtime = [
   region('const MOTIONFULL =', '// ---- helpers'),
   region('// ---- SINGLE TEMPORAL SOURCE OF TRUTH', '// ---- prayer-times data:'),
   ...(requestOwnerSource ? [region('function cacheKey(){', '// Read only the selected legacy main-format envelope.', requestOwnerSource)] : []),
+  // R0022: the request generation reset owns this real target invalidation;
+  // retain the same source and the actual skySceneIdentity bound below.
+  ...(requestOwnerSource?.includes('function invalidatePaintedMoonTarget(') ? [
+    region('let _paintedMoonTarget=', '\n', requestOwnerSource),
+    region('function invalidatePaintedMoonTarget(', '\nfunction publishPaintedMoonSlot(', requestOwnerSource),
+  ] : []),
   region('// ---- weather (Open-Meteo:', '// ---- accurate Moon position'),
   region('const lerp =', '// QUARANTINED:'),
   region('const _ss=t=>', '\n'),

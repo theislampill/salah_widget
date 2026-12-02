@@ -102,15 +102,45 @@ function materialPart(source){
 // Delta: the phase/position code moves into nativeLunarSnapshot() for the Moon head owner, and
 // the no-coordinates fallback now calls moonPhase(date) instead of moonNow().
 const acceptedStartupCommit='f71fef6ccf7e4efcb57b5a26688d2360461a3253',acceptedMaterialSha256='ff065aad9ebce2d31c34c9983c860d4e8137951bcf700e8cda253cc58bfc90ea';
+// R0022 CANDIDATE re-bind (issue 34): material section sha256 ff065aad... (accepted above; still
+// main and the owner-accepted look candidate f090bf95) -> 7f71eafd... (this branch). This is NOT a
+// recorded acceptance: these bytes become accepted only if and when the owner accepts the R0022
+// pull request. The accepted bytes stay pinned: the accepted section must still hash to ff065aad
+// and must become the candidate section by exactly the declared edits below, nothing else.
+// Delta: the rounded-slot helper nativeLunarSlot (2 comment + 3 code lines) is added before
+// renderMoon; renderMoon takes geometryOnly=false, declares `let geometry,gl;` and wraps its
+// unchanged geometry writes in try/catch (a failed write invalidates the painted Moon target and
+// rethrows); the snapshot is also kept in `geometry`; one line takes the rounded painted slot and
+// scene identity after the SVG transform write; `const gl=` becomes `gl=` (declared above); after
+// the unchanged moonSky stamp it publishes the slot; geometryOnly returns before material work;
+// frac/waxing/alt are re-read from the same snapshot. Phase, body, Earthshine and material
+// expressions are unchanged; the target-record machinery lives outside this section.
+const candidateMaterialSha256='7f71eafdf16a6270fc5c2d046e09bc3fa3a210803f8b8a60533e5e5ad1dab7df';
+const candidateMaterialDelta=[
+  ['function renderMoon(){\n',
+    "// Rounded centre written by the native painter and used by the head's local\n// patch. Keep the unrounded fields above for the existing native lighting.\nfunction nativeLunarSlot(moon){\n return moon.valid?Object.freeze({x:Number(moon.x.toFixed(1)),y:Number(moon.y.toFixed(1)),utcMs:moon.utcMs}):null;\n}\nfunction renderMoon(geometryOnly=false){\n  let geometry,gl;\n  try{\n"],
+  ['const {frac,waxing,alt,H:Hm,up,x,y,transform}=nativeLunarSnapshot(','const {frac,waxing,alt,H:Hm,up,x,y,transform}=geometry=nativeLunarSnapshot('],
+  ['  const g=$(".moon"); if(g) g.setAttribute("transform",transform);\n','  const g=$(".moon"); if(g) g.setAttribute("transform",transform);\n  const slot=g&&nativeLunarSlot(geometry),identity=slot&&skySceneIdentity();\n'],
+  ['  const gl=$(".mglow"); if(gl)','  gl=$(".mglow"); if(gl)'],
+  ['stamp ONLY this successfully produced finite geometry\n','stamp ONLY this successfully produced finite geometry\n  publishPaintedMoonSlot(slot,identity);\n  }catch(error){invalidatePaintedMoonTarget("native geometry write failed",false,true);throw error;}\n  if(geometryOnly)return;\n  const {frac,waxing,alt}=geometry;\n'],
+];
+function applyCandidateMaterialDelta(part){
+  for(const [from,to] of candidateMaterialDelta){assert.equal(part.split(from).length,2,'one declared material-section edit site');part=part.replace(from,()=>to);}
+  return part;
+}
 test('current native phase/body/Earthshine/material equations match accepted CP9/V5 owner',()=>{
   const acceptedStartup=option('accepted-startup')?fs.readFileSync(option('accepted-startup'),'utf8'):gitSource(acceptedStartupCommit,'index.html');
-  assert.equal(sha(Buffer.from(materialPart(candidate))),acceptedMaterialSha256,'accepted current material section');
-  assert.equal(materialPart(candidate),materialPart(acceptedStartup));
+  assert.equal(sha(Buffer.from(materialPart(acceptedStartup))),acceptedMaterialSha256,'accepted material section record');
+  assert.equal(sha(Buffer.from(materialPart(candidate))),candidateMaterialSha256,'candidate material section (R0022 candidate re-bind)');
+  assert.equal(materialPart(candidate),applyCandidateMaterialDelta(materialPart(acceptedStartup)),'accepted section plus exactly the declared delta');
 });
 test('current material guard rejects altered Earthshine without relying on old PBR wrapper bytes',()=>{
   const part=materialPart(candidate),anchor='const esFloor=0.09';
   assert.equal(part.split(anchor).length,2,'one accepted native legacy material Earthshine floor');
-  const mutated=part.replace(anchor,'const esFloor=0');assert.notEqual(sha(Buffer.from(mutated)),acceptedMaterialSha256,'Earthshine counterfactual cannot earn material preservation');
+  const mutated=part.replace(anchor,'const esFloor=0');
+  for(const pin of [acceptedMaterialSha256,candidateMaterialSha256])assert.notEqual(sha(Buffer.from(mutated)),pin,'Earthshine counterfactual cannot earn material preservation');
+  const acceptedStartup=option('accepted-startup')?fs.readFileSync(option('accepted-startup'),'utf8'):gitSource(acceptedStartupCommit,'index.html');
+  assert.notEqual(mutated,applyCandidateMaterialDelta(materialPart(acceptedStartup)),'declared delta cannot absorb an Earthshine change');
 });
 // The owner-approved single-entry projection cache changes this compositor's
 // source identity. Actual old/new material, atmosphere and cloud composition

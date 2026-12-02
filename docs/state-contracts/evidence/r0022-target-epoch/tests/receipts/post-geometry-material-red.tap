@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: R22-E18 a downstream Moon material failure cannot revoke successfully written geometry or churn its target epoch
+not ok 1 - R22-E18 a downstream Moon material failure cannot revoke successfully written geometry or churn its target epoch
+  ---
+  duration_ms: 147.180425
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:236:1'
+  failureType: 'testCodeFailure'
+  error: 'successful geometry stays established after a downstream material failure'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:241:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274.811811

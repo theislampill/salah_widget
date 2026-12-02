@@ -80,6 +80,11 @@ function widget(options={}) {
     load(region("function captureWeatherTarget(","\nfunction loadWx("));
     load(region("// A receipt of what the cloud consumer published","// Pure final-publication fence."));
   }
+  // R0022: generation reset invalidates the real painted-target record. Its
+  // clock/scene dependencies above stay actual source, never identity stubs.
+  if(source.includes("function invalidatePaintedMoonTarget(")){
+    load(declaration(/^let _paintedMoonTarget=/m));load(helper("invalidatePaintedMoonTarget"));
+  }
   // R000D's per-source elapsed retry record is cleared by resetForNewLocation; load its actual declaration.
   if(/^const _WX_RETRY=/m.test(source))load(declaration(/^const _WX_RETRY=/m));
   load(helper("resetForNewLocation"));

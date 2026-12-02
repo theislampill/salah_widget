@@ -42,7 +42,8 @@ for(const sunAltitude of [-20.0001,-20,-19.9999])test('actual refined admission 
   bridge:{render:()=>({status:'ready',raster})},
   store:{catalogue:{id:'boundary-fixture',stars:[]},manifest:{catalogue:{sha256:'boundary-fixture'}}}},request);
  assert.equal(workerResult.raster.nativeLunarDisplayPrepared,sunAltitude<-20?true:undefined);
- const calls={lunar:0,full:0},context={frame:null,job:null,snapshot:()=>snapshot,lifecycle:{current:()=>true},status:{rejections:0,renders:0},physical:true,host:{capture:()=>({})},compose(){},publish(){},nativeSkyPresentation:display.nativeSkyPresentation,
+ const calls={lunar:0,full:0},context={frame:null,job:null,snapshot:()=>snapshot,lifecycle:{current:()=>true,retracted:[],retract(job){this.retracted.push(job);}},status:{rejections:0,renders:0},physical:true,host:{capture:()=>({})},compose(){},publish(){},
+  nativeSkyPresentation:display.nativeSkyPresentation,nativeMoonAureole:display.nativeMoonAureole,
   nativeLunarNightPresentation(...args){calls.lunar++;return display.nativeLunarNightPresentation(...args);},nativeAtmosphereFields(...args){calls.full++;return display.nativeAtmosphereFields(...args);},result:workerResult,request};
  vm.createContext(context);vm.runInContext(accept+'\naccept(result,1,request);',context);const out=context.frame.raster;
  assert.deepEqual(calls,sunAltitude<-20?{lunar:0,full:0}:{lunar:0,full:1});
@@ -54,5 +55,5 @@ for(const sunAltitude of [-20.0001,-20,-19.9999])test('actual refined admission 
   for(const key of ['solarAerosolLinear','solarBackgroundLinear','twilightDisplay'])assert.equal(out[key],undefined);
  }else assert(bytes(out.solarBackgroundLinear).equals(bytes(all.solarBackgroundLinear)));
  // A stale result must never enter either physical sampling path.
- context.lifecycle.current=()=>false;vm.runInContext('accept(result,2,request);',context);assert.equal(context.status.rejections,1);assert.equal(calls.lunar+calls.full,sunAltitude<-20?0:1);
+ context.lifecycle.current=()=>false;vm.runInContext('accept(result,2,request);',context);assert.equal(context.status.rejections,1);assert.deepEqual(context.lifecycle.retracted,[request],'R0022 R5: a rejected admission is retracted');assert.equal(calls.lunar+calls.full,sunAltitude<-20?0:1);
 });

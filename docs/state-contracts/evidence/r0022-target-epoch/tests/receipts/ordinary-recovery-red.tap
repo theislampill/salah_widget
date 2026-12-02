@@ -1,0 +1,48 @@
+TAP version 13
+# Subtest: R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (no timetable)
+not ok 1 - R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (no timetable)
+  ---
+  duration_ms: 131.680217
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:87:37'
+  failureType: 'testCodeFailure'
+  error: 'ordinary rendering retries the failed geometry writer even when the previous minute stamp is fresh'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:91:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (timetable)
+not ok 2 - R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (timetable)
+  ---
+  duration_ms: 138.123963
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:87:37'
+  failureType: 'testCodeFailure'
+  error: 'ordinary rendering retries the failed geometry writer even when the previous minute stamp is fresh'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:91:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 394.803432

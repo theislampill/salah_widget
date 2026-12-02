@@ -33,7 +33,10 @@ const skySources = source.includes('function beginSkyScene(') ? {
   astronomy: slice('// ---- accurate Moon position', '// ---- moon phase'),
   stars: slice('let _starEls=[]', 'function buildStars()'),
   moonSurface: slice('let _mAlb=null', '(function loadMoonMaps()'),
-  moonGeometry: slice('let moonSky=', '// Raw backing-canvas'),
+  // R0022: the painted-Moon target record lives just outside the accepted material section,
+  // ahead of this region; bind it with the geometry it serves (whole record, unchanged).
+  moonGeometry: (source.includes('// R0022 target record end') ? slice('let _paintedMoonTarget=', '// R0022 target record end') : '') +
+    slice('let moonSky=', '// Raw backing-canvas'),
   cloudMotion: slice('let _cloudFieldSeed=0', '// puff template'),
   scene: slice('function skySceneIdentity()', '// build the animated weather overlay once'),
   // The R000B cloud publication owners above read the actual weather target
@@ -196,6 +199,8 @@ function loadLifecycle(r, block = lifecycle, {autoTimings=true} = {}) {
   r.prayerTransport.onRequest=request=>calls.requests.push(request.day);
   const pending=new Map(), tasks=[]; let rafId=0;
   Object.assign(r.context, {QA:false, MOTIONFULL:false, DEBUGMOTION:false,
+    // Page lifecycle transport is exercised by the complete native owner tests.
+    addEventListener(){},removeEventListener(){},
     _needsDetect:false, _cfgMode:'hardcoded',
     _loopStarted:false, lastDate:null, _prayerStale:false, _rolloverBusy:false,
     _rolloverNextTry:0, _ROLLOVER_RETRY_MS:60000,

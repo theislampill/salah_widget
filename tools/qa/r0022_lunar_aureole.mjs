@@ -41,7 +41,8 @@ if (!clamp) throw new Error('Native clamp source anchor changed');
 const lunarSnapshot = runInNewContext(
  clamp + '\n' +
  sourceBlock('const _RAD=Math.PI/180', '// Galactic centre') +
- sourceBlock('const MOON_SCALE_MIN=', 'function renderMoon()') +
+ // R0022 candidate: renderMoon now takes a geometryOnly parameter, so anchor on its name only.
+ sourceBlock('const MOON_SCALE_MIN=', 'function renderMoon(') +
  '\nnativeLunarSnapshot',
 );
 const maskRadius = Number(/class="moon-mask-disc" r="([\d.]+)"/.exec(source)?.[1]);

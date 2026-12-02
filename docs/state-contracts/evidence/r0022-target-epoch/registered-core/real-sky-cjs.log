@@ -1,0 +1,321 @@
+TAP version 13
+# Subtest: font refits reuse one exact path sampling while fitting fresh typography
+ok 1 - font refits reuse one exact path sampling while fitting fresh typography
+  ---
+  duration_ms: 16.422306
+  type: 'test'
+  ...
+# Subtest: identical replacement paths reuse only local points and apply the current transform
+ok 2 - identical replacement paths reuse only local points and apply the current transform
+  ---
+  duration_ms: 5.20473
+  type: 'test'
+  ...
+# Subtest: changed paths replace the sole sample set and absent paths never reuse it
+ok 3 - changed paths replace the sole sample set and absent paths never reuse it
+  ---
+  duration_ms: 21.829788
+  type: 'test'
+  ...
+# Subtest: interrupted sampling never publishes a partial path entry
+ok 4 - interrupted sampling never publishes a partial path entry
+  ---
+  duration_ms: 8.991368
+  type: 'test'
+  ...
+# Subtest: fresh accepted daytime scene publishes its Sun while the timetable is absent
+not ok 5 - fresh accepted daytime scene publishes its Sun while the timetable is absent
+  ---
+  duration_ms: 21.261199
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: 'SETUP_INCOMPLETE: Unreviewed widget script anchors'
+  code: 'SETUP_INCOMPLETE'
+  name: 'SetupError'
+  stack: |-
+    requireSetup (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:11:64)
+    Object.admitScripts (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:472:5)
+    nativeInlineRuntime (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-inline-runtime.cjs:12:19)
+    load (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r001d-harness.cjs:55:16)
+    create (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:7:18)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:13:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: accepted night target cannot expose the previous daytime Sun without a timetable
+not ok 6 - accepted night target cannot expose the previous daytime Sun without a timetable
+  ---
+  duration_ms: 66.061802
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:21:1'
+  failureType: 'testCodeFailure'
+  error: 'SETUP_INCOMPLETE: Unreviewed widget script anchors'
+  code: 'SETUP_INCOMPLETE'
+  name: 'SetupError'
+  stack: |-
+    requireSetup (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:11:64)
+    Object.admitScripts (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:472:5)
+    nativeInlineRuntime (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-inline-runtime.cjs:12:19)
+    load (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r001d-harness.cjs:55:16)
+    create (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:7:18)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:22:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: pending and settled prayer data publish the same solar vector and horizon placement
+not ok 7 - pending and settled prayer data publish the same solar vector and horizon placement
+  ---
+  duration_ms: 18.096443
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:31:1'
+  failureType: 'testCodeFailure'
+  error: 'SETUP_INCOMPLETE: Unreviewed widget script anchors'
+  code: 'SETUP_INCOMPLETE'
+  name: 'SetupError'
+  stack: |-
+    requireSetup (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:11:64)
+    Object.admitScripts (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:472:5)
+    nativeInlineRuntime (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-inline-runtime.cjs:12:19)
+    load (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r001d-harness.cjs:55:16)
+    create (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:7:18)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:32:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: pending celestial scene withdraws old cloud-gated solar optics
+not ok 8 - pending celestial scene withdraws old cloud-gated solar optics
+  ---
+  duration_ms: 6.383602
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:49:33'
+  failureType: 'testCodeFailure'
+  error: 'SETUP_INCOMPLETE: Unreviewed widget script anchors'
+  code: 'SETUP_INCOMPLETE'
+  name: 'SetupError'
+  stack: |-
+    requireSetup (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:11:64)
+    Object.admitScripts (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:472:5)
+    nativeInlineRuntime (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-inline-runtime.cjs:12:19)
+    load (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r001d-harness.cjs:55:16)
+    create (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:7:18)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:51:42)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: pending celestial scene withdraws old cloud-gated lunar optics
+not ok 9 - pending celestial scene withdraws old cloud-gated lunar optics
+  ---
+  duration_ms: 7.981299
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:49:33'
+  failureType: 'testCodeFailure'
+  error: 'SETUP_INCOMPLETE: Unreviewed widget script anchors'
+  code: 'SETUP_INCOMPLETE'
+  name: 'SetupError'
+  stack: |-
+    requireSetup (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:11:64)
+    Object.admitScripts (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:472:5)
+    nativeInlineRuntime (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-inline-runtime.cjs:12:19)
+    load (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r001d-harness.cjs:55:16)
+    create (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:7:18)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:51:32)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: zero lunar optics stop painting only after their existing opacity fade, and reappear through inherited visibility
+not ok 10 - zero lunar optics stop painting only after their existing opacity fade, and reappear through inherited visibility
+  ---
+  duration_ms: 4.51087
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:59:1'
+  failureType: 'testCodeFailure'
+  error: 'SETUP_INCOMPLETE: Unreviewed widget script anchors'
+  code: 'SETUP_INCOMPLETE'
+  name: 'SetupError'
+  stack: |-
+    requireSetup (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:11:64)
+    Object.admitScripts (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-script-contract.js:472:5)
+    nativeInlineRuntime (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/native-inline-runtime.cjs:12:19)
+    load (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r001d-harness.cjs:55:16)
+    create (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:7:18)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-solar-startup.test.cjs:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: startup handoff does not rebuild an already painted unchanged second
+not ok 11 - startup handoff does not rebuild an already painted unchanged second
+  ---
+  duration_ms: 84.939405
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:16:1'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    boot (evalmachine.<anonymous>:1581:3)
+    async acceptedBoot (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:10:43)
+    async TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:17:11)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a next-day result between startup and its first frame still paints
+not ok 12 - a next-day result between startup and its first frame still paints
+  ---
+  duration_ms: 59.431555
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    boot (evalmachine.<anonymous>:1581:3)
+    async acceptedBoot (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:10:43)
+    async TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:27:11)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a frozen startup still consumes later appearance or data invalidation
+not ok 13 - a frozen startup still consumes later appearance or data invalidation
+  ---
+  duration_ms: 85.861459
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:36:1'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    boot (evalmachine.<anonymous>:1581:3)
+    async acceptedBoot (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:10:43)
+    async TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:37:11)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: startup without a completed render still paints its first loop frame
+not ok 14 - startup without a completed render still paints its first loop frame
+  ---
+  duration_ms: 16.851731
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    evalmachine.<anonymous>:1:1
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    Object.run (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/vm-watchdog.cjs:16:23)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:46:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: an earlier painted second cannot suppress a backward clock correction
+not ok 15 - an earlier painted second cannot suppress a backward clock correction
+  ---
+  duration_ms: 52.009052
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:50:1'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    boot (evalmachine.<anonymous>:1581:3)
+    async acceptedBoot (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:10:43)
+    async TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:51:11)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: an advancing preview displays its clock even before a slow next simulated second
+not ok 16 - an advancing preview displays its clock even before a slow next simulated second
+  ---
+  duration_ms: 55.014317
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:56:1'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    boot (evalmachine.<anonymous>:1581:3)
+    async TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:60:63)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a completed render from another generation cannot suppress the first frame
+not ok 17 - a completed render from another generation cannot suppress the first frame
+  ---
+  duration_ms: 49.56132
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:69:3'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    evalmachine.<anonymous>:1:54
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    Object.run (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/vm-watchdog.cjs:16:23)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:71:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: a completed render from an invalid timestamp cannot suppress the first frame
+not ok 18 - a completed render from an invalid timestamp cannot suppress the first frame
+  ---
+  duration_ms: 50.344465
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:69:3'
+  failureType: 'testCodeFailure'
+  error: 'window.addEventListener is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    startRenderLoop (evalmachine.<anonymous>:1645:10)
+    evalmachine.<anonymous>:1:59
+    Script.runInContext (node:vm:149:12)
+    Object.runInContext (node:vm:301:6)
+    Object.run (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/vm-watchdog.cjs:16:23)
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-startup-handoff.test.cjs:71:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 4
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1319.305697

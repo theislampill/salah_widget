@@ -1,0 +1,402 @@
+✔ new worker acceptance cannot extend the original displayed job while its replacement mask is pending (2.371093ms)
+✔ committed aureole stays with original refined pixels during mask decode (215.542986ms)
+✔ committed aureole stays with original refined pixels during detail throw (215.163848ms)
+✔ mask decode cannot commit a superseded Moon target epoch; the rejection requests again (120.521867ms)
+✔ failed first refined detail cannot publish its background or withdraw the preview class (369.016556ms)
+✔ failed replacement detail retains the original complete refined pixels and identity (171.039191ms)
+✔ refined detail cannot spend the original accepted-job fence before background commit (125.597607ms)
+✔ refined host encodes each final pixel once and preserves composed bytes: 183 (73.25058ms)
+✔ refined host encodes each final pixel once and preserves composed bytes: 284 (151.299793ms)
+✔ refined host encodes each final pixel once and preserves composed bytes: 530 (157.372625ms)
+✔ refined host never publishes an expired or failed prepared update (116.165416ms)
+✔ skipped raw prefix and encoded tail retain nonfinite rejection (107.365792ms)
+✔ new accepted frame with exact cloud alpha reuses only published solar mask (293.773869ms)
+✔ failed publication leaves solar reuse state unpublished (118.015402ms)
+✔ refined publication keeps matching immutable foreground private until mask readiness (72.918708ms)
+✔ late mask readiness cannot publish over a newer accepted frame, changed target or disposal (308.454146ms)
+✔ solar mask comparator validates types, lengths and every alpha boundary (0.38393ms)
+✔ actual host clear withdraws the mask cache along with the previous presentation (64.213671ms)
+✔ worker failure retains original current pixels while a stale preview and changed mask await replacement (69.709827ms)
+✔ ignoring the final alpha difference is killed by the same exact mask discriminator (3.098262ms)
+✔ real refined publication retains coherent pixels and releases owned masks on clear (153.568396ms)
+✔ real refined publication retains coherent pixels and releases owned masks on dispose (147.383179ms)
+✖ a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: slotless (69.168209ms)
+✖ a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: slotted (109.529303ms)
+✖ a superseded epoch awaiting mask decode never publishes and leaves its original pixels intact (90.16562ms)
+✖ the Moon epoch is rechecked after fallible detail composition: full publication (97.406213ms)
+✖ the Moon epoch is rechecked after fallible detail composition: unchanged foreground (60.234918ms)
+✔ ordinary composition failure retracts the real lifecycle and retries at frozen UTC (98.184298ms)
+✔ deleting ordinary compositionFailed retraction is killed by real lifecycle retry behavior (62.807066ms)
+✖ successful same-frame recovery restores the real lifecycle memo without another worker (63.578732ms)
+✔ retained obsolete-epoch pixels still obey their original age fence (107.53251ms)
+✔ retained obsolete-epoch pixels still obey their original scene fence (78.57236ms)
+✔ retained obsolete-epoch pixels still obey their original pause fence (70.898153ms)
+✔ failed changed-mask decode cannot retain a preview after the owner pauses (14.342535ms)
+✔ a preview prepared before the painted slot existed retries once the slot appears during mask decode (10.981746ms)
+✔ failed preview mask decode retains a current initial head and later publishes a complete retry (6.589649ms)
+✔ failed preview preparation retains only a current unpaused initial head (10.851469ms)
+✔ preview waits for its mask and rejects readiness after owner transfer, clear and disposal (28.36696ms)
+✔ near-expiry preview cannot remove first paint and wait for a second decode after writing (11.347389ms)
+✔ an unresolved preview decode cannot block the owner after its prepared job expires (14.943464ms)
+✔ a pending mask may retain only a current initial head, never its expired CSS background (10.165562ms)
+✔ revoked initial pixels are replaced in the same turn when captured clouds are exactly clear (11.10983ms)
+✔ foreground preparation cannot consume the new astronomical calculation age budget (9.558875ms)
+✔ already native-size pixels need no canvas round trip; smaller fast-clock raster still resamples (29.334462ms)
+✔ a near-expiry preview cannot be published without consumer callback headroom (16.763344ms)
+✔ deadline recovery is bounded and cannot turn a persistently slow calculation into a current frame (5.988801ms)
+✔ a throwing detail compositor cannot bypass publication headroom through retained-frame recovery (10.770426ms)
+✔ failed first detail composition cannot claim a ready retained preview that was never visible (6.677411ms)
+✔ failed replacement detail preserves the displayed preview pixels and identity until a complete retry (23.853453ms)
+✔ a delayed rAF timestamp never skips the accepted-clock expiry check (12.883269ms)
+✔ native presentation handoff stops the duplicate loop and timestamps after native painting (12.404146ms)
+✔ catalogue admission preserves the current atmosphere and defers first stellar paint to a separate native turn (23.755034ms)
+✔ invalid catalogue cannot become the displayed identity or defer currentness validation (7.106875ms)
+✔ late catalogue hash completion cannot resurrect a revoked asset admission (3.052804ms)
+✔ ordinary presentation republishes a fresh preview after weather withdrawal (1.497183ms)
+✔ refined withdrawal publishes the replacement preview in the same turn without waiting for native paint (3.896489ms)
+✔ same-turn withdrawal cannot fabricate a preview when accepted input is absent (5.158646ms)
+✔ a still-current preview recomposes lunar detail before withdrawal returns without relabelling its UTC (2.514469ms)
+✔ withdrawal preserves already-current preview-owned detail and pixels (4.138725ms)
+✔ first frame and full-pack reset/failure retain the independent same-catalogue bootstrap (7.763848ms)
+✔ resetting an unchanged bootstrap cancels admission without rebuilding its sky (1.845288ms)
+✖ a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: false (3.536524ms)
+✖ a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: true (1.501059ms)
+✖ a valid but old preview epoch cannot publish after the native target snaps during mask decode (1.803035ms)
+✖ preview publication rechecks the target epoch after fallible lunar detail composition (2.200586ms)
+✖ a repeatedly superseded replacement retains only the original preview, without relabelling its epoch (2.720511ms)
+✔ old-epoch preview retention does not extend its original expiry fence (2.483523ms)
+✔ old-epoch preview retention does not extend its original generation fence (3.724799ms)
+✔ old-epoch preview retention does not extend its original paused fence (3.066484ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 58
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4136.046341
+
+✖ failing tests:
+
+test at tests/real-sky/native-host-composition.test.mjs:277:73
+✖ a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: slotless (69.168209ms)
+  AssertionError [ERR_ASSERTION]: changed foreground cannot republish old-epoch sky
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-host-composition.test.mjs:285:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-host-composition.test.mjs:277:73
+✖ a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: slotted (109.529303ms)
+  AssertionError [ERR_ASSERTION]: changed foreground cannot republish old-epoch sky
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-host-composition.test.mjs:285:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-host-composition.test.mjs:294:1
+✖ a superseded epoch awaiting mask decode never publishes and leaves its original pixels intact (90.16562ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-host-composition.test.mjs:300:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-host-composition.test.mjs:306:32
+✖ the Moon epoch is rechecked after fallible detail composition: full publication (97.406213ms)
+  AssertionError [ERR_ASSERTION]: a detail-side target change must fence the final background write
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-host-composition.test.mjs:312:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-host-composition.test.mjs:306:32
+✖ the Moon epoch is rechecked after fallible detail composition: unchanged foreground (60.234918ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   moonSlot: {
+  +     x: 269.5,
+  +     y: 57.7
+  +   },
+  +   native: {
+  +     assumptions: {
+  +       aerosol: '0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',
+  +       cloud: 'native painted total opacity, not measured optical depth',
+  +       elevation: 'explicit caller elevation; provenance not supplied',
+  +       localLight: 'LPOLL × 0.003 cd/m² assumed non-stellar local light',
+  +       pressure: 'standard atmosphere from accepted elevation; astrometry remains geometric'
+  +     },
+  +     cloudOwner: 'native-linear-foreground',
+  +     generation: 1,
+  +     identity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]',
+  +     lifecycleEpoch: 1,
+  +     sceneIdentity: 'A',
+  +     weatherAccepted: false,
+  +     weatherSource: 'unavailable'
+  +   },
+  +   observer: {
+  +     heightM: 0,
+  +     latDeg: 28.54,
+  +     lonDeg: -81.38,
+  +     pressureHpa: 0,
+  +     temperatureC: 10,
+  +     utcMs: 10000
+  +   },
+  +   options: {
+  +     atmosphere: {
+  +       aerosolTau550: 0.06,
+  +       cloudGlowCdM2: 0,
+  +       cloudTransmission: 1,
+  +       elevationM: 0,
+  +       lightPollutionCdM2: 0
+  +     },
+  +     autoExposure: true,
+  +     backgroundStepCss: 8,
+  +     diffuse: {
+  +       allowEstimates: true,
+  +       enabled: true,
+  +       residualNight: {
+  +         includesRegisteredStarlight: false,
+  +         kind: 'assumed-nonstellar-residual',
+  +         source: 'CP8 explicit non-stellar residual assumption; not measured airglow',
+  +         zenithCdM2: 0.00014
+  +       },
+  +       samplesPerAxis: 2
+  +     },
+  +     dpr: 1,
+  +     nominalExposure: 24,
+  +     reducedMotion: false,
+  +     sceneIdentity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]',
+  +     scintillation: {
+  +       strength: 0
+  +     },
+  +     view: {
+  +       altDeg: 45,
+  +       azDeg: 180,
+  +       fovYDeg: 90,
+  +       height: 530,
+  +       rollDeg: 0,
+  +       type: 'camera',
+  +       width: 325
+  +     }
+  +   },
+  +   tier: 128
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-host-composition.test.mjs:313:85)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { observer: { utcMs: 10000, latDeg: 28.54, lonDeg: -81.38, heightM: 0, temperatureC: 10, pressureHpa: 0 }, native: { identity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]', generation: 1, sceneIdentity: 'A', weatherSource: 'unavailable', weatherAccepted: false, cloudOwner: 'native-linear-foreground', assumptions: [Object], lifecycleEpoch: 1 }, tier: 128, moonSlot: { x: 269.5, y: 57.7 }, options: { sceneIdentity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]', view: [Object], dpr: 1, nominalExposure: 24, autoExposure: true, backgroundStepCss: 8, reducedMotion: false, scintillation: [Object], atmosphere: [Object], diffuse: [Object] } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-host-composition.test.mjs:335:1
+✖ successful same-frame recovery restores the real lifecycle memo without another worker (63.578732ms)
+  AssertionError [ERR_ASSERTION]: successful same-frame composition restores scheduling authority
+  + actual - expected
+  
+  + null
+  - {
+  -   native: {
+  -     assumptions: {
+  -       aerosol: '0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',
+  -       cloud: 'native painted total opacity, not measured optical depth',
+  -       elevation: 'explicit caller elevation; provenance not supplied',
+  -       localLight: 'LPOLL × 0.003 cd/m² assumed non-stellar local light',
+  -       pressure: 'standard atmosphere from accepted elevation; astrometry remains geometric'
+  -     },
+  -     cloudOwner: 'native-linear-foreground',
+  -     generation: 1,
+  -     identity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]',
+  -     lifecycleEpoch: 1,
+  -     sceneIdentity: 'A',
+  -     weatherAccepted: false,
+  -     weatherSource: 'unavailable'
+  -   },
+  -   observer: {
+  -     heightM: 0,
+  -     latDeg: 28.54,
+  -     lonDeg: -81.38,
+  -     pressureHpa: 0,
+  -     temperatureC: 10,
+  -     utcMs: 10000
+  -   },
+  -   options: {
+  -     atmosphere: {
+  -       aerosolTau550: 0.06,
+  -       cloudGlowCdM2: 0,
+  -       cloudTransmission: 1,
+  -       elevationM: 0,
+  -       lightPollutionCdM2: 0
+  -     },
+  -     autoExposure: true,
+  -     backgroundStepCss: 8,
+  -     diffuse: {
+  -       allowEstimates: true,
+  -       enabled: true,
+  -       residualNight: {
+  -         includesRegisteredStarlight: false,
+  -         kind: 'assumed-nonstellar-residual',
+  -         source: 'CP8 explicit non-stellar residual assumption; not measured airglow',
+  -         zenithCdM2: 0.00014
+  -       },
+  -       samplesPerAxis: 2
+  -     },
+  -     dpr: 1,
+  -     nominalExposure: 24,
+  -     reducedMotion: false,
+  -     sceneIdentity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]',
+  -     scintillation: {
+  -       strength: 0
+  -     },
+  -     view: {
+  -       altDeg: 45,
+  -       azDeg: 180,
+  -       fovYDeg: 90,
+  -       height: 530,
+  -       rollDeg: 0,
+  -       type: 'camera',
+  -       width: 325
+  -     }
+  -   },
+  -   tier: 128
+  - }
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-host-composition.test.mjs:342:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { observer: { utcMs: 10000, latDeg: 28.54, lonDeg: -81.38, heightM: 0, temperatureC: 10, pressureHpa: 0 }, native: { identity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]', generation: 1, sceneIdentity: 'A', weatherSource: 'unavailable', weatherAccepted: false, cloudOwner: 'native-linear-foreground', assumptions: [Object], lifecycleEpoch: 1 }, tier: 128, options: { sceneIdentity: '["A",1,28.54,-81.38,0,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,false,true,"c","UTC",0,null,null]', view: [Object], dpr: 1, nominalExposure: 24, autoExposure: true, backgroundStepCss: 8, reducedMotion: false, scintillation: [Object], atmosphere: [Object], diffuse: [Object] } },
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-preview-host.test.mjs:294:44
+✖ a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: false (3.536524ms)
+  AssertionError [ERR_ASSERTION]: retained old pixels are not permission to compose that frame again
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-preview-host.test.mjs:300:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-preview-host.test.mjs:294:44
+✖ a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: true (1.501059ms)
+  AssertionError [ERR_ASSERTION]: retained old pixels are not permission to compose that frame again
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-preview-host.test.mjs:300:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-preview-host.test.mjs:308:1
+✖ a valid but old preview epoch cannot publish after the native target snaps during mask decode (1.803035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-preview-host.test.mjs:312:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-preview-host.test.mjs:316:1
+✖ preview publication rechecks the target epoch after fallible lunar detail composition (2.200586ms)
+  AssertionError [ERR_ASSERTION]: the epoch change inside detail forces one fresh job
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-preview-host.test.mjs:322:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-preview-host.test.mjs:327:1
+✖ a repeatedly superseded replacement retains only the original preview, without relabelling its epoch (2.720511ms)
+  AssertionError [ERR_ASSERTION]: one presentation opportunity cannot retry indefinitely
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-preview-host.test.mjs:333:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

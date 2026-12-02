@@ -1,0 +1,196 @@
+✔ an unchanged scene cannot admit a frame two minutes out of date (1.892937ms)
+✔ ordinary short worker latency remains eligible (0.228572ms)
+✔ frozen preview result at the exact accepted time is eligible (0.25365ms)
+✔ initial request renders once and retains captured input (2.228459ms)
+✔ A→B obsolete successful completion cannot paint A (0.729262ms)
+✔ A→B→A coalesces to newest A generation without painting first A (0.924125ms)
+✔ obsolete rejection cannot report error over newer target (2.732655ms)
+✔ explicit invalidation fences a pending completion even when identity is reused (0.440461ms)
+✔ wall-clock forward discontinuity fences late completion with same scene identity (0.575863ms)
+✔ wall-clock backward discontinuity is caught even without a timer poll (0.581612ms)
+✔ short explicit seek changing native anchor also fences (0.505537ms)
+✔ normal wall time and monotonic time advancement does not repeatedly supersede slow job (0.548862ms)
+✔ invalid input clears and cannot retain old diagnostic authority (0.818086ms)
+✔ hidden state refuses forced work and obsolete completions (0.659168ms)
+✔ reduced motion invalidates but does not freeze accepted astronomical time (0.466119ms)
+✔ timezone-only update invalidates even with unchanged coordinates (0.710214ms)
+✔ expired accepted frame clears before a refresh (0.563013ms)
+✔ dispose fences all callbacks and never restarts (0.228662ms)
+✖ target epoch is captured even without a slot and is the sole target publication fence (1.039949ms)
+✖ same UTC target replacement requests while the original pixels remain retainable (0.56741ms)
+✖ epoch replacement queues at the same UTC while an older request is pending (0.441392ms)
+✖ a target change after request is fenced even without an intervening poll (0.403284ms)
+✖ a throwing numerical acceptance retracts its tentative same-UTC scheduling memo (2.171394ms)
+✖ successful recomposition restores the scheduling memo only for the current target epoch (0.506239ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 18
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.501093
+
+✖ failing tests:
+
+test at tests/real-sky/native-lifecycle.test.mjs:32:1
+✖ target epoch is captured even without a slot and is the sole target publication fence (1.039949ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 4
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:34:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-lifecycle.test.mjs:43:1
+✖ same UTC target replacement requests while the original pixels remain retainable (0.56741ms)
+  AssertionError [ERR_ASSERTION]: epoch change bypasses unchanged UTC and throttle
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:48:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-lifecycle.test.mjs:53:1
+✖ epoch replacement queues at the same UTC while an older request is pending (0.441392ms)
+  AssertionError [ERR_ASSERTION]: obsolete completion never reaches host
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:56:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-lifecycle.test.mjs:61:1
+✖ a target change after request is fenced even without an intervening poll (0.403284ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:63:53)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-lifecycle.test.mjs:67:1
+✖ a throwing numerical acceptance retracts its tentative same-UTC scheduling memo (2.171394ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   native: {
+  +     assumptions: {
+  +       aerosol: '0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',
+  +       cloud: 'native painted total opacity, not measured optical depth',
+  +       elevation: 'explicit caller elevation; provenance not supplied',
+  +       localLight: 'LPOLL × 0.003 cd/m² assumed non-stellar local light',
+  +       pressure: 'standard atmosphere from accepted elevation; astrometry remains geometric'
+  +     },
+  +     cloudOwner: 'native-linear-foreground',
+  +     generation: 1,
+  +     identity: '["A",1,24.47,39.61,610,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,true,true,null,"Asia/Riyadh",0,null,null]',
+  +     lifecycleEpoch: 1,
+  +     sceneIdentity: 'A',
+  +     weatherAccepted: false,
+  +     weatherSource: 'unavailable'
+  +   },
+  +   observer: {
+  +     heightM: 610,
+  +     latDeg: 24.47,
+  +     lonDeg: 39.61,
+  +     pressureHpa: 0,
+  +     temperatureC: 10,
+  +     utcMs: 1788813000000
+  +   },
+  +   options: {
+  +     atmosphere: {
+  +       aerosolTau550: 0.06,
+  +       cloudGlowCdM2: 0,
+  +       cloudTransmission: 1,
+  +       elevationM: 610,
+  +       lightPollutionCdM2: 0
+  +     },
+  +     autoExposure: true,
+  +     backgroundStepCss: 8,
+  +     diffuse: {
+  +       allowEstimates: true,
+  +       enabled: true,
+  +       residualNight: {
+  +         includesRegisteredStarlight: false,
+  +         kind: 'assumed-nonstellar-residual',
+  +         source: 'CP8 explicit non-stellar residual assumption; not measured airglow',
+  +         zenithCdM2: 0.00014
+  +       },
+  +       samplesPerAxis: 2
+  +     },
+  +     dpr: 1,
+  +     nominalExposure: 24,
+  +     reducedMotion: true,
+  +     sceneIdentity: '["A",1,24.47,39.61,610,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,true,true,null,"Asia/Riyadh",0,null,null]',
+  +     scintillation: {
+  +       strength: 0
+  +     },
+  +     view: {
+  +       altDeg: 45,
+  +       azDeg: 180,
+  +       fovYDeg: 90,
+  +       height: 530,
+  +       rollDeg: 0,
+  +       type: 'camera',
+  +       width: 325
+  +     }
+  +   },
+  +   tier: 128
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:70:40)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { observer: { utcMs: 1788813000000, latDeg: 24.47, lonDeg: 39.61, heightM: 610, temperatureC: 10, pressureHpa: 0 }, native: { identity: '["A",1,24.47,39.61,610,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,true,true,null,"Asia/Riyadh",0,null,null]', generation: 1, sceneIdentity: 'A', weatherSource: 'unavailable', weatherAccepted: false, cloudOwner: 'native-linear-foreground', assumptions: [Object], lifecycleEpoch: 1 }, tier: 128, options: { sceneIdentity: '["A",1,24.47,39.61,610,{"azDeg":180,"altDeg":45,"fovYDeg":90,"rollDeg":0},null,0,true,true,null,"Asia/Riyadh",0,null,null]', view: [Object], dpr: 1, nominalExposure: 24, autoExposure: true, backgroundStepCss: 8, reducedMotion: true, scintillation: [Object], atmosphere: [Object], diffuse: [Object] } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-lifecycle.test.mjs:76:1
+✖ successful recomposition restores the scheduling memo only for the current target epoch (0.506239ms)
+  TypeError [Error]: h.c.commit is not a function
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:79:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

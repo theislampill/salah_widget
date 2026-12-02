@@ -54,7 +54,7 @@ def native_lunar_owner(root):
  if len(clamp)!=1:raise ValueError('Native clamp owner boundary')
  return '\n'.join([clamp[0],section('const _RAD=Math.PI/180','// Galactic centre'),
   section('function moonPhase(date){','// ---- PBR MOON:'),
-  section('const MOON_SCALE_MIN=','function renderMoon(){'),
+  section('const MOON_SCALE_MIN=','function renderMoon('),
   section('function nativeLunarPresentation(','function lunarPresentation(')])
 ENTRY_NAMES=['index.html','offline.html']
 def build_moon(root):
@@ -138,9 +138,10 @@ def plan_moon(root,entries):
 // first paint is still prepared, and the construction error is rethrown (stays loud).
 const moonHeadInitial=moonConstructionError?null:window.SalahMoonInitial;
 window.SalahMoonHead={
- compose(preview,snapshot,sim,encode){return composeNativeHeadMoon(preview,snapshot,sim,
+ prepare(utcMs,lat,lon,sim){const moon=nativeLunarSnapshot(new Date(utcMs),lat,lon,sim);return {moon,slot:nativeLunarSlot(moon)};},
+ compose(preview,snapshot,sim,encode,prepared){return composeNativeHeadMoon(preview,snapshot,sim,
   {snapshot:nativeLunarSnapshot,presentation:nativeLunarPresentation,scene:nativeCalendarMoonScene},
-  {initial:moonHeadInitial,profile:MOON_DEFAULT_PROFILE,phaseQuantum,canonicalFraction,prefixSurface,boxSurface,sampleField,joinLunarPixel,encode});},
+  {initial:moonHeadInitial,profile:MOON_DEFAULT_PROFILE,phaseQuantum,canonicalFraction,prefixSurface,boxSurface,sampleField,joinLunarPixel,encode},prepared);},
  backgroundRule:nativeHeadMoonBackgroundRule
 };
 window.SalahPrepareFirstPaint?.();

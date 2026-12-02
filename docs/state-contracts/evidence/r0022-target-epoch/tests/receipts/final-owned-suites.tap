@@ -1,0 +1,592 @@
+TAP version 13
+# wrap {"before":0.5701065063476642,"after":0.5701050633856678,"delta":0.0000014429619964451135}
+# rounding {"utcMs":1795408923453,"before":0.28049416658869564,"after":0.28049513296129613,"delta":9.663726004971451e-7}
+# wrap V5 {"repaired":{"samples":7416,"changed":0,"maxCode":0},"unrepaired":{"samples":7416,"changed":3371,"maxCode":6}}
+# actual cold {"iso":"2026-09-02T10:44:48Z","lag":0,"held":0.10000000000002274,"gap":0.0019553788025430396,"bound":0.004687500000001066,"changed":11,"max":1}
+# actual cold {"iso":"2026-04-24T01:03:42Z","lag":0,"held":0.09999999999999432,"gap":0.002741175368811244,"bound":0.0046874999999997335,"changed":369,"max":1}
+# entry {"publications":130,"maxLag":0.10000000000000142,"maxGap":0.00005730429297678974,"maxStep":0.023931608977315055}
+# exit {"publications":90,"maxLag":0,"maxGap":0,"maxStep":0.024322130625769822}
+# seek {"timetable":0,"noTimetable":0}
+# one-second track {"samples":7201,"compared":3087,"peak":0.9978169285351274,"maxFactorStep":0.0015113877765483563,"maxUnroundedCodeStep":0.845307098004369,"maxQuantizedCodeStep":1}
+# continuity {"maxFactorStep":0.07040901485354134,"maxPatchStep":0.8638796085503984,"minExcess":0.018216299234325106}
+# Subtest: one named law: 1 - smoothstep((d-8)/32), C1, no step at 8 or 40 px
+ok 1 - one named law: 1 - smoothstep((d-8)/32), C1, no step at 8 or 40 px
+  ---
+  duration_ms: 6.806221
+  type: 'test'
+  ...
+# Subtest: disclosure: the job carries the slot; the raster reports kind, law, factor and distance
+ok 2 - disclosure: the job carries the slot; the raster reports kind, law, factor and distance
+  ---
+  duration_ms: 1261.077845
+  type: 'test'
+  ...
+# Subtest: qaState().moonTruth discloses the adjustment observe-only; the debug flag is a listed override
+ok 3 - qaState().moonTruth discloses the adjustment observe-only; the debug flag is a listed override
+  ---
+  duration_ms: 558.745217
+  type: 'test'
+  ...
+# Subtest: wrap: capture consumes the painted slot and the next geometry write cannot jump the weight
+ok 4 - wrap: capture consumes the painted slot and the next geometry write cannot jump the weight
+  ---
+  duration_ms: 70.437477
+  type: 'test'
+  ...
+# Subtest: seeds: capture forecasting and publishing raw wrapped geometry each fail the wrap discriminator
+ok 5 - seeds: capture forecasting and publishing raw wrapped geometry each fail the wrap discriminator
+  ---
+  duration_ms: 156.868046
+  type: 'test'
+  ...
+# Subtest: rounding: tenth-pixel SVG update has no instantaneous factor step
+ok 6 - rounding: tenth-pixel SVG update has no instantaneous factor step
+  ---
+  duration_ms: 85.362584
+  type: 'test'
+  ...
+# Subtest: QA reads committed frame identity, including an unattenuated displayed frame and no frame
+ok 7 - QA reads committed frame identity, including an unattenuated displayed frame and no frame
+  ---
+  duration_ms: 126.284006
+  type: 'test'
+  ...
+# Subtest: actual authored first paint binds its composed Moon and discloses its committed pixels
+ok 8 - actual authored first paint binds its composed Moon and discloses its committed pixels
+  ---
+  duration_ms: 9072.725173
+  type: 'test'
+  ...
+# Subtest: actual first-paint target transfers once to the native owner and cannot shadow later geometry
+ok 9 - actual first-paint target transfers once to the native owner and cannot shadow later geometry
+  ---
+  duration_ms: 3788.344024
+  type: 'test'
+  ...
+# Subtest: wrap: real V5 composition with fixed foreground samples stays within one output code
+ok 10 - wrap: real V5 composition with fixed foreground samples stays within one output code
+  ---
+  duration_ms: 7892.247597
+  type: 'test'
+  ...
+# Subtest: memoryless: the applied factor is the law at the presented target; no publication history enters it
+ok 11 - memoryless: the applied factor is the law at the presented target; no publication history enters it
+  ---
+  duration_ms: 347.216527
+  type: 'test'
+  ...
+# Subtest: actual cold bound includes held native geometry: 2026-09-02T10:44:48Z
+ok 12 - actual cold bound includes held native geometry: 2026-09-02T10:44:48Z
+  ---
+  duration_ms: 1929.796622
+  type: 'test'
+  ...
+# Subtest: actual cold bound includes held native geometry: 2026-04-24T01:03:42Z
+ok 13 - actual cold bound includes held native geometry: 2026-04-24T01:03:42Z
+  ---
+  duration_ms: 1941.893735
+  type: 'test'
+  ...
+# Subtest: blocker-1 entry (2026-09-02 from 10:00 UTC): factor is 1 within the lag bound once the target is full weight
+ok 14 - blocker-1 entry (2026-09-02 from 10:00 UTC): factor is 1 within the lag bound once the target is full weight
+  ---
+  duration_ms: 21345.639776
+  type: 'test'
+  ...
+# Subtest: blocker-1 exit (2026-04-24 from 00:55 UTC): factor reaches 0 within the lag bound once the target is 0
+ok 15 - blocker-1 exit (2026-04-24 from 00:55 UTC): factor reaches 0 within the lag bound once the target is 0
+  ---
+  duration_ms: 16252.934331
+  type: 'test'
+  ...
+# Subtest: seed: reintroducing the history-dependent applied-factor limiter fails the entry sequence
+ok 16 - seed: reintroducing the history-dependent applied-factor limiter fails the entry sequence
+  ---
+  duration_ms: 6750.617691
+  type: 'test'
+  ...
+# Subtest: same-minute seek: the slot receipt is renewed in both rendering branches and the factor is correct
+ok 17 - same-minute seek: the slot receipt is renewed in both rendering branches and the factor is correct
+  ---
+  duration_ms: 583.728724
+  type: 'test'
+  ...
+# Subtest: seed: a missing receipt renewal fails the seek check (each branch)
+ok 18 - seed: a missing receipt renewal fails the seek check (each branch)
+  ---
+  duration_ms: 180.677083
+  type: 'test'
+  ...
+# Subtest: slotless refined jobs are discarded and re-requested once a slot exists; a slotted first refinement commits
+ok 19 - slotless refined jobs are discarded and re-requested once a slot exists; a slotted first refinement commits
+  ---
+  duration_ms: 3.008148
+  type: 'test'
+  ...
+# Subtest: seeds: slotless publication allowed, or rejection without retry, each fail the ordering check
+ok 20 - seeds: slotless publication allowed, or rejection without retry, each fail the ordering check
+  ---
+  duration_ms: 14.614357
+  type: 'test'
+  ...
+# Subtest: rejection => retry: the lifecycle forgets a rejected publication, also at frozen UTC
+ok 21 - rejection => retry: the lifecycle forgets a rejected publication, also at frozen UTC
+  ---
+  duration_ms: 2.496845
+  type: 'test'
+  ...
+# Subtest: seed: rejection without retry (retract keeps the displayed record) is caught
+ok 22 - seed: rejection without retry (retract keeps the displayed record) is caught
+  ---
+  duration_ms: 3.955171
+  type: 'test'
+  ...
+# Subtest: two-hour one-second track uses the actual minute writer and bounds every deep-night Moon sample
+ok 23 - two-hour one-second track uses the actual minute writer and bounds every deep-night Moon sample
+  ---
+  duration_ms: 24769.526521
+  type: 'test'
+  ...
+# Subtest: identity: proxy native VM DOM sinks equal main
+ok 24 - identity: proxy native VM DOM sinks equal main
+  ---
+  duration_ms: 103.347329
+  type: 'test'
+  ...
+# Subtest: identity: aligned native VM DOM sinks equal main
+ok 25 - identity: aligned native VM DOM sinks equal main
+  ---
+  duration_ms: 89.352078
+  type: 'test'
+  ...
+# Subtest: identity: new native VM DOM sinks equal main
+ok 26 - identity: new native VM DOM sinks equal main
+  ---
+  duration_ms: 83.835012
+  type: 'test'
+  ...
+# Subtest: identity: down native VM DOM sinks equal main
+ok 27 - identity: down native VM DOM sinks equal main
+  ---
+  duration_ms: 89.397081
+  type: 'test'
+  ...
+# Subtest: identity: outside native VM DOM sinks equal main
+ok 28 - identity: outside native VM DOM sinks equal main
+  ---
+  duration_ms: 90.328835
+  type: 'test'
+  ...
+# Subtest: identity: day native VM DOM sinks equal main
+ok 29 - identity: day native VM DOM sinks equal main
+  ---
+  duration_ms: 97.027538
+  type: 'test'
+  ...
+# Subtest: identity: new default preview sky RGBA equals main
+ok 30 - identity: new default preview sky RGBA equals main
+  ---
+  duration_ms: 227.274817
+  type: 'test'
+  ...
+# Subtest: identity: down default preview sky RGBA equals main
+ok 31 - identity: down default preview sky RGBA equals main
+  ---
+  duration_ms: 28.148742
+  type: 'test'
+  ...
+# Subtest: identity: outside default preview sky RGBA equals main
+ok 32 - identity: outside default preview sky RGBA equals main
+  ---
+  duration_ms: 46.444515
+  type: 'test'
+  ...
+# Subtest: identity: day default preview sky RGBA equals main
+ok 33 - identity: day default preview sky RGBA equals main
+  ---
+  duration_ms: 554.060266
+  type: 'test'
+  ...
+# Subtest: identity: proxy diagnostic (no slot) preview equals main
+ok 34 - identity: proxy diagnostic (no slot) preview equals main
+  ---
+  duration_ms: 181.723592
+  type: 'test'
+  ...
+# Subtest: identity: aligned diagnostic (no slot) preview equals main
+ok 35 - identity: aligned diagnostic (no slot) preview equals main
+  ---
+  duration_ms: 22.530506
+  type: 'test'
+  ...
+# Subtest: identity: new diagnostic (no slot) preview equals main
+ok 36 - identity: new diagnostic (no slot) preview equals main
+  ---
+  duration_ms: 149.653076
+  type: 'test'
+  ...
+# Subtest: identity: down diagnostic (no slot) preview equals main
+ok 37 - identity: down diagnostic (no slot) preview equals main
+  ---
+  duration_ms: 19.456098
+  type: 'test'
+  ...
+# Subtest: identity: outside diagnostic (no slot) preview equals main
+ok 38 - identity: outside diagnostic (no slot) preview equals main
+  ---
+  duration_ms: 25.965801
+  type: 'test'
+  ...
+# Subtest: identity: day diagnostic (no slot) preview equals main
+ok 39 - identity: day diagnostic (no slot) preview equals main
+  ---
+  duration_ms: 201.216956
+  type: 'test'
+  ...
+# Subtest: identity: actual engine + host acceptance; default equals main off-scene, diagnostic equals main everywhere
+ok 40 - identity: actual engine + host acceptance; default equals main off-scene, diagnostic equals main everywhere
+  ---
+  duration_ms: 27404.454524
+  type: 'test'
+  ...
+# Subtest: continuity along a real Moon track: factor and patch level have no step; never a dark patch
+ok 41 - continuity along a real Moon track: factor and patch level have no step; never a dark patch
+  ---
+  duration_ms: 20972.216572
+  type: 'test'
+  ...
+# Subtest: removal is in linear radiance before adaptation and tone map: exact no-compact sky, broad terms intact
+ok 42 - removal is in linear radiance before adaptation and tone map: exact no-compact sky, broad terms intact
+  ---
+  duration_ms: 718.387308
+  type: 'test'
+  ...
+# Subtest: scoped identity counterexample retains the eligible physical compact term: daylight
+ok 43 - scoped identity counterexample retains the eligible physical compact term: daylight
+  ---
+  duration_ms: 623.550763
+  type: 'test'
+  ...
+# Subtest: scoped identity counterexample retains the eligible physical compact term: near-new crescent
+ok 44 - scoped identity counterexample retains the eligible physical compact term: near-new crescent
+  ---
+  duration_ms: 315.786858
+  type: 'test'
+  ...
+# Subtest: positive-excess partition keeps the original outer blend when near Mie is below far Mie
+ok 45 - positive-excess partition keeps the original outer blend when near Mie is below far Mie
+  ---
+  duration_ms: 1.264391
+  type: 'test'
+  ...
+# Subtest: pre-attenuation H1 component stays explicitly distinct from the adjusted deep-night sky
+ok 46 - pre-attenuation H1 component stays explicitly distinct from the adjusted deep-night sky
+  ---
+  duration_ms: 233.860215
+  type: 'test'
+  ...
+# Subtest: stars are drawn in the former glow patch (refined twilight frame at the morning proxy)
+ok 47 - stars are drawn in the former glow patch (refined twilight frame at the morning proxy)
+  ---
+  duration_ms: 4914.236096
+  type: 'test'
+  ...
+# Subtest: lunar optics never overlap the opaque disc: under it, centred on it (seeded reorder is caught)
+ok 48 - lunar optics never overlap the opaque disc: under it, centred on it (seeded reorder is caught)
+  ---
+  duration_ms: 114.41441
+  type: 'test'
+  ...
+# Subtest: seed: a step in the law is caught
+ok 49 - seed: a step in the law is caught
+  ---
+  duration_ms: 6.78622
+  type: 'test'
+  ...
+# Subtest: seed: subtraction after the tone map is caught (dark patch / not the no-compact sky)
+ok 50 - seed: subtraction after the tone map is caught (dark patch / not the no-compact sky)
+  ---
+  duration_ms: 2050.682277
+  type: 'test'
+  ...
+# Subtest: seed: attenuating the whole lunar field (not only the compact share) is caught
+ok 51 - seed: attenuating the whole lunar field (not only the compact share) is caught
+  ---
+  duration_ms: 599.827271
+  type: 'test'
+  ...
+# Subtest: seed: the diagnostic leaking into default behaviour is caught
+ok 52 - seed: the diagnostic leaking into default behaviour is caught
+  ---
+  duration_ms: 736.326694
+  type: 'test'
+  ...
+# R22 interleaving {"seed":1,"events":80,"commits":67,"requests":22}
+# R22 interleaving {"seed":34,"events":80,"commits":56,"requests":13}
+# R22 interleaving {"seed":377,"events":80,"commits":32,"requests":8}
+# R22 interleaving {"seed":36786,"events":80,"commits":50,"requests":18}
+# R22 interleaving {"seed":38207,"events":80,"commits":60,"requests":18}
+# R22 interleaving {"seed":61584,"events":80,"commits":86,"requests":22}
+# R22 interleaving {"seed":24301,"events":80,"commits":50,"requests":13}
+# R22 interleaving {"seed":1779033703,"events":80,"commits":51,"requests":17}
+# Subtest: R22-E01 actual owner carries an epoch through capture and nativeJob; continuous writes and reads do not replace it
+ok 53 - R22-E01 actual owner carries an epoch through capture and nativeJob; continuous writes and reads do not replace it
+  ---
+  duration_ms: 287.227919
+  type: 'test'
+  ...
+# Subtest: R22-E02 public same-minute seek renews legitimate geometry (no timetable)
+ok 54 - R22-E02 public same-minute seek renews legitimate geometry (no timetable)
+  ---
+  duration_ms: 107.106263
+  type: 'test'
+  ...
+# Subtest: R22-E02 public same-minute seek renews legitimate geometry (timetable)
+ok 55 - R22-E02 public same-minute seek renews legitimate geometry (timetable)
+  ---
+  duration_ms: 266.165414
+  type: 'test'
+  ...
+# Subtest: R22-E03 never-painted markup and repeated initial writer failures cannot become target authority
+ok 56 - R22-E03 never-painted markup and repeated initial writer failures cannot become target authority
+  ---
+  duration_ms: 90.979728
+  type: 'test'
+  ...
+# Subtest: R22-E04 failed other-minute geometry cannot renew the prior SVG as current
+ok 57 - R22-E04 failed other-minute geometry cannot renew the prior SVG as current
+  ---
+  duration_ms: 86.898096
+  type: 'test'
+  ...
+# Subtest: R22-E04 failed other-date geometry cannot renew the prior SVG as current
+ok 58 - R22-E04 failed other-date geometry cannot renew the prior SVG as current
+  ---
+  duration_ms: 122.697508
+  type: 'test'
+  ...
+# Subtest: R22-E04 failed other-location geometry cannot renew the prior SVG as current
+ok 59 - R22-E04 failed other-location geometry cannot renew the prior SVG as current
+  ---
+  duration_ms: 112.324162
+  type: 'test'
+  ...
+# Subtest: R22-E05 pending slotless refinement cannot overwrite the corrected preview and retries at frozen UTC
+ok 60 - R22-E05 pending slotless refinement cannot overwrite the corrected preview and retries at frozen UTC
+  ---
+  duration_ms: 7016.898335
+  type: 'test'
+  ...
+# Subtest: R22-E06 first slotted refinement commits after preview publishes first (rate 0)
+ok 61 - R22-E06 first slotted refinement commits after preview publishes first (rate 0)
+  ---
+  duration_ms: 3200.822631
+  type: 'test'
+  ...
+# Subtest: R22-E06 first slotted refinement commits after preview publishes first (rate 1)
+ok 62 - R22-E06 first slotted refinement commits after preview publishes first (rate 1)
+  ---
+  duration_ms: 3073.704377
+  type: 'test'
+  ...
+# Subtest: R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (no timetable)
+ok 63 - R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (no timetable)
+  ---
+  duration_ms: 70.798827
+  type: 'test'
+  ...
+# Subtest: R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (timetable)
+ok 64 - R22-E07 ordinary render recovers a failed same-minute geometry write without a sky consumer (timetable)
+  ---
+  duration_ms: 91.431834
+  type: 'test'
+  ...
+# Subtest: R22-E08 committed slotless refined output recovers through ordinary render and same-UTC polls
+ok 65 - R22-E08 committed slotless refined output recovers through ordinary render and same-UTC polls
+  ---
+  duration_ms: 4923.00084
+  type: 'test'
+  ...
+# Subtest: R22-E09 committed slotless preview output recovers through ordinary render and present
+ok 66 - R22-E09 committed slotless preview output recovers through ordinary render and present
+  ---
+  duration_ms: 408.323488
+  type: 'test'
+  ...
+# Subtest: R22-E10 non-null old-target work is rejected after same-scene loss and recovery, then ordinary polling converges
+ok 67 - R22-E10 non-null old-target work is rejected after same-scene loss and recovery, then ordinary polling converges
+  ---
+  duration_ms: 119.180521
+  type: 'test'
+  ...
+# Subtest: R22-E11 actual setVis establishes geometry before resumed refined admission, even before the queued native rAF
+ok 68 - R22-E11 actual setVis establishes geometry before resumed refined admission, even before the queued native rAF
+  ---
+  duration_ms: 2558.601934
+  type: 'test'
+  ...
+# Subtest: R22-E12 reversed visibility-listener order cannot admit a pre-resume target
+ok 69 - R22-E12 reversed visibility-listener order cannot admit a pre-resume target
+  ---
+  duration_ms: 217.320777
+  type: 'test'
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 120000 accepted ms
+ok 70 - R22-E13 uninterrupted geometry write remains continuous across 120000 accepted ms
+  ---
+  duration_ms: 49.235421
+  type: 'test'
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 120001 accepted ms
+ok 71 - R22-E13 uninterrupted geometry write remains continuous across 120001 accepted ms
+  ---
+  duration_ms: 55.486864
+  type: 'test'
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 126000 accepted ms
+ok 72 - R22-E13 uninterrupted geometry write remains continuous across 126000 accepted ms
+  ---
+  duration_ms: 55.071525
+  type: 'test'
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 600000 accepted ms
+ok 73 - R22-E13 uninterrupted geometry write remains continuous across 600000 accepted ms
+  ---
+  duration_ms: 63.190433
+  type: 'test'
+  ...
+# Subtest: R22-E14 public 1800x clock and a 70ms native frame gap no longer create an elapsed-time target snap
+ok 74 - R22-E14 public 1800x clock and a 70ms native frame gap no longer create an elapsed-time target snap
+  ---
+  duration_ms: 57.249208
+  type: 'test'
+  ...
+# Subtest: R22-E15 actual native QA stays with committed refined output while a newer result waits and fails
+ok 75 - R22-E15 actual native QA stays with committed refined output while a newer result waits and fails
+  ---
+  duration_ms: 166.047827
+  type: 'test'
+  ...
+# Subtest: R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (no timetable)
+ok 76 - R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (no timetable)
+  ---
+  duration_ms: 62.005992
+  type: 'test'
+  ...
+# Subtest: R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (timetable)
+ok 77 - R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (timetable)
+  ---
+  duration_ms: 95.610045
+  type: 'test'
+  ...
+# Subtest: R22-E17 historical polar wrap never forecasts geometry ahead of the actual SVG write
+ok 78 - R22-E17 historical polar wrap never forecasts geometry ahead of the actual SVG write
+  ---
+  duration_ms: 60.45417
+  type: 'test'
+  ...
+# Subtest: R22-E17 historical ordinary tenth-pixel rounding never forecasts geometry ahead of the actual SVG write
+ok 79 - R22-E17 historical ordinary tenth-pixel rounding never forecasts geometry ahead of the actual SVG write
+  ---
+  duration_ms: 74.448355
+  type: 'test'
+  ...
+# Subtest: R22-E18 a downstream Moon material failure cannot revoke successfully written geometry or churn its target epoch
+ok 80 - R22-E18 a downstream Moon material failure cannot revoke successfully written geometry or churn its target epoch
+  ---
+  duration_ms: 71.668472
+  type: 'test'
+  ...
+# Subtest: R22-E19 actual pagehide/pageshow target recovery tolerates native-first restoration
+ok 81 - R22-E19 actual pagehide/pageshow target recovery tolerates native-first restoration
+  ---
+  duration_ms: 161.634112
+  type: 'test'
+  ...
+# Subtest: R22-E19 actual pagehide/pageshow target recovery tolerates consumer-first restoration
+ok 82 - R22-E19 actual pagehide/pageshow target recovery tolerates consumer-first restoration
+  ---
+  duration_ms: 125.909497
+  type: 'test'
+  ...
+# Subtest: R22-E21 DPR and CSS resizing preserve the logical target, epoch and distance law
+ok 83 - R22-E21 DPR and CSS resizing preserve the logical target, epoch and distance law
+  ---
+  duration_ms: 54.374792
+  type: 'test'
+  ...
+# Subtest: R22-MA legacy non-null admission is killed by an obsolete-target publication witness
+ok 84 - R22-MA legacy non-null admission is killed by an obsolete-target publication witness
+  ---
+  duration_ms: 100.669305
+  type: 'test'
+  ...
+# Subtest: R22-MB epoch-blind frozen scheduling is killed by committed slotless recovery
+ok 85 - R22-MB epoch-blind frozen scheduling is killed by committed slotless recovery
+  ---
+  duration_ms: 110.120792
+  type: 'test'
+  ...
+# Subtest: R22-MC missing producer preparation is killed by real resume admission before the native rAF
+ok 86 - R22-MC missing producer preparation is killed by real resume admission before the native rAF
+  ---
+  duration_ms: 92.556652
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 1)
+ok 87 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 1)
+  ---
+  duration_ms: 763.879857
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 34)
+ok 88 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 34)
+  ---
+  duration_ms: 1079.79315
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 377)
+ok 89 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 377)
+  ---
+  duration_ms: 409.346802
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 36786)
+ok 90 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 36786)
+  ---
+  duration_ms: 770.430878
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 38207)
+ok 91 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 38207)
+  ---
+  duration_ms: 523.64196
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 61584)
+ok 92 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 61584)
+  ---
+  duration_ms: 1186.256703
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 24301)
+ok 93 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 24301)
+  ---
+  duration_ms: 439.679247
+  type: 'test'
+  ...
+# Subtest: R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 1779033703)
+ok 94 - R22-E20 randomized real-owner interleavings preserve target currentness and converge (seed 1779033703)
+  ---
+  duration_ms: 750.618789
+  type: 'test'
+  ...
+1..94
+# tests 94
+# suites 0
+# pass 94
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158006.366627

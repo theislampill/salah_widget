@@ -1,0 +1,149 @@
+R0022 target epoch — consumer implementation and focused verification
+===================================================================
+Worktree: /workspace/scratch/f664c12c05f2/r0022-epoch
+Selected base: 8fb2ed0ed200161a5aedc33a7aa66d145c660c3f
+Consumer owner: /root/epoch_consumers
+
+Authored files changed
+----------------------
+real-sky/native-host.mjs
+real-sky/native-preview-host.mjs
+tests/real-sky/native-host-composition.test.mjs
+tests/real-sky/native-preview-host.test.mjs
+tests/real-sky/native-weather-withdrawal.test.mjs
+
+Producer, contract, lifecycle, documentation, registry, generated outputs,
+builds and commits belong to the root or other delegated owners. This agent
+did not edit them, build, commit, push, comment externally or use a browser.
+
+Shared contract
+---------------
+The producer supplies snapshot.moonTargetEpoch for every snapshot, including
+slotless and diagnostic snapshots. nativeJob captures it as
+job.native.moonTargetEpoch. nativeMoonPublicationCurrent is the single target
+epoch equality rule. nativeResultCurrent and NativeSkyLifecycle.current keep
+the independent scene, visibility and original UTC age fences for retention.
+Root owns these contract/lifecycle changes and their separate tests.
+
+Refined consumer
+----------------
+Removed the previously displayed-frame exemption and the slotless-only guard.
+The epoch is checked before any foreground/detail reuse, when an asynchronous
+solar mask completes, and after fallible Moon detail composition, including
+the unchanged-presentation fast path. The nonphysical compose branch also
+stages bytes until the post-detail checks pass. Late callbacks and rejection
+paths retract their own scheduler memo without taking successor authority.
+
+An obsolete epoch returns to the last committed frame/job and retains its
+existing pixels while a replacement is requested. Retention does not renew
+the original frame's UTC or remove the scene, pause or age withdrawal paths.
+Successful complete or same-frame composition calls lifecycle.commit with
+the final captured state, restoring scheduling authority after a transient
+presentation failure. Exceptions still run the explicit ordinary
+compositionFailed.retract path, including failures after a tentative commit.
+
+The refined request wrapper invokes host.prepareMoonTarget before capturing
+the lifecycle job. The producer owns the hook and its failure behavior.
+Committed metadata/getters now expose moonTargetEpoch from the committed job.
+
+Preview consumer
+----------------
+The same equality rule covers pending mask completion, both checks around
+fallible lunar detail composition, prepare/paint checks, same-frame reuse,
+the present/update refresh predicates and pending-candidate cancellation.
+The exposed preview frame.current() refuses an obsolete target epoch even
+while that frame's existing canvas is retained.
+
+update invokes host.prepareMoonTarget before its accepted capture. A frozen
+UTC no longer suppresses preparation of a new target epoch. Exhausting the
+existing one retry per opportunity preserves an independently current old
+preview/head instead of clearing it solely because the candidate was again
+superseded. Original scene, pause, cloud authority and age fences still apply.
+Displayed metadata stays tied to the committed epoch until the successor
+background and foreground are written.
+
+Both hosts' scintillation displayed guards now withdraw an obsolete epoch's
+modulation context, preventing new patch writes into retained old-epoch
+pixels. This uses the existing driver withdrawal behavior; the scintillation
+implementation and physical pixel operators are unchanged.
+
+Behavioral tests and mutation
+-----------------------------
+The new refined fixture binds the actual NativeSkyLifecycle, queue,
+NativeSolarMaskPublication and authored accept/compose/failure/clear bodies.
+Controlled boundaries are worker transport, browser foreground/framebuffer,
+and Image.decode. The fixture raster is synthetic, so these tests establish
+publication/scheduling behavior, not astronomical or browser pixel fidelity.
+
+Coverage includes:
+- Old displayed slotless and slotted epochs retain pixels but cannot compose
+  changed foreground or Moon detail; ordinary frozen-UTC requests replace them.
+- A valid-but-old target epoch held at solar-mask decode cannot publish.
+- An epoch change inside detail composition is caught on full and unchanged
+  foreground paths before new background publication.
+- Ordinary initial composition failure clears the real scheduler memo,
+  preserves the normal four-second throttle, retries and then stabilizes.
+- Deleting the production ordinary compositionFailed.retract statement is
+  KILLED by that real lifecycle behavior, without mutating lifecycle.retract.
+- Successful same-frame recovery restores the memo without another worker.
+- An original 31-second displayed frame is withdrawn while its accepted but
+  undecoded successor is only 27 seconds old; late decode cannot restore it.
+- Scene and pause changes revoke retained pixels.
+- Preview committed slotless/slotted recovery, valid-old decode ordering,
+  post-detail epoch changes, bounded repeated supersession and original
+  expiry/generation/pause fences.
+- Both actual host scintillation guards, through the actual driver/layer,
+  withdraw an obsolete epoch context without repainting the retained canvas.
+
+Fresh verification receipts
+---------------------------
+baseline-host-tests.log
+  Original two host files: 50 tests, 50 pass, 0 fail, exit 0.
+
+baseline-memo-probe.log (early isolated probe; reproducible permanent cases
+are now in tests/real-sky/native-host-composition.test.mjs)
+  Baseline actual-lifecycle probe: ordinary retract control PASS, deletion
+  mutant KILLED. Successful same-frame memo restoration fails as expected
+  (restored=false, requests=1, draws=1); exit 1 retained as RED evidence.
+
+red-host-tests.log
+  New tests before consumer implementation: 69 tests, 58 pass, 11 fail.
+  Failures are assertions on stale publication/reuse and missing same-frame
+  memo restoration; no ReferenceError/TypeError fixture setup failures.
+
+host-tests-first-implementation.log
+  First consumer implementation: 69 tests, 69 pass, 0 fail, exit 0.
+
+adjacent-consumer-tests.log
+  Combined nearby suite before weather fixture adaptation: 196 tests,
+  187 pass, 9 fail. Eight cloud tests failed because their old extracted
+  lifecycle fixture did not bind the new commit method. That authorized
+  fixture was adapted to the real currentness and epoch predicates.
+  One ES35-i-01 positive scintillation case failed its live-layer assertion
+  in this concurrent run. It was not silently discarded.
+
+weather-withdrawal-tests.log
+  Adapted weather fixture: 17 tests, 17 pass, 0 fail, exit 0.
+
+scintillation-isolated.log
+  Unchanged scintillation suite run alone: 72 tests, 72 pass, 0 fail, exit 0.
+  The positive case uses the real wall-cost budget, so concurrent execution
+  sensitivity is plausible, but its cause is not claimed proven here.
+
+final-consumer-tests.log
+  Final source/tests, including stronger original-age and scintillation
+  guard checks: 125 tests, 125 pass, 0 fail, exit 0. Command:
+  node --test tests/real-sky/native-host-composition.test.mjs
+    tests/real-sky/native-preview-host.test.mjs
+    tests/real-sky/native-weather-withdrawal.test.mjs
+    tests/real-sky/native-construction-ownership.test.mjs
+    tests/real-sky/native-preview-lifecycle.test.mjs
+
+git diff --check returned exit 0 after the final edits.
+
+Qualification boundary
+----------------------
+These receipts are focused Node behavioral verification on the shared,
+uncommitted implementation. Root must bind the combined source/build identity
+and registered regression-runner verdict. No browser, OS/DPR, whole-card
+visual, physical-fidelity or experiential-fidelity acceptance is claimed.

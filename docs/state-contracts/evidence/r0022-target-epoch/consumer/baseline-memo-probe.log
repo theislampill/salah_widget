@@ -1,0 +1,17 @@
+{"case":"remove ordinary compositionFailed retract","control":"PASS","mutant":"KILLED"}
+{"case":"same-frame recovery restores scheduling memo","restored":false,"requests":1,"draws":1}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: successful same-frame composition must restore the scheduling memo
+    at file:///workspace/scratch/f664c12c05f2/epoch-consumer/baseline-memo-probe.mjs:39:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

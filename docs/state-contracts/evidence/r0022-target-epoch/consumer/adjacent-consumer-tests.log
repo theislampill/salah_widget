@@ -1,0 +1,370 @@
+✔ ES21-03 healthy construction reaches pending/active with exactly one owned resource set (215.661737ms)
+✔ ES21-01 failed context leaves no candidate canvas; repeated failures still none; retry yields one (215.724471ms)
+✔ ES21-02 failure at context releases exactly the candidate's resources and touches no unrelated DOM (78.27703ms)
+✔ ES21-02 failure at badge releases exactly the candidate's resources and touches no unrelated DOM (56.398032ms)
+✔ ES21-02 failure at foreground releases exactly the candidate's resources and touches no unrelated DOM (54.552347ms)
+✔ ES21-02 failure at worker releases exactly the candidate's resources and touches no unrelated DOM (101.935819ms)
+✔ ES21-02 failure at interval releases exactly the candidate's resources and touches no unrelated DOM (49.436686ms)
+✔ ES21-02 failure at raf releases exactly the candidate's resources and touches no unrelated DOM (66.948759ms)
+✔ ES21-02 failure at listener releases exactly the candidate's resources and touches no unrelated DOM (51.447822ms)
+✔ ES21-02 failure at registered releases exactly the candidate's resources and touches no unrelated DOM (59.845394ms)
+✔ ES21-07 dispose is idempotent and late callbacks of a disposed instance cannot republish (43.048165ms)
+✔ ES21-07 an exception during retirement still releases every owned resource and settles disposed (34.637608ms)
+✔ ES21-04 retirement is instance-owned: a stale owner cannot affect its successor (60.734256ms)
+✔ ES21-08 declared policy: a failed replacement fully cleans the candidate after disposing the predecessor; preview remains (49.177115ms)
+✔ asset pagehide retires the refined owner without issuing a preview mask (39.739002ms)
+✔ asset dispose retires the refined owner without issuing a preview mask (27.239447ms)
+✔ pagehide cancels a pending stale preview mask without replacement or late publication (42.498846ms)
+✔ live invalidation still initiates its same-turn preview handoff regardless of diagnostic reason (39.945343ms)
+✔ active asset retry preserves its immediate preview handoff and usable successor (40.879482ms)
+✔ default direct disposal retains the same-turn handoff before any successor exists (43.595501ms)
+✔ direct refined replacement preserves the default live handoff (51.230613ms)
+✔ preview construction failure at preview-context leaves no orphan canvas or partial owner; retry yields one (14.418459ms)
+✔ preview construction failure at preview-foreground leaves no orphan canvas or partial owner; retry yields one (13.696279ms)
+✔ preview construction failure at raf leaves no orphan canvas or partial owner; retry yields one (24.081672ms)
+✔ preview construction failure at preview-update leaves no orphan canvas or partial owner; retry yields one (14.520913ms)
+✔ a healthy preview construction is unchanged: one canvas, registered, ready (18.376783ms)
+✔ source-slice anchors used by sibling harnesses remain present and unique (0.531462ms)
+✔ normal-operation presentation trace (compare across source revisions) (69.952417ms)
+ℹ r0021-presentation-trace 93e4770bfed2cd2167151dbcf1d3c878f41514dc56313120c5c60c5434ff8a69 uploads=12 styles=8 issued=6
+✔ ES21-02 a release that throws during unwind keeps the primary cause and still releases the rest, in reverse order (36.129805ms)
+✔ ES21-02 reverse order on disposal: render client before its blob URL, canvas last (41.728913ms)
+✔ handoff is not suppressed for a live instance while the document is hidden or after a resumed loader (65.73319ms)
+✔ ES21-04 retirement never clears a registry slot held by another owner (44.659964ms)
+✔ new worker acceptance cannot extend the original displayed job while its replacement mask is pending (3.354172ms)
+✔ committed aureole stays with original refined pixels during mask decode (579.823935ms)
+✔ committed aureole stays with original refined pixels during detail throw (238.63853ms)
+✔ mask decode cannot commit a superseded Moon target epoch; the rejection requests again (165.657228ms)
+✔ failed first refined detail cannot publish its background or withdraw the preview class (90.700879ms)
+✔ failed replacement detail retains the original complete refined pixels and identity (190.420719ms)
+✔ refined detail cannot spend the original accepted-job fence before background commit (114.731565ms)
+✔ refined host encodes each final pixel once and preserves composed bytes: 183 (89.78676ms)
+✔ refined host encodes each final pixel once and preserves composed bytes: 284 (152.425345ms)
+✔ refined host encodes each final pixel once and preserves composed bytes: 530 (163.124496ms)
+✔ refined host never publishes an expired or failed prepared update (99.938122ms)
+✔ skipped raw prefix and encoded tail retain nonfinite rejection (151.39631ms)
+✔ new accepted frame with exact cloud alpha reuses only published solar mask (244.81696ms)
+✔ failed publication leaves solar reuse state unpublished (59.442345ms)
+✔ refined publication keeps matching immutable foreground private until mask readiness (85.57765ms)
+✔ late mask readiness cannot publish over a newer accepted frame, changed target or disposal (357.434179ms)
+✔ solar mask comparator validates types, lengths and every alpha boundary (0.912618ms)
+✔ actual host clear withdraws the mask cache along with the previous presentation (74.398966ms)
+✔ worker failure retains original current pixels while a stale preview and changed mask await replacement (72.966152ms)
+✔ ignoring the final alpha difference is killed by the same exact mask discriminator (2.807762ms)
+✔ real refined publication retains coherent pixels and releases owned masks on clear (187.511961ms)
+✔ real refined publication retains coherent pixels and releases owned masks on dispose (137.879837ms)
+✔ a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: slotless (146.238356ms)
+✔ a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: slotted (102.104038ms)
+✔ a superseded epoch awaiting mask decode never publishes and leaves its original pixels intact (132.184754ms)
+✔ the Moon epoch is rechecked after fallible detail composition: full publication (134.069796ms)
+✔ the Moon epoch is rechecked after fallible detail composition: unchanged foreground (107.661074ms)
+✔ ordinary composition failure retracts the real lifecycle and retries at frozen UTC (98.983574ms)
+✔ deleting ordinary compositionFailed retraction is killed by real lifecycle retry behavior (68.311034ms)
+✔ successful same-frame recovery restores the real lifecycle memo without another worker (65.440677ms)
+✔ retained obsolete-epoch pixels still obey their original age fence (101.894892ms)
+✔ retained obsolete-epoch pixels still obey their original scene fence (65.797646ms)
+✔ retained obsolete-epoch pixels still obey their original pause fence (83.093036ms)
+✔ failed changed-mask decode cannot retain a preview after the owner pauses (17.540451ms)
+✔ a preview prepared before the painted slot existed retries once the slot appears during mask decode (3.59824ms)
+✔ failed preview mask decode retains a current initial head and later publishes a complete retry (32.537523ms)
+✔ failed preview preparation retains only a current unpaused initial head (5.323113ms)
+✔ preview waits for its mask and rejects readiness after owner transfer, clear and disposal (47.773807ms)
+✔ near-expiry preview cannot remove first paint and wait for a second decode after writing (77.626609ms)
+✔ an unresolved preview decode cannot block the owner after its prepared job expires (47.787072ms)
+✔ a pending mask may retain only a current initial head, never its expired CSS background (7.037089ms)
+✔ revoked initial pixels are replaced in the same turn when captured clouds are exactly clear (6.351214ms)
+✔ foreground preparation cannot consume the new astronomical calculation age budget (3.933356ms)
+✔ already native-size pixels need no canvas round trip; smaller fast-clock raster still resamples (10.413045ms)
+✔ a near-expiry preview cannot be published without consumer callback headroom (4.10846ms)
+✔ deadline recovery is bounded and cannot turn a persistently slow calculation into a current frame (2.782599ms)
+✔ a throwing detail compositor cannot bypass publication headroom through retained-frame recovery (10.933421ms)
+✔ failed first detail composition cannot claim a ready retained preview that was never visible (44.966771ms)
+✔ failed replacement detail preserves the displayed preview pixels and identity until a complete retry (107.592611ms)
+✔ a delayed rAF timestamp never skips the accepted-clock expiry check (8.738658ms)
+✔ native presentation handoff stops the duplicate loop and timestamps after native painting (19.069058ms)
+✔ catalogue admission preserves the current atmosphere and defers first stellar paint to a separate native turn (5.612109ms)
+✔ invalid catalogue cannot become the displayed identity or defer currentness validation (3.838673ms)
+✔ late catalogue hash completion cannot resurrect a revoked asset admission (2.942861ms)
+✔ ordinary presentation republishes a fresh preview after weather withdrawal (3.397927ms)
+✔ refined withdrawal publishes the replacement preview in the same turn without waiting for native paint (11.579676ms)
+✔ same-turn withdrawal cannot fabricate a preview when accepted input is absent (7.042799ms)
+✔ a still-current preview recomposes lunar detail before withdrawal returns without relabelling its UTC (6.153867ms)
+✔ withdrawal preserves already-current preview-owned detail and pixels (4.284035ms)
+✔ first frame and full-pack reset/failure retain the independent same-catalogue bootstrap (3.877332ms)
+✔ resetting an unchanged bootstrap cancels admission without rebuilding its sky (2.775909ms)
+✔ a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: false (4.784631ms)
+✔ a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: true (4.062732ms)
+✔ a valid but old preview epoch cannot publish after the native target snaps during mask decode (2.775429ms)
+✔ preview publication rechecks the target epoch after fallible lunar detail composition (2.702839ms)
+✔ a repeatedly superseded replacement retains only the original preview, without relabelling its epoch (3.516627ms)
+✔ old-epoch preview retention does not extend its original expiry fence (3.075131ms)
+✔ old-epoch preview retention does not extend its original generation fence (3.320501ms)
+✔ old-epoch preview retention does not extend its original paused fence (3.427442ms)
+✔ ES34-08 awaiting-input runs its withdrawal once over 120 frames (12.875891ms)
+✔ ES34-08 a cloud publication or Moon-detail change during awaiting-input still gets its reconcile/clear (1.677812ms)
+✔ ES34-08 leaving awaiting-input on coordinates restores normal preview; re-entry withdraws again (3.88322ms)
+✔ ES34-10 no preview work while paused: 120 present calls cause zero renders and publishes (116.661416ms)
+✔ ES34-09 dispose releases its registry slot only while registered, is idempotent and never touches a successor (6.542914ms)
+✔ R0034 review: no consumer reads SalahFirstPaint.error; a refused first paint (record undefined) boots the preview normally (56.401387ms)
+✔ actual foreground capture withdraws expired cloud state before reading raster when render and painter have not run (308.774395ms)
+✔ captured authority is serializable and final-currentness read rejects expiry without repairing cloud state (85.400671ms)
+✖ refined rejects an old cloud capture and publishes clear successor at next opportunity (271.661241ms)
+✖ refined rejects an old cloud capture and publishes clear successor at decode completion (223.167739ms)
+✔ preview rejects an old cloud capture and publishes clear successor at next opportunity (149.183742ms)
+✔ preview rejects an old cloud capture and publishes clear successor at decode completion (108.240239ms)
+✖ refined checks cloud authority again after detail composition (131.236653ms)
+✔ preview checks cloud authority again after detail composition (76.456703ms)
+✖ refined retains eligible consumed A through a healthy post-detail replacement (133.91258ms)
+✔ preview retains eligible consumed A through a healthy post-detail replacement (82.136883ms)
+✖ same-byte refined reuse retains eligible A during a healthy replacement without an extra draw (111.680752ms)
+✔ pending solar context is bounded and released without adding owner references to decoded cache (0.328867ms)
+✖ same-byte refined reuse still checks consumed cloud authority after detail (99.537406ms)
+✖ native failure handoff revokes the raw cloud raster before removing refined ownership (102.182758ms)
+✖ refined failed detail cannot retain revoked displayed cloud coverage (148.654503ms)
+✔ preview failed detail cannot retain revoked displayed cloud coverage (107.382322ms)
+✔ preview direct withdrawal clears the revoked raw cloud raster before releasing its layer (206.549388ms)
+✔ ES35-i-01 gating table: reduced motion, paused, frozen/accelerated clock, cadence, horizon, catalogue, Moon disc, detectability (33.368477ms)
+✖ ES35-i-01 positive: a live clear-night layer modulates exactly the eligible stars (150.910925ms)
+✔ ES35-i-01 daylight/undetectable stars are never modulated (4.433741ms)
+✔ ES35-i-02 determinism: same id and time give the same factor; seeds differ per star (0.921431ms)
+✔ ES35-i-02 zero mean over 60 s and the declared bound (|f-1| <= 0.3) (149.722621ms)
+✔ ES35-i-02 amplitude constants (owner licence 2026-11-30): .08 / .20 / .3, saturation below .20, factor in [0.7, 1.3] (38.960716ms)
+✔ ES35-i-02 amplitude and empirical variance increase toward the horizon; zero at and below it (35.771092ms)
+✔ ES35-i-03 cadence: 100/101 ms boundary, irregular timing, pause and UTC resume (7.54765ms)
+✔ carried rectangles retire after restore and do not accumulate across publications (6.154518ms)
+✔ carry is bounded to the previous publication and retires after restore (9.823665ms)
+✔ a failed first canvas write is still restored (2.861959ms)
+✔ an isolated refused interval holds; sustained refusal restores base once; resumption (2.501625ms)
+✔ host driver: same-turn publication modulation, gate before plan, failure latch and repaint (3.794947ms)
+✔ a patch whose corner reaches the presented disc is excluded (0.222556ms)
+✔ a persistent drawing failure costs a bounded number of repaints and re-arms on a new scene (3.978684ms)
+✔ hosts run the driver at their publication sites and never clear the sky on a scintillation failure (0.427795ms)
+✔ a fault before a successor plan reports unresolved carry (the host repaints) (1.871735ms)
+✔ refined pixels at gain 1 are byte-identical to the composed display (with and without cloud) (4.743869ms)
+✔ ES35-i-04 Moon opacity: no star light inside the opaque calendar disc at any phase or gain (13.227553ms)
+✔ ineligible stars keep their exact displayed bytes (6.885061ms)
+✔ stars below the foreground rows scintillate through the raw-frame tail (4.801757ms)
+✔ restore/withdrawal returns every patch to unmodulated bytes (2.7103ms)
+✔ frame-budget guard: hysteresis fades the depth out and in without a step, suspending only while over budget (5.280389ms)
+✔ frame-budget guard on a persistently slow device: back-off grows, no periodic blinking (11.763634ms)
+✔ aperiodic series: no repeating pattern over 5-300 s lags (26.059847ms)
+✔ changed-rectangle writes are byte-identical to full writes, draw only patch rectangles, and nothing when unchanged (10.546977ms)
+✔ R0036 purity: diagnostic reads of the producer change no state, phase, gate or plan (4.402634ms)
+✔ presented Moon disc (also device-resolution Moon) and frosted glass exclude stars (0.427755ms)
+✔ a superseded plan modulated patches are rewritten unmodulated (no stale twinkle after a transition) (3.294091ms)
+✔ preview pixels at gain 1 are byte-identical and keep the Moon disc gain-independent; same ids as refined (97.9573ms)
+✔ CP9-F007 preserved: the worker contract keeps strength 0 and the vendored factor stays exactly 1 (0.688539ms)
+✔ R0035 mutant killed by gating: ignores reduced motion (7.839751ms)
+✔ R0035 mutant killed by gating: ignores the frozen/accelerated clock (6.844269ms)
+✔ R0035 mutant killed by cadence: admits cadence above 100 ms (4.554454ms)
+✔ R0035 mutant killed by moon: drops the Moon-disc star gate (15.058786ms)
+✔ R0035 mutant killed by daylight: drops the detectability gate (15.089854ms)
+✔ R0035 mutant killed by moon: modulates outside the calendar mask (26.155151ms)
+✔ R0035 mutant killed by horizon: amplitude grows with altitude (41.450164ms)
+✔ R0035 mutant killed by meanAndBound: saturation raised and clamp removed (273.636889ms)
+✔ R0035 mutant killed by meanAndBound: biased series (nonzero mean) (242.816916ms)
+✔ R0035 mutant killed by amplitude: earlier restrained amplitude (2 % / 10 %) (36.160821ms)
+✔ R0035 mutant killed by determinism: nondeterministic phase (2.819775ms)
+✔ R0035 mutant killed by tail: tail ignores the gain (10.761059ms)
+✔ R0035 mutant killed by ineligibleUntouched: modulates ineligible owners (16.834906ms)
+✔ R0035 mutant killed by exactRefined: gain-1 base not reproduced (stellar double-counted) (10.815722ms)
+✔ R0035 mutant killed by restore: restore leaves modulated bytes (7.741364ms)
+✔ R0035 mutant killed by presented: ignores the presented disc (2.017484ms)
+✔ R0035 mutant killed by patchDisc: centre-distance disc test (patch corner can touch the disc) (1.935291ms)
+✔ R0035 mutant killed by refusalHold: isolated refusal snaps to base (6.698139ms)
+✔ R0035 mutant killed by refusalHold: sustained refusal never restores (7.551536ms)
+✔ R0035 mutant killed by driver: publication not modulated in the same turn (7.50763ms)
+✔ R0035 mutant killed by driver: republish counts as a cadence sample (6.978881ms)
+✔ R0035 mutant killed by driver: frame gate evaluated after prepare (5.463024ms)
+✔ R0035 mutant killed by driver: failure restores the previous plan (7.128438ms)
+✔ R0035 mutant killed by persistentFailure: persistent failure never disabled (unbounded repaints) (9.145522ms)
+✔ R0035 mutant killed by persistentFailure: repaint publication clears the latch (8.377323ms)
+✔ R0035 mutant killed by driver: failure retried every tick (7.655222ms)
+✔ R0035 mutant killed by driver: error report never cleared (7.575753ms)
+✔ R0035 mutant killed by presented: ignores frosted glass (2.642758ms)
+✔ R0035 mutant killed by gating: ignores the settings overlay (6.050402ms)
+✔ R0035 mutant killed by budget: frame-budget guard removed (59.681883ms)
+✔ R0035 mutant killed by budget: hard suspend without a fade (14.078987ms)
+✔ R0035 mutant killed by slowDevice: no exponential back-off (89.522854ms)
+✔ R0035 mutant killed by rectsEquivalent: skips a changed rectangle (30.988538ms)
+✔ R0035 mutant killed by rectsEquivalent: writes against a stale reference (34.008891ms)
+✔ R0035 mutant killed by rectsEquivalent: merges rectangles into one region (over the Moon) (33.830741ms)
+✔ R0035 mutant killed by aperiodic: periodic series (no phase wander) (30.456904ms)
+✔ R0035 mutant killed by carry: drops the carried patches of a superseded plan (8.890562ms)
+✔ R0035 mutant killed by carryBounded: re-carries rectangles a plan was itself carrying (9.069062ms)
+✔ R0035 mutant killed by carryBounded: carries restored rectangles (11.673536ms)
+✔ R0035 mutant killed by partialWrite: forgets a failed canvas write (5.899233ms)
+✔ R0035 mutant killed by beforePlanFault: mistakes unplanned carry for a safe restore (5.44707ms)
+ℹ tests 196
+ℹ suites 0
+ℹ pass 187
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4532.861239
+
+✖ failing tests:
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:82:100
+✖ refined rejects an old cloud capture and publishes clear successor at next opportunity (271.661241ms)
+  AssertionError [ERR_ASSERTION]: cleared successor must publish without awaiting obsolete cloud decode
+  
+  undefined !== 0
+  
+      at boundary.freshnessRoom (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:87:9)
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:82:100
+✖ refined rejects an old cloud capture and publishes clear successor at decode completion (223.167739ms)
+  AssertionError [ERR_ASSERTION]: cleared successor must publish without awaiting obsolete cloud decode
+  
+  undefined !== 0
+  
+      at boundary.freshnessRoom (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:87:9)
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:91:41
+✖ refined checks cloud authority again after detail composition (131.236653ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 0
+  
+      at file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:94:47
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:96:41
+✖ refined retains eligible consumed A through a healthy post-detail replacement (133.91258ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(lastAlpha(owner)>0)
+  
+      at file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:99:40
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:103:1
+✖ same-byte refined reuse retains eligible A during a healthy replacement without an extra draw (111.680752ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(lastAlpha(owner)>0)
+  
+      at file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:104:67
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:118:1
+✖ same-byte refined reuse still checks consumed cloud authority after detail (99.537406ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(lastAlpha(owner)>0)
+  
+      at file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:119:67
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:123:1
+✖ native failure handoff revokes the raw cloud raster before removing refined ownership (102.182758ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(lastAlpha(owner)>0)
+  
+      at boundary.freshnessRoom (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:124:67)
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/native-weather-withdrawal.test.mjs:128:41
+✖ refined failed detail cannot retain revoked displayed cloud coverage (148.654503ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(lastAlpha(owner)>0)
+  
+      at boundary.freshnessRoom (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:129:99)
+      at async boundary (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-weather-withdrawal.test.mjs:51:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/real-sky/r0035-scintillation.test.mjs:409:1
+✖ ES35-i-01 positive: a live clear-night layer modulates exactly the eligible stars (150.910925ms)
+  AssertionError [ERR_ASSERTION]: live layer active after the first cadence sample
+      at Object.positive (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/r0035-scintillation.test.mjs:83:44)
+      at TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/r0035-scintillation.test.mjs:409:96)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

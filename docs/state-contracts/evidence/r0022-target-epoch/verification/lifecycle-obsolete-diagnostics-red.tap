@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: an obsolete target worker error cannot publish a current failure before the next poll
+not ok 1 - an obsolete target worker error cannot publish a current failure before the next poll
+  ---
+  duration_ms: 3.7723
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    an old target error has no current diagnostic authority
+    + actual - expected
+    
+    + [
+    +   'Error: obsolete epoch one failure'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'Error: obsolete epoch one failure'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:100:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: an obsolete target cannot attribute its expired success to current rate throughput
+not ok 2 - an obsolete target cannot attribute its expired success to current rate throughput
+  ---
+  duration_ms: 0.530522
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:106:1'
+  failureType: 'testCodeFailure'
+  error: 'obsolete target latency is not a current throughput failure'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'rate-throughput'
+  actual: 'rate-throughput'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/f664c12c05f2/r0022-epoch/tests/real-sky/native-lifecycle.test.mjs:111:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.382874

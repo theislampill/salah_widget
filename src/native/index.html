@@ -818,6 +818,7 @@ const DEBUGLAYERS = q.get("debugLayers")==="1";   // &debugLayers=1 → live rea
 const DEBUGMOON = q.get("debugMoon")==="1";       // &debugMoon=1 → moon layer radii/opacities + a pixel-ring across the limb
 const DEBUGDAWN = q.get("debugDawn");             // DEPRECATED no-op: dawn is not a painted overlay anymore (true dawn = the physical twilight sky + Fajr marker; false dawn is not rendered). Kept only so old URLs don't error.
 const DEBUGOPTIC = q.get("debugOptic");           // &debugOptic=halo|sundogs|pillar|anticrep|paraselene|lunarhalo → force the corresponding QA branch; lunar forces retain moonlight eligibility
+const DEBUGMOONAUREOLE = q.get("debugMoonAureole")==="1"; // &debugMoonAureole=1 → DIAGNOSTIC ONLY: show the sky without the R0022 compact-aureole display adjustment (the unattenuated H1 view) for A/C evidence; never in an embed/preset/README
 const QA = q.get("qa")==="1";                     // &qa=1 → reset lastWxAt/lastWxTry on boot; window.qaState() is always assigned
 const DEBUGMOTION = q.get("debugMotion")==="1";   // &debugMotion=1 → live motion telemetry overlay (rAF & cloud-paint rates, reduced-motion, paused, cloud/star Δ over 10s/60s, wx source, timeScale, reason)
 const MOTIONFULL = (q.get("motion")||"")==="full";// &motion=full → force full animation even under OS prefers-reduced-motion. DEFAULT respects accessibility (motion reduced when the OS asks), but this gives an honest override for testing and for users who want it
@@ -1129,6 +1130,7 @@ function finishAttempt(op,a){
 }
 function beginRuntimeGeneration(){
   const obsolete=Object.values(_requestSlots); _runtimeGeneration++;
+  invalidatePaintedMoonTarget("native generation reset",true);
   for(const kind of Object.keys(_requestSlots)) _requestSlots[kind]=null;
   for(const op of obsolete){
     const a=op&&op.attempt; if(!a) continue;
@@ -2161,6 +2163,90 @@ let _pbrFailed=false,_moonFallbackReady=false,_lastCalendarFrac=-1,_lastCalendar
   };
   try{ grab(MOON_ALBEDO,d=>{_mAlb=d;done();}); grab(MOON_NORMAL,d=>{_mNrm=d;done();}); }catch(e){ fail(); }
 })();
+// R0022 target record (kept outside the accepted Moon material section; renderMoon
+// calls only publishPaintedMoonSlot and invalidatePaintedMoonTarget from here).
+// R0022: one presentation authority, transferred from the synchronously committed
+// head. Absence has an epoch too. No consumer or diagnostic changes this record.
+let _paintedMoonTarget=window.SalahFirstPaint?.moonTarget??Object.freeze({epoch:0,identity:null,generation:0,establishedAtUtcMs:null,observedAtUtcMs:null,slot:null,needsWrite:false,reason:"unestablished"});
+// Registration follows the actual rounded SVG centre. Elapsed duration alone
+// cannot identify a reset (1800x playback can advance >2 minutes in one frame).
+// Forward writes continue the same segment; explicit reset/loss/restoration or
+// backwards accepted time starts a new epoch. There is no factor-history state.
+function moonRegistrationPoint(slot,utcMs){
+  const from=slot.from??slot,dx=slot.x-from.x,dy=slot.y-from.y,d=Math.hypot(dx,dy);
+  if(d===0) return {x:slot.x,y:slot.y};
+  const u=Math.min(1,Math.max(0,utcMs-slot.utcMs)/(40000*d)); // .025 logical px per accepted second
+  return {x:from.x+u*dx,y:from.y+u*dy};
+}
+function invalidatePaintedMoonTarget(reason,force=false,needsWrite=false){
+  const prior=_paintedMoonTarget,identity=skySceneIdentity();
+  const changed=force||!!prior.slot||prior.identity!==identity||prior.generation!==_runtimeGeneration;
+  _paintedMoonTarget=Object.freeze({epoch:prior.epoch+(changed?1:0),identity,generation:_runtimeGeneration,
+    establishedAtUtcMs:null,observedAtUtcMs:null,slot:null,needsWrite:needsWrite||prior.needsWrite,reason});
+}
+function publishPaintedMoonSlot(slot,identity,renewal=false){
+  if(!slot||!identity){invalidatePaintedMoonTarget("painted slot absent",false,true);return;}
+  const prior=_paintedMoonTarget,old=prior.identity===identity&&prior.generation===_runtimeGeneration?prior.slot:null;
+  const continuous=!renewal&&!!old&&slot.utcMs>=(prior.observedAtUtcMs??old.utcMs);
+  _paintedMoonTarget=Object.freeze({epoch:prior.epoch+(continuous?0:1),identity,generation:_runtimeGeneration,
+    establishedAtUtcMs:continuous?prior.establishedAtUtcMs:slot.utcMs,observedAtUtcMs:slot.utcMs,needsWrite:false,reason:null,
+    slot:Object.freeze({...slot,from:continuous?moonRegistrationPoint(old,slot.utcMs):null})});
+}
+function paintedMoonTransform(){
+  // Complete grammar of the sole native writer. Decimal/exponent numbers and
+  // SVG comma/space separators are accepted; extra transforms are not ignored.
+  const n="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
+  const match=new RegExp("^\\s*translate\\(\\s*("+n+")(?:\\s*,\\s*|\\s+)("+n+")\\s*\\)\\s*scale\\(\\s*("+n+")\\s*\\)\\s*$").exec($(".moon")?.getAttribute("transform")||"");
+  if(!match)return null;
+  const x=Number(match[1]),y=Number(match[2]),scale=Number(match[3]);
+  return Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(scale)&&scale>0?{x,y}:null;
+}
+// R0022 receipt renewal: the painted-slot receipt is valid only for the current scene
+// identity, which includes clock anchors. A same-minute seek keeps the Moon geometry
+// minute-fresh, so nothing repaints it; re-publish the receipt from the SVG transform
+// actually present. A new scene has no valid previous target: the target snaps.
+function renewPaintedMoonSlot(){
+  const identity=skySceneIdentity();
+  const prior=_paintedMoonTarget,actual=paintedMoonTransform();
+  if(!identity||!actual){invalidatePaintedMoonTarget("painted transform unavailable",false,true);return;}
+  if(prior.needsWrite)return; // a failed write must succeed; a leftover transform is not its receipt
+  const n=nowParts();
+  if(moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)return;
+  const utcMs=simNow();
+  if(prior.identity===identity&&prior.generation===_runtimeGeneration&&prior.slot?.x===actual.x&&prior.slot?.y===actual.y&&utcMs>=(prior.observedAtUtcMs??prior.slot.utcMs)){
+    // Same-machine producer watermark catches a backwards wall correction even
+    // after the last geometry write. Capture/QA never advance this observation.
+    if(utcMs!==prior.observedAtUtcMs)_paintedMoonTarget=Object.freeze({...prior,observedAtUtcMs:utcMs});
+    return;
+  }
+  publishPaintedMoonSlot({...actual,utcMs},identity,true);
+}
+function readPaintedMoonSlot(utcMs,identity){
+  if(!identity) return null;
+  const target=_paintedMoonTarget,slot=target.identity===identity&&target.generation===_runtimeGeneration?target.slot:null;
+  return slot?{x:slot.x,y:slot.y,utcMs:slot.utcMs,registration:moonRegistrationPoint(slot,utcMs)}:null;
+}
+function readPaintedMoonTargetEpoch(){return _paintedMoonTarget.epoch;}
+// Explicit producer entry, never a side effect of capture/QA. Restoration calls
+// it before releasing pause; numerical owners call it before taking a job.
+function preparePaintedMoonTarget(resuming=false){
+  if(!simulationReady()){invalidatePaintedMoonTarget("native scene unavailable");return;}
+  if(document.hidden||document.visibilityState==="hidden"||!resuming&&$(".c")?.classList.contains("paused")){
+    invalidatePaintedMoonTarget("native hidden/paused");return;
+  }
+  let write=false;
+  try{
+    const n=nowParts(),actual=paintedMoonTransform();
+    write=_paintedMoonTarget.needsWrite||!actual||moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true;
+    if(!write)renewPaintedMoonSlot();
+  }catch(error){invalidatePaintedMoonTarget("native geometry preparation failed",false,true);recordRenderFault("moon-geometry",error);return;}
+  // Preparation owns geometry only. The existing resumed/ordinary presenter
+  // requests the Moon once, after prayer publication and the loop restart.
+  if(write)try{renderMoon(true);lastMoonMin=moonSky._min;}
+  // renderMoon owns the geometry commit/failure boundary.
+  catch(error){recordRenderFault("moon-geometry",error);}
+}
+// R0022 target record end (VM harnesses slice the record up to this line).
 // Only a terminal map error admits this calendar surface. Pending remains unavailable.
 // Reuse the PBR backing buffer, phase direction and limb coverage; keep any decoded albedo.
 // Without albedo this is a plain procedural phase disc, not claimed lunar terrain or moonlight.
@@ -2329,19 +2415,31 @@ function nativeLunarSnapshot(date,lat,lon,SIM){
   transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${scale.toFixed(3)})`,
   valid:[alt,Hm,frac,up,x,y].every(Number.isFinite)};
 }
-function renderMoon(){
+// Rounded centre written by the native painter and used by the head's local
+// patch. Keep the unrounded fields above for the existing native lighting.
+function nativeLunarSlot(moon){
+ return moon.valid?Object.freeze({x:Number(moon.x.toFixed(1)),y:Number(moon.y.toFixed(1)),utcMs:moon.utcMs}):null;
+}
+function renderMoon(geometryOnly=false){
+  let geometry,gl;
+  try{
   const date=simDate();
   // The head and ordinary painter share this same native phase, upright sense,
   // approved body size and altitude/hour-angle path. No second ephemeris/clock.
-  const {frac,waxing,alt,H:Hm,up,x,y,transform}=nativeLunarSnapshot(date,lat,lon,SIM);
+  const {frac,waxing,alt,H:Hm,up,x,y,transform}=geometry=nativeLunarSnapshot(date,lat,lon,SIM);
   const g=$(".moon"); if(g) g.setAttribute("transform",transform);
+  const slot=g&&nativeLunarSlot(geometry),identity=slot&&skySceneIdentity();
   const mask=$(".moon-mask-geometry"); if(mask) mask.setAttribute("transform",transform);
   const maskDisc=$(".moon-mask-disc"),photo=$(".mphoto");
   if(maskDisc) maskDisc.setAttribute("r",(_MR*(+(photo&&photo.getAttribute("width"))||96)/_MN).toFixed(3));
   const feat=$(".mfeatures"); if(feat) feat.removeAttribute("transform");   // moon is upright (no parallactic rotation); the lit side is baked by renderMoonPBR per waxing/waning
-  const gl=$(".mglow"); if(gl) gl.setAttribute("r",(56+34*frac).toFixed(1));   // geometry only; atmospheric glow permission is consumed from AtmosphereState in paint()
+  gl=$(".mglow"); if(gl) gl.setAttribute("r",(56+34*frac).toFixed(1));   // geometry only; atmospheric glow permission is consumed from AtmosphereState in paint()
   const stamp=moonGeometryIdentity(date),valid=[alt,Hm,frac,up,x,y].every(Number.isFinite);
   moonSky={alt,H:Hm,frac,waxing,up,sx:x/325,sy:y/530,_min:valid?stamp.minute:null,_epochMin:valid?stamp.epochMinute:null,_context:valid?stamp.context:null};   // sx/sy = card-fraction centre; stamp ONLY this successfully produced finite geometry
+  publishPaintedMoonSlot(slot,identity);
+  }catch(error){invalidatePaintedMoonTarget("native geometry write failed",false,true);throw error;}
+  if(geometryOnly)return;
+  const {frac,waxing,alt}=geometry;
   renderMoonPBR(frac, waxing);                                     // light the real LRO albedo + LOLA normals → .mphoto canvas
   if(_pbrFailed&&!window.SalahMoonRuntime?.surface()) renderMoonCalendarFallback(frac,waxing);
   if(DEBUGMOON){ const dm=$(".dbgmoon");
@@ -3315,7 +3413,7 @@ function paintCelestialWithoutTimetable(decision=weatherDecision()){
   const identity=skySceneIdentity(),sun=window.SalahNativeSkyHost?.cloudLighting?.()?.sun;
   if(identity===null||!Number.isFinite(sun?.altDeg))return;
   if(identity!==_skySceneKey){beginSkyScene(_skyInitialDocument);_skySceneKey=identity;}
-  const n=nowParts();if(moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)renderMoon();
+  const n=nowParts();if(_paintedMoonTarget.needsWrite||moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)renderMoon();else renewPaintedMoonSlot();
   projectStars(simDate());
   const a=lunarPresentation(sun.altDeg),c=$(".c");
   const drivers=wxDrivers(decision.record);
@@ -3870,7 +3968,7 @@ function render(){
     runRenderStage("weather-withdrawal",()=>{ let effects=false; try{ reconcileCloudPublication(d);withdrawWeatherEffects(d,"prayer timetable unavailable");effects=true; }finally{ if(!effects) runRenderStage("weather-effects",()=>withdrawWeatherEffects(d,"prayer timetable unavailable")); } });
     runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;
   }
-  runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } });   // minute cadence + date/location invalidation; failed production never advances the success marker
+  runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(_paintedMoonTarget.needsWrite || mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } else renewPaintedMoonSlot(); });   // minute cadence + date/location invalidation; failed production never advances the success marker
   // REAL-TIME: star POSITIONS stay fixed (no record-player spin). In the generated app stars are real-sky catalogue
   // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky
   // is re-projected ONLY under timeScale (ADVANCING), or once per new day, so fast-forward shows celestial motion.
@@ -4034,6 +4132,7 @@ function _qaStateRead(){
           if(has(SIM.moonAlt)) on.push("simMoonAlt"); if(has(SIM.moonH)) (has(SIM.moonAlt)?on:inert).push("simMoonH");
           const optic=typeof DEBUGOPTIC!=="undefined"?DEBUGOPTIC:null;
           if(has(optic)) (["halo","sundogs","pillar","anticrep","paraselene","lunarhalo"].includes(optic)?on:inert).push("debugOptic");
+          const aureole=typeof q!=="undefined"?q.get("debugMoonAureole"):null; if(has(aureole)) (aureole==="1"?on:inert).push("debugMoonAureole");
           if(typeof _tsParam!=="undefined"&&has(_tsParam)) on.push("timeScale");
           if(typeof _clockPreview!=="undefined"&&_clockPreview) on.push("clockControl");
           return {simulated:on.length>0,overrides:on,inertOverrides:inert}; })() }; })(),
@@ -4103,6 +4202,21 @@ function _qaStateRead(){
       const degraded=refined&&phaseDisc?"phase-disc fault fallback, untextured":null;
       return { phaseFraction:+(mp.frac||0).toFixed(3), waxing:!!mp.waxing, moonAltitudeDeg:+(+alt).toFixed(1), moonSkyFresh:_lastMoonPaint?_lastMoonPaint.fresh:null,
         constructionError, limitation, slotState, degraded,
+        // R0022 (owner decision 2026-11-30): observe-only disclosure of the compact-aureole DISPLAY adjustment, read
+        // from the sky owner currently shown (refined, else preview, else first paint). Physical sky inputs are unchanged.
+        compactAureole:(()=>{ let owner=null,shown=null; const unattenuated=typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE;
+          try{ const card=$(".c");
+            if(card?.classList.contains("real-sky-composed")){owner="refined";shown=window.SalahRealSky?.displayed??null;}
+            else if(card?.classList.contains("real-sky-preview-ready")){owner="preview";shown=window.SalahSkyPreview?.displayed??null;}
+            else if(window.SalahFirstPaint?.displayed){owner="first-paint";shown=window.SalahFirstPaint.displayed;}
+          }catch(e){ shown=null; }
+          const a=shown?.moonAureole;
+          return {adjustment:"display",statement:"The compact lunar aureole is attenuated where the Moon's physical direction is detached from the displayed corner Moon; broad moonlight, exposure, clouds and optics are unchanged.",
+            law:"factor = 1 - smoothstep((d - 8) / 32), d = logical-px distance to the sampled presented target; target slew <= 0.025 px per accepted second within an epoch, resets snap; factor is memoryless at that target and UTC",
+            diagnosticUnattenuated:unattenuated, skyOwner:shown?owner:null, factor:shown?+(a?.factor??1).toFixed(4):null,
+            targetLagPx:a?.slot&&a?.registration?+Math.hypot(a.slot.x-a.registration.x,a.slot.y-a.registration.y).toFixed(3):null,
+            targetAgeMs:a?.slot&&Number.isFinite(a.slot.utcMs)&&Number.isFinite(a.utcMs)?a.utcMs-a.slot.utcMs:null,
+            distancePx:a?.distance!=null?+a.distance.toFixed(1):null, frameUtcMs:shown?.utcMs??null,targetEpoch:shown?.moonTargetEpoch??null}; })(),
         observation:observation?{accepted:observation.accepted,waitingPreview:observation.waitingPreview,current:observation.current,wouldPresent:observation.wouldPresent,detailAvailable:observation.detailAvailable}:null,
         lastConsumed:_lastMoonPaint, currentGeometry:A.moonObservation||null,   // current recomputation is explicitly separate from the consumed frame
         lunarLight:_lastMoonPaint&&_lastMoonPaint.status==="completed"?_lastMoonPaint.observation.light:null,
@@ -4273,6 +4387,7 @@ window.SalahClock=Object.freeze({set({rate=TIMESCALE,utcMs=null,live=false}={}){
   const next=live?Date.now():utcMs??simNow();if(!Number.isFinite(next))throw new RangeError("Native clock requires an accepted time");
   TIMESCALE=live?1:rate;FOLLOW_WALL_CLOCK=!!live;ADVANCING=!live&&rate>0;_clockPreview=!live;_anchorKind=live?"wall":"control";
   _simBase=next;_rafT0=_RAFNOW();_simTz=tz;_simValid=true;_simInvalidTz=null;
+  invalidatePaintedMoonTarget("explicit native clock reset",true);
   // R002C B-4: the clock state above is committed; optional sky failures below are recorded and the
   // transition (including notify) still completes.
   try{ window.SalahRealSky?.invalidate("explicit native clock control"); }catch(e){ recordRenderFault("real-sky",e); }
@@ -4422,9 +4537,13 @@ function startRenderLoop(){
   // task instead of the next frame. It runs last and any Moon fault is contained: the frame loop is already
   // scheduled, and prayer publication neither waits for nor depends on it (optional astronomy). Prayer text is
   // published FIRST in that same task (R002F-A2 S1, publishResumePrayer), before any cloud, Moon or sky work.
-  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
+  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); if(resumed) runRenderStage("prayer-resume",publishResumePrayer);
+    if(on)preparePaintedMoonTarget(true);else invalidatePaintedMoonTarget("native hidden/paused");
+    rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
     if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); } } }
   document.addEventListener("visibilitychange",setVis);
+  window.addEventListener("pagehide",()=>invalidatePaintedMoonTarget("native page hidden"));
+  window.addEventListener("pageshow",setVis);
   if("IntersectionObserver" in window && cEl)
     new IntersectionObserver(es=>{ _onScreen=es[0].isIntersecting; setVis(); },{threshold:0}).observe(cEl);
   if(ADVANCING){ const sc=document.querySelector(".simclock"); if(sc) sc.style.display="block"; updateSimClock(nowParts()); }

@@ -1,0 +1,57 @@
+Node v24.22.3 runtime builtin source; read without changing runtime options.
+11080:    var EnvHttpProxyAgent2 = class extends DispatcherBase {
+11081:      static {
+11082:        __name(this, "EnvHttpProxyAgent");
+11083:      }
+11084:      #noProxyValue = null;
+11085:      #noProxyEntries = null;
+11086:      #opts = null;
+11087:      constructor(opts = {}) {
+11088:        super();
+11089:        this.#opts = opts;
+11090:        const { httpProxy, httpsProxy, noProxy, ...agentOpts } = opts;
+11091:        this[kNoProxyAgent] = new Agent(agentOpts);
+11092:        const HTTP_PROXY = httpProxy ?? process.env.http_proxy ?? process.env.HTTP_PROXY;
+11093:        if (HTTP_PROXY) {
+11094:          this[kHttpProxyAgent] = new ProxyAgent({ ...agentOpts, uri: HTTP_PROXY });
+11095:        } else {
+11096:          this[kHttpProxyAgent] = this[kNoProxyAgent];
+11097:        }
+11098:        const HTTPS_PROXY = httpsProxy ?? process.env.https_proxy ?? process.env.HTTPS_PROXY;
+11099:        if (HTTPS_PROXY) {
+11100:          this[kHttpsProxyAgent] = new ProxyAgent({ ...agentOpts, uri: HTTPS_PROXY });
+11101:        } else {
+11102:          this[kHttpsProxyAgent] = this[kHttpProxyAgent];
+11103:        }
+11104:        this.#parseNoProxy();
+11125:      #getProxyAgentForUrl(url) {
+11126:        let { protocol, host: hostname, port } = url;
+11127:        hostname = hostname.replace(/:\d*$/, "").toLowerCase();
+11128:        port = Number.parseInt(port, 10) || DEFAULT_PORTS[protocol] || 0;
+11129:        if (!this.#shouldProxy(hostname, port)) {
+11130:          return this[kNoProxyAgent];
+11131:        }
+11132:        if (protocol === "https:") {
+11133:          return this[kHttpsProxyAgent];
+11134:        }
+11135:        return this[kHttpProxyAgent];
+11136:      }
+11137:      #shouldProxy(hostname, port) {
+11138:        if (this.#noProxyChanged) {
+11139:          this.#parseNoProxy();
+11140:        }
+11141:        if (this.#noProxyEntries.length === 0) {
+11142:          return true;
+11143:        }
+11144:        if (this.#noProxyValue === "*") {
+11180:      get #noProxyChanged() {
+11181:        if (this.#opts.noProxy !== void 0) {
+11182:          return false;
+11183:        }
+11184:        return this.#noProxyValue !== this.#noProxyEnv;
+11185:      }
+11186:      get #noProxyEnv() {
+11187:        return process.env.no_proxy ?? process.env.NO_PROXY ?? "";
+11188:      }
+11189:    };
+11190:    module2.exports = EnvHttpProxyAgent2;

@@ -61,6 +61,8 @@
   "tests/r000d-weather.test.cjs",
   "tests/r0017-adapters.test.cjs",
   "tests/r0018-prayer-row-status.test.cjs",
+  "tests/r0022-compact-aureole.test.cjs",
+  "tests/r0022-target-epoch.test.cjs",
   "tests/r0024-cloud-expiry.test.cjs",
   "tests/r0024-information.test.cjs",
   "tests/r0024-particle-origin.test.cjs",
@@ -1809,6 +1811,10 @@
   }
  ],
  "modules": [
+  {
+   "path": "tests/r0022-target-epoch-fixture.mjs",
+   "reason": "R0022 imported actual native/lifecycle/publication fixture; explicit numerical and browser/worker transport boundaries"
+  },
   {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
