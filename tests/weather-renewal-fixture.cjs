@@ -45,6 +45,7 @@ async function scene({phaseMs=10000,lagMs=0,skewMs=0,interval=900,offsetMs=0,sou
   const L=loopDriver(h);
   const wx=()=>h.calls.slice(skip).filter(c=>c.host==='api.open-meteo.com');
   const look=()=>JSON.parse(JSON.stringify(h.run(`({sel:!!selectedWeather(),ready:_cloudReady,density:_colDens?Math.max(..._colDens):0,cov:[cloudState.covLow,cloudState.covMid,cloudState.covHigh],
+    targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],presentation:typeof _cloudPresentation==='undefined'?null:_cloudPresentation,now:_RAFNOW(),easeAllowed:typeof cloudEaseAllowed==='function'&&cloudEaseAllowed(),publication:cloudPublicationReceipt(),
     precip:document.querySelector('.c').dataset.precip,lightning:document.querySelector('.c').dataset.lightning,fx:document.querySelector('.c').dataset.fx||null,
     header:_lastWeatherHeader?{icon:_lastWeatherHeader.icon,temperature:_lastWeatherHeader.temperature,state:_lastWeatherHeader.conditionState}:null,
     step:weather&&weather.currentValidAt,seed:_cloudFieldSeed,population:_cloudMotion.population,phase:_cloudMotion.phase,

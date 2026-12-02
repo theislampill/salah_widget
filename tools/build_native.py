@@ -40,15 +40,20 @@ def concat(paths):
   if re.search(r'^\s*(?:import |export )',s,re.M):raise RuntimeError('Unbundled import/export '+str(p))
   out.append('// '+rel(p)+'\n'+s)
  return '\n'.join(out)
+def inline_js(text):return text.replace('</script','<\\/script')
 base=concat([N/'core'/p for p in core]+[N/'native-contract.mjs',N/'native-preview.mjs',N/'native-engine.mjs'])
 worker=base+'''\nlet nativeWorkerEngine=null;
 self.onmessage=async e=>{const m=e.data;try{if(m.kind==='boot'){nativeWorkerEngine=new NativeSkyEngine(m.pack);self.postMessage({kind:'ready'});}else if(m.kind==='render'){const result=await nativeWorkerEngine.render(m.job);self.postMessage({kind:'result',id:m.id,result},rasterTransferables(result));}}catch(e){self.postMessage({kind:'error',id:m.id,error:String(e.message??e)});}};
 self.addEventListener('unhandledrejection',e=>{self.postMessage({kind:'fatal',error:String(e.reason)});});
 '''
 G.add('real-sky/native-worker.js',worker)
+# Display preparation uses its own bounded worker; full catalogue sampling and
+# gas blending never fall back into either presenter's UI callback.
+display_worker=base+'\n'+concat([N/p for p in ['native-encoding.mjs','native-cloud-transfer.mjs','native-composition.mjs','native-star-preview.mjs','native-display-engine.mjs','native-display-worker.mjs']])+'\ninstallNativeDisplayWorker(self);\n'
+G.add('real-sky/native-display-worker.js',display_worker)
 extra=['core/src/reference-worker-client.mjs','core/src/latest-render-queue.mjs','native-encoding.mjs','native-cloud-transfer.mjs']
 if (N/'native-composition.mjs').exists():extra.append('native-composition.mjs')
-extra.extend(['native-worker-policy.mjs','native-lifecycle.mjs','native-assets.mjs','native-scintillation.mjs','native-host.mjs'])
+extra.extend(['native-displayed-state.mjs','native-worker-policy.mjs','native-lifecycle.mjs','native-assets.mjs','native-scintillation.mjs','native-host.mjs'])
 boot='''
 startNativeSkyAssets(pack=>startNativeSky(pack,WORKER_SOURCE,PHYSICAL_MODE),document.currentScript?.src);
 '''
@@ -56,7 +61,32 @@ boot=replace_exact(boot,'WORKER_SOURCE',json.dumps(worker),'build_native worker 
 boot=replace_exact(boot,'PHYSICAL_MODE',str(bool(physical)).lower(),'build_native worker template')
 G.add('real-sky/native-sky.js','(function(){"use strict";\n'+base+'\n'+concat([N/p for p in extra])+boot+'\n})();\n')
 bootstrap_text,bootstrap_pin=star_bootstrap(S)
-preview='(function(){"use strict";\n'+base+'\n'+concat([N/p for p in ['native-encoding.mjs','native-cloud-transfer.mjs','native-composition.mjs','native-star-preview.mjs','native-scintillation.mjs','native-preview-host.mjs','native-first-paint.mjs']])+'\nwindow.SalahStarBootstrap=NativeStarPreview.fromBootstrap('+json.dumps(bootstrap_text)+','+json.dumps(bootstrap_pin,separators=(',',':'))+');\nwindow.SalahNativeCloudLighting=nativeCloudSolarLighting;window.SalahStartSkyPreview=startNativeSkyPreview;window.SalahPrepareFirstPaint=prepareNativeFirstPaint;\n})();\n'
+display_boot='''
+const nativeDisplayBootstrap={bootstrapText:BOOTSTRAP_TEXT,bootstrapPin:BOOTSTRAP_PIN};
+const nativeDisplayWorkerSource=DISPLAY_WORKER_SOURCE;
+window.SalahStarBootstrap=NativeStarPreview.fromBootstrap(nativeDisplayBootstrap.bootstrapText,nativeDisplayBootstrap.bootstrapPin);
+// The preview can exist before the full assets. Create the worker lazily only
+// when the shared display owner needs preparation; full-pack admission upgrades
+// this same client later. Each worker owns exactly its own Blob URL.
+window.SalahCreateDisplayClient=pack=>new NativeDisplayClient(pack??nativeDisplayBootstrap,{workerFactory(){
+ const url=URL.createObjectURL(new Blob([nativeDisplayWorkerSource],{type:'text/javascript'}));
+ let worker;
+ try{worker=new Worker(url);}catch(error){URL.revokeObjectURL(url);throw error;}
+ let terminated=false;
+ return {
+  set onmessage(handler){worker.onmessage=handler;},
+  set onerror(handler){worker.onerror=handler;},
+  set onmessageerror(handler){worker.onmessageerror=handler;},
+  postMessage(...args){return worker.postMessage(...args);},
+  terminate(){if(terminated)return;terminated=true;try{return worker.terminate();}finally{URL.revokeObjectURL(url);}}
+ };
+}});
+window.SalahNativeCloudLighting=nativeCloudSolarLighting;window.SalahStartSkyPreview=startNativeSkyPreview;window.SalahPrepareFirstPaint=prepareNativeFirstPaint;
+'''
+display_boot=replace_exact(display_boot,'BOOTSTRAP_TEXT',json.dumps(bootstrap_text),'build_native display bootstrap text')
+display_boot=replace_exact(display_boot,'BOOTSTRAP_PIN',json.dumps(bootstrap_pin,separators=(',',':')),'build_native display bootstrap pin')
+display_boot=replace_exact(display_boot,'DISPLAY_WORKER_SOURCE',inline_js(json.dumps(display_worker)),'build_native display worker template')
+preview='(function(){"use strict";\n'+base+'\n'+concat([N/p for p in ['native-encoding.mjs','native-cloud-transfer.mjs','native-composition.mjs','native-star-preview.mjs','native-display-client.mjs','native-displayed-state.mjs','native-scintillation.mjs','native-preview-host.mjs','native-first-paint.mjs']])+display_boot+'\n})();\n'
 pack={'catalogueText':(S/'data/bright-stars.json').read_text(encoding='utf-8'),'manifestText':(S/'data/registered-starlight/runtime-manifest.json').read_text(encoding='utf-8'),'assetTexts':{'128':(S/'data/registered-starlight/V-nside128.json').read_text(encoding='utf-8')} if physical else {}}
 G.add('real-sky/native-data.js','window.__SALAH_REAL_SKY_PACK__='+json.dumps(pack,ensure_ascii=True,separators=(',',':'))+';\n')
 # Source is pinned and retained locally. Only this explicit block replacement and hooks change index.
@@ -120,7 +150,6 @@ if physical:css+='''/* Painter remains live for transfer and rain; bounded displ
 G.add('real-sky/native-sky.css',css)
 
 # Exact same native app expanded into one file, not the CP7 reference viewer.
-def inline_js(text):return text.replace('</script','<\\/script')
 standalone=replace_exact(s,'<script src="config.js"></script>','<script>'+inline_js(G.text('config.js'))+'</script>','build_native offline inline config.js')
 standalone=replace_exact(standalone,'<link rel="stylesheet" href="real-sky/native-sky.css">','<style>'+css+'</style>','build_native offline inline stylesheet')
 standalone=replace_exact(standalone,'<script src="real-sky/native-sky.js"></script>','<script>'+inline_js(G.text('real-sky/native-data.js'))+'</script><script>'+inline_js(G.text('real-sky/native-sky.js'))+'</script>','build_native offline inline data + native-sky scripts')

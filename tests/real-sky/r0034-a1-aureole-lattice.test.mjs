@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {nativeJob} from '../../real-sky/native-contract.mjs';
+import {NativeDisplayedSky} from '../../real-sky/native-displayed-state.mjs';
 import {renderPhysicalSky} from '../../real-sky/core/src/physical-sky-renderer.mjs';
 import {encodeNativeFrame} from '../../real-sky/native-encoding.mjs';
 import {nativeSkyPresentation,nativeAtmosphereFields,renderNativeBackgroundPreview} from '../../real-sky/native-preview.mjs';
@@ -19,11 +20,13 @@ assert.ok(acceptBody.startsWith(' function accept(')&&acceptBody.length>200,'acc
 
 // Run the authored accept() once. `fields` lets a test observe the lattice actually requested.
 function runAccept(result,request,{fields=nativeAtmosphereFields,present=nativeSkyPresentation,anchor={x:20.12,y:49.32,presence:1}}={}){
- const calls=[];
+ const calls=[],pack={fixture:'aureole-lattice-admission'},display=new NativeDisplayedSky({});
  const s={snapshot:()=>({}),lifecycle:{current:()=>true},status:{rejections:0,renders:0,errors:[]},physical:true,
-  host:{capture:()=>({solarAnchor:anchor})},frame:null,job:null,compose(){},publish(){},
+  host:{capture:()=>({solarAnchor:anchor})},display,pack,displayPackAdmitted:false,frame:null,job:null,compose(){},publish(){},
   nativeAtmosphereFields:(...a)=>{calls.push(a.slice(4));return fields(...a);},nativeSkyPresentation:present,Error,Number,Math};
  vm.createContext(s);vm.runInContext(acceptBody+'\naccept(__result,1,__request);',Object.assign(s,{__result:result,__request:request}));
+ assert.equal(s.displayPackAdmitted,true,'validated lattice admission installs its pack');
+ assert.equal(display.pack,pack,'the actual shared display receives the admitted pack');
  return {frame:s.frame,calls};
 }
 const fakeRaster=(altDeg,azDeg=150)=>({physicalState:{sun:{altDeg,azDeg}},atmosphere:{},nativeLunarDisplayPrepared:true,width:325,height:530});

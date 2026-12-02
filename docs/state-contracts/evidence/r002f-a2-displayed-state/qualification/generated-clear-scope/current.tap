@@ -1,0 +1,86 @@
+TAP version 13
+# Subtest: preview owner / refined producer: a transparent current sky survives M0 cloud receipt revocation and successor failure
+ok 1 - preview owner / refined producer: a transparent current sky survives M0 cloud receipt revocation and successor failure
+  ---
+  duration_ms: 8.852236
+  type: 'test'
+  ...
+# {"creator":"preview","boundary":"M0","retained":true,"clearCalls":[],"visible":true}
+# Subtest: preview owner / refined producer: repeated successor failure does not give clear obstruction a five-second deadline
+ok 2 - preview owner / refined producer: repeated successor failure does not give clear obstruction a five-second deadline
+  ---
+  duration_ms: 3.976559
+  type: 'test'
+  ...
+# {"creator":"preview","boundary":"after5000","retained":true,"clearCalls":[],"visible":true}
+# Subtest: preview owner / refined producer: the shared commit acknowledges the foreign transparent resource as clear
+ok 3 - preview owner / refined producer: the shared commit acknowledges the foreign transparent resource as clear
+  ---
+  duration_ms: 5.517286
+  type: 'test'
+  ...
+# Subtest: preview owner / refined producer: acknowledging a foreign clear resource releases the completed decoded cache
+ok 4 - preview owner / refined producer: acknowledging a foreign clear resource releases the completed decoded cache
+  ---
+  duration_ms: 4.999524
+  type: 'test'
+  ...
+# Subtest: preview owner / refined producer: nonclear and image-bearing resources retain their receipt and age fences
+ok 5 - preview owner / refined producer: nonclear and image-bearing resources retain their receipt and age fences
+  ---
+  duration_ms: 5.749368
+  type: 'test'
+  ...
+# Subtest: preview owner / refined producer: strict local clear identity regression is killed at both retained-publication boundaries
+ok 6 - preview owner / refined producer: strict local clear identity regression is killed at both retained-publication boundaries
+  ---
+  duration_ms: 20.281066
+  type: 'test'
+  ...
+# Subtest: refined owner / preview producer: a transparent current sky survives M0 cloud receipt revocation and successor failure
+ok 7 - refined owner / preview producer: a transparent current sky survives M0 cloud receipt revocation and successor failure
+  ---
+  duration_ms: 6.554303
+  type: 'test'
+  ...
+# {"creator":"refined","boundary":"M0","retained":true,"clearCalls":[],"visible":true}
+# Subtest: refined owner / preview producer: repeated successor failure does not give clear obstruction a five-second deadline
+ok 8 - refined owner / preview producer: repeated successor failure does not give clear obstruction a five-second deadline
+  ---
+  duration_ms: 3.961125
+  type: 'test'
+  ...
+# {"creator":"refined","boundary":"after5000","retained":true,"clearCalls":[],"visible":true}
+# Subtest: refined owner / preview producer: the shared commit acknowledges the foreign transparent resource as clear
+ok 9 - refined owner / preview producer: the shared commit acknowledges the foreign transparent resource as clear
+  ---
+  duration_ms: 3.756346
+  type: 'test'
+  ...
+# Subtest: refined owner / preview producer: acknowledging a foreign clear resource releases the completed decoded cache
+ok 10 - refined owner / preview producer: acknowledging a foreign clear resource releases the completed decoded cache
+  ---
+  duration_ms: 4.17538
+  type: 'test'
+  ...
+# Subtest: refined owner / preview producer: nonclear and image-bearing resources retain their receipt and age fences
+ok 11 - refined owner / preview producer: nonclear and image-bearing resources retain their receipt and age fences
+  ---
+  duration_ms: 3.711768
+  type: 'test'
+  ...
+# Subtest: refined owner / preview producer: strict local clear identity regression is killed at both retained-publication boundaries
+ok 12 - refined owner / preview producer: strict local clear identity regression is killed at both retained-publication boundaries
+  ---
+  duration_ms: 16.394603
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 297.999108

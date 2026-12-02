@@ -101,7 +101,7 @@ const intents={
 // healthy fixture has 130 gradients. Neither list comes from executed outcomes.
 for(const [name,intent] of Object.entries(intents))intent.members=name==='missing-periodic-wings'
   ?Array.from({length:117},(_,i)=>Array.from({length:6},(_,k)=>i+':'+k)).flat()
-  :name==='wrap-adds-positive-period'?['0','1','2']:['once'];
+  :name==='wrap-adds-positive-period'?['0','1','2']:name==='new-wind-before-elapsed'?['0','1000']:['once'];
 const CAPTURE='return {utcMs:simNow(),lat,lon,heightM:',SECOND='(window.__r0028Captures=(window.__r0028Captures||0)+1)>=2';
 // Harness controls: each must be reported NOT DETECTED, for the stated category, against the
 // capture-retains-prior-anchor intent (same case, same declared assertion id).
@@ -122,10 +122,20 @@ function observe(name,suite,file,intent){
   return observation;
 }
 const definitions=[
-  ['new-wind-before-elapsed','r0025-continuity',html=>change(change(html,'\n  advanceCloudMotion(simNow()/1000);\n','\n'),'  CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;','  CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;\n  advanceCloudMotion(simNow()/1000);')],
+  ['new-wind-before-elapsed','r0025-continuity',html=>{
+    const motion='  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }\n';
+    const sample='  const sample=sampleCloudPresentation(),v=sample.values;';
+    // The setter only admits a target now. Install the painter's NEXT velocity
+    // before it integrates the preceding interval: the real ordering defect.
+    return change(change(html,motion,''),sample,sample+'\n  commitCloudPresentation(sample);\n'+motion.trimEnd());
+  }],
   ['ordinary-daily-reseed','r0025-continuity',html=>change(html,'const _cs=_cloudMotion.population;','const _cs=(_cloudFieldSeed+Math.floor(t/86400)*3.13)%617;')],
   ['frozen-visual-interval','r0025-continuity',html=>change(html,'dt=elapsed*rate;','dt=0;')],
-  ['empty-deck-skips-time','r0025-lifecycle',html=>change(html,'  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }\n  if(S.covLow+S.covMid+S.covHigh<0.02){ _cloudDirty=false; return; }','  if(S.covLow+S.covMid+S.covHigh<0.02){ _cloudDirty=false; return; }\n  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }')],
+  ['empty-deck-skips-time','r0025-lifecycle',html=>{
+    const motion='  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }\n';
+    const empty='  if(v[0]+v[1]+v[2]<0.02){commitCloudPresentation(sample);_cloudDirty=false;return;}   // clear sky → nothing';
+    return change(change(html,motion,''),empty,empty+'\n'+motion.trimEnd());
+  }],
   ['missing-periodic-wings','r0025-lifecycle',html=>change(html,'for(let copy=-1;copy<=1;copy++){','for(let copy=0;copy<=0;copy++){')],
   ['wrap-adds-positive-period','r0025-lifecycle',html=>change(html,'const _cloudWrap=(v,p)=>{ const r=v%p; return r<0?r+p:r; };','const _cloudWrap=(v,p)=>((v%p)+p)%p;')],
   ['initial-sky-defaults-visible','r0021-reveal',html=>change(html,'<div class="c sky-pending sky-initializing">','<div class="c">')],

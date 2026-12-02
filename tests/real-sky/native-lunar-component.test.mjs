@@ -6,6 +6,7 @@ import * as display from '../../real-sky/native-preview.mjs';
 import {physicalSkyState} from '../../real-sky/core/src/sky-state.mjs';
 import {nativeJob} from '../../real-sky/native-contract.mjs';
 import {NativeSkyEngine} from '../../real-sky/native-engine.mjs';
+import {NativeDisplayedSky} from '../../real-sky/native-displayed-state.mjs';
 
 // Compare the actual lunar-only consumer with the existing complete physical
 // decomposition, using exact sampled nodes/flux and every original output byte.
@@ -42,9 +43,11 @@ for(const sunAltitude of [-20.0001,-20,-19.9999])test('actual refined admission 
   bridge:{render:()=>({status:'ready',raster})},
   store:{catalogue:{id:'boundary-fixture',stars:[]},manifest:{catalogue:{sha256:'boundary-fixture'}}}},request);
  assert.equal(workerResult.raster.nativeLunarDisplayPrepared,sunAltitude<-20?true:undefined);
- const calls={lunar:0,full:0},context={frame:null,job:null,snapshot:()=>snapshot,lifecycle:{current:()=>true},status:{rejections:0,renders:0},physical:true,host:{capture:()=>({})},compose(){},publish(){},nativeSkyPresentation:display.nativeSkyPresentation,
+ const admittedPack={fixture:'lunar-admission'},sharedDisplay=new NativeDisplayedSky({});
+ const calls={lunar:0,full:0},context={frame:null,job:null,snapshot:()=>snapshot,lifecycle:{current:()=>true},status:{rejections:0,renders:0},physical:true,host:{capture:()=>({})},display:sharedDisplay,pack:admittedPack,displayPackAdmitted:false,compose(){},publish(){},nativeSkyPresentation:display.nativeSkyPresentation,
   nativeLunarNightPresentation(...args){calls.lunar++;return display.nativeLunarNightPresentation(...args);},nativeAtmosphereFields(...args){calls.full++;return display.nativeAtmosphereFields(...args);},result:workerResult,request};
  vm.createContext(context);vm.runInContext(accept+'\naccept(result,1,request);',context);const out=context.frame.raster;
+ assert.equal(context.displayPackAdmitted,true);assert.equal(sharedDisplay.pack,admittedPack,'validated admission hands its pack to the real shared owner');
  assert.deepEqual(calls,sunAltitude<-20?{lunar:0,full:0}:{lunar:0,full:1});
  for(const key of ['linear','backgroundLinear','skyBackgroundLinear','physicalSkyBackgroundLinear','lunarBackgroundLinear','lunarNightDisplayLinear','stellarLinear','diffuseLinear'])assert(bytes(out[key]).equals(bytes(expected[key])),key);
  for(const [key,b]of Object.entries(raw))assert(bytes(raster[key]).equals(b),'raw mutation: '+key);

@@ -17,6 +17,14 @@ function section(start,end){
  const a=html.indexOf(start),b=html.indexOf(end,a+start.length);
  assert.ok(a>=0&&b>a,'actual source section '+start);return html.slice(a,b);
 }
+// Execute the actual elapsed clock and scene identity helpers. The controlled
+// Moon rig already owns performance.now; identity depends on accepted inputs,
+// never a constant always-valid scene string.
+const presentationDependencies=[
+ section('const _RAFNOW =','\nconst _tsParam='),
+ section('function skySceneIdentity(', '\nlet _skySceneKey='),
+ section('function cloudSceneIdentity(){', '\nfunction syncCloudMotionPreference(')
+].join('\n');
 const lifecycle=section('let _skySceneKey=null','// A current V5 receiver presentation');
 const celestial=section('function paintCelestialWithoutTimetable(decision=weatherDecision()){','function atmosphere(');
 // The scene invalidator now consumes the real cloud-publication owner. Bind its
@@ -28,14 +36,16 @@ const cloudPublication=[
 ].join('\n');
 const boot=section('async function boot(){','// SINGLE rAF render clock');
 function setup(){
- const r=rig({initial:true,deferWorker:true}),c=r.context;r.head();
+ const r=rig({initial:true,deferWorker:true}),c=r.context;
  const card={classList:{add(){},remove(){}},style:{setProperty(){}}};
  Object.assign(c,{
   _runtimeGeneration:0,_cfgMode:'bare',QA:false,lat:28.5,lon:-81.4,CONFIG:null,_needsDetect:false,
   // This handoff fixture uses ordinary weather mode; the actual receipt owner reads it.
   SIM:{wx:null},ADVANCING:false,_clockPreview:false,
+  q:new URLSearchParams(),FOLLOW_WALL_CLOCK:true,_cacheTz:'UTC',
+  _simBase:r.state.utcMs,_simTz:'UTC',_rafT0:0,TIMESCALE:1,simNow:()=>r.state.utcMs,
   $:()=>card,
-  updateSkySurface(){},skySceneIdentity:()=>r.state.sceneIdentity,
+  updateSkySurface(){},
   nowParts:()=>({h:2,mi:0,s:0}),moonGeometryObservation:()=>({fresh:true}),
   renderMoon(){},projectStars(){},simDate:()=>new Date(),
   lunarPresentation:()=>({moonShow:1,moonlight:1}),simulationReady:()=>true,
@@ -54,7 +64,12 @@ function setup(){
  });
  r.w.SalahNativeSkyHost={cloudLighting:()=>({sun:{altDeg:-20}})};
  r.w.SalahStartSkyPreview=()=>{};
- vm.runInContext(cloudPublication+'\n'+lifecycle+'\n'+celestial+'\n'+boot,c);
+ vm.runInContext(presentationDependencies+'\n'+cloudPublication+'\n'+lifecycle+'\n'+celestial+'\n'+boot,c);
+ // The head and following Moon host must capture the same actual native scene.
+ // Establish that identity before rendering the one-use head, not afterwards.
+ r.state.sceneIdentity=vm.runInContext('skySceneIdentity()',c);
+ assert.notEqual(r.state.sceneIdentity,null,'fixture starts from an accepted native scene');
+ r.head();
  c.render=()=>vm.runInContext('paintCelestialWithoutTimetable()',c);
  return r;
 }

@@ -1,0 +1,181 @@
+TAP version 13
+# Subtest: a held naturally transparent capture preserves its actual positive coverage sample
+not ok 1 - a held naturally transparent capture preserves its actual positive coverage sample
+  ---
+  duration_ms: 777.375417
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:142:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Holding that exact decoded clear pair neither invents zero scalars nor revises its intention
+    + actual - expected
+    
+      {
+    +   at: 4300,
+    -   at: 4100,
+        complete: false,
+    +   key: null,
+    -   key: '[0.001,0.001,0.001,0.6,0.5519999999999999,1,false]',
+        progress: 0,
+    +   revision: 8,
+    -   revision: 7,
+        scene: '24.47|39.61|1|wall',
+    +   serial: 20,
+    -   serial: 17,
+        values: [
+    +     0,
+    +     0,
+    +     0,
+    -     0.001,
+    -     0.001,
+    -     0.001,
+          46,
+          61,
+          76,
+          76,
+          91,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    scene: '24.47|39.61|1|wall'
+    revision: 7
+    serial: 17
+    values:
+      0: 0.001
+      1: 0.001
+      2: 0.001
+      3: 46
+      4: 61
+      5: 76
+      6: 76
+      7: 91
+      8: 106
+      9: 116
+      10: 131
+      11: 146
+      12: 0.6
+      13: 0.5519999999999999
+    key: '[0.001,0.001,0.001,0.6,0.5519999999999999,1,false]'
+    at: 4100
+    progress: 0
+    complete: false
+  actual:
+    scene: '24.47|39.61|1|wall'
+    revision: 8
+    serial: 20
+    values:
+      0: 0
+      1: 0
+      2: 0
+      3: 46
+      4: 61
+      5: 76
+      6: 76
+      7: 91
+      8: 106
+      9: 116
+      10: 131
+      11: 146
+      12: 0.6
+      13: 0.5519999999999999
+    key: ~
+    at: 4300
+    progress: 0
+    complete: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:148:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: repeated forced clear publications reuse the same scalar sample while a finite decode remains pending
+not ok 2 - repeated forced clear publications reuse the same scalar sample while a finite decode remains pending
+  ---
+  duration_ms: 1086.438342
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:151:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be reference-equal to "expected":
+    + actual - expected
+    
+      {
+    +   at: 9500,
+    -   at: 9300,
+        complete: false,
+        key: null,
+        progress: 0,
+        revision: 8,
+        scene: '24.47|39.61|1|wall',
+    +   serial: 72,
+    -   serial: 70,
+        values: [
+          0,
+          0,
+          0,
+          45.99348148148148,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    scene: '24.47|39.61|1|wall'
+    revision: 8
+    serial: 70
+    values:
+      0: 0
+      1: 0
+      2: 0
+      3: 45.99348148148148
+      4: 60.99348148148148
+      5: 75.99348148148148
+      6: 75.99348148148148
+      7: 90.99348148148148
+      8: 105.99348148148148
+      9: 115.99348148148148
+      10: 130.9934814814815
+      11: 145.9934814814815
+      12: 0.6
+      13: 0.5515306666666666
+    key: ~
+    at: 9300
+    progress: 0
+    complete: false
+  actual:
+    scene: '24.47|39.61|1|wall'
+    revision: 8
+    serial: 72
+    values:
+      0: 0
+      1: 0
+      2: 0
+      3: 45.99348148148148
+      4: 60.99348148148148
+      5: 75.99348148148148
+      6: 75.99348148148148
+      7: 90.99348148148148
+      8: 105.99348148148148
+      9: 115.99348148148148
+      10: 130.9934814814815
+      11: 145.9934814814815
+      12: 0.6
+      13: 0.5515306666666666
+    key: ~
+    at: 9500
+    progress: 0
+    complete: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:157:81)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1982.869075

@@ -58,15 +58,43 @@
   // R0035 candidate rebind (issue 102): first-paint 9b60b9b5 -> a5f77a22, because the first-paint block bundles the
   // preview host and native-scintillation.mjs (presentation-rate star scintillation). moon-initial and
   // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
+  // R002F-A2 displayed-state candidate: the first-paint bundle gains the shared
+  // display owner/worker. Moon's current split bundles gain the selected-cloud
+  // input for its device detail; geometry, surface and scientific rules stay.
+  // Every split body is rebound explicitly after the deterministic builder.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8',
-    'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
-    'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
+    'first-paint':'40cbb7430a42f61d55945812b9f42c783a4752ec39c9f0e4917fcef34fb585de',
+    'moon-initial':'471dbff21797a6f06a08debb33e7f3bc6e15edda5c51c1904ebfdaaefb04ea6e',
+    'moon-refinement':'3add7a35314739791cc72fb81803112e6fe5a75447e001b1e92f9a7479838441'
   });
   // Complete older or authored documents need an independent identity, not
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F-A2 displayed state with non-publishing resume readiness: retain the exact new generated transport and authored source.
+    'c7fe6e73037b612c9aa132a85be5d38644b839870fff9270d32601578167f86f':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '87dd73b0bedf7846077526caf69212a1a6d7024f22c71b624f798d22c25a9763':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'bea956c267cf60efde162c8e0e97b066f41f10589a1d2dbede250a11f20cb187',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R002F-A2 displayed state on the landed facts stack: retain the exact new generated transport and authored source.
+    '05f47188f1ea6ca1af387467d2531f634b78226bc4c7106ffb464a2f7dd66517':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '2e148caa965f188b440cdd47a99bb7f8532bccf93bd6381711e39d9019bab15b':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'a040bbb0a8b0362490d6cd40284a3fd50c82e50c0f6ecb05fac0a8f15b6cae4f',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R002F-A2 displayed-state candidate: reviewed authored owners plus rebuilt integration.
+    '7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'b5552c2a14c9d9231b10b0a8ace48af491a7ae4ac695f0a69a612d83e71adef3':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 facts on 666f1416: retain the exact new generated transport and authored source.
     'ca4638e0800472d6288b20106b2482ba66a0547006523e0aa9f91385a3ceedb8':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

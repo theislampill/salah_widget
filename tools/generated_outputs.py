@@ -24,7 +24,7 @@ INVENTORY_SCHEMA = 'salah-generated-inventory/1'
 # The declared generated-path set. Nothing outside it is ever written or removed.
 DECLARED_EXACT = frozenset([
     'index.html', 'offline.html', 'config.js', 'builder.html', INVENTORY,
-    'real-sky/native-worker.js', 'real-sky/native-sky.js', 'real-sky/native-data.js', 'real-sky/native-sky.css',
+    'real-sky/native-worker.js', 'real-sky/native-display-worker.js', 'real-sky/native-sky.js', 'real-sky/native-data.js', 'real-sky/native-sky.css',
     'real-sky/notices/LICENSE-CODE.txt', 'real-sky/notices/LICENSE-DATA.md', 'real-sky/notices/THIRD_PARTY_NOTICES.md',
     'real-sky/notices/upstream/ASTROPY_LICENSE.rst', 'real-sky/notices/vendor/spectral/IRAF-LICENSE.txt',
     'real-sky/notices/vendor/spectral/MITSUBA-LICENSE.txt', 'real-sky/notices/vendor/spectral/SPECLITE-LICENSE.txt',

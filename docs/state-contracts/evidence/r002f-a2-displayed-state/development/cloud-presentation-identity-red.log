@@ -1,0 +1,28 @@
+✖ the native presentation identity rejects incompatible ready and held scenes while retaining weather-only grace (127.797767ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 270.426001
+
+✖ failing tests:
+
+test at tests/r002f-cloud-publication.test.cjs:352:1
+✖ the native presentation identity rejects incompatible ready and held scenes while retaining weather-only grace (127.797767ms)
+  AssertionError [ERR_ASSERTION]: presentation compatibility: generation rejects a held old sample
+  
+  true !== false
+  
+      at presentationCompatibility (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:341:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

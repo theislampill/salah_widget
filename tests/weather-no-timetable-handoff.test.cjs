@@ -3,15 +3,16 @@
 // DOM/transport/time and retained-alpha readback are controlled boundaries;
 // this is source-state ordering evidence, not browser pixel qualification.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {fixture,copy,sourcePath,sourceValid}=require('./weather-no-timetable-fixture.cjs');
+const {fixture,cloudWithdrawal,copy,sourcePath,sourceValid}=require('./weather-no-timetable-fixture.cjs');
 const native=import('../real-sky/native-composition.mjs');
 const candidateSource=fs.readFileSync(sourcePath,'utf8');
 const read=h=>copy(h.run(`({model:!!model(),selected:!!selectedWeather(),lane:weatherDecision().lane,
  cov:[cloudState.covLow,cloudState.covMid,cloudState.covHigh],targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],ready:_cloudReady,
  density:_colDens?Math.max(..._colDens):0,population:_cloudMotion.population,phase:_cloudMotion.phase,life:_cloudMotion.life,wander:_cloudMotion.wander,
- receipt:cloudPublicationReceipt(),effects:_lastWeatherEffects?.receipt,scene:skySceneIdentity()})`));
-async function healthyReplacement(source){
- const h=await fixture({source,fetch:async(u,init,h,payload)=>u.hostname==='api.open-meteo.com'?
+ receipt:cloudPublicationReceipt(),effects:_lastWeatherEffects?.receipt,scene:skySceneIdentity(),
+ presentation:_cloudPresentation,now:_RAFNOW(),easeAllowed:cloudEaseAllowed()})`));
+async function healthyReplacement(source,{reduced=false}={}){
+ const h=await fixture({source,reduced,fetch:async(u,init,h,payload)=>u.hostname==='api.open-meteo.com'?
   {ok:true,json:async()=>payload({time:'2026-09-08T23:46'})}:new Promise(()=>{})});
  h.ctx.__recordA=h.run('weather');h.at(951000);
  assert(h.run('adoptPrayerBundle(__fixtureNextPrayer,"09-09-2026",null,true,false)'),'real next-day prayer admission');
@@ -42,11 +43,23 @@ async function captureBoundary(h,run){
 function sameDeck(actual,expected){
  for(const key of ['cov','targets','ready','density','population','phase','life','wander','receipt','effects'])assert.deepEqual(actual[key],expected[key],key+' must remain unchanged by foreground capture');
 }
-function eased(actual,before,gain=.08){
- const expected=before.cov.map((v,i)=>v+([.8,.75,.5][i]-v)*gain);
- actual.cov.forEach((v,i)=>assert(Math.abs(v-expected[i])<1e-12,'one ordinary healthy easing step at layer '+i));
+function eased(actual,before){
+ assert.deepEqual(actual.cov,before.cov,'the same-time first paint starts from the actually displayed coverage');
  assert.equal(actual.ready,true);assert.deepEqual(actual.targets,[.8,.75,.5]);
  assert.equal(actual.population,before.population);assert.deepEqual(actual.phase,before.phase);
+}
+function elapsedEase(h,before,target){
+ // Independent exact samples of the required 3 s smoothstep, driven by the
+ // same native monotonic time that the actual painter consumes.
+ const start=h.clock.wall-sourceValid;
+ for(const [elapsed,weight]of [[750,5/32],[1500,.5],[2250,27/32],[3000,1]]){
+  h.at(start+elapsed);h.run('paintClouds(simNow()/1000);tieRainToClouds()');
+  const next=read(h);
+  next.cov.forEach((v,i)=>assert(Math.abs(v-(before.cov[i]+(target[i]-before.cov[i])*weight))<1e-12,'elapsed displayed-origin smoothstep at '+elapsed+'ms, layer '+i));
+  assert.equal(next.population,before.population,'easing does not reseed');
+  assert.equal(next.ready,true);assert.deepEqual(next.targets,target);
+ }
+ assert.deepEqual(read(h).cov,target,'the actual 3 s paint reaches the exact endpoint');
 }
 for(const order of ['capture-before-render','render-before-capture'])test('F01 healthy full-model refresh keeps normal easing: '+order,async()=>{
  const {h,before}=await healthyReplacement();
@@ -62,10 +75,14 @@ for(const order of ['capture-before-render','render-before-capture'])test('F01 h
  eased(read(h),before);
  assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false,'B publication supersedes A callback identity');
  assert.equal(h.run('_cloudPublication.record===__recordB'),true);
+ elapsedEase(h,before,[.8,.75,.5]);
 });
 
 
 // F01 bounded authority controls use passive reads; qaState() is not called.
+// Historical immediate-zero weather-only cases explicitly use M0 below. The
+// original generation/coordinate/scene/mode cases remain full motion and exact.
+// Full-motion companions preserve the same factual fences and bound outgoing pixels.
 function clearDeck(h){
  const state=read(h);assert.deepEqual(state.cov,[0,0,0]);assert.deepEqual(state.targets,[0,0,0]);
  assert.equal(state.ready,false);assert.equal(state.density,0);assert.equal(h.raster.currentFills,0);
@@ -99,20 +116,20 @@ test('F01 repeated captures and final checks retain A without a producer, timest
  assert.equal(h.run('__recordA.currentValidAt===__receiptA.sourceValidAt&&__recordA.retrievedAt===__receiptA.retrievedAt'),true);
 });
 test('F01 fresh B cannot retain A after the genuine model becomes unavailable',async()=>{
- const {h}=await healthyReplacement();h.run('today=null;');
+ const {h}=await healthyReplacement(undefined,{reduced:true});h.run('today=null;');
  assert.equal(read(h).model,false);assert(h.run('weatherEligibility(__recordA).eligible'));assert(read(h).selected);
  await refused(h);
 });
 for(const kind of ['cold','already-withdrawn'])test('F01 '+kind+' consumer cannot restore a deck from weather and model availability alone',async()=>{
- const h=kind==='cold'?await fixture({cold:true}):(await healthyReplacement()).h;
+ const h=kind==='cold'?await fixture({cold:true}):(await healthyReplacement(undefined,{reduced:true})).h;
  if(kind==='cold')assert(h.run('adoptPrayerBundle(__fixturePrayer,"08-09-2026",null,true,false)'));
  else h.run('withdrawCloudState(weatherDecision(),"controlled prior withdrawal")');
  assert(read(h).model&&read(h).selected);assert.notEqual(read(h).receipt.state,'eligible-published');
  await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],0));
  clearDeck(h);h.run('render();paintClouds(simNow()/1000)');assert(read(h).ready);assert(h.raster.currentFills>0);
 });
-async function ageCase(key,age,source){
- const h=await fixture({source});
+async function ageCase(key,age,source,{reduced=false}={}){
+ const h=await fixture({source,reduced});
  // Original admission metadata is supplied once through the real record owner,
  // including a future-source/receipt rollback case; no retained record is edited.
  const checkAt=key==='currentValidAt'?sourceValid+60000+age:sourceValid+951000;
@@ -140,14 +157,14 @@ async function ageCase(key,age,source){
 }
 for(const key of ['currentValidAt','retrievedAt'])for(const [age,eligible]of [[899999,true],[900000,true],[900001,false],[-1,false]])
  test('F01 owns A '+key+' boundary with fresh B: '+age,async()=>{
-  const h=await ageCase(key,age);
+  const h=await ageCase(key,age,undefined,{reduced:!eligible});
   if(!eligible)return refused(h);
   const before=read(h);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),true);
   await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],192));
   sameDeck(read(h),before);
  });
 test('F01 successive fresh B/C records do not renew A or its cached decision lifetime',async()=>{
- const {h,before}=await healthyReplacement(),published=read(h).effects;
+ const {h,before}=await healthyReplacement(undefined,{reduced:true}),published=read(h).effects;
  assert.equal(published.sourceValidAt,h.ctx.__recordB.currentValidAt,'B factual publication predates capture');
  await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],192));
  h.at(954000);h.ctx.__thirdCurrent=h.payload({time:'2026-09-09T00:00',cloud_cover_low:70}).current;
@@ -178,9 +195,9 @@ for(const kind of ['generation','coordinates','scene','mode'])test('F01 '+kind+'
   assert.equal(h.run('weatherDecision().lane'),'preview');
  }
 });
-async function previewReplacement(kind,source){
+async function previewReplacement(kind,source,{reduced=false}={}){
  const forecast=kind==='forecast';
- const h=await fixture({source,hash:forecast?'&timeScale=2':'&simWx=3&simCloud=95',
+ const h=await fixture({source,reduced,hash:forecast?'&timeScale=2':'&simWx=3&simCloud=95',
   ...(forecast?{fetch:async(u,init,h,payload)=>{
    if(u.hostname!=='api.open-meteo.com')return new Promise(()=>{});
    return {ok:true,json:async()=>({...payload(),hourly:{time:['2026-09-08T22:00','2026-09-09T01:00'],
@@ -202,7 +219,7 @@ async function previewReplacement(kind,source){
  return {h,before};
 }
 for(const kind of ['simulation','forecast'])for(const missingModel of [false,true])test('F01 genuine '+kind+' object turnover; missing model='+missingModel,async()=>{
- const {h,before}=await previewReplacement(kind);
+ const {h,before}=await previewReplacement(kind,undefined,{reduced:missingModel});
  if(missingModel){h.run('today=null;');await refused(h);return;}
  await captureBoundary(h,capture=>{assert.equal(capture.capture(183).cloudRGBA[3],192);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),true);});
  sameDeck(read(h),before);
@@ -218,7 +235,7 @@ function installPresent(h,leaseMs,state='wet'){
  assert(h.run('(weatherSynthetic=admitWeatherFixture(__presentInput,currentWeatherTarget(),Date.now())).ok'));
 }
 for(const renewedCandidate of [false,true])test('F01 consumed direct evidence lease cannot be replaced by candidate evidence; renewed='+renewedCandidate,async()=>{
- const h=await fixture({hash:'&simWx=3&simCloud=95'});installPresent(h,1000);
+ const h=await fixture({hash:'&simWx=3&simCloud=95',reduced:true});installPresent(h,1000);
  h.run('render();paintClouds(simNow()/1000)');h.ctx.__recordA=h.run('weather');h.ctx.__receiptA=h.run('cloudPublicationReceipt()');
  const consumed=h.run('_cloudPublication.decision.present.evidence');assert(consumed);assert(h.raster.currentFills>0);
  h.run('startWeather(true)');assert.notEqual(h.run('weather'),h.ctx.__recordA);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),true);
@@ -231,7 +248,7 @@ for(const renewedCandidate of [false,true])test('F01 consumed direct evidence le
 // F02: a stable model record does not renew separately consumed present evidence.
 for(const [elapsed,eligible] of [[999,true],[1000,false],[1001,false]])
 test('F02 same-record present lease reaches no-model raster at '+elapsed+'ms',async()=>{
- const h=await fixture({hash:'&simWx=0&simCloud=0'});installPresent(h,1000);
+ const h=await fixture({hash:'&simWx=0&simCloud=0',reduced:true});installPresent(h,1000);
  h.run('render();paintClouds(simNow()/1000)');
  h.ctx.__recordA=h.run('weather');h.ctx.__receiptA=h.run('cloudPublicationReceipt()');
  const before=read(h);assert.deepEqual(before.cov,[.9,.85,.3]);assert(h.raster.currentFills>0);
@@ -258,12 +275,13 @@ for(const state of ['wet','dry'])test('F02 same-record replacement publishes the
  assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false,'pending old completion cannot restore superseded evidence');
  const after=read(h);assert.equal(after.population,before.population);assert.deepEqual(after.phase,before.phase);
  assert.deepEqual(after.targets,state==='wet'?[.9,.85,.3]:[0,0,0]);
- after.cov.forEach((v,i)=>assert(Math.abs(v-(state==='wet'?before.cov[i]:before.cov[i]*.92))<1e-12,'ordinary same-record replacement keeps one easing step'));
+ assert.deepEqual(after.cov,before.cov,'same-clock actual replacement cannot consume unseen easing time');
  const current=h.run('cloudPublicationReceipt()');h.run('render();paintClouds(simNow()/1000)');
  assert.equal(h.run('cloudPublicationReceipt()'),current,'unchanged current evidence remains idempotent');
+ elapsedEase(h,before,state==='wet'?[.9,.85,.3]:[0,0,0]);
 });
 test('F02 no-model same-record replacement stays withheld until genuine full publication',async()=>{
- const h=await fixture({hash:'&simWx=0&simCloud=0'});installPresent(h,60000);
+ const h=await fixture({hash:'&simWx=0&simCloud=0',reduced:true});installPresent(h,60000);
  h.run('render();paintClouds(simNow()/1000)');h.ctx.__recordA=h.run('weather');h.ctx.__receiptA=h.run('cloudPublicationReceipt()');
  const population=read(h).population;installPresent(h,60000);h.run('today=null;');
  assert.equal(h.run('weather===__recordA'),true);assert(h.run('weatherDecision().present.available'));
@@ -273,6 +291,102 @@ test('F02 no-model same-record replacement stays withheld until genuine full pub
  assert.equal(read(h).population,population);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false);
 });
 
+async function boundedRefusal(h){
+ const before=read(h),raster={...h.raster},start=h.clock.wall-sourceValid;
+ assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false,'pure final guard refuses the old authority');
+ sameDeck(read(h),before);assert.deepEqual(h.raster,raster,'final guard does not repair raster');
+ await captureBoundary(h,capture=>{
+  const frame=capture.capture(183);
+  assert.equal(frame.cloudRGBA[3],192,'full motion may retain only the completed outgoing paint');
+  assert.notEqual(frame.cloudAuthority,h.ctx.__receiptA,'retained pixels cannot retain factual receipt authority');
+ });
+ let off=read(h);assert.equal(cloudWithdrawal({...off,publication:off.receipt}),true);
+ assert.deepEqual(off.cov,before.cov);assert.equal(off.population,before.population);
+ const deadline=off.presentation.transition.start+3000;
+ for(const [elapsed,weight]of [[4999,0],[6500,.5],[8000,1]]){
+  h.at(start+elapsed);h.run('paintClouds(simNow()/1000);tieRainToClouds()');
+  off=read(h);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false);
+  assert.deepEqual(off.targets,[0,0,0]);assert.equal(off.ready,false);assert.equal(off.population,before.population);
+  off.cov.forEach((v,i)=>assert(Math.abs(v-before.cov[i]*(1-weight))<1e-12,'bounded factual withdrawal at '+elapsed+'ms, layer '+i));
+  if(elapsed<8000){
+   assert.equal(cloudWithdrawal({...off,publication:off.receipt}),true);
+   assert.equal(off.presentation.transition.start+3000,deadline,'later reconciliation cannot renew the withdrawal deadline');
+  }
+ }
+ await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],0));
+ clearDeck(h);
+}
+
+// Full-motion companions keep the original fact/receipt oracles while proving
+// that eligible outgoing pixels have a separate, finite presentation lifetime.
+test('F01 full-motion missing model revokes A while its completed deck withdraws within eight seconds',async()=>{
+ const {h}=await healthyReplacement();h.run('today=null;');
+ assert.equal(read(h).model,false);assert(h.run('weatherEligibility(__recordA).eligible'));assert(read(h).selected);
+ await boundedRefusal(h);
+});
+test('F01 full-motion already-withdrawn deck cannot regain authority from availability alone',async()=>{
+ const {h}=await healthyReplacement();h.run('withdrawCloudState(weatherDecision(),"controlled prior withdrawal")');
+ assert(read(h).model&&read(h).selected);assert.notEqual(read(h).receipt.state,'eligible-published');
+ await boundedRefusal(h);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false);
+});
+for(const key of ['currentValidAt','retrievedAt'])for(const age of [900001,-1])
+ test('F01 full-motion owns expired/future A '+key+' with fresh B: '+age,async()=>{
+  const h=await ageCase(key,age);await boundedRefusal(h);
+ });
+test('F01 full-motion simulation turnover with missing model withdraws only its visual deck',async()=>{
+ const {h}=await previewReplacement('simulation');h.run('today=null;');
+ assert.equal(read(h).model,false);assert.equal(h.run('weatherEligibility(__recordA).eligible'),false);
+ await boundedRefusal(h);
+});
+for(const renewedCandidate of [false,true])test('F01 full-motion consumed present lease stays fenced during withdrawal; renewed='+renewedCandidate,async()=>{
+ const h=await fixture({hash:'&simWx=3&simCloud=95'});installPresent(h,1000);
+ h.run('render();paintClouds(simNow()/1000)');h.ctx.__recordA=h.run('weather');h.ctx.__receiptA=h.run('cloudPublicationReceipt()');
+ const consumed=h.run('_cloudPublication.decision.present.evidence');assert(consumed);assert(h.raster.currentFills>0);
+ h.run('startWeather(true)');assert.notEqual(h.run('weather'),h.ctx.__recordA);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),true);
+ h.at(891000);if(renewedCandidate)installPresent(h,60000);
+ assert(read(h).model&&read(h).selected);assert.equal(read(h).lane,'simulation-fixture');
+ if(renewedCandidate)assert.notEqual(h.run('weatherDecision().present.evidence'),consumed);
+ await boundedRefusal(h);
+});
+for(const elapsed of [1000,1001])test('F02 full-motion same-record present lease revokes facts at '+elapsed+'ms with bounded pixels',async()=>{
+ const h=await fixture({hash:'&simWx=0&simCloud=0'});installPresent(h,1000);
+ h.run('render();paintClouds(simNow()/1000)');h.ctx.__recordA=h.run('weather');h.ctx.__receiptA=h.run('cloudPublicationReceipt()');
+ const before=read(h);assert.deepEqual(before.cov,[.9,.85,.3]);assert(h.raster.currentFills>0);
+ h.at(890000+elapsed);h.run('today=null;');
+ assert.equal(h.run('weather===__recordA'),true,'the actual SIM record is deliberately unchanged');
+ assert.equal(h.run('weatherDecision().present.available'),false);
+ assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false,'F02 expired present lease must fence its old receipt');
+ h.run('render();paintClouds(simNow()/1000)');
+ assert.equal(read(h).population,before.population,'expiry cannot reseed');
+ assert.equal(h.run('weatherDecision().renderCode'),0,'underlying SIM clear remains available');
+ await boundedRefusal(h);
+});
+test('F02 full-motion no-model same-record replacement stays factually withheld through visual withdrawal',async()=>{
+ const h=await fixture({hash:'&simWx=0&simCloud=0'});installPresent(h,60000);
+ h.run('render();paintClouds(simNow()/1000)');h.ctx.__recordA=h.run('weather');h.ctx.__receiptA=h.run('cloudPublicationReceipt()');
+ const population=read(h).population;installPresent(h,60000);h.run('today=null;');
+ assert.equal(h.run('weather===__recordA'),true);assert(h.run('weatherDecision().present.available'));
+ await boundedRefusal(h);assert.equal(read(h).population,population);
+ assert(h.run('adoptPrayerBundle(__fixturePrayer,"08-09-2026",null,true,false)'));
+ h.run('render();paintClouds(simNow()/1000)');assert(read(h).ready);
+ const clear=read(h);elapsedEase(h,clear,[.9,.85,.3]);assert(h.raster.currentFills>0);
+ assert.equal(read(h).population,population);assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),false);
+});
+
+test('F01 full-motion successive fresh B/C records do not renew A or its cached decision lifetime',async()=>{
+ const {h,before}=await healthyReplacement(),published=read(h).effects;
+ assert.equal(published.sourceValidAt,h.ctx.__recordB.currentValidAt,'B factual publication predates capture');
+ await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],192));
+ h.at(954000);h.ctx.__thirdCurrent=h.payload({time:'2026-09-09T00:00',cloud_cover_low:70}).current;
+ h.run('weather=admitWeatherRecord(__thirdCurrent,{units,zone:tz,retrievedAt:Date.now(),target:currentWeatherTarget()});');
+ const third=h.run('weather');assert.notEqual(third,h.ctx.__recordB);assert(read(h).selected);
+ await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],192));
+ sameDeck(read(h),{...before,effects:published});const decision=h.run('weatherDecision()');h.ctx.__candidateDecision=decision;
+ h.at(960001);assert.equal(h.run('weatherDecision()===__candidateDecision'),true,'candidate decision remains cached across A expiry');
+ assert(read(h).model&&read(h).selected);assert.equal(h.run('weatherEligibility(__recordA).eligible'),false);
+ assert.equal(h.run('cloudPublicationReceipt()'),h.ctx.__receiptA);await boundedRefusal(h);
+ assert.equal(h.ctx.__recordA.currentValidAt,before.receipt.sourceValidAt);assert.equal(h.ctx.__recordA.retrievedAt,before.receipt.retrievedAt);
+});
 // Mutation oracles must fail at their named consumed-authority assertion, not setup.
 const handoffMutants=[
  ['missing-model guard','&&model()!==null&&','&&',async source=>{

@@ -1,0 +1,4908 @@
+{
+  "schema": "native-display-host-cost/1",
+  "node": "v24.22.3",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "samplesPerPhase": 12,
+  "catalogueRecords": 8921,
+  "mainBrightCatalogueRecords": 921,
+  "scope": "Authored host source compiled in the Node realm with lexical imports/controlled DOM boundaries, avoiding contextified-VM global proxy lookup distortion. The actual authored native14-scalar admission/acknowledgment owner, presentation-identity helpers and motion integrator run with controlled scene/time inputs. Primary steady/gas phases retain constant cloud wind; a separate nativeVelocityAck section measures actual changed-wind acknowledgments closing a positive interval. Real pinned numerical producers and actual display worker handler. Worker computation is queued outside timed host spans; endpoint structured clone is measured separately and may dispatch from a worker-ready callback outside the first compose span. Inclusive nested operation timings must not be added together.",
+  "limits": [
+    "No browser rendering, GPU upload/readback, CSS-mask PNG encode/decode, device Moon composition, or browser FPS claim.",
+    "Foreground capture and canvas writes are controlled array operations; calendar mask and native composition arithmetic are actual product functions.",
+    "Transport measures actual Node structuredClone; browser worker process startup and scheduling are outside this controlled queue.",
+    "Cold means the first call/publication of that host path in this process, not an OS-cold process; warm statistics discard the first three calls of each phase/operation."
+  ],
+  "sourceCopyLedger": {
+    "rgbPlaneBytes": 4134000,
+    "rgbaPlaneBytes": 689000,
+    "refined": "Each actual composition allocates calendar and foreground RGB for leading rows, a leading/full RGBA output, and the current calendar mask. A prepared full-frame tail is copied from encodedRGBA, not re-encoded or numerically sampled. Foreground arrays are captured independently.",
+    "preview": "Borrowed raw full/gas raster conversion happens once per immutable raster. Prepared worker RGBA/gas planes are reused; hydration registers existing planes and sources. Metadata wrappers do not copy a numerical raster.",
+    "cloudPublication": "The actual native acknowledgment copies14 scalar values per publication. Producer scalar preparation stays outside measured host calls; the scalar owner never copies a cloud raster.",
+    "rpc": "One endpoint packet clones flat from/to arrays per epoch/revision. Other prepare packets contain small request metadata only. Actual full-catalogue astrometry/PSF/gas preparation runs outside all measured host spans."
+  },
+  "sourceHashes": {
+    "native-host.mjs": "96f76f8b04f56229048e08713da07783c1eff4239230c58c5c417db3abefb32e",
+    "native-preview-host.mjs": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29",
+    "native-displayed-state.mjs": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+    "native-display-client.mjs": "61ad4451ff4dfc18085b594202d7b2f901bdb461436a5999553b9f2d96a7018b",
+    "native-display-worker.mjs": "ee49000183c1ffc1200d40b71314acdf1401300a5f46ad8f1052f5742795f65d",
+    "native-display-engine.mjs": "d5f7f2a1b6cfacf16ce561fd6d959b639d419814973eb20e71750d4c3a0ab9d5",
+    "native-composition.mjs": "efba8a7fca0f45f6a11aae27a422951bc8b0eb310d29a5d8dba12f20f2fcc47b",
+    "native-star-preview.mjs": "ff805f7e2f3b34f02bf9141da7ed3a34d4a5f5d7fb87d99dcea5c81d1588a548",
+    "native-contract.mjs": "3e9f73f4d206c82746db4f76a6eb28d94f683e49af01aec006b8c1d37b1e4533",
+    "native-cloud-transfer.mjs": "a1c9c9cb3f2701623ae4091bce095f5ecd228ad4e91f58e50a1075e9607e7fb3",
+    "native-encoding.mjs": "48ecb0b15bb40ea1fcb7259ba65b7bf59ddc7ad4a4d1b02188760994e70b6710",
+    "native-preview.mjs": "e4f70bd5935b31ffd56deff017e854b0afcd192f8937090b8140773af61fce0f",
+    "native-engine.mjs": "3329d6ba031a757c9fa08a5d2af05d1954c919f966d7d97b47ca70d4dbfaa3bb",
+    "native-lifecycle.mjs": "8a709ddbb87a3fba2f925987de2a630928ac10fd2168376a68b6a02ce53d2ca1"
+  },
+  "nativeCloudSourceHash": "7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7",
+  "benchmarkToolHash": "77bcc2671bd445615c480f78a132bbe70567be817ed5111baace645dafaacdf0",
+  "authoredSourceHashes": {
+    "moon/src/asset-digest.mjs": "5b2f1e7934a46df8db03c809749d535b1d3edddacf43781235834c6939fbb82b",
+    "moon/src/moon-calendar.mjs": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+    "moon/src/moon-detail.mjs": "bb7cc615c484cc1a503badc9ac9e47db35819759d9177c9c12f269d81dc28b4b",
+    "moon/src/moon-engine.mjs": "05ec2e8b0eef0e5bc6b3c6556eb2f901b126c717f469b3c609a49b4edeaa8a32",
+    "moon/src/moon-first-paint.mjs": "488bf848086614394b5eb9e3c7cc6ebf1135f033883899bafc6bec4c6f62e805",
+    "moon/src/moon-initial-compact.mjs": "cfb1b568709dc03625c67d475de4aad7d5ce4770ed626c857a55d303fc60754c",
+    "moon/src/moon-initial.mjs": "e2f3bf09136daece56e1f27eacf2dc40af8571aef2b559bb90399a15a7b0d38a",
+    "moon/src/moon-install-guard.mjs": "6964368dd11b75e1025626f3f1cb768e35ac44f0039d39d6479f6b98f401bfa7",
+    "moon/src/moon-native.mjs": "be185fdb83a8daf9205d8217b6893d985cdb63e4549d970d884693d97c822632",
+    "moon/src/moon-phase-disc.mjs": "6c856d4daf82fb1c62d42e8208256eb04d1a0f2856b7ac0eb1d823789fd16b04",
+    "moon/src/moon-pool.mjs": "e905d5bfc1ab4893cb7774b85203628081deb231f05284c5cef20b14fd1484bd",
+    "moon/src/moon-precision.mjs": "57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2",
+    "moon/src/moon-quality.mjs": "02f54d8768a97b8d958464dd34a3ac70e6a212c80cf9da3207630a9948b6b9f7",
+    "moon/src/moon-worker.mjs": "e40424608b8f1b4eb1e26d54471d1f4eeb4e23154f0810367b8c803b90533c94",
+    "moon/src/surface_v5.mjs": "f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f",
+    "real-sky/core/integration/physical-sky-bridge.mjs": "af2499993ed15fae7d96ab8704d8fc009bd528e7d9e573c73c79ffe400dd31b1",
+    "real-sky/core/integration/resilient-sky-bridge.mjs": "e3a1df8e71557db25dd67fb216c360b352229eea35daac89e5a2540983e16b03",
+    "real-sky/core/src/astronomy.mjs": "491c39dfc4ca12caeec3cc782d8658486f8b41d5ed543daf7e550a8ae7dffff4",
+    "real-sky/core/src/atmosphere.mjs": "0d1f5a2c80cee47f23d6bd9ae619f003a720aba91a380d077dc84f46165aa54b",
+    "real-sky/core/src/catalogue.mjs": "94039a57ec47ba3a610c1090b92db325b1e8f8dfa9abef0c3ef2a9fb2faf4651",
+    "real-sky/core/src/diffuse-assets.mjs": "bf5780ff51a5d41a7f55f839a6ecd8eed6838fa740d4421bc8fdba730a2e8fda",
+    "real-sky/core/src/diffuse-binding.mjs": "4f5cec34192c8d767d569e2acf2692974fa6d9b46a7dccaf4fa117b84f938847",
+    "real-sky/core/src/diffuse-manifest-pin.mjs": "c16720ded16cfaf59193e589cee967f9ccf51621bb1e08fa49538843ccca524b",
+    "real-sky/core/src/diffuse-map.mjs": "b7700bd0c21412f2a61896ca8174d547de7ce3ff475bbd9fc5c935179ab320e4",
+    "real-sky/core/src/diffuse-transport.mjs": "cb1542f765de523bbf690d7a7b1e8f68bb871bd6a0a86338390d15c4ef85f60c",
+    "real-sky/core/src/latest-render-queue.mjs": "4652ba4ed7e6bce0116ea1eb942382571061233b6248dc2fdba9d373d8395c6b",
+    "real-sky/core/src/optics.mjs": "e37c5ae9a4a415d8fecf849cc252abd4267dfeb2e10de395a45a423bab287007",
+    "real-sky/core/src/photometry.mjs": "c8ae1c83a4fea1511dbd8ce99eb39e8cbfcf6d7745547fffc0258eb1b051d1c1",
+    "real-sky/core/src/physical-sky-renderer.mjs": "dba25c04f0d1fa65d660fb12dd8d000b7822c38575d6d5efe676441c34da228a",
+    "real-sky/core/src/projection.mjs": "d76857e2b12889f2848a62861aab4c089cf86fce1559a343036e096765438343",
+    "real-sky/core/src/reference-engine.mjs": "27fbebcdc32a5c80045d68aa6de465e5e583ab641c8e3fd8e18ed1c9b12d5d21",
+    "real-sky/core/src/reference-worker-client.mjs": "14502bd262729946a31a6840bdd47d4850cc009b0a37db2d6b474f8793a677c4",
+    "real-sky/core/src/registered-starlight.mjs": "002756be1f560b9453505fb4ad0b0206897ce1d354e9ed9d74de6412d2d55366",
+    "real-sky/core/src/renderer.mjs": "173283b65c4b89cd1c85067131183ad2a306199850f41ae070ede463de5add6b",
+    "real-sky/core/src/scene.mjs": "62f0087c66fceda50c380bdeb6843ad57c4b38299ea74567bc2269752712869d",
+    "real-sky/core/src/sha256.mjs": "6888c4de48f19a3e7a7380d1c7e846dd4e70f08ce656cc82f1c5bfedcc00c4d8",
+    "real-sky/core/src/sky-background.mjs": "7001d7cc8c68a24ea8320205bfbe297526a4e75abcc06d4f25c3ed2ca56ba6bf",
+    "real-sky/core/src/sky-state.mjs": "4f3187db2fb967cb09c3a6a261c0fd351b5afbb9e195d7dbb3da473e0b2f2ab7",
+    "real-sky/core/src/spectral-tables.mjs": "294dbc1e815a47883aa31c66ef22c2191a31646dfc029e79925e581c7511672a",
+    "real-sky/core/src/spectral.mjs": "4fcda07d1fc5a210d7d748a4c33518ed3068dbbf25eacf7415fa10abaad14489",
+    "real-sky/core/src/time-scales.mjs": "2c02d0edfff55973b7ea6fe393d9ec3c7107dce99218b98dc84ad5d6606aeb0b",
+    "real-sky/core/src/visibility.mjs": "6434a518da871470e007869f64ca42283cb4f79c2816c5763569004ac9aebf61",
+    "real-sky/native-assets.mjs": "0cca977b24ad7485a115995fc35ae98cab4d1add366e0bc64f4c3bb471c2f3a8",
+    "real-sky/native-cloud-transfer.mjs": "a1c9c9cb3f2701623ae4091bce095f5ecd228ad4e91f58e50a1075e9607e7fb3",
+    "real-sky/native-composition.mjs": "efba8a7fca0f45f6a11aae27a422951bc8b0eb310d29a5d8dba12f20f2fcc47b",
+    "real-sky/native-contract.mjs": "3e9f73f4d206c82746db4f76a6eb28d94f683e49af01aec006b8c1d37b1e4533",
+    "real-sky/native-data.js": "649d7ecc4fae05d655c934c4b2e69467427b9d215e0f1e6ae95701364e29167f",
+    "real-sky/native-display-client.mjs": "61ad4451ff4dfc18085b594202d7b2f901bdb461436a5999553b9f2d96a7018b",
+    "real-sky/native-display-engine.mjs": "d5f7f2a1b6cfacf16ce561fd6d959b639d419814973eb20e71750d4c3a0ab9d5",
+    "real-sky/native-display-worker.js": "8a9d37936094627f00db9c9d3412bbaefc37613809dfc8d021df8d6c66fa5e0e",
+    "real-sky/native-display-worker.mjs": "ee49000183c1ffc1200d40b71314acdf1401300a5f46ad8f1052f5742795f65d",
+    "real-sky/native-displayed-state.mjs": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+    "real-sky/native-encoding.mjs": "48ecb0b15bb40ea1fcb7259ba65b7bf59ddc7ad4a4d1b02188760994e70b6710",
+    "real-sky/native-engine.mjs": "3329d6ba031a757c9fa08a5d2af05d1954c919f966d7d97b47ca70d4dbfaa3bb",
+    "real-sky/native-first-paint.mjs": "f00194793350e8d351106438f234313e15e1f65bbb2f610fc8c00058e4438974",
+    "real-sky/native-host-hooks.js": "2031fc9d6196536f798a0d153056d9f3003041f2c849adc9334495f56f9eac39",
+    "real-sky/native-host.mjs": "96f76f8b04f56229048e08713da07783c1eff4239230c58c5c417db3abefb32e",
+    "real-sky/native-lifecycle.mjs": "8a709ddbb87a3fba2f925987de2a630928ac10fd2168376a68b6a02ce53d2ca1",
+    "real-sky/native-preview-host.mjs": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29",
+    "real-sky/native-preview.mjs": "e4f70bd5935b31ffd56deff017e854b0afcd192f8937090b8140773af61fce0f",
+    "real-sky/native-scintillation.mjs": "ab1a76d55b210df6782d3ea27af2d2672681e9e22724ee22f83b96f1b214b9a8",
+    "real-sky/native-sky.css": "298a11d0d91a801de2e8f63b7e4997ff33d7a7423ebd0e4c8a0bbd5710f68f31",
+    "real-sky/native-sky.js": "5456a42056bbf05aace2c3080f6ab65c36f4021d5dc55acdea1d4a16b0aba4cc",
+    "real-sky/native-star-preview.mjs": "ff805f7e2f3b34f02bf9141da7ed3a34d4a5f5d7fb87d99dcea5c81d1588a548",
+    "real-sky/native-worker-policy.mjs": "bdd47f85b46e6bfa89e3af17970e2665e700831e77359b82c8ec782d565bc9f9",
+    "real-sky/native-worker.js": "14ac5b2ff2e3eb60146f778c27b0add6e28a40c38d594539ef8bd4dd54d04f6a",
+    "src/native/builder.html": "8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0",
+    "src/native/config.js": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+    "src/native/index.html": "7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7",
+    "tests/r002f-display-fixture.cjs": "f71f2ce231369f482f43e9df4f942f0107000bcdcb613818445b7f3ba1e628fd",
+    "tools/qa/bench_native_display_host.cjs": "77bcc2671bd445615c480f78a132bbe70567be817ed5111baace645dafaacdf0"
+  },
+  "sourceChangedDuringRun": [],
+  "results": [
+    {
+      "scene": "day",
+      "utc": "2026-10-07T16:00:00Z",
+      "physicalSunAltitude": 51.49461249538831,
+      "transitionBuilds": 30,
+      "transitionComposeCalls": 30,
+      "nativeVelocityAck": {
+        "count": 12,
+        "medianMs": 0.005859000000782544,
+        "p95Ms": 0.012409000000843662,
+        "maxMs": 0.012409000000843662,
+        "exclusive": {
+          "count": 12,
+          "medianMs": 0.005859000000782544,
+          "p95Ms": 0.012409000000843662,
+          "maxMs": 0.012409000000843662
+        },
+        "withCanvasWrites": {
+          "count": 0,
+          "medianMs": null,
+          "p95Ms": null,
+          "maxMs": null
+        },
+        "coldFirstMs": 0.023665999999138876,
+        "allCalls": 15,
+        "errors": [],
+        "maxInlineAllocatedBytes": 0,
+        "maxInlineCopiedBytes": 0,
+        "maxResultBytes": 0,
+        "changedVelocityAcknowledgments": 15,
+        "oldIntervalMs": 37,
+        "boundary": "Actual native scalar admission/acknowledgment plus the same authored motion integrator; controlled scene/time and publication opportunity; native puff raster excluded."
+      },
+      "operations": {
+        "cold-refined": {
+          "producer.acceptAtmosphereFields": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 121.56517800000029,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.3497600000000602,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 3.2640839999999116,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.5668900000000576,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 11.217745999999806,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 8.78154399999994,
+            "allCalls": 3,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 31.57090100000005,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 32.69499999999971,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 4,
+            "medianMs": 0.013781000000108179,
+            "p95Ms": 0.028443000000152097,
+            "maxMs": 0.028443000000152097,
+            "exclusive": {
+              "count": 4,
+              "medianMs": 0.013781000000108179,
+              "p95Ms": 0.028443000000152097,
+              "maxMs": 0.028443000000152097
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.08837399999993067,
+            "allCalls": 7,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.15143799999987095,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.124608999999964,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1476849999999104,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "steady": {
+          "boundary.foregroundCapture": {
+            "count": 12,
+            "medianMs": 0.17528500000025815,
+            "p95Ms": 0.28904700000020966,
+            "maxMs": 0.28904700000020966,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.17528500000025815,
+              "p95Ms": 0.28904700000020966,
+              "maxMs": 0.28904700000020966
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.16377799999963827,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 12,
+            "medianMs": 1.185421999999562,
+            "p95Ms": 1.6878409999999349,
+            "maxMs": 1.6878409999999349,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 1.185421999999562,
+              "p95Ms": 1.6878409999999349,
+              "maxMs": 1.6878409999999349
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.18157599999995,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 12,
+            "medianMs": 1.042927000000418,
+            "p95Ms": 1.690164999999979,
+            "maxMs": 1.690164999999979,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 1.042927000000418,
+              "p95Ms": 1.690164999999979,
+              "maxMs": 1.690164999999979
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.0146340000001146,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 12,
+            "medianMs": 8.593949000000066,
+            "p95Ms": 25.11813600000005,
+            "maxMs": 25.11813600000005,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 8.593949000000066,
+              "p95Ms": 25.11813600000005,
+              "maxMs": 25.11813600000005
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 8.904378000000179,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 12,
+            "medianMs": 1.0507880000000114,
+            "p95Ms": 2.0673649999998815,
+            "maxMs": 2.0673649999998815,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 1.0507880000000114,
+              "p95Ms": 2.0673649999998815,
+              "maxMs": 2.0673649999998815
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.0501170000002276,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 12,
+            "medianMs": 12.36515000000054,
+            "p95Ms": 28.723735999999917,
+            "maxMs": 28.723735999999917,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.10865400000011505,
+              "p95Ms": 0.4907110000008288,
+              "maxMs": 0.4907110000008288
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 12.464840999999979,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 240500,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 42,
+            "medianMs": 0.002765000000181317,
+            "p95Ms": 0.021762999999737076,
+            "maxMs": 0.02377599999999802,
+            "exclusive": {
+              "count": 42,
+              "medianMs": 0.002765000000181317,
+              "p95Ms": 0.021762999999737076,
+              "maxMs": 0.02377599999999802
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.051868000000013126,
+            "allCalls": 45,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 12,
+            "medianMs": 0.027150999999321357,
+            "p95Ms": 0.04289500000049884,
+            "maxMs": 0.04289500000049884,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.027150999999321357,
+              "p95Ms": 0.04289500000049884,
+              "maxMs": 0.04289500000049884
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 0.027150999999321357,
+              "p95Ms": 0.04289500000049884,
+              "maxMs": 0.04289500000049884
+            },
+            "coldFirstMs": 0.031797999999980675,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 12,
+            "medianMs": 0.01898899999969217,
+            "p95Ms": 0.03468299999985902,
+            "maxMs": 0.03468299999985902,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.01898899999969217,
+              "p95Ms": 0.03468299999985902,
+              "maxMs": 0.03468299999985902
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.022102999999788153,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 12,
+            "medianMs": 0.17679699999962395,
+            "p95Ms": 0.24023299999998926,
+            "maxMs": 0.24023299999998926,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.08284400000047754,
+              "p95Ms": 0.17178899999908026,
+              "maxMs": 0.17178899999908026
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 0.17679699999962395,
+              "p95Ms": 0.24023299999998926,
+              "maxMs": 0.24023299999998926
+            },
+            "coldFirstMs": 0.40595299999995405,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 12,
+            "medianMs": 12.588456000000406,
+            "p95Ms": 28.995146000000204,
+            "maxMs": 28.995146000000204,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.06296399999882851,
+              "p95Ms": 0.09304999999994834,
+              "maxMs": 0.09304999999994834
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 12.588456000000406,
+              "p95Ms": 28.995146000000204,
+              "maxMs": 28.995146000000204
+            },
+            "coldFirstMs": 12.947540000000117,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 240500,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "transition": {
+          "producer.acceptAtmosphereFields": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 72.72075799999948,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 27,
+            "medianMs": 0.13616499999989173,
+            "p95Ms": 2.322951000000103,
+            "maxMs": 3.1930460000003222,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.13616499999989173,
+              "p95Ms": 2.322951000000103,
+              "maxMs": 3.1930460000003222
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.4694909999998345,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 27,
+            "medianMs": 1.250779999999395,
+            "p95Ms": 2.9261530000003404,
+            "maxMs": 4.100908000000345,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 1.250779999999395,
+              "p95Ms": 2.9261530000003404,
+              "maxMs": 4.100908000000345
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 3.3834640000004583,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 27,
+            "medianMs": 2.9165490000004866,
+            "p95Ms": 8.241526999999223,
+            "maxMs": 11.570949000000837,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 2.9165490000004866,
+              "p95Ms": 8.241526999999223,
+              "maxMs": 11.570949000000837
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.336051000000225,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 27,
+            "medianMs": 10.154388000000836,
+            "p95Ms": 21.300594999999703,
+            "maxMs": 24.803579000000354,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 10.154388000000836,
+              "p95Ms": 21.300594999999703,
+              "maxMs": 24.803579000000354
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 11.795478999999432,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 28,
+            "medianMs": 0.9412220000003799,
+            "p95Ms": 4.603998999999931,
+            "maxMs": 4.9712939999999435,
+            "exclusive": {
+              "count": 28,
+              "medianMs": 0.9412220000003799,
+              "p95Ms": 4.603998999999931,
+              "maxMs": 4.9712939999999435
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 6.192590000000564,
+            "allCalls": 31,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 27,
+            "medianMs": 18.02543500000047,
+            "p95Ms": 31.39829700000064,
+            "maxMs": 41.49925299999995,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.20715299999756098,
+              "p95Ms": 0.42576499999995576,
+              "maxMs": 0.5918039999987741
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 29.18178699999953,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 87,
+            "medianMs": 0.0032349999992220546,
+            "p95Ms": 0.026880999999775668,
+            "maxMs": 0.028272999999899184,
+            "exclusive": {
+              "count": 87,
+              "medianMs": 0.0032349999992220546,
+              "p95Ms": 0.026880999999775668,
+              "maxMs": 0.028272999999899184
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.022122999999737658,
+            "allCalls": 90,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 27,
+            "medianMs": 0.06369600000107312,
+            "p95Ms": 0.11748799999986659,
+            "maxMs": 0.12496900000041933,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.06369600000107312,
+              "p95Ms": 0.11748799999986659,
+              "maxMs": 0.12496900000041933
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 0.06369600000107312,
+              "p95Ms": 0.11748799999986659,
+              "maxMs": 0.12496900000041933
+            },
+            "coldFirstMs": 0.07110699999975623,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 27,
+            "medianMs": 0.024206000000049244,
+            "p95Ms": 0.07315999999991618,
+            "maxMs": 0.14983599999959551,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.024206000000049244,
+              "p95Ms": 0.07315999999991618,
+              "maxMs": 0.14983599999959551
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.021332000000256812,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 27,
+            "medianMs": 0.22767399999975169,
+            "p95Ms": 0.3682059999991907,
+            "maxMs": 1.2655030000005354,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.10948800000005576,
+              "p95Ms": 0.17647600000236707,
+              "maxMs": 1.176619000001665
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 0.22767399999975169,
+              "p95Ms": 0.3682059999991907,
+              "maxMs": 1.2655030000005354
+            },
+            "coldFirstMs": 0.34032400000069174,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 27,
+            "medianMs": 18.408292999999503,
+            "p95Ms": 31.72912599999927,
+            "maxMs": 42.07361200000014,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.1759860000001936,
+              "p95Ms": 1.1460530000003928,
+              "maxMs": 1.2750660000001517
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 18.408292999999503,
+              "p95Ms": 31.72912599999927,
+              "maxMs": 42.07361200000014
+            },
+            "coldFirstMs": 33.7367119999999,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          },
+          "coordinator.preparedCallback": {
+            "count": 12,
+            "medianMs": 18.47291099999984,
+            "p95Ms": 31.814156000000366,
+            "maxMs": 31.814156000000366,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.0721190000003844,
+              "p95Ms": 0.1191899999994348,
+              "maxMs": 0.1191899999994348
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 18.47291099999984,
+              "p95Ms": 31.814156000000366,
+              "maxMs": 31.814156000000366
+            },
+            "coldFirstMs": 35.478564000000006,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          }
+        },
+        "handover-cold": {
+          "boundary.foregroundCapture": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.7184149999993679,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.2084460000005492,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "preview.numericalProducer": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 229.13683400000082,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.encodeFrame": {
+            "count": 1,
+            "medianMs": 2.2131160000008094,
+            "p95Ms": 2.2131160000008094,
+            "maxMs": 2.2131160000008094,
+            "exclusive": {
+              "count": 1,
+              "medianMs": 2.2131160000008094,
+              "p95Ms": 2.2131160000008094,
+              "maxMs": 2.2131160000008094
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 18.989471999999296,
+            "allCalls": 4,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 689000
+          },
+          "preview.brightCatalogue": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 10.83013899999969,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.hydration": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.33490600000004633,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.displayView": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 12.861939999998867,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.calendarRegion": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.2875270000004093,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "preview.preparePublication": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 6.632213999999294,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.027712000000974513,
+            "allCalls": 3,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.0808919999999489,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.03182799999922281,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.publishPreview": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.4037000000007538,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.update": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 287.9629369999984,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "handover-warm": {
+          "preview.hydration": {
+            "count": 5,
+            "medianMs": 0.004656999999497202,
+            "p95Ms": 0.009213999999701628,
+            "maxMs": 0.009213999999701628,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.004656999999497202,
+              "p95Ms": 0.009213999999701628,
+              "maxMs": 0.009213999999701628
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.006339999999909196,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.displayView": {
+            "count": 5,
+            "medianMs": 0.011588000001211185,
+            "p95Ms": 0.015523000000030152,
+            "maxMs": 0.015523000000030152,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.004928000000290922,
+              "p95Ms": 0.010044999999081483,
+              "maxMs": 0.010044999999081483
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.02009100000032049,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 5,
+            "medianMs": 0.12361699999928533,
+            "p95Ms": 0.12894500000038533,
+            "maxMs": 0.12894500000038533,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.12361699999928533,
+              "p95Ms": 0.12894500000038533,
+              "maxMs": 0.12894500000038533
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.6380739999985963,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 5,
+            "medianMs": 1.140454000000318,
+            "p95Ms": 1.1427370000001247,
+            "maxMs": 1.1427370000001247,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 1.140454000000318,
+              "p95Ms": 1.1427370000001247,
+              "maxMs": 1.1427370000001247
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.4782439999999042,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 5,
+            "medianMs": 2.2433600000003935,
+            "p95Ms": 2.325874999998632,
+            "maxMs": 2.325874999998632,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 2.2433600000003935,
+              "p95Ms": 2.325874999998632,
+              "maxMs": 2.325874999998632
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 5.6466940000009345,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "preview.encodeFrame": {
+            "count": 5,
+            "medianMs": 2.1504100000001927,
+            "p95Ms": 2.2467369999994844,
+            "maxMs": 2.2467369999994844,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 2.1504100000001927,
+              "p95Ms": 2.2467369999994844,
+              "maxMs": 2.2467369999994844
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.4399069999999483,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 240500
+          },
+          "preview.preparePublication": {
+            "count": 5,
+            "medianMs": 6.318009000000529,
+            "p95Ms": 6.483781000000818,
+            "maxMs": 6.483781000000818,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 1.918510999999853,
+              "p95Ms": 1.9761680000010529,
+              "maxMs": 1.9761680000010529
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 11.15627300000051,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 21,
+            "medianMs": 0.00258399999984249,
+            "p95Ms": 0.010195999999268679,
+            "maxMs": 0.014221999999790569,
+            "exclusive": {
+              "count": 21,
+              "medianMs": 0.00258399999984249,
+              "p95Ms": 0.010195999999268679,
+              "maxMs": 0.014221999999790569
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.021781999999802792,
+            "allCalls": 24,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 13,
+            "medianMs": 0.008482999999614549,
+            "p95Ms": 0.07853900000009162,
+            "maxMs": 0.07853900000009162,
+            "exclusive": {
+              "count": 13,
+              "medianMs": 0.008482999999614549,
+              "p95Ms": 0.07853900000009162,
+              "maxMs": 0.07853900000009162
+            },
+            "withCanvasWrites": {
+              "count": 13,
+              "medianMs": 0.008482999999614549,
+              "p95Ms": 0.07853900000009162,
+              "maxMs": 0.07853900000009162
+            },
+            "coldFirstMs": 0.08294500000010885,
+            "allCalls": 16,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 5,
+            "medianMs": 0.017655999999988126,
+            "p95Ms": 0.048472999998921296,
+            "maxMs": 0.048472999998921296,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.017655999999988126,
+              "p95Ms": 0.048472999998921296,
+              "maxMs": 0.048472999998921296
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.05560499999955937,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.publishPreview": {
+            "count": 5,
+            "medianMs": 0.21614600000066275,
+            "p95Ms": 0.2776190000004135,
+            "maxMs": 0.2776190000004135,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.0993499999967753,
+              "p95Ms": 0.18928499999856285,
+              "maxMs": 0.18928499999856285
+            },
+            "withCanvasWrites": {
+              "count": 5,
+              "medianMs": 0.21614600000066275,
+              "p95Ms": 0.2776190000004135,
+              "maxMs": 0.2776190000004135
+            },
+            "coldFirstMs": 0.31677900000067893,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.update": {
+            "count": 5,
+            "medianMs": 7.915483000000677,
+            "p95Ms": 8.103718999998819,
+            "maxMs": 8.103718999998819,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.09663600000021688,
+              "p95Ms": 0.11004700000012235,
+              "maxMs": 0.11004700000012235
+            },
+            "withCanvasWrites": {
+              "count": 5,
+              "medianMs": 7.915483000000677,
+              "p95Ms": 8.103718999998819,
+              "maxMs": 8.103718999998819
+            },
+            "coldFirstMs": 13.806187000000136,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        }
+      },
+      "transport": {
+        "preparePackets": 16,
+        "endpointPackets": [
+          {
+            "phase": "transition",
+            "kind": "prepare",
+            "worker": 0,
+            "epoch": 0,
+            "revision": 2,
+            "endpointPacket": true,
+            "arrayBytes": 12402000,
+            "ms": 25.31830699999955
+          },
+          {
+            "phase": "handover-cold",
+            "kind": "prepare",
+            "worker": 1,
+            "epoch": 0,
+            "revision": 5,
+            "endpointPacket": true,
+            "arrayBytes": 4823000,
+            "ms": 1.2027879999986908
+          }
+        ],
+        "amortizedEndpointCloneMs": 1.65756843749989,
+        "requestOnly": {
+          "count": 14,
+          "medianMs": 0.03908899999987625,
+          "p95Ms": 0.10401699999965786,
+          "maxMs": 0.10401699999965786
+        },
+        "endpointClone": {
+          "count": 2,
+          "medianMs": 1.2027879999986908,
+          "p95Ms": 25.31830699999955,
+          "maxMs": 25.31830699999955
+        },
+        "bootClone": {
+          "count": 2,
+          "medianMs": 2.627862000001187,
+          "p95Ms": 2.9318210000001272,
+          "maxMs": 2.9318210000001272
+        },
+        "responseHandler": {
+          "count": 15,
+          "medianMs": 0.08382700000038312,
+          "p95Ms": 0.679957999999715,
+          "maxMs": 0.679957999999715
+        },
+        "fullCatalogueSamplesOutsideHost": 7,
+        "workerPreparationsOutsideHost": {
+          "count": 15,
+          "medianMs": 84.52106000000003,
+          "p95Ms": 333.0762340000001,
+          "maxMs": 333.0762340000001
+        }
+      },
+      "canvasWrites": {
+        "steady": {
+          "count": 15,
+          "fullFrames": 0,
+          "totalBytes": 3607500
+        },
+        "transition": {
+          "count": 30,
+          "fullFrames": 16,
+          "totalBytes": 14391000
+        },
+        "handover-cold": {
+          "count": 2,
+          "fullFrames": 1,
+          "totalBytes": 929500
+        },
+        "handover-warm": {
+          "count": 16,
+          "fullFrames": 8,
+          "totalBytes": 7436000
+        }
+      }
+    },
+    {
+      "scene": "twilight",
+      "utc": "2026-10-07T23:25:00Z",
+      "physicalSunAltitude": -5.347094730379154,
+      "transitionBuilds": 30,
+      "transitionComposeCalls": 30,
+      "nativeVelocityAck": {
+        "count": 12,
+        "medianMs": 0.006319000000075903,
+        "p95Ms": 0.029795000002195593,
+        "maxMs": 0.029795000002195593,
+        "exclusive": {
+          "count": 12,
+          "medianMs": 0.006319000000075903,
+          "p95Ms": 0.029795000002195593,
+          "maxMs": 0.029795000002195593
+        },
+        "withCanvasWrites": {
+          "count": 0,
+          "medianMs": null,
+          "p95Ms": null,
+          "maxMs": null
+        },
+        "coldFirstMs": 0.056876000002375804,
+        "allCalls": 15,
+        "errors": [],
+        "maxInlineAllocatedBytes": 0,
+        "maxInlineCopiedBytes": 0,
+        "maxResultBytes": 0,
+        "changedVelocityAcknowledgments": 15,
+        "oldIntervalMs": 37,
+        "boundary": "Actual native scalar admission/acknowledgment plus the same authored motion integrator; controlled scene/time and publication opportunity; native puff raster excluded."
+      },
+      "operations": {
+        "cold-refined": {
+          "producer.acceptAtmosphereFields": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 45.9870379999993,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.8077140000004874,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1757269999998243,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.332155000000057,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 10.808286000001317,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 18.30725100000018,
+            "allCalls": 3,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 50.0323929999995,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 50.62090200000057,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 4,
+            "medianMs": 0.002764999999271822,
+            "p95Ms": 0.025539000000208034,
+            "maxMs": 0.025539000000208034,
+            "exclusive": {
+              "count": 4,
+              "medianMs": 0.002764999999271822,
+              "p95Ms": 0.025539000000208034,
+              "maxMs": 0.025539000000208034
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.04117199999927834,
+            "allCalls": 7,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.07825800000136951,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.03597499999887077,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.4382319999986066,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "steady": {
+          "boundary.foregroundCapture": {
+            "count": 12,
+            "medianMs": 0.1212230000001,
+            "p95Ms": 0.22175500000048487,
+            "maxMs": 0.22175500000048487,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.1212230000001,
+              "p95Ms": 0.22175500000048487,
+              "maxMs": 0.22175500000048487
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.5718240000005608,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 12,
+            "medianMs": 1.2062429999987216,
+            "p95Ms": 1.3618480000004638,
+            "maxMs": 1.3618480000004638,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 1.2062429999987216,
+              "p95Ms": 1.3618480000004638,
+              "maxMs": 1.3618480000004638
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.2559689999998227,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 12,
+            "medianMs": 2.3749599999991915,
+            "p95Ms": 3.7269129999986035,
+            "maxMs": 3.7269129999986035,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 2.3749599999991915,
+              "p95Ms": 3.7269129999986035,
+              "maxMs": 3.7269129999986035
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.446396999999706,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 12,
+            "medianMs": 9.203050000000076,
+            "p95Ms": 11.149892000001273,
+            "maxMs": 11.149892000001273,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 9.203050000000076,
+              "p95Ms": 11.149892000001273,
+              "maxMs": 11.149892000001273
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 10.579170000000886,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 12,
+            "medianMs": 1.0448489999998856,
+            "p95Ms": 1.1933439999993425,
+            "maxMs": 1.1933439999993425,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 1.0448489999998856,
+              "p95Ms": 1.1933439999993425,
+              "maxMs": 1.1933439999993425
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.0607139999992796,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 12,
+            "medianMs": 14.738366999999926,
+            "p95Ms": 15.991431000000375,
+            "maxMs": 15.991431000000375,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.11632600000120874,
+              "p95Ms": 0.36079500000232656,
+              "maxMs": 0.36079500000232656
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 16.04644299999927,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 240500,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 42,
+            "medianMs": 0.0026139999990846263,
+            "p95Ms": 0.022032999999282765,
+            "maxMs": 0.07722699999976612,
+            "exclusive": {
+              "count": 42,
+              "medianMs": 0.0026139999990846263,
+              "p95Ms": 0.022032999999282765,
+              "maxMs": 0.07722699999976612
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.020751000000018394,
+            "allCalls": 45,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 12,
+            "medianMs": 0.02370599999994738,
+            "p95Ms": 0.12962599999991653,
+            "maxMs": 0.12962599999991653,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.02370599999994738,
+              "p95Ms": 0.12962599999991653,
+              "maxMs": 0.12962599999991653
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 0.02370599999994738,
+              "p95Ms": 0.12962599999991653,
+              "maxMs": 0.12962599999991653
+            },
+            "coldFirstMs": 0.023536000000603963,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 12,
+            "medianMs": 0.020440999998754705,
+            "p95Ms": 0.07527399999889894,
+            "maxMs": 0.07527399999889894,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.020440999998754705,
+              "p95Ms": 0.07527399999889894,
+              "maxMs": 0.07527399999889894
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.020870999998805928,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 12,
+            "medianMs": 0.18019199999980628,
+            "p95Ms": 0.2944549999992887,
+            "maxMs": 0.2944549999992887,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.10263499999928172,
+              "p95Ms": 0.16707399999904737,
+              "maxMs": 0.16707399999904737
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 0.18019199999980628,
+              "p95Ms": 0.2944549999992887,
+              "maxMs": 0.2944549999992887
+            },
+            "coldFirstMs": 0.19503500000064378,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 12,
+            "medianMs": 15.033873000000312,
+            "p95Ms": 16.259275999998863,
+            "maxMs": 16.259275999998863,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.05476300000191259,
+              "p95Ms": 0.10170499999912863,
+              "maxMs": 0.10170499999912863
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 15.033873000000312,
+              "p95Ms": 16.259275999998863,
+              "maxMs": 16.259275999998863
+            },
+            "coldFirstMs": 16.32115899999917,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 240500,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "transition": {
+          "producer.acceptAtmosphereFields": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 43.081677000001946,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 27,
+            "medianMs": 0.28418900000178837,
+            "p95Ms": 3.4121369999993476,
+            "maxMs": 4.77571899999748,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.28418900000178837,
+              "p95Ms": 3.4121369999993476,
+              "maxMs": 4.77571899999748
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.14137400000254274,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 27,
+            "medianMs": 1.3014169999987644,
+            "p95Ms": 2.4993180000019493,
+            "maxMs": 3.2899020000004384,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 1.3014169999987644,
+              "p95Ms": 2.4993180000019493,
+              "maxMs": 3.2899020000004384
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1694979999992938,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 27,
+            "medianMs": 2.70563900000343,
+            "p95Ms": 7.387586000000738,
+            "maxMs": 8.394651999999041,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 2.70563900000343,
+              "p95Ms": 7.387586000000738,
+              "maxMs": 8.394651999999041
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.529794000001857,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 27,
+            "medianMs": 9.118357999999716,
+            "p95Ms": 16.157962000001135,
+            "maxMs": 17.23475999999937,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 9.118357999999716,
+              "p95Ms": 16.157962000001135,
+              "maxMs": 17.23475999999937
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 8.309008000000176,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 28,
+            "medianMs": 0.6269270000011602,
+            "p95Ms": 3.7128520000005665,
+            "maxMs": 3.770948999997927,
+            "exclusive": {
+              "count": 28,
+              "medianMs": 0.6269270000011602,
+              "p95Ms": 3.7128520000005665,
+              "maxMs": 3.770948999997927
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.9834170000031008,
+            "allCalls": 31,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 27,
+            "medianMs": 16.400039000000106,
+            "p95Ms": 28.294396000001143,
+            "maxMs": 31.67928699999902,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.21911099999852013,
+              "p95Ms": 0.6675690000010945,
+              "maxMs": 0.7027800000032585
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 16.034014999997453,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 87,
+            "medianMs": 0.0033149999981105793,
+            "p95Ms": 0.02716100000179722,
+            "maxMs": 0.02909400000135065,
+            "exclusive": {
+              "count": 87,
+              "medianMs": 0.0033149999981105793,
+              "p95Ms": 0.02716100000179722,
+              "maxMs": 0.02909400000135065
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.023886000002676155,
+            "allCalls": 90,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 27,
+            "medianMs": 0.06220400000165682,
+            "p95Ms": 0.0812130000012985,
+            "maxMs": 0.5400559999980032,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.06220400000165682,
+              "p95Ms": 0.0812130000012985,
+              "maxMs": 0.5400559999980032
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 0.06220400000165682,
+              "p95Ms": 0.0812130000012985,
+              "maxMs": 0.5400559999980032
+            },
+            "coldFirstMs": 0.06433700000343379,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 27,
+            "medianMs": 0.026279999998223502,
+            "p95Ms": 0.07199899999977788,
+            "maxMs": 0.09368100000210688,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.026279999998223502,
+              "p95Ms": 0.07199899999977788,
+              "maxMs": 0.09368100000210688
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.02350500000102329,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 27,
+            "medianMs": 0.23333199999979115,
+            "p95Ms": 0.3828090000024531,
+            "maxMs": 2.4707540000017616,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.1138909999972384,
+              "p95Ms": 0.25329400000555324,
+              "maxMs": 1.864649000006466
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 0.23333199999979115,
+              "p95Ms": 0.3828090000024531,
+              "maxMs": 2.4707540000017616
+            },
+            "coldFirstMs": 0.23343299999760347,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 27,
+            "medianMs": 16.75667700000122,
+            "p95Ms": 28.699016999999003,
+            "maxMs": 32.01479499999914,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.1325600000054692,
+              "p95Ms": 0.2424269999974058,
+              "maxMs": 0.280613999999332
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 16.75667700000122,
+              "p95Ms": 28.699016999999003,
+              "maxMs": 32.01479499999914
+            },
+            "coldFirstMs": 66.78395199999795,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          },
+          "coordinator.preparedCallback": {
+            "count": 12,
+            "medianMs": 16.807294999998703,
+            "p95Ms": 32.10040400000071,
+            "maxMs": 32.10040400000071,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.06861399999979767,
+              "p95Ms": 0.08868399999846588,
+              "maxMs": 0.08868399999846588
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 16.807294999998703,
+              "p95Ms": 32.10040400000071,
+              "maxMs": 32.10040400000071
+            },
+            "coldFirstMs": 22.532697999999073,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          }
+        },
+        "handover-cold": {
+          "boundary.foregroundCapture": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.6318649999993795,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1685059999981604,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "preview.numericalProducer": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 221.06293599999844,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.encodeFrame": {
+            "count": 1,
+            "medianMs": 2.1744459999972605,
+            "p95Ms": 2.1744459999972605,
+            "maxMs": 2.1744459999972605,
+            "exclusive": {
+              "count": 1,
+              "medianMs": 2.1744459999972605,
+              "p95Ms": 2.1744459999972605,
+              "maxMs": 2.1744459999972605
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 8.912312000000384,
+            "allCalls": 4,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 689000
+          },
+          "preview.brightCatalogue": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 29.11819900000046,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.hydration": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.3391220000012254,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.displayView": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 20.617519999999786,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.calendarRegion": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 3.0112819999994827,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "preview.preparePublication": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 8.020422999998118,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.026569999998173444,
+            "allCalls": 3,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.06927400000131456,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.029764999999315478,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.publishPreview": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.32039499999882537,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.update": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 314.7703619999993,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "handover-warm": {
+          "preview.hydration": {
+            "count": 5,
+            "medianMs": 0.0025840000016614795,
+            "p95Ms": 0.002904000000853557,
+            "maxMs": 0.002904000000853557,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.0025840000016614795,
+              "p95Ms": 0.002904000000853557,
+              "maxMs": 0.002904000000853557
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.004957000001013512,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.displayView": {
+            "count": 5,
+            "medianMs": 0.008492999997542938,
+            "p95Ms": 0.013399999999819556,
+            "maxMs": 0.013399999999819556,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.006108999998104991,
+              "p95Ms": 0.010815999998158077,
+              "maxMs": 0.010815999998158077
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.02498800000103074,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 5,
+            "medianMs": 0.12781399999948917,
+            "p95Ms": 0.14964599999802886,
+            "maxMs": 0.14964599999802886,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.12781399999948917,
+              "p95Ms": 0.14964599999802886,
+              "maxMs": 0.14964599999802886
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.6433720000022731,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 5,
+            "medianMs": 1.1477250000025379,
+            "p95Ms": 1.4546179999997548,
+            "maxMs": 1.4546179999997548,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 1.1477250000025379,
+              "p95Ms": 1.4546179999997548,
+              "maxMs": 1.4546179999997548
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.3360890000003565,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 5,
+            "medianMs": 2.317442999999912,
+            "p95Ms": 2.5564740000008896,
+            "maxMs": 2.5564740000008896,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 2.317442999999912,
+              "p95Ms": 2.5564740000008896,
+              "maxMs": 2.5564740000008896
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.3535869999977876,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "preview.encodeFrame": {
+            "count": 5,
+            "medianMs": 1.941384999998263,
+            "p95Ms": 2.1122119999999995,
+            "maxMs": 2.1122119999999995,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 1.941384999998263,
+              "p95Ms": 2.1122119999999995,
+              "maxMs": 2.1122119999999995
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.0388220000022557,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 240500
+          },
+          "preview.preparePublication": {
+            "count": 5,
+            "medianMs": 6.2723709999991115,
+            "p95Ms": 6.571782999999414,
+            "maxMs": 6.571782999999414,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 1.938509999999951,
+              "p95Ms": 2.253636000001279,
+              "maxMs": 2.253636000001279
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 10.547203999998601,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 21,
+            "medianMs": 0.003125000002910383,
+            "p95Ms": 0.014231999997718958,
+            "maxMs": 0.014871999999741092,
+            "exclusive": {
+              "count": 21,
+              "medianMs": 0.003125000002910383,
+              "p95Ms": 0.014231999997718958,
+              "maxMs": 0.014871999999741092
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.022635000001173466,
+            "allCalls": 24,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 13,
+            "medianMs": 0.01085600000078557,
+            "p95Ms": 0.16455900000073598,
+            "maxMs": 0.16455900000073598,
+            "exclusive": {
+              "count": 13,
+              "medianMs": 0.01085600000078557,
+              "p95Ms": 0.16455900000073598,
+              "maxMs": 0.16455900000073598
+            },
+            "withCanvasWrites": {
+              "count": 13,
+              "medianMs": 0.01085600000078557,
+              "p95Ms": 0.16455900000073598,
+              "maxMs": 0.16455900000073598
+            },
+            "coldFirstMs": 0.10279499999887776,
+            "allCalls": 16,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 5,
+            "medianMs": 0.020900999999867054,
+            "p95Ms": 0.049274000000878004,
+            "maxMs": 0.049274000000878004,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.020900999999867054,
+              "p95Ms": 0.049274000000878004,
+              "maxMs": 0.049274000000878004
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.0337710000021616,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.publishPreview": {
+            "count": 5,
+            "medianMs": 0.23182100000121864,
+            "p95Ms": 0.36686399999962305,
+            "maxMs": 0.36686399999962305,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.12184400000114692,
+              "p95Ms": 0.13107799999852432,
+              "maxMs": 0.13107799999852432
+            },
+            "withCanvasWrites": {
+              "count": 5,
+              "medianMs": 0.23182100000121864,
+              "p95Ms": 0.36686399999962305,
+              "maxMs": 0.36686399999962305
+            },
+            "coldFirstMs": 0.34942900000169175,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.update": {
+            "count": 5,
+            "medianMs": 8.110860000000685,
+            "p95Ms": 8.205603000002156,
+            "maxMs": 8.205603000002156,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.13126800000100047,
+              "p95Ms": 0.15580600000248523,
+              "maxMs": 0.15580600000248523
+            },
+            "withCanvasWrites": {
+              "count": 5,
+              "medianMs": 8.110860000000685,
+              "p95Ms": 8.205603000002156,
+              "maxMs": 8.205603000002156
+            },
+            "coldFirstMs": 13.085651000001235,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        }
+      },
+      "transport": {
+        "preparePackets": 16,
+        "endpointPackets": [
+          {
+            "phase": "transition",
+            "kind": "prepare",
+            "worker": 0,
+            "epoch": 0,
+            "revision": 2,
+            "endpointPacket": true,
+            "arrayBytes": 12402000,
+            "ms": 5.865594999999303
+          },
+          {
+            "phase": "handover-cold",
+            "kind": "prepare",
+            "worker": 1,
+            "epoch": 0,
+            "revision": 5,
+            "endpointPacket": true,
+            "arrayBytes": 4823000,
+            "ms": 1.5550899999980174
+          }
+        ],
+        "amortizedEndpointCloneMs": 0.4637928124998325,
+        "requestOnly": {
+          "count": 14,
+          "medianMs": 0.03580399999918882,
+          "p95Ms": 0.12091200000213576,
+          "maxMs": 0.12091200000213576
+        },
+        "endpointClone": {
+          "count": 2,
+          "medianMs": 1.5550899999980174,
+          "p95Ms": 5.865594999999303,
+          "maxMs": 5.865594999999303
+        },
+        "bootClone": {
+          "count": 2,
+          "medianMs": 5.660245999999461,
+          "p95Ms": 49.9452710000005,
+          "maxMs": 49.9452710000005
+        },
+        "responseHandler": {
+          "count": 15,
+          "medianMs": 0.045588999997562496,
+          "p95Ms": 0.14895500000056927,
+          "maxMs": 0.14895500000056927
+        },
+        "fullCatalogueSamplesOutsideHost": 7,
+        "workerPreparationsOutsideHost": {
+          "count": 15,
+          "medianMs": 61.438842999999906,
+          "p95Ms": 201.0619310000002,
+          "maxMs": 201.0619310000002
+        }
+      },
+      "canvasWrites": {
+        "steady": {
+          "count": 15,
+          "fullFrames": 0,
+          "totalBytes": 3607500
+        },
+        "transition": {
+          "count": 30,
+          "fullFrames": 16,
+          "totalBytes": 14391000
+        },
+        "handover-cold": {
+          "count": 2,
+          "fullFrames": 1,
+          "totalBytes": 929500
+        },
+        "handover-warm": {
+          "count": 16,
+          "fullFrames": 8,
+          "totalBytes": 7436000
+        }
+      }
+    },
+    {
+      "scene": "night",
+      "utc": "2026-10-08T02:00:00Z",
+      "physicalSunAltitude": -39.051171971965154,
+      "transitionBuilds": 30,
+      "transitionComposeCalls": 30,
+      "nativeVelocityAck": {
+        "count": 12,
+        "medianMs": 0.005657999998220475,
+        "p95Ms": 0.028253000000404427,
+        "maxMs": 0.028253000000404427,
+        "exclusive": {
+          "count": 12,
+          "medianMs": 0.005657999998220475,
+          "p95Ms": 0.028253000000404427,
+          "maxMs": 0.028253000000404427
+        },
+        "withCanvasWrites": {
+          "count": 0,
+          "medianMs": null,
+          "p95Ms": null,
+          "maxMs": null
+        },
+        "coldFirstMs": 0.010296000000380445,
+        "allCalls": 15,
+        "errors": [],
+        "maxInlineAllocatedBytes": 0,
+        "maxInlineCopiedBytes": 0,
+        "maxResultBytes": 0,
+        "changedVelocityAcknowledgments": 15,
+        "oldIntervalMs": 37,
+        "boundary": "Actual native scalar admission/acknowledgment plus the same authored motion integrator; controlled scene/time and publication opportunity; native puff raster excluded."
+      },
+      "operations": {
+        "cold-refined": {
+          "boundary.foregroundCapture": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.5325080000002345,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.146613000000798,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.1937959999995655,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 10.300710000003164,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 5.6275060000007215,
+            "allCalls": 3,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 26.89050700000007,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 27.302268999999797,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 4,
+            "medianMs": 0.0027040000022680033,
+            "p95Ms": 0.018478000001778128,
+            "maxMs": 0.018478000001778128,
+            "exclusive": {
+              "count": 4,
+              "medianMs": 0.0027040000022680033,
+              "p95Ms": 0.018478000001778128,
+              "maxMs": 0.018478000001778128
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.03418199999941862,
+            "allCalls": 7,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.07171899999957532,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.03288000000247848,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.46032500000001164,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "steady": {
+          "boundary.foregroundCapture": {
+            "count": 12,
+            "medianMs": 0.12554000000091037,
+            "p95Ms": 0.20836500000223168,
+            "maxMs": 0.20836500000223168,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.12554000000091037,
+              "p95Ms": 0.20836500000223168,
+              "maxMs": 0.20836500000223168
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.5700719999986177,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 12,
+            "medianMs": 1.1712100000004284,
+            "p95Ms": 2.732350000002043,
+            "maxMs": 2.732350000002043,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 1.1712100000004284,
+              "p95Ms": 2.732350000002043,
+              "maxMs": 2.732350000002043
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.147834999999759,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 12,
+            "medianMs": 2.284042999999656,
+            "p95Ms": 5.366747000000032,
+            "maxMs": 5.366747000000032,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 2.284042999999656,
+              "p95Ms": 5.366747000000032,
+              "maxMs": 5.366747000000032
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.181957999997394,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 12,
+            "medianMs": 8.665879000000132,
+            "p95Ms": 18.25717700000314,
+            "maxMs": 18.25717700000314,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 8.665879000000132,
+              "p95Ms": 18.25717700000314,
+              "maxMs": 18.25717700000314
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 8.862657999998191,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 12,
+            "medianMs": 0.7520170000025246,
+            "p95Ms": 4.699724000001879,
+            "maxMs": 4.699724000001879,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.7520170000025246,
+              "p95Ms": 4.699724000001879,
+              "maxMs": 4.699724000001879
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.0538530000012543,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 12,
+            "medianMs": 13.46432300000015,
+            "p95Ms": 28.449132999998255,
+            "maxMs": 28.449132999998255,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.12111299999378389,
+              "p95Ms": 0.18477899999561487,
+              "maxMs": 0.18477899999561487
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 13.941193999999086,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 240500,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 42,
+            "medianMs": 0.0024430000012216624,
+            "p95Ms": 0.024837999997544102,
+            "maxMs": 0.025839000001724344,
+            "exclusive": {
+              "count": 42,
+              "medianMs": 0.0024430000012216624,
+              "p95Ms": 0.024837999997544102,
+              "maxMs": 0.025839000001724344
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.02042099999744096,
+            "allCalls": 45,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 12,
+            "medianMs": 0.023966000000655185,
+            "p95Ms": 0.03269899999941117,
+            "maxMs": 0.03269899999941117,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.023966000000655185,
+              "p95Ms": 0.03269899999941117,
+              "maxMs": 0.03269899999941117
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 0.023966000000655185,
+              "p95Ms": 0.03269899999941117,
+              "maxMs": 0.03269899999941117
+            },
+            "coldFirstMs": 0.02204399999754969,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 12,
+            "medianMs": 0.02248400000098627,
+            "p95Ms": 0.028043000002071494,
+            "maxMs": 0.028043000002071494,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.02248400000098627,
+              "p95Ms": 0.028043000002071494,
+              "maxMs": 0.028043000002071494
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.020380999998451443,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 12,
+            "medianMs": 0.17656699999861303,
+            "p95Ms": 0.25811999999859836,
+            "maxMs": 0.25811999999859836,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.09541300000273623,
+              "p95Ms": 0.16803300000174204,
+              "maxMs": 0.16803300000174204
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 0.17656699999861303,
+              "p95Ms": 0.25811999999859836,
+              "maxMs": 0.25811999999859836
+            },
+            "coldFirstMs": 0.18112399999881745,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 12,
+            "medianMs": 13.68761000000086,
+            "p95Ms": 28.761484999999084,
+            "maxMs": 28.761484999999084,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.05970100000195089,
+              "p95Ms": 0.0912380000045232,
+              "maxMs": 0.0912380000045232
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 13.68761000000086,
+              "p95Ms": 28.761484999999084,
+              "maxMs": 28.761484999999084
+            },
+            "coldFirstMs": 14.174205999999685,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 240500,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "transition": {
+          "boundary.foregroundCapture": {
+            "count": 27,
+            "medianMs": 0.19958200000110082,
+            "p95Ms": 2.7858310000010533,
+            "maxMs": 2.8802040000009583,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.19958200000110082,
+              "p95Ms": 2.7858310000010533,
+              "maxMs": 2.8802040000009583
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.1408530000007886,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 27,
+            "medianMs": 1.1699079999998503,
+            "p95Ms": 2.753631999999925,
+            "maxMs": 3.1373830000011367,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 1.1699079999998503,
+              "p95Ms": 2.753631999999925,
+              "maxMs": 3.1373830000011367
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1558169999989332,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 27,
+            "medianMs": 2.6556650000020454,
+            "p95Ms": 4.26503700000103,
+            "maxMs": 4.680163999997603,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 2.6556650000020454,
+              "p95Ms": 4.26503700000103,
+              "maxMs": 4.680163999997603
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.260235999998258,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "operator.foregroundJoin": {
+            "count": 27,
+            "medianMs": 8.594379999998637,
+            "p95Ms": 13.54067700000087,
+            "maxMs": 14.31230399999913,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 8.594379999998637,
+              "p95Ms": 13.54067700000087,
+              "maxMs": 14.31230399999913
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 10.145935999997164,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "refined.encodeNativeDisplayInto": {
+            "count": 28,
+            "medianMs": 0.6745389999996405,
+            "p95Ms": 1.1065430000016931,
+            "maxMs": 1.129676999997173,
+            "exclusive": {
+              "count": 28,
+              "medianMs": 0.6745389999996405,
+              "p95Ms": 1.1065430000016931,
+              "maxMs": 1.129676999997173
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.7182259999972302,
+            "allCalls": 31,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.buildComposition": {
+            "count": 27,
+            "medianMs": 13.899521000003006,
+            "p95Ms": 20.49151400000119,
+            "maxMs": 23.057983999999124,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.16672100000505452,
+              "p95Ms": 0.2900200000003679,
+              "maxMs": 0.298650999997335
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 18.687447000000247,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 87,
+            "medianMs": 0.0026639999996405095,
+            "p95Ms": 0.025428000000829343,
+            "maxMs": 0.05834800000229734,
+            "exclusive": {
+              "count": 87,
+              "medianMs": 0.0026639999996405095,
+              "p95Ms": 0.025428000000829343,
+              "maxMs": 0.05834800000229734
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.025538999998389045,
+            "allCalls": 90,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 27,
+            "medianMs": 0.05944000000090455,
+            "p95Ms": 0.06408699999883538,
+            "maxMs": 0.06649099999776809,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.05944000000090455,
+              "p95Ms": 0.06408699999883538,
+              "maxMs": 0.06649099999776809
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 0.05944000000090455,
+              "p95Ms": 0.06408699999883538,
+              "maxMs": 0.06649099999776809
+            },
+            "coldFirstMs": 0.061874000002717366,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 27,
+            "medianMs": 0.02279400000043097,
+            "p95Ms": 0.028043000002071494,
+            "maxMs": 0.029383999997662613,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.02279400000043097,
+              "p95Ms": 0.028043000002071494,
+              "maxMs": 0.029383999997662613
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.02332599999863305,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.publishComposition": {
+            "count": 27,
+            "medianMs": 0.19562600000062957,
+            "p95Ms": 0.2326519999987795,
+            "maxMs": 0.24156500000026426,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.09351199999582605,
+              "p95Ms": 0.12110500000198954,
+              "maxMs": 0.12839299999541254
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 0.19562600000062957,
+              "p95Ms": 0.2326519999987795,
+              "maxMs": 0.24156500000026426
+            },
+            "coldFirstMs": 0.21806899999864982,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "refined.compose": {
+            "count": 27,
+            "medianMs": 14.204772000000958,
+            "p95Ms": 20.809032999997726,
+            "maxMs": 23.415945000000647,
+            "exclusive": {
+              "count": 27,
+              "medianMs": 0.12378699999680975,
+              "p95Ms": 0.1593700000012177,
+              "maxMs": 0.1714090000023134
+            },
+            "withCanvasWrites": {
+              "count": 27,
+              "medianMs": 14.204772000000958,
+              "p95Ms": 20.809032999997726,
+              "maxMs": 23.415945000000647
+            },
+            "coldFirstMs": 27.637916000003315,
+            "allCalls": 30,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          },
+          "coordinator.preparedCallback": {
+            "count": 12,
+            "medianMs": 14.657686000002286,
+            "p95Ms": 20.883625999998912,
+            "maxMs": 20.883625999998912,
+            "exclusive": {
+              "count": 12,
+              "medianMs": 0.0736910000014177,
+              "p95Ms": 0.08385600000110571,
+              "maxMs": 0.08385600000110571
+            },
+            "withCanvasWrites": {
+              "count": 12,
+              "medianMs": 14.657686000002286,
+              "p95Ms": 20.883625999998912,
+              "maxMs": 20.883625999998912
+            },
+            "coldFirstMs": 19.690192999998544,
+            "allCalls": 15,
+            "errors": [],
+            "maxInlineAllocatedBytes": 689000,
+            "maxInlineCopiedBytes": 448500,
+            "maxResultBytes": 0
+          }
+        },
+        "handover-cold": {
+          "boundary.foregroundCapture": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.13540500000090105,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1577700000016193,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "preview.numericalProducer": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 22.036486000000878,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.encodeFrame": {
+            "count": 1,
+            "medianMs": 2.359797000000981,
+            "p95Ms": 2.359797000000981,
+            "maxMs": 2.359797000000981,
+            "exclusive": {
+              "count": 1,
+              "medianMs": 2.359797000000981,
+              "p95Ms": 2.359797000000981,
+              "maxMs": 2.359797000000981
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 11.824612000000343,
+            "allCalls": 4,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 689000
+          },
+          "preview.brightCatalogue": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 18.83323499999824,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.hydration": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.32883700000093086,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.displayView": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 12.865754999998899,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.calendarRegion": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.2296500000011292,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "preview.preparePublication": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 6.959189000001061,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.023334999998041894,
+            "allCalls": 3,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.07094700000016019,
+            "allCalls": 2,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.026990999998815823,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.publishPreview": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.4061939999992319,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.update": {
+            "count": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "exclusive": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 97.6972910000004,
+            "allCalls": 1,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        },
+        "handover-warm": {
+          "preview.hydration": {
+            "count": 5,
+            "medianMs": 0.004786999998032115,
+            "p95Ms": 0.31630800000129966,
+            "maxMs": 0.31630800000129966,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.004786999998032115,
+              "p95Ms": 0.31630800000129966,
+              "maxMs": 0.31630800000129966
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.005657999998220475,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.displayView": {
+            "count": 5,
+            "medianMs": 0.010745999999926426,
+            "p95Ms": 0.46562400000038906,
+            "maxMs": 0.46562400000038906,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.006119000001490349,
+              "p95Ms": 0.1493159999990894,
+              "maxMs": 0.1493159999990894
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.021002000001317356,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.foregroundCapture": {
+            "count": 5,
+            "medianMs": 0.7129580000000715,
+            "p95Ms": 1.615961999999854,
+            "maxMs": 1.615961999999854,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.7129580000000715,
+              "p95Ms": 1.615961999999854,
+              "maxMs": 1.615961999999854
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.17218100000172853,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "operator.discMask": {
+            "count": 5,
+            "medianMs": 4.4631960000006075,
+            "p95Ms": 14.968833999999333,
+            "maxMs": 14.968833999999333,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 4.4631960000006075,
+              "p95Ms": 14.968833999999333,
+              "maxMs": 14.968833999999333
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 1.1578200000003562,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 481000
+          },
+          "operator.calendarRegion": {
+            "count": 5,
+            "medianMs": 6.367514000001393,
+            "p95Ms": 28.03042600000117,
+            "maxMs": 28.03042600000117,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 6.367514000001393,
+              "p95Ms": 28.03042600000117,
+              "maxMs": 28.03042600000117
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.2172520000021905,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 1443000
+          },
+          "preview.encodeFrame": {
+            "count": 5,
+            "medianMs": 2.781342999998742,
+            "p95Ms": 3.131692999999359,
+            "maxMs": 3.131692999999359,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 2.781342999998742,
+              "p95Ms": 3.131692999999359,
+              "maxMs": 3.131692999999359
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 2.2915329999996175,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 240500
+          },
+          "preview.preparePublication": {
+            "count": 5,
+            "medianMs": 11.60814499999833,
+            "p95Ms": 33.81141299999945,
+            "maxMs": 33.81141299999945,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 2.437573999995948,
+              "p95Ms": 2.9996439999995346,
+              "maxMs": 2.9996439999995346
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 6.750183000000106,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.finalAdmission": {
+            "count": 21,
+            "medianMs": 0.003215000000636792,
+            "p95Ms": 0.05714599999919301,
+            "maxMs": 1.3364800000017567,
+            "exclusive": {
+              "count": 21,
+              "medianMs": 0.003215000000636792,
+              "p95Ms": 0.05714599999919301,
+              "maxMs": 1.3364800000017567
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.014672000001155538,
+            "allCalls": 24,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "boundary.canvasWrite": {
+            "count": 13,
+            "medianMs": 0.021903000000747852,
+            "p95Ms": 11.503065999997489,
+            "maxMs": 11.503065999997489,
+            "exclusive": {
+              "count": 13,
+              "medianMs": 0.021903000000747852,
+              "p95Ms": 11.503065999997489,
+              "maxMs": 11.503065999997489
+            },
+            "withCanvasWrites": {
+              "count": 13,
+              "medianMs": 0.021903000000747852,
+              "p95Ms": 11.503065999997489,
+              "maxMs": 11.503065999997489
+            },
+            "coldFirstMs": 0.07767700000113109,
+            "allCalls": 16,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "nativeCloud.publicationAck": {
+            "count": 5,
+            "medianMs": 0.026630000000295695,
+            "p95Ms": 0.047882999999274034,
+            "maxMs": 0.047882999999274034,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.026630000000295695,
+              "p95Ms": 0.047882999999274034,
+              "maxMs": 0.047882999999274034
+            },
+            "withCanvasWrites": {
+              "count": 0,
+              "medianMs": null,
+              "p95Ms": null,
+              "maxMs": null
+            },
+            "coldFirstMs": 0.0265800000015588,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.publishPreview": {
+            "count": 5,
+            "medianMs": 0.2632579999990412,
+            "p95Ms": 0.31486600000062026,
+            "maxMs": 0.31486600000062026,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.15753899999981513,
+              "p95Ms": 0.17415299999993294,
+              "maxMs": 0.17415299999993294
+            },
+            "withCanvasWrites": {
+              "count": 5,
+              "medianMs": 0.2632579999990412,
+              "p95Ms": 0.31486600000062026,
+              "maxMs": 0.31486600000062026
+            },
+            "coldFirstMs": 0.25505600000178674,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          },
+          "preview.update": {
+            "count": 5,
+            "medianMs": 17.14598399999886,
+            "p95Ms": 55.07080399999904,
+            "maxMs": 55.07080399999904,
+            "exclusive": {
+              "count": 5,
+              "medianMs": 0.1800630000034289,
+              "p95Ms": 3.9230179999976826,
+              "maxMs": 3.9230179999976826
+            },
+            "withCanvasWrites": {
+              "count": 5,
+              "medianMs": 17.14598399999886,
+              "p95Ms": 55.07080399999904,
+              "maxMs": 55.07080399999904
+            },
+            "coldFirstMs": 8.494598999997834,
+            "allCalls": 8,
+            "errors": [],
+            "maxInlineAllocatedBytes": 0,
+            "maxInlineCopiedBytes": 0,
+            "maxResultBytes": 0
+          }
+        }
+      },
+      "transport": {
+        "preparePackets": 16,
+        "endpointPackets": [
+          {
+            "phase": "transition",
+            "kind": "prepare",
+            "worker": 0,
+            "epoch": 0,
+            "revision": 2,
+            "endpointPacket": true,
+            "arrayBytes": 12402000,
+            "ms": 13.447847000003094
+          },
+          {
+            "phase": "handover-cold",
+            "kind": "prepare",
+            "worker": 1,
+            "epoch": 0,
+            "revision": 5,
+            "endpointPacket": true,
+            "arrayBytes": 4823000,
+            "ms": 1.5486799999998766
+          }
+        ],
+        "amortizedEndpointCloneMs": 0.9372829375001857,
+        "requestOnly": {
+          "count": 14,
+          "medianMs": 0.0336009999991802,
+          "p95Ms": 0.03770699999950011,
+          "maxMs": 0.03770699999950011
+        },
+        "endpointClone": {
+          "count": 2,
+          "medianMs": 1.5486799999998766,
+          "p95Ms": 13.447847000003094,
+          "maxMs": 13.447847000003094
+        },
+        "bootClone": {
+          "count": 2,
+          "medianMs": 8.304293000001053,
+          "p95Ms": 13.1960250000011,
+          "maxMs": 13.1960250000011
+        },
+        "responseHandler": {
+          "count": 15,
+          "medianMs": 0.039129000000684755,
+          "p95Ms": 0.06148300000131712,
+          "maxMs": 0.06148300000131712
+        },
+        "fullCatalogueSamplesOutsideHost": 7,
+        "workerPreparationsOutsideHost": {
+          "count": 15,
+          "medianMs": 44.2485119999983,
+          "p95Ms": 163.89903200000117,
+          "maxMs": 163.89903200000117
+        }
+      },
+      "canvasWrites": {
+        "steady": {
+          "count": 15,
+          "fullFrames": 0,
+          "totalBytes": 3607500
+        },
+        "transition": {
+          "count": 30,
+          "fullFrames": 16,
+          "totalBytes": 14391000
+        },
+        "handover-cold": {
+          "count": 2,
+          "fullFrames": 1,
+          "totalBytes": 929500
+        },
+        "handover-warm": {
+          "count": 16,
+          "fullFrames": 8,
+          "totalBytes": 7436000
+        }
+      }
+    }
+  ]
+}

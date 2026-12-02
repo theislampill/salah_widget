@@ -1,10 +1,11 @@
-import {nativeResultCurrent,nativeDiscMask} from './native-contract.mjs';
+import {nativeResultCurrent,nativeDiscMask,nativeIdentity,nativeWeatherOnlyMove} from './native-contract.mjs';
 import {renderNativeBackgroundPreview} from './native-preview.mjs';
-import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows} from './native-composition.mjs';
+import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask} from './native-composition.mjs';
 import {encodeNativeFrame} from './native-encoding.mjs';
 import {nativeCloudDisplayFrame} from './native-cloud-transfer.mjs';
-import {NativeStarPreview,joinNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
+import {NativeStarPreview,joinNativeStarPreview,registerNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
 import {NativeScintillationLayer,NativeScintillationDriver} from './native-scintillation.mjs';
+import {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS} from './native-displayed-state.mjs';
 
 /** Immediate atmospheric owner; expensive catalogue/diffuse work stays in its
  * existing worker. A preview is never reported as a refined physical frame. */
@@ -23,6 +24,7 @@ export function startNativeSkyPreview(){
  try{
  const foreground=new NativeForegroundCapture(canvas);
  const solarPublication=new NativeSolarMaskPublication();own(()=>solarPublication.dispose());
+ const display=getNativeDisplayedSky(window);
  const background=document.createElement('canvas'),back=background.getContext('2d');background.width=325;background.height=530;
  let value=null,pendingValue=null,baseBytes=null,previewFrame=null,previousMoonBottom=0,disposed=false,lastPaint=-Infinity,raf,catalogue=window.SalahStarBootstrap??null,nativeDriven=false,catalogueRevision=0,paintedCatalogueRevision=0,catalogueRequest=0,awaiting=null,clearedReceipt=null;
  own(()=>{disposed=true;});
@@ -34,7 +36,7 @@ export function startNativeSkyPreview(){
  const scintillation=typeof NativeScintillationLayer==='function'?new NativeScintillationLayer('preview'):null;
  let shownPreview=null,patchCanvas=null;
  const scintillationDriver=scintillation&&typeof NativeScintillationDriver==='function'?new NativeScintillationDriver(scintillation,{
-  displayed(){const shown=shownPreview;return card.classList.contains('real-sky-composed')?'preview not presented':!shown||shown.value!==value||canvas.style.visibility!=='visible'?'no displayed preview':null;},
+  displayed(){const shown=shownPreview;return card.classList.contains('real-sky-composed')?'preview not presented':!shown||canvas.style.visibility!=='visible'?'no displayed preview':null;},
   context(now){
    const shown=shownPreview,sources=typeof nativeStarPreviewSources==='function'?nativeStarPreviewSources(shown.value):[];
    // Star selection depends on these sources, rows, mask presence and the presented disc (keyed in the layer).
@@ -56,7 +58,7 @@ export function startNativeSkyPreview(){
   status.deadlineMisses.push({reason,originalUtcMs:next.utcMs,acceptedUtcMs:current.utcMs,ageMs:Math.abs(current.utcMs-next.utcMs),at:performance.now()});
   if(status.deadlineMisses.length>8)status.deadlineMisses.shift();return false;
  }
- function retain(reason,s){status.retained=true;status.reason=reason;status.publication={utcMs:s.utcMs,ageMs:Math.abs(s.utcMs-value.utcMs),at:performance.now(),retained:true};}
+ function retain(reason,s){status.retained=true;status.reason=reason;status.publication={utcMs:s.utcMs,ageMs:Math.abs(s.utcMs-shownPreview.value.utcMs),at:performance.now(),retained:true};}
  function retainFirstPaint(reason,s){
   const first=window.SalahFirstPaint?.value;
   if(!first||s.paused||!publishable(first,s))return false;
@@ -68,7 +70,7 @@ export function startNativeSkyPreview(){
  // R0041: the preview withdraws only the Moon detail it owns (the presenter's clearFor). A disc the refined sky composed
  // stays: hiding it left an empty slot under .real-sky-composed (contract section 11.10). all=true (awaiting input:
  // no sky owner is current) keeps the historical full withdrawal, as does a detail handle without clearFor.
- function clear(reason,all=false){clearedReceipt=host.reconcileClouds();solarPublication.cancel();pendingValue=null;if(!card.classList.contains('real-sky-composed'))card.style.removeProperty('--native-sun-cloud-mask');value=null;previewFrame=null;const d=window.SalahMoonDetail;if(all||!d?.clearFor)window.SalahMoonDetail?.clear();else d.clearFor('atmospheric-preview');retireFirstPaint();status.status='pending';status.retained=false;status.reason=reason;card.classList.remove('real-sky-preview-ready');canvas.style.visibility='hidden';}
+ function clear(reason,all=false){clearedReceipt=host.capture(false).presentationDeferred?null:host.reconcileClouds();solarPublication.cancel();pendingValue=null;if(!card.classList.contains('real-sky-composed'))card.style.removeProperty('--native-sun-cloud-mask');value=null;previewFrame=null;shownPreview=null;baseBytes=null;const d=window.SalahMoonDetail;if(all||!d?.clearFor)window.SalahMoonDetail?.clear();else d.clearFor('atmospheric-preview');retireFirstPaint();status.status='pending';status.retained=false;status.reason=reason;card.classList.remove('real-sky-preview-ready');canvas.style.visibility='hidden';}
  // R0034 (ISM-SKY-017) awaiting-input is a state with one entry. Entry runs the
  // full withdrawal once. Re-entry (every frame while there are no coordinates, or
  // while paused) repeats an effect only when its own input changed: the cloud
@@ -79,6 +81,7 @@ export function startNativeSkyPreview(){
  function detailMark(){const d=window.SalahMoonDetail,st=d?.state;return {detail:d,renders:st?.renders,visible:st?.visible};}
  function awaitInput(){
   if(!awaiting){
+   display.pause(host.capture(false),performance.now());
    clear('accepted target unavailable or hidden',true);card.classList.add('real-sky-awaiting-input');
    awaiting={receipt:clearedReceipt,...detailMark()};return;
   }
@@ -87,131 +90,249 @@ export function startNativeSkyPreview(){
   if(mark.detail&&(mark.detail!==awaiting.detail||mark.renders===undefined||mark.renders!==awaiting.renders||mark.visible!==false)){mark.detail.clear();Object.assign(awaiting,detailMark());}
   if(window.SalahFirstPaint)retireFirstPaint();
  }
- function prepareForeground(){
-  const bottom=foreground.bottom(),rows=nativeForegroundRows(530,bottom,previousMoonBottom),capture=foreground.capture(rows);
+ function prepareForeground(resume=false,solar=true){
+  const bottom=foreground.bottom(),rows=nativeForegroundRows(530,bottom,previousMoonBottom),capturedAt=performance.now(),capture=foreground.capture(rows,{resume});
+  return {bottom,rows,capture,mask:catalogue?discMask(rows):null,capturedAt,solarMask:solar&&!resume?foreground.prepareSolarMask(capture.cloudRGBA,rows):null};
+ }
+ function discMask(rows){
   let mask=null;
-  if(catalogue){
-   const disc=document.querySelector('.moon-mask-disc'),matrix=disc?.getScreenCTM();
-   if(matrix&&disc.classList.contains('mask-on')&&+getComputedStyle(disc).opacity>0){const r=canvas.getBoundingClientRect();mask=nativeDiscMask(325,rows,{left:r.left,top:r.top,width:r.width,height:r.height*rows/530},matrix,Number(disc.getAttribute('r')));}
+  const disc=document.querySelector('.moon-mask-disc'),matrix=disc?.getScreenCTM();
+  if(matrix&&disc.classList.contains('mask-on')&&+getComputedStyle(disc).opacity>0){const r=canvas.getBoundingClientRect();mask=nativeDiscMask(325,rows,{left:r.left,top:r.top,width:r.width,height:r.height*rows/530},matrix,Number(disc.getAttribute('r')));}
+  return mask;
+ }
+ // A view adapts an already admitted shared frame to this existing painter.
+ // It owns no outgoing endpoint or ease. Ordinary preview bytes pass through.
+ const displayViews=new WeakMap(),displayRasterBytes=new WeakMap();
+ function displayView(shown){
+  let view=displayViews.get(shown);if(view)return view;
+  const r=shown.raster;let rgba=shown.rgba??r.encodedRGBA,atmosphereRGBA=shown.atmosphereRGBA??r.gasRGBA;
+  if(!rgba||!atmosphereRGBA){
+   // Metadata wrappers may change while the held physical raster is the same.
+   // Convert that immutable raster once; ordinary prepared previews allocate
+   // no cache entry and retain their existing encoded planes exactly.
+   let bytes=displayRasterBytes.get(r);
+   if(!bytes){
+    rgba??=encodeNativeFrame(r.linear,r.effectiveExposure);
+    atmosphereRGBA??=r.stellarLinear?encodeNativeFrame(r.skyBackgroundLinear??r.backgroundLinear,r.effectiveExposure):rgba;
+    bytes={rgba,atmosphereRGBA};displayRasterBytes.set(r,bytes);
+   }else{rgba??=bytes.rgba;atmosphereRGBA??=bytes.atmosphereRGBA;}
   }
-  return {bottom,rows,capture,mask,solarMask:foreground.prepareSolarMask(capture.cloudRGBA,rows)};
+  view=shown.rgba===rgba&&shown.atmosphereRGBA===atmosphereRGBA?shown:{...shown,rgba,atmosphereRGBA};
+  if(r.stellarLinear&&r.width===325&&r.height===530)registerNativeStarPreview(view);
+  displayViews.set(shown,view);return view;
  }
- function retryPreview(retried){if(!retried){status.deadlineRetries++;update(true);}else clear(status.deadlineMisses.at(-1)?.reason??'preview deadline');return false;}
+ function selectedPresentation(s,resume=false){
+  const now=performance.now(),shown=display.offer('preview',value,value.job,s,now,{resume});if(!shown)return null;
+  if(!resume)return {shown,view:displayView(shown)};
+  // One bounded bright-catalogue sample on return. Geometry comes from this
+  // restoring task; extinction and gas come from the actual displayed owner.
+  const view=displayView(shown),gas=view.atmosphereRGBA,E=view.raster.effectiveExposure;
+  const atmosphere=shown.visualAtmosphere??view.raster.atmosphere??value.job.options.atmosphere;
+  const pre={...value,raster:{...value.raster,effectiveExposure:E}};
+  let joined={...pre,rgba:gas,atmosphereRGBA:gas};
+  if(catalogue){
+   const opticalJob={...value.job,options:{...value.job.options,atmosphere}};
+   const stars=catalogue.render(opticalJob,value.raster.physicalState,{background:gas,exposure:E},atmosphere);
+   joined=joinNativeStarPreview(pre,gas,stars);
+  }
+  const projected=display.reproject(shown,joined,value.job,s,performance.now());
+  return projected?{shown:projected,view:displayView(projected)}:null;
+ }
+ function preparePublication(presentation,prepared,{resume=false,held=false,pair=null,retried=false}={}){
+  const {shown,view:next}=presentation,{bottom,rows}=prepared,r=next.raster;
+  const stellar=r.stellarLinear&&r.width===325&&r.height===530;
+  // A borrowed refined plane may contain stars even if the local bright
+  // catalogue was unavailable. Its calendar mask still belongs to this paint.
+  const mask=!catalogue&&stellar?discMask(rows):prepared.mask;
+  let capture=prepared.capture;
+  if(pair){
+   const cloudRGBA=new Uint8ClampedArray(325*rows*4);
+   cloudRGBA.set(pair.cloudRGBA.subarray(0,Math.min(pair.cloudRGBA.length,cloudRGBA.length)));
+   const cloudStats=pair.cloudStats??(isNativeClearSolarMask(pair.resource)?{maxCloudAlpha:0,meanCloudAlpha:0}:null);
+   capture={...capture,cloudRGBA,cloudVisual:pair.cloudVisual??null,native:{...capture.native,...cloudStats}};
+  }
+  const base=next.rgba;
+  let region=base.subarray(0,325*rows*4);
+  // A borrowed refined/prepared frame may also contain unresolved starlight.
+  // Its complete calendar operator remains exact; ordinary previews keep the
+  // original encoded-byte shortcut and its ordinary publication cadence.
+  if(r.diffusePhysicalLinear)region=encodeNativeFrame(nativeCalendarRegion(r,mask,rows),r.effectiveExposure);
+  else if(stellar)region=nativeStarPreviewRegion(next,mask,rows);
+  const image=new ImageData(nativeCloudDisplayFrame(region,capture.cloudRGBA,capture.moonRGBA),325,rows);
+  const pixels=shownPreview?.shown===shown&&baseBytes===base?null:new ImageData(base,325,530);
+  return {...prepared,next,shown,producer:value,job:next.job,pixels,base,image,bottom,rows,capture,mask,capturedAt:pair?.capturedAt??prepared.capturedAt,
+   revision:catalogueRevision,retried,resume,held,detailClouds:!!pair,pairDeadline:pair?.deadline??null,pairCloudAuthority:pair?.cloudAuthority??capture.cloudAuthority};
+ }
+ function retryPreview(retried,resume=false){if(!retried){status.deadlineRetries++;update(true,resume);}else clear(status.deadlineMisses.at(-1)?.reason??'preview deadline');return false;}
  function paintFailed(e,next,retried){
-   if(disposed||card.classList.contains('real-sky-composed'))return;
-   const reason=String(e.message??e);
-    if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview exception lacks currentness headroom: '+reason,retained);clear(reason);retryPreview(retried);}}
-    else{
-     const retained=host.capture(false);
-     if(!retainFirstPaint(reason,retained)){
-      clear(reason);
-      if(!retained.paused&&!publishable(next,retained)){missed(next,'preview exception lacks currentness headroom: '+reason,retained);retryPreview(retried);}
-     }
-    }
+  if(disposed||card.classList.contains('real-sky-composed'))return;
+  host.reconcileClouds();
+  const reason=String(e.message??e),current=host.capture(false);
+  if(shownPreview&&display.retainPublication(shownPreview.shown,shownPreview.job,current,performance.now())){
+   // The failed candidate never became the displayed owner. Preserve that
+   // owner and let the next ordinary opportunity prepare its own fresh retry.
+   value=null;retain(reason,current);return;
+  }
+  if(retainFirstPaint(reason,current))return;
+  clear(reason);
+  if(next&&!current.paused&&!publishable(next,current)){missed(next,'preview exception lacks currentness headroom: '+reason,current);retryPreview(retried);}
  }
- function rejectPreview(error,prepared){paintFailed(error,prepared.next,prepared.retried);}
- function publishPreview(solarMask,prepared){
-  const {next,pixels,base,image,revision,retried,bottom,rows,capture}=prepared;
-    if(pendingValue===next)pendingValue=null;
-    if(disposed||card.classList.contains('real-sky-composed')||catalogueRevision!==revision)return false;
-    if(!host.cloudsCurrent(capture.cloudAuthority)){missed(next,'preview cloud authority superseded during mask decode');return retryPreview(retried);}
-    const accepted=host.capture(false);
-    if(accepted.paused||!publishable(next,accepted)){
-     missed(next,'preview superseded during mask decode',accepted);return retryPreview(retried);
-    }
-     // Finish the fallible lunar join before replacing the displayed background
-     // or its identity. A failed candidate must not be called a retained frame.
-     const nextFrame=pixels||!previewFrame?{preview:true,raster:next.raster,current:()=>nativeResultCurrent(next.job,host.capture(false))}:previewFrame;
-     window.SalahMoonDetail?.compose(nextFrame,encodeNativeFrame);
-    const published=host.capture(false);
-     if(published.paused||!publishable(next,published)){
-     missed(next,'preview final publication lacks currentness headroom',published);clear('preview final publication expired');return retryPreview(retried);
-    }
-     if(!host.cloudsCurrent(capture.cloudAuthority)){missed(next,'preview cloud authority superseded during detail composition');return retryPreview(retried);}
-     // The decoded mask, immutable foreground and completed detail commit in
-     // one turn. Until here the previous background and ownership stay intact.
-     if(pixels)ctx.putImageData(pixels,0,0);
-     ctx.putImageData(image,0,0);card.style.setProperty('--native-sun-cloud-mask',solarMask);
-     previousMoonBottom=bottom;previewFrame=nextFrame;value=next;baseBytes=base;if(pixels)paintedCatalogueRevision=revision;
-     shownPreview={value:next,mask:prepared.mask,rows,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA};
-     Object.assign(status,{status:'ready',quality:next.quality,retained:false,utcMs:next.utcMs,native:next.native,solarAltitudeDeg:next.raster.physicalState.sun.altDeg,display:next.raster.displayPresentation,diagnostics:next.diagnostics,catalogue:next.raster.starPreview??null,reason:null});
-    canvas.style.visibility='visible';retireFirstPaint();card.classList.add('real-sky-preview-ready');
-    status.publication={utcMs:published.utcMs,ageMs:published.utcMs-next.utcMs,at:performance.now()};
-    status.composition={...capture.native,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1};status.draws++;lastPaint=performance.now();
-    // R0035: modulate the new publication in this same turn (no base-star frame between modulated frames).
-    scintillationDriver?.published({...published,overlay:card.classList.contains('settings-open')},lastPaint);
-    return true;
+ function rejectPreview(error,prepared){pendingValue=null;paintFailed(error,prepared.next,prepared.retried);}
+ function replaceInvalidPair(current,resume,retried){
+  const presentation=selectedPresentation(current,resume);if(!presentation)return false;
+  return bridge(presentation,prepareForeground(resume,false),resume,retried,true);
  }
- function paint(next=value,pixels=null,prepared=null,retried=false){
-  if(!next||disposed)return;
-  const current=host.capture(false);if(current.paused||!nativeResultCurrent(next.job,current))return missed(next,'preview target changed, hidden or expired',current);
-  const revision=catalogueRevision;
-
+ function publishPreview(solarMask,prepared,resource){
+  const {next,shown,job,pixels,base,image,revision,retried,bottom,rows,capture,mask,resume,held}=prepared;
+  if(disposed||card.classList.contains('real-sky-composed')||catalogueRevision!==revision)return false;
+  const accepted=host.capture(false);
+  if(!!accepted.presentationDeferred!==!!resume)return false;
+  if(!publishable(next,accepted)||!display.admissible(shown,job,accepted,performance.now())){
+   missed(next,'preview superseded before publication',accepted);return retryPreview(retried,resume);
+  }
+  const pair={cloudRGBA:capture.cloudRGBA,resource,cloudAuthority:prepared.pairCloudAuthority??capture.cloudAuthority,
+   cloudVisual:capture.cloudVisual,cloudStats:{maxCloudAlpha:capture.native.maxCloudAlpha,meanCloudAlpha:capture.native.meanCloudAlpha},
+   capturedAt:prepared.capturedAt,deadline:prepared.pairDeadline??undefined};
+  if(!display.pairAdmissible(pair,accepted,performance.now(),{held}))return replaceInvalidPair(accepted,resume,retried);
+  // Complete every fallible foreground/detail operation before publishing.
+  // The shared commit uses this final guarded sample in the same synchronous
+  // task, after the actual canvas and matching mask have both been installed.
+  const nextFrame={preview:true,raster:next.raster,current:()=>display.admissible(shown,job,host.capture(false),performance.now())};
+  const detailClouds=held||prepared.detailClouds||capture.cloudVisual&&capture.cloudVisual!==host.cloudVisual?.()?
+   {rgba:capture.cloudRGBA,width:canvas.width,height:canvas.height,rows}:undefined;
+  window.SalahMoonDetail?.compose(nextFrame,encodeNativeFrame,detailClouds);
+  const published=host.capture(false),at=performance.now();
+  if(!!published.presentationDeferred!==!!resume)return false;
+  if(!publishable(next,published)||!display.admissible(shown,job,published,at)){
+   missed(next,'preview final publication lacks currentness headroom',published);return retryPreview(retried,resume);
+  }
+  if(!display.pairAdmissible(pair,published,at,{held}))return replaceInvalidPair(published,resume,retried);
+  const stellarUtcMs=shown.nativeDisplay?.stellarUtcMs??next.raster.starPreview?.utcMs??next.utcMs;
+  const nextStatus={status:'ready',quality:next.quality??'shared-physical-sky-display',retained:false,utcMs:next.utcMs,native:next.native,
+   solarAltitudeDeg:next.raster.physicalState.sun.altDeg,display:next.raster.displayPresentation,diagnostics:next.diagnostics,
+   catalogue:next.raster.starPreview??(next.sources&&next.raster.stellarLinear?{utcMs:stellarUtcMs,quality:'display-prepared-catalogue'}:null),reason:null};
+  if(pixels)ctx.putImageData(pixels,0,0);
+  ctx.putImageData(image,0,0);card.style.setProperty('--native-sun-cloud-mask',solarMask);
+  if(!display.commit('preview',shown,job,pair,published,at,{held}))return false;
+  solarPublication.acknowledge(resource);
+  previousMoonBottom=bottom;previewFrame=nextFrame;baseBytes=base;if(pixels)paintedCatalogueRevision=revision;
+  shownPreview={shown,value:next,job,mask,rows,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA,resource};
+  Object.assign(status,nextStatus);
+  canvas.style.visibility='visible';retireFirstPaint();card.classList.add('real-sky-preview-ready');
+  status.publication={utcMs:published.utcMs,ageMs:published.utcMs-next.utcMs,at};
+  status.composition={...capture.native,cloudAuthority:capture.cloudAuthority,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1,heldCloudCapture:!!held,resumeBridge:!!resume};
+  status.displayed={utcMs:next.utcMs,stellarUtcMs,gasOriginUtcMs:shown.nativeDisplay?.gasOriginUtcMs??next.utcMs};
+  status.draws++;lastPaint=at;
+  scintillationDriver?.published({...published,overlay:card.classList.contains('settings-open')},at);
+  return true;
+ }
+ function resourceCurrent(prepared,s){
+  const key=nativeIdentity(s);
+  return !s.paused&&!!s.sceneIdentity&&(prepared.resourceIdentity===key||nativeWeatherOnlyMove(prepared.resourceIdentity,key))&&host.cloudsCurrent(prepared.capture.cloudAuthority);
+ }
+ function sameSolarAlpha(a,b){
+  for(let i=3,n=Math.max(a.length,b.length);i<n;i+=4)if((a[i]??0)!==(b[i]??0))return false;
+  return true;
+ }
+ function finishPreview(solarMask,prepared,resource){
+  pendingValue=null;
+  if(disposed||card.classList.contains('real-sky-composed'))return false;
+  const current=host.capture(false);
+  if(current.presentationDeferred||!resourceCurrent(prepared,current))return false;
+  // Cached/clear resources finish synchronously inside the original paint;
+  // their already captured foreground is still the current task's snapshot.
+  if(prepared.inPublish)return publishPreview(solarMask,prepared,resource);
+  // An ordinary short decode keeps the established capture and sampling
+  // cadence. A changed producer, shared preparation or expired pair takes the
+  // fresh-foreground path below; producer identity is never an admission rule.
+  if(value===prepared.producer&&prepared.shown===value&&!value.nativeDisplay?.prepared&&
+     performance.now()-prepared.capturedAt<NATIVE_DISPLAY_PAIR_MS&&publishable(value,current)&&
+     display.admissible(prepared.shown,prepared.job,current,performance.now())&&
+     display.pairAdmissible({...prepared.capture,resource,capturedAt:prepared.capturedAt},current,performance.now()))return publishPreview(solarMask,prepared,resource);
+  if(!value||!publishable(value,current)){missed(prepared.next,'preview producer refreshed during mask decode',current);return retryPreview(prepared.retried);}
+  // The decoded resource proves its own scene and cloud receipt. A routine
+  // producer replacement never invalidates it by pointer identity. Join it to
+  // the latest shared sky and a freshly captured Moon, not its old sky raster.
+  const presentation=selectedPresentation(current);if(!presentation)return false;
+  const foregroundNow=prepareForeground(false,false),fresh=foregroundNow.capture;
+  const matches=sameSolarAlpha(prepared.capture.cloudRGBA,fresh.cloudRGBA);
+  if(!matches&&performance.now()-prepared.capturedAt>=NATIVE_DISPLAY_PAIR_MS)return false;
+  const cloudNative=matches?fresh.native:prepared.capture.native;
+  const pair={cloudRGBA:matches?fresh.cloudRGBA:prepared.capture.cloudRGBA,cloudVisual:matches?fresh.cloudVisual:prepared.capture.cloudVisual,resource,capturedAt:matches?foregroundNow.capturedAt:prepared.capturedAt,
+   cloudStats:{maxCloudAlpha:cloudNative.maxCloudAlpha,meanCloudAlpha:cloudNative.meanCloudAlpha}};
+  const ready=preparePublication(presentation,foregroundNow,{pair,retried:prepared.retried});
+  ready.capture.cloudAuthority=prepared.capture.cloudAuthority;
+  ready.capture.native={...ready.capture.native,cloudAuthority:prepared.capture.cloudAuthority};
+  return publishPreview(solarMask,ready,resource);
+ }
+ function bridge(presentation,prepared,resume=false,retried=false,force=false){
+  const current=host.capture(false),now=performance.now();
+  if(!force&&!resume&&!display.bridgeNeeded(presentation.shown,now,solarPublication.pendingContext?.preparingAt??prepared.capturedAt))return;
+  const freshPair=resume?null:display.pairForCapture(prepared.capture,current,now);
+  const pair=freshPair??display.pair(current,now)??(resume?{cloudRGBA:new Uint8ClampedArray(0),resource:nativeClearSolarMask,cloudStats:{maxCloudAlpha:0,meanCloudAlpha:0}}:null);
+  if(!pair)return;
+  const ready=preparePublication(presentation,prepared,{pair,resume,held:!freshPair,retried});
+  return publishPreview(pair.resource.mask,ready,pair.resource);
+ }
+ function paint(presentation,prepared=null,retried=false,resume=false){
+  if(!presentation||disposed)return;
   try{
-   prepared=prepared??prepareForeground();
-   const {bottom,rows,capture,mask,solarMask}=prepared,base=pixels?pixels.data:baseBytes;
-   let region=base.subarray(0,325*rows*4);
-   if(next.raster.starPreview)region=nativeStarPreviewRegion(next,mask,rows);
-   const bytes=nativeCloudDisplayFrame(region,capture.cloudRGBA,capture.moonRGBA);
-   if(!nativeResultCurrent(next.job,host.capture(false)))return missed(next,'preview superseded during cloud composition');
-   const image=new ImageData(bytes,325,rows);
-   pendingValue=next;
-   // The existing foreground record owns immutable publication inputs. Stable
-   // handlers avoid new functions when the decoded mask is reused.
-   prepared.next=next;prepared.pixels=pixels;prepared.base=base;prepared.image=image;
-   prepared.revision=revision;prepared.retried=retried;
-   solarPublication.publish(solarMask,publishPreview,rejectPreview,prepared);
-  }catch(e){paintFailed(e,next,retried);}
+   prepared??=prepareForeground(resume,!solarPublication.pending);
+   if(resume)return bridge(presentation,prepared,true,retried);
+   if(solarPublication.pending)return bridge(presentation,prepared,false,retried);
+   const ready=preparePublication(presentation,prepared,{retried});
+   ready.preparingAt=prepared.capturedAt;
+   ready.resourceIdentity=nativeIdentity(host.capture(false));pendingValue=value;
+   ready.inPublish=true;
+   try{solarPublication.publish(prepared.solarMask,finishPreview,rejectPreview,ready);}finally{delete ready.inPublish;}
+   if(solarPublication.pending)return bridge(presentation,prepared,false,retried);
+  }catch(error){paintFailed(error,presentation.view,retried);}
  }
- function update(retried=false){
+ function update(retried=false,resume=false){
   if(disposed)return;
   const s=host.capture(false);
-  // Initial CSS pixels are a separate displayed owner while decode is pending.
-  // Validate their original job as well as the candidate and current preview.
   const first=window.SalahFirstPaint?.value;
   if(first&&!nativeResultCurrent(first.job,s))retireFirstPaint();
   if(!s.sceneIdentity||s.lat==null||s.lon==null||s.paused){awaitInput();return;}
-  awaiting=null;card.classList.remove('real-sky-awaiting-input');
-  if(card.classList.contains('real-sky-composed')){solarPublication.cancel();return;}
-  // Retry once with a fresh snapshot and real UTC, never relabel an old result.
-  // An unchanged decoded mask supports same-turn recovery. A changed mask must
-  // finish decoding; only an independently current old frame may remain meanwhile.
+  if(!!s.presentationDeferred!==resume)return;
+  const returned=!!awaiting;awaiting=null;card.classList.remove('real-sky-awaiting-input');
+  if(card.classList.contains('real-sky-composed')){solarPublication.cancel();pendingValue=null;return;}
+  if(resume||returned)display.resume(s,performance.now());else display.observe(s,performance.now());
   try{
-   if(value&&!nativeResultCurrent(value.job,s))clear('preview target changed or expired');
-   if(pendingValue&&!publishable(pendingValue,s)){solarPublication.cancel();pendingValue=null;}
-   host.reconcileClouds();
-   if(solarPublication.pending&&!host.cloudsCurrent(solarPublication.pendingContext?.capture?.cloudAuthority)){solarPublication.cancel();pendingValue=null;}
-   if(solarPublication.pending)return;
-   // Fast playback needs room for calculation AND the next compositor turn
-   // inside the unchanged 30 accepted-second fence. Do not wait until 20s old.
-   if(!value||catalogueRevision!==paintedCatalogueRevision||!nativeResultCurrent(value.job,s)||Math.abs(s.utcMs-value.utcMs)>(Math.abs(s.timeScale??1)>10?10000:20000)){
-    // Read native foreground/layout BEFORE starting the numerical job. These
-    // synchronous presentation snapshots cannot change target in this turn,
-    // and must not consume its30s accepted-UTC budget at accelerated rates.
-    // Keep the job's real accepted UTC; never post-date an old calculation.
-    const prepared=prepareForeground(),anchor=host.capture().solarAnchor,fresh=host.capture(false);
-    const first=window.SalahFirstPaint?.value;
-    let next=first&&nativeResultCurrent(first.job,fresh)?first:renderNativeBackgroundPreview({...fresh,solarAnchor:anchor});
-    if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded before publication');retryPreview(retried);return;}
+   if(!resume)host.reconcileClouds();
+   if(solarPublication.pending&&!resourceCurrent(solarPublication.pendingContext,s)){solarPublication.cancel();pendingValue=null;}
+   let prepared=null;
+   // Numerical producer identity and ordinary refresh cadence remain local.
+   // A pending cloud decode does not block fresh sky, stars or foregrounds.
+   if(resume||returned||!value||catalogueRevision!==paintedCatalogueRevision||!nativeResultCurrent(value.job,s)||Math.abs(s.utcMs-value.utcMs)>(Math.abs(s.timeScale??1)>10?10000:20000)){
+    prepared=prepareForeground(resume,!solarPublication.pending);
+    const anchor=host.capture().solarAnchor,fresh=host.capture(false),first=window.SalahFirstPaint?.value;
+    let next=!resume&&!returned&&first&&nativeResultCurrent(first.job,fresh)?first:renderNativeBackgroundPreview({...fresh,solarAnchor:anchor});
+    if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded before publication');retryPreview(retried,resume);return;}
     const image=new ImageData(next.rgba??encodeNativeFrame(next.raster.linear,next.raster.effectiveExposure),next.raster.width,next.raster.height);
-    // The ordinary raster is already at the card footprint. Preserve its
-    // encoded bytes directly; a canvas upload/readback adds no information.
-    // Accelerated-clock rasters still use the existing resampling path.
     let pixels=image;
     if(image.width!==325||image.height!==530){
      const tile=document.createElement('canvas');tile.width=image.width;tile.height=image.height;tile.getContext('2d').putImageData(image,0,0);
      back.drawImage(tile,0,0,325,530);pixels=back.getImageData(0,0,325,530);
     }
-    if(catalogue&&!next.raster.starPreview){const stars=catalogue.render(next.job,next.raster.physicalState,{background:pixels.data,exposure:next.raster.effectiveExposure});next=joinNativeStarPreview(next,pixels.data,stars);pixels=new ImageData(next.rgba,325,530);}
-    if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded during display preparation');retryPreview(retried);return;}
-    if(paint(next,pixels,prepared,retried)===false)retryPreview(retried);return;
+    if(!resume&&catalogue&&!next.raster.starPreview){const stars=catalogue.render(next.job,next.raster.physicalState,{background:pixels.data,exposure:next.raster.effectiveExposure});next=joinNativeStarPreview(next,pixels.data,stars);}
+    else if(!next.rgba)next={...next,rgba:pixels.data,atmosphereRGBA:pixels.data};
+    if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded during display preparation');retryPreview(retried,resume);return;}
+    value=next;
    }
-   if(paint(value,null,null,retried)===false)retryPreview(retried);
-   }catch(e){const reason=String(e.message??e);if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview preparation exception lacks currentness headroom: '+reason,retained);retryPreview(retried);}}else if(!retainFirstPaint(reason,host.capture(false)))clear(reason);}
+   const current=host.capture(false),presentation=selectedPresentation(current,resume);
+   if(!presentation)return;
+   if(paint(presentation,prepared,retried,resume)===false)retryPreview(retried,resume);
+  }catch(error){paintFailed(error,value,retried);}
  }
- function present(now){if(disposed)return;const s=host.capture(false);if(!card.classList.contains('real-sky-composed')&&(catalogueRevision!==paintedCatalogueRevision||Math.abs(s.timeScale??1)>10||!value||!nativeResultCurrent(value.job,s)||now-lastPaint>100))update();if(!card.classList.contains('real-sky-composed')&&!s.paused)scintillationDriver?.tick({...s,overlay:card.classList.contains('settings-open')},now);else if(scintillation?.context)scintillation.withdraw('preview not presented');}
+ function present(now){
+  if(disposed)return;const s=host.capture(false);
+  if(!card.classList.contains('real-sky-composed')&&(status.composition?.resumeBridge||catalogueRevision!==paintedCatalogueRevision||Math.abs(s.timeScale??1)>10||!value||!nativeResultCurrent(value.job,s)||now-lastPaint>100))update();
+  if(!card.classList.contains('real-sky-composed')&&!s.paused)scintillationDriver?.tick({...s,overlay:card.classList.contains('settings-open')},now);
+  else if(scintillation?.context)scintillation.withdraw('preview not presented');
+ }
  function tick(now){if(disposed||nativeDriven)return;present(now);raf=requestAnimationFrame(tick);}
- window.SalahSkyPreview=preview={update,clear,present(now){
+ window.SalahSkyPreview=preview={update,clear,pause:awaitInput,resume:()=>update(false,true),present(now){
   // Native's final paint opportunity follows its UI and cloud updates. Once
   // available it owns ongoing presentation; independent bootstrap rAF must
   // not run before native paint and spend the current sky's remaining age.
@@ -237,6 +358,7 @@ export function startNativeSkyPreview(){
   let failure=null;while(owned.length){try{owned.pop()();}catch(error){failure??=error;}}if(failure)throw failure;
  }};
  own(()=>{if(window.SalahSkyPreview===preview){window.SalahSkyPreview=undefined;card.classList.remove('real-sky-preview-ready');}});
+ own(display.listen('preview',()=>{if(!disposed&&!host.capture(false).presentationDeferred)update();}));
  update();raf=requestAnimationFrame(tick);
  }catch(error){
   let cleanup=null;while(owned.length){try{owned.pop()();}catch(e){cleanup??=e;}}

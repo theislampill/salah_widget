@@ -1,0 +1,93 @@
+{
+  "schema": "salah-r002f-a2-display-worker-failure-counterexample/1",
+  "scope": "Replacement-implementation development RED, not a replay against the rejected 0b commit. Actual NativeDisplayedSky and NativeDisplayClient with controlled worker transport and complete one-pixel numerical endpoints. This is an observed counterexample receipt, not a failing TAP test execution.",
+  "receipt": "display-worker-failure-red.json",
+  "rawReceiptSha256": "6ccbc71144c1d2df9d08f7d398047a82434b54d9e01757b6856d578cdd893a08",
+  "normalizedReceiptSha256": "6ccbc71144c1d2df9d08f7d398047a82434b54d9e01757b6856d578cdd893a08",
+  "normalization": "No path strings occur in the raw receipt; bytes are retained exactly.",
+  "originalProbeSourceSha256": "9abe9e3ad528c1d1355cedf57ae39c88b95bffb37aeb86fef2d8bbaeed91cfcb",
+  "probeSourceDistributed": false,
+  "probeSourceExclusionReason": "The exploratory script used a local execution-root configuration. It is not a required test dependency and is not copied into the regression census.",
+  "sourceStableDuringProbe": true,
+  "sourceHashes": {
+    "real-sky/native-displayed-state.mjs": "5cc46af65fa56ad7bb780b82964725879dbc5ac5729265d7b7da3101e95039fa",
+    "real-sky/native-display-client.mjs": "61ad4451ff4dfc18085b594202d7b2f901bdb461436a5999553b9f2d96a7018b",
+    "real-sky/native-contract.mjs": "3e9f73f4d206c82746db4f76a6eb28d94f683e49af01aec006b8c1d37b1e4533"
+  },
+  "scenarios": [
+    {
+      "mode": "unavailable",
+      "timeScale": 0,
+      "weatherChanged": false,
+      "classification": "control",
+      "finalWallMs": 86400000,
+      "finalDisplayedGas": 1,
+      "finalTargetGas": 1,
+      "finalPhase": "steady",
+      "requestCalls": 0
+    },
+    {
+      "mode": "unavailable",
+      "timeScale": 0,
+      "weatherChanged": true,
+      "classification": "behavioral RED: complete current weather target never becomes displayed",
+      "finalWallMs": 86400000,
+      "finalDisplayedGas": 1,
+      "finalTargetGas": 9,
+      "finalPhase": "preparing",
+      "requestCalls": 1
+    },
+    {
+      "mode": "unavailable",
+      "timeScale": 1,
+      "weatherChanged": true,
+      "classification": "control",
+      "finalWallMs": 30000,
+      "finalDisplayedGas": 9,
+      "finalTargetGas": 9,
+      "finalPhase": "steady",
+      "requestCalls": 6
+    },
+    {
+      "mode": "one-shot-error",
+      "timeScale": 0,
+      "weatherChanged": false,
+      "classification": "control",
+      "finalWallMs": 86400000,
+      "finalDisplayedGas": 1,
+      "finalTargetGas": 1,
+      "finalPhase": "steady",
+      "requestCalls": 0
+    },
+    {
+      "mode": "one-shot-error",
+      "timeScale": 0,
+      "weatherChanged": true,
+      "classification": "behavioral RED: complete current weather target never becomes displayed",
+      "finalWallMs": 86400000,
+      "finalDisplayedGas": 1,
+      "finalTargetGas": 9,
+      "finalPhase": "preparing",
+      "requestCalls": 1
+    },
+    {
+      "mode": "one-shot-error",
+      "timeScale": 1,
+      "weatherChanged": true,
+      "classification": "control",
+      "finalWallMs": 30000,
+      "finalDisplayedGas": 9,
+      "finalTargetGas": 9,
+      "finalPhase": "steady",
+      "requestCalls": 3
+    }
+  ],
+  "failureMechanism": "A non-ready result leaves the request key and unstarted ease in place. At fixed accepted UTC, weight, optical UTC and stellar floor remain unchanged, so the same key prevents another request; the accepted-time gas deadline is infinite. The obsolete weather frame continues committing although a complete current target exists.",
+  "controls": "Unchanged weather at fixed UTC is steady and needs no display worker. Normal UTC with permanent unavailability selects the current target at the original 30000ms accepted-age cap. Normal UTC with a one-shot error later requests and completes genuine weight0 to weight1 controlled output.",
+  "limits": [
+    "The result isolates coordinator/client state algebra; it is not a browser or numerical renderer benchmark.",
+    "The accepted-time age rule itself is not bypassed: accepted time is fixed. The failed requirement is eventual publication of newly valid weather.",
+    "A corrected-source GREEN result and final registered suite must be retained separately; this frozen RED receipt is never rewritten as a passing result."
+  ],
+  "recommendedFallback": "For a current-revision failure, settle the failed request and permit an already-complete current target only when its actual stellar UTC is at least the shared floor. Publish through normal final pair/admission/commit with the target real origin and weight1. Never reset the floor or substitute synchronous full-catalogue work. Retry alone cannot resolve permanent unavailability."
+}

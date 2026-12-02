@@ -7,7 +7,10 @@ const fixturePath=path.join(__dirname,'r000c-weather.test.cjs'),text=fs.readFile
 const end=text.indexOf("test('control: actual fresh acquisition");assert(end>0);
 const mod=new Module(fixturePath,module);mod.filename=fixturePath;mod.paths=Module._nodeModulePaths(__dirname);
 mod._compile(text.slice(0,end)+'\nmodule.exports={fixture,healthy,NOW};',fixturePath);
-const {fixture,healthy,NOW}=mod.exports;
+// These rows pin instantaneous raster withdrawal, which remains the reduced
+// motion behavior. The full-motion owner/authority boundaries and interrupted
+// withdrawal are exercised by r002f-cloud-presentation and renewal/withdrawal.
+const {fixture:motionFixture,healthy,NOW}=mod.exports,fixture=(options={})=>motionFixture({reducedMotion:true,...options});
 const full={weather_code:3,precipitation:0,cloud_cover:100,cloud_cover_low:100,cloud_cover_mid:100,cloud_cover_high:100,wind_speed_10m:7};
 function cloudView(f){
   const v=f.view();f.cloudTrace.length=0;
@@ -47,12 +50,15 @@ test('R0024 returning healthy source establishes its first cloud deck promptly w
   assert.equal(back.a.wxTemp,20);assert.equal(back.population,fresh.population);assert.equal(f.read().lastWxAt,f.clock.now);
 });
 
-test('control: healthy admitted-clear cloud refresh retains ordinary .08 easing and useful model data',async()=>{
+test('control: reduced-motion admitted-clear refresh installs its visual endpoint and retains useful model data',async()=>{
   let count=0;const f=fixture({fetch:async(url,clock)=>({ok:true,json:async()=>current(clock,count++?{weather_code:0,cloud_cover:0,cloud_cover_low:0,cloud_cover_mid:0,cloud_cover_high:0,wind_speed_10m:2}:{})})});
   await f.fetchWeather();const initial=cloudView(f);assert.deepEqual(initial.cov,[1,1,1]);f.clock.now=NOW+900001;await f.fetchWeather();const clear=cloudView(f);
   assert(clear.selected);assert.equal(clear.decision.modelCode,0);assert.equal(clear.a.wxTemp,20);assert.deepEqual(clear.tgt,[0,0,0]);
-  assert.deepEqual(clear.cov,[.92,.92,.92]);assert.equal(clear.ready,true);assert(clear.fills>0);assert(clear.density>0);assert.equal(clear.population,initial.population);
-  const next=cloudView(f);assert.deepEqual(next.cov,[.8464,.8464,.8464]);assert.deepEqual(next.phase,clear.phase);
+  // R002F-A2 replaces the per-render .08 recurrence with a three-second owner.
+  // Reduced motion installs the endpoint on this paint; factual selection,
+  // model code, temperature, target and the population guard above are intact.
+  assert.deepEqual(clear.cov,[0,0,0]);assert.equal(clear.ready,true);assert.equal(clear.fills,0);assert.equal(clear.density,0);assert.equal(clear.population,initial.population);
+  const next=cloudView(f);assert.deepEqual(next.cov,[0,0,0]);assert.deepEqual(next.phase,clear.phase);
 });
 
 test('control: unavailable temperature does not erase clouds from an eligible current model',async()=>{

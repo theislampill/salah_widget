@@ -1,0 +1,1499 @@
+TAP version 13
+# Subtest: portable asset identity agrees with independent published SHA-256 vectors
+ok 1 - portable asset identity agrees with independent published SHA-256 vectors
+  ---
+  duration_ms: 1.201686
+  type: 'test'
+  ...
+# Subtest: padding and block carry agree with OpenSSL on both sides of boundaries
+ok 2 - padding and block carry agree with OpenSSL on both sides of boundaries
+  ---
+  duration_ms: 4.735026
+  type: 'test'
+  ...
+# Subtest: digest uses only a nonzero-offset byte view and leaves caller storage intact
+ok 3 - digest uses only a nonzero-offset byte view and leaves caller storage intact
+  ---
+  duration_ms: 0.728431
+  type: 'test'
+  ...
+# Subtest: receiver and compressed terrain assets retain OpenSSL identities across many blocks
+ok 4 - receiver and compressed terrain assets retain OpenSSL identities across many blocks
+  ---
+  duration_ms: 812.755524
+  type: 'test'
+  ...
+# Subtest: the maximum supported byte length retains its OpenSSL identity
+ok 5 - the maximum supported byte length retains its OpenSSL identity
+  ---
+  duration_ms: 503.620888
+  type: 'test'
+  ...
+# Subtest: digest rejects unsupported input types and an oversized byte payload
+ok 6 - digest rejects unsupported input types and an oversized byte payload
+  ---
+  duration_ms: 1.093232
+  type: 'test'
+  ...
+# Subtest: selected compact builder is deterministic and retains exact parent/new identities
+ok 7 - selected compact builder is deterministic and retains exact parent/new identities
+  ---
+  duration_ms: 13.498169
+  type: 'test'
+  ...
+# Subtest: decoded compact candidate retains exact coverage and admits only its new initial identity
+ok 8 - decoded compact candidate retains exact coverage and admits only its new initial identity
+  ---
+  duration_ms: 200.574119
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects wrong-parent
+ok 9 - compact decoder rejects wrong-parent
+  ---
+  duration_ms: 4.570838
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects wrong-schema
+ok 10 - compact decoder rejects wrong-schema
+  ---
+  duration_ms: 4.765372
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects wrong-shape
+ok 11 - compact decoder rejects wrong-shape
+  ---
+  duration_ms: 4.459699
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects tampered-payload
+ok 12 - compact decoder rejects tampered-payload
+  ---
+  duration_ms: 4.734675
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects invalid-codebook-depth
+ok 13 - compact decoder rejects invalid-codebook-depth
+  ---
+  duration_ms: 6.011806
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects oversubscribed-codebook
+ok 14 - compact decoder rejects oversubscribed-codebook
+  ---
+  duration_ms: 6.933588
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects trailing-data
+ok 15 - compact decoder rejects trailing-data
+  ---
+  duration_ms: 46.641415
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects changed-scalar-range
+ok 16 - compact decoder rejects changed-scalar-range
+  ---
+  duration_ms: 98.494907
+  type: 'test'
+  ...
+# Subtest: selected compact builder refuses mutated parent rather than silently repinning
+ok 17 - selected compact builder refuses mutated parent rather than silently repinning
+  ---
+  duration_ms: 34.666198
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-010: a second concurrent render is refused, the first completes intact, and the engine is released after success and cancellation
+ok 18 - ISM-MOON-010: a second concurrent render is refused, the first completes intact, and the engine is released after success and cancellation
+  ---
+  duration_ms: 1344.742199
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-010 mutant: removing the reentry guard fails the discriminator
+ok 19 - ISM-MOON-010 mutant: removing the reentry guard fails the discriminator
+  ---
+  duration_ms: 1406.809615
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-010 mutant: removing the release in finally fails the discriminator
+ok 20 - ISM-MOON-010 mutant: removing the release in finally fails the discriminator
+  ---
+  duration_ms: 1306.30441
+  type: 'test'
+  ...
+# Subtest: a dispatched file chunk executing after failed-worker cleanup is harmless
+ok 21 - a dispatched file chunk executing after failed-worker cleanup is harmless
+  ---
+  duration_ms: 14.07765
+  type: 'test'
+  ...
+# Subtest: an old file script cannot deliver to a new retry while its legitimate script can
+ok 22 - an old file script cannot deliver to a new retry while its legitimate script can
+  ---
+  duration_ms: 372.462669
+  type: 'test'
+  ...
+# Subtest: dispose discards late file chunks and pending transport continuations
+ok 23 - dispose discards late file chunks and pending transport continuations
+  ---
+  duration_ms: 3.112113
+  type: 'test'
+  ...
+# Subtest: an empty surface read preserves native capture without measuring lunar layout
+ok 24 - an empty surface read preserves native capture without measuring lunar layout
+  ---
+  duration_ms: 0.870776
+  type: 'test'
+  ...
+# Subtest: fallback re-entry skips empty layout and preserves the one-use initial head
+ok 25 - fallback re-entry skips empty layout and preserves the one-use initial head
+  ---
+  duration_ms: 1.570283
+  type: 'test'
+  ...
+# Subtest: surface may adopt a deferred preview without an accepted predecessor and rejects a stale one
+ok 26 - surface may adopt a deferred preview without an accepted predecessor and rejects a stale one
+  ---
+  duration_ms: 662.228217
+  type: 'test'
+  ...
+# Subtest: initial document hands off the original head result once through its two startup invalidations
+ok 27 - initial document hands off the original head result once through its two startup invalidations
+  ---
+  duration_ms: 2.152052
+  type: 'test'
+  ...
+# Subtest: head handoff rejects target-round-trip
+ok 28 - head handoff rejects target-round-trip
+  ---
+  duration_ms: 1.474658
+  type: 'test'
+  ...
+# Subtest: head handoff rejects profile-round-trip
+ok 29 - head handoff rejects profile-round-trip
+  ---
+  duration_ms: 1.613529
+  type: 'test'
+  ...
+# Subtest: head handoff rejects hidden-round-trip
+ok 30 - head handoff rejects hidden-round-trip
+  ---
+  duration_ms: 1.716474
+  type: 'test'
+  ...
+# Subtest: head handoff rejects paused-return
+ok 31 - head handoff rejects paused-return
+  ---
+  duration_ms: 1.308256
+  type: 'test'
+  ...
+# Subtest: head handoff rejects invalid-return
+ok 32 - head handoff rejects invalid-return
+  ---
+  duration_ms: 1.871658
+  type: 'test'
+  ...
+# Subtest: head handoff rejects seek-round-trip
+ok 33 - head handoff rejects seek-round-trip
+  ---
+  duration_ms: 1.073282
+  type: 'test'
+  ...
+# Subtest: head handoff rejects finished
+ok 34 - head handoff rejects finished
+  ---
+  duration_ms: 1.09191
+  type: 'test'
+  ...
+# Subtest: head handoff rejects dpr
+ok 35 - head handoff rejects dpr
+  ---
+  duration_ms: 1.174395
+  type: 'test'
+  ...
+# Subtest: head handoff rejects phase
+ok 36 - head handoff rejects phase
+  ---
+  duration_ms: 1.787551
+  type: 'test'
+  ...
+# Subtest: head handoff rejects clock
+ok 37 - head handoff rejects clock
+  ---
+  duration_ms: 1.406796
+  type: 'test'
+  ...
+# Subtest: head handoff rejects generation
+ok 38 - head handoff rejects generation
+  ---
+  duration_ms: 1.295308
+  type: 'test'
+  ...
+# Subtest: head handoff rejects receiver
+ok 39 - head handoff rejects receiver
+  ---
+  duration_ms: 1.097689
+  type: 'test'
+  ...
+# Subtest: head handoff rejects profile
+ok 40 - head handoff rejects profile
+  ---
+  duration_ms: 1.152041
+  type: 'test'
+  ...
+# Subtest: held refinement script leaves the current initial Moon usable and starts only admitted source
+ok 41 - held refinement script leaves the current initial Moon usable and starts only admitted source
+  ---
+  duration_ms: 2.169779
+  type: 'test'
+  ...
+# Subtest: full terrain boot follows a paint opportunity while the current initial surface is available
+ok 42 - full terrain boot follows a paint opportunity while the current initial surface is available
+  ---
+  duration_ms: 5.363416
+  type: 'test'
+  ...
+# Subtest: held source preserves the worker retry budget and explicit pending status
+ok 43 - held source preserves the worker retry budget and explicit pending status
+  ---
+  duration_ms: 1.296279
+  type: 'test'
+  ...
+# Subtest: current initial V5 presentation precedes worker readiness and is replaced by preview then final
+ok 44 - current initial V5 presentation precedes worker readiness and is replaced by preview then final
+  ---
+  duration_ms: 794.838014
+  type: 'test'
+  ...
+# Subtest: initial data grants no authority to an old generation, seek or profile
+ok 45 - initial data grants no authority to an old generation, seek or profile
+  ---
+  duration_ms: 10.264281
+  type: 'test'
+  ...
+# Subtest: missing full assets retain only independently current initial presentation
+ok 46 - missing full assets retain only independently current initial presentation
+  ---
+  duration_ms: 2.601641
+  type: 'test'
+  ...
+# Subtest: presentation footprint motion cannot withdraw the same qualified terrain
+ok 47 - presentation footprint motion cannot withdraw the same qualified terrain
+  ---
+  duration_ms: 332.411083
+  type: 'test'
+  ...
+# Subtest: normal native horizon-scale growth keeps a phase-qualified presentation
+ok 48 - normal native horizon-scale growth keeps a phase-qualified presentation
+  ---
+  duration_ms: 344.177235
+  type: 'test'
+  ...
+# Subtest: ordinary bounded phase refresh starts while the current terrain stays visible
+ok 49 - ordinary bounded phase refresh starts while the current terrain stays visible
+  ---
+  duration_ms: 1053.299474
+  type: 'test'
+  ...
+# Subtest: bounded display reuse never crosses a generation, seek, orientation or profile change
+ok 50 - bounded display reuse never crosses a generation, seek, orientation or profile change
+  ---
+  duration_ms: 1515.382105
+  type: 'test'
+  ...
+# Subtest: failed replacement cannot blank an independently validated still-current surface
+ok 51 - failed replacement cannot blank an independently validated still-current surface
+  ---
+  duration_ms: 366.089957
+  type: 'test'
+  ...
+# Subtest: normal phase evolution keeps a current surface across two refinement cycles
+ok 52 - normal phase evolution keeps a current surface across two refinement cycles
+  ---
+  duration_ms: 10923.582297
+  type: 'test'
+  ...
+# Subtest: embedded source survives boot-error and a retry replays every chunk
+ok 53 - embedded source survives boot-error and a retry replays every chunk
+  ---
+  duration_ms: 2.764368
+  type: 'test'
+  ...
+# Subtest: current full-spatial terrain preview is visible but never mislabelled refined
+ok 54 - current full-spatial terrain preview is visible but never mislabelled refined
+  ---
+  duration_ms: 893.650694
+  type: 'test'
+  ...
+# Subtest: unsettled final result is never called a refined visible Moon
+ok 55 - unsettled final result is never called a refined visible Moon
+  ---
+  duration_ms: 357.236628
+  type: 'test'
+  ...
+# Subtest: malformed numeric surface withdraws safely without publishing
+ok 56 - malformed numeric surface withdraws safely without publishing
+  ---
+  duration_ms: 2.451805
+  type: 'test'
+  ...
+# Subtest: complete result becomes current, preview remains pending
+ok 57 - complete result becomes current, preview remains pending
+  ---
+  duration_ms: 724.415658
+  type: 'test'
+  ...
+# Subtest: A B A generations cannot publish the original request
+ok 58 - A B A generations cannot publish the original request
+  ---
+  duration_ms: 6.476647
+  type: 'test'
+  ...
+# Subtest: profile change rejects predecessor even at identical phase
+ok 59 - profile change rejects predecessor even at identical phase
+  ---
+  duration_ms: 1.658246
+  type: 'test'
+  ...
+# Subtest: DPR change rejects predecessor
+ok 60 - DPR change rejects predecessor
+  ---
+  duration_ms: 1.396851
+  type: 'test'
+  ...
+# Subtest: native invalid input withdraws accepted surface
+ok 61 - native invalid input withdraws accepted surface
+  ---
+  duration_ms: 342.381566
+  type: 'test'
+  ...
+# Subtest: native time seek invalidates same-geometry work
+ok 62 - native time seek invalidates same-geometry work
+  ---
+  duration_ms: 1.833651
+  type: 'test'
+  ...
+# Subtest: hide return does not retain a predecessor
+ok 63 - hide return does not retain a predecessor
+  ---
+  duration_ms: 1.29006
+  type: 'test'
+  ...
+# Subtest: dead-worker cleanup is nonthrowing and bounded retries
+ok 64 - dead-worker cleanup is nonthrowing and bounded retries
+  ---
+  duration_ms: 4.6255
+  type: 'test'
+  ...
+# Subtest: dispose revokes publication and further retry
+ok 65 - dispose revokes publication and further retry
+  ---
+  duration_ms: 6.900297
+  type: 'test'
+  ...
+# Subtest: fully embedded document needs no relative resource base
+ok 66 - fully embedded document needs no relative resource base
+  ---
+  duration_ms: 0.725847
+  type: 'test'
+  ...
+# Subtest: wrong surface extent is rejected before publication
+ok 67 - wrong surface extent is rejected before publication
+  ---
+  duration_ms: 6.179078
+  type: 'test'
+  ...
+# Subtest: wrong output footprint is rejected before publication
+ok 68 - wrong output footprint is rejected before publication
+  ---
+  duration_ms: 5.453561
+  type: 'test'
+  ...
+# Subtest: startup deadline triggers fallback, not a main-thread solver
+ok 69 - startup deadline triggers fallback, not a main-thread solver
+  ---
+  duration_ms: 4.585038
+  type: 'test'
+  ...
+# Subtest: refinement deadline retains only the validated current preview, never a false ready result
+ok 70 - refinement deadline retains only the validated current preview, never a false ready result
+  ---
+  duration_ms: 728.114705
+  type: 'test'
+  ...
+# Subtest: normal 1x observed Firefox sequence admits the 169-second refinement within the original display error
+ok 71 - normal 1x observed Firefox sequence admits the 169-second refinement within the original display error
+  ---
+  duration_ms: 2837.616112
+  type: 'test'
+  ...
+# Subtest: forward and backward seeks reject obsolete results even before the next poll
+ok 72 - forward and backward seeks reject obsolete results even before the next poll
+  ---
+  duration_ms: 10.686068
+  type: 'test'
+  ...
+# Subtest: waxing and reference changes reject old epochs
+ok 73 - waxing and reference changes reject old epochs
+  ---
+  duration_ms: 6.636129
+  type: 'test'
+  ...
+# Subtest: crescent half gibbous and near-full 1x sequences complete at both senses and DPR 1 through 3
+ok 74 - crescent half gibbous and near-full 1x sequences complete at both senses and DPR 1 through 3
+  ---
+  duration_ms: 13822.61859
+  type: 'test'
+  ...
+# Subtest: steady refined requests validate once without duplicate native or layout reads
+ok 75 - steady refined requests validate once without duplicate native or layout reads
+  ---
+  duration_ms: 324.271924
+  type: 'test'
+  ...
+# Subtest: steady refined request still synchronously publishes the changed horizon envelope
+ok 76 - steady refined request still synchronously publishes the changed horizon envelope
+  ---
+  duration_ms: 317.964311
+  type: 'test'
+  ...
+# Subtest: changed texture publication cannot acknowledge a clock-invalidated refined surface
+ok 77 - changed texture publication cannot acknowledge a clock-invalidated refined surface
+  ---
+  duration_ms: 354.840078
+  type: 'test'
+  ...
+# Subtest: steady request cannot acknowledge stale refined authority or an expired display footprint
+ok 78 - steady request cannot acknowledge stale refined authority or an expired display footprint
+  ---
+  duration_ms: 2727.99217
+  type: 'test'
+  ...
+# Subtest: initial scalar V5 operator is exactly equal after Float32 admission
+ok 79 - initial scalar V5 operator is exactly equal after Float32 admission
+  ---
+  duration_ms: 25.602501
+  type: 'test'
+  ...
+# Subtest: initial receiver refuses altered bytes and invalid geometry before publication
+ok 80 - initial receiver refuses altered bytes and invalid geometry before publication
+  ---
+  duration_ms: 188.796075
+  type: 'test'
+  ...
+# Subtest: prepared initial sampling is byte exact to the approved box filter, including clipped edge coverage
+ok 81 - prepared initial sampling is byte exact to the approved box filter, including clipped edge coverage
+  ---
+  duration_ms: 145.652217
+  type: 'test'
+  ...
+# Subtest: initial render lends its exact two prefix tables once without retaining them in the result
+ok 82 - initial render lends its exact two prefix tables once without retaining them in the result
+  ---
+  duration_ms: 528.798496
+  type: 'test'
+  ...
+# Subtest: WASM checksum matches the bound original kernel
+ok 83 - WASM checksum matches the bound original kernel
+  ---
+  duration_ms: 2.293376
+  type: 'test'
+  ...
+# Subtest: subordinate calendar token preserves refined terrain contrast and phase without adding total light
+ok 84 - subordinate calendar token preserves refined terrain contrast and phase without adding total light
+  ---
+  duration_ms: 0.315637
+  type: 'test'
+  ...
+# Subtest: truncated material is rejected before decompression
+ok 85 - truncated material is rejected before decompression
+  ---
+  duration_ms: 30.339188
+  type: 'test'
+  ...
+# Subtest: corrupt terrain of correct length is rejected
+ok 86 - corrupt terrain of correct length is rejected
+  ---
+  duration_ms: 57.992548
+  type: 'test'
+  ...
+# Subtest: WASM corruption is rejected
+ok 87 - WASM corruption is rejected
+  ---
+  duration_ms: 102.438393
+  type: 'test'
+  ...
+# Subtest: same material coordinates are used for waxing and waning
+ok 88 - same material coordinates are used for waxing and waning
+  ---
+  duration_ms: 0.982415
+  type: 'test'
+  ...
+# Subtest: scene rejects handedness reversal
+ok 89 - scene rejects handedness reversal
+  ---
+  duration_ms: 0.4499
+  type: 'test'
+  ...
+# Subtest: phase vector mismatch refused
+ok 90 - phase vector mismatch refused
+  ---
+  duration_ms: 0.177609
+  type: 'test'
+  ...
+# Subtest: phase precision preserves endpoints and declared geometric bound
+ok 91 - phase precision preserves endpoints and declared geometric bound
+  ---
+  duration_ms: 2.405725
+  type: 'test'
+  ...
+# Subtest: display-aware phase preserves the original .0416 device-pixel angular displacement bound
+ok 92 - display-aware phase preserves the original .0416 device-pixel angular displacement bound
+  ---
+  duration_ms: 74.130059
+  type: 'test'
+  ...
+# Subtest: black opaque Moon suppresses stars even during calendar fade
+ok 93 - black opaque Moon suppresses stars even during calendar fade
+  ---
+  duration_ms: 0.420696
+  type: 'test'
+  ...
+# Subtest: foreground atmosphere remains in front of an opaque lunar surface at every calendar opacity
+ok 94 - foreground atmosphere remains in front of an opaque lunar surface at every calendar opacity
+  ---
+  duration_ms: 0.333504
+  type: 'test'
+  ...
+# Subtest: zero coverage leaves direct sky intact
+ok 95 - zero coverage leaves direct sky intact
+  ---
+  duration_ms: 0.091037
+  type: 'test'
+  ...
+# Subtest: cloud foreground is applied once
+ok 96 - cloud foreground is applied once
+  ---
+  duration_ms: 0.138719
+  type: 'test'
+  ...
+# Subtest: fractional area filtering retains constant field and coverage
+ok 97 - fractional area filtering retains constant field and coverage
+  ---
+  duration_ms: 0.420355
+  type: 'test'
+  ...
+# Subtest: unknown NaN lighting never becomes an alpha hole
+ok 98 - unknown NaN lighting never becomes an alpha hole
+  ---
+  duration_ms: 0.180693
+  type: 'test'
+  ...
+# Subtest: real assets decode, actual terrain renders and cancels
+ok 99 - real assets decode, actual terrain renders and cancels
+  ---
+  duration_ms: 1944.65873
+  type: 'test'
+  ...
+# Subtest: V5 grey remains neutral over weak and strong Earthlight
+ok 100 - V5 grey remains neutral over weak and strong Earthlight
+  ---
+  duration_ms: 0.495198
+  type: 'test'
+  ...
+# Subtest: V5 display does not depend on Sun/Earth partition of identical light
+ok 101 - V5 display does not depend on Sun/Earth partition of identical light
+  ---
+  duration_ms: 0.321185
+  type: 'test'
+  ...
+# Subtest: V5 luminance does not fall when neutral illumination increases
+ok 102 - V5 luminance does not fall when neutral illumination increases
+  ---
+  duration_ms: 0.495499
+  type: 'test'
+  ...
+# Subtest: ES21-06 first boot installs one runtime with its own detail and starts one worker
+ok 103 - ES21-06 first boot installs one runtime with its own detail and starts one worker
+  ---
+  duration_ms: 6.039406
+  type: 'test'
+  ...
+# Subtest: ES21-06 worker-source refinement and bounded retry remain distinct from wrapper replay
+ok 104 - ES21-06 worker-source refinement and bounded retry remain distinct from wrapper replay
+  ---
+  duration_ms: 1.679478
+  type: 'test'
+  ...
+# Subtest: ES21-05 full-wrapper replay over a live runtime is refused before any mutation
+ok 105 - ES21-05 full-wrapper replay over a live runtime is refused before any mutation
+  ---
+  duration_ms: 2.238783
+  type: 'test'
+  ...
+# Subtest: ES21-04 retirement uses captured resources: an old runtime never disposes its successor detail
+ok 106 - ES21-04 retirement uses captured resources: an old runtime never disposes its successor detail
+  ---
+  duration_ms: 2.269751
+  type: 'test'
+  ...
+# Subtest: ES21-04 conditional registry cleanup: retiring never clears a slot another owner holds
+ok 107 - ES21-04 conditional registry cleanup: retiring never clears a slot another owner holds
+  ---
+  duration_ms: 1.010927
+  type: 'test'
+  ...
+# Subtest: ES21-07 detail disposal is idempotent and adoption after disposal is refused
+ok 108 - ES21-07 detail disposal is idempotent and adoption after disposal is refused
+  ---
+  duration_ms: 1.148485
+  type: 'test'
+  ...
+# Subtest: ES21-07 runtime disposal is idempotent and releases its timers, listener, worker and URL once
+ok 109 - ES21-07 runtime disposal is idempotent and releases its timers, listener, worker and URL once
+  ---
+  duration_ms: 1.443611
+  type: 'test'
+  ...
+# Subtest: ES21-05 generated moon-host.js: first install works and a live replay is refused before any mutation
+ok 110 - ES21-05 generated moon-host.js: first install works and a live replay is refused before any mutation
+  ---
+  duration_ms: 1123.375662
+  type: 'test'
+  ...
+# Subtest: ES21-05 replay is refused for a live runtime even when the detail slot is empty
+ok 111 - ES21-05 replay is refused for a live runtime even when the detail slot is empty
+  ---
+  duration_ms: 2.081556
+  type: 'test'
+  ...
+# Subtest: ES21-02 Moon wrapper failure at url releases its detail, slot, listener and timers
+ok 112 - ES21-02 Moon wrapper failure at url releases its detail, slot, listener and timers
+  ---
+  duration_ms: 1.17107
+  type: 'test'
+  ...
+# Subtest: ES21-02 Moon wrapper failure at interval releases its detail, slot, listener and timers
+ok 113 - ES21-02 Moon wrapper failure at interval releases its detail, slot, listener and timers
+  ---
+  duration_ms: 0.931178
+  type: 'test'
+  ...
+# Subtest: ES21-02 Moon wrapper failure at frame releases its detail, slot, listener and timers
+ok 114 - ES21-02 Moon wrapper failure at frame releases its detail, slot, listener and timers
+  ---
+  duration_ms: 0.762953
+  type: 'test'
+  ...
+# Subtest: native lunar factor retains reviewed ephemeris/constants and known-observer geometry
+ok 115 - native lunar factor retains reviewed ephemeris/constants and known-observer geometry
+  ---
+  duration_ms: 3.563696
+  type: 'test'
+  ...
+# Subtest: pure lunar presentation retains exact twilight/calendar and physical light permissions
+ok 116 - pure lunar presentation retains exact twilight/calendar and physical light permissions
+  ---
+  duration_ms: 1.427167
+  type: 'test'
+  ...
+# Subtest: calendar scene and sampled bucket-boundary values equal reviewed phase operator
+ok 117 - calendar scene and sampled bucket-boundary values equal reviewed phase operator
+  ---
+  duration_ms: 1.637765
+  type: 'test'
+  ...
+# Subtest: reviewed oracle discriminates a displaced slot and changed twilight/phase operators
+ok 118 - reviewed oracle discriminates a displaced slot and changed twilight/phase operators
+  ---
+  duration_ms: 1.172341
+  type: 'test'
+  ...
+# Subtest: actual head producer maps four forced lunar parameters to native SIM strings
+ok 119 - actual head producer maps four forced lunar parameters to native SIM strings
+  ---
+  duration_ms: 2.599388
+  type: 'test'
+  ...
+# Subtest: head producer leaves explicit temporal ownership to native without another clock read
+ok 120 - head producer leaves explicit temporal ownership to native without another clock read
+  ---
+  duration_ms: 0.28452
+  type: 'test'
+  ...
+# Subtest: raw parameter regression control fails the native SIM mapping discriminator
+ok 121 - raw parameter regression control fails the native SIM mapping discriminator
+  ---
+  duration_ms: 0.76061
+  type: 'test'
+  ...
+# Subtest: row-parallel assembly exactly preserves single-worker numerical fields, global filtering and quality signals
+ok 122 - row-parallel assembly exactly preserves single-worker numerical fields, global filtering and quality signals
+  ---
+  duration_ms: 16809.404797
+  type: 'test'
+  ...
+# Subtest: first terrain pass computes only its owned rows without changing the owned numerical result
+ok 123 - first terrain pass computes only its owned rows without changing the owned numerical result
+  ---
+  duration_ms: 2813.136806
+  type: 'test'
+  ...
+# Subtest: interrupted real camera and lighting work cannot contaminate resumed or reassigned rows
+ok 124 - interrupted real camera and lighting work cannot contaminate resumed or reassigned rows
+  ---
+  duration_ms: 3877.489046
+  type: 'test'
+  ...
+# Subtest: row ownership rejects invalid bounds before touching the real kernel
+ok 125 - row ownership rejects invalid bounds before touching the real kernel
+  ---
+  duration_ms: 926.260601
+  type: 'test'
+  ...
+# Subtest: row-parallel work rejects a late result after cancellation
+ok 126 - row-parallel work rejects a late result after cancellation
+  ---
+  duration_ms: 0.933811
+  type: 'test'
+  ...
+# Subtest: sparse refinement preserves unselected receivers and global projection across all row boundaries
+ok 127 - sparse refinement preserves unselected receivers and global projection across all row boundaries
+  ---
+  duration_ms: 5344.893975
+  type: 'test'
+  ...
+# Subtest: a fourth missing, foreign or corrupted row cannot be published
+ok 128 - a fourth missing, foreign or corrupted row cannot be published
+  ---
+  duration_ms: 1105.520074
+  type: 'test'
+  ...
+# Subtest: row owner rejects same-identity but wrong-scene, malformed and nonfinite fields
+ok 129 - row owner rejects same-identity but wrong-scene, malformed and nonfinite fields
+  ---
+  duration_ms: 2860.302917
+  type: 'test'
+  ...
+# Subtest: an idle row-worker failure is terminal and cannot leave a later request waiting forever
+ok 130 - an idle row-worker failure is terminal and cannot leave a later request waiting forever
+  ---
+  duration_ms: 1.427307
+  type: 'test'
+  ...
+# Subtest: a failed row cancels its sibling before waiting for the joined result
+ok 131 - a failed row cancels its sibling before waiting for the joined result
+  ---
+  duration_ms: 0.836223
+  type: 'test'
+  ...
+# Subtest: four-owner failure cancels all siblings and partial boot disposes every worker
+ok 132 - four-owner failure cancels all siblings and partial boot disposes every worker
+  ---
+  duration_ms: 1.311371
+  type: 'test'
+  ...
+# Subtest: row workers get a locally owned Blob instead of reusing an opaque parent URL
+ok 133 - row workers get a locally owned Blob instead of reusing an opaque parent URL
+  ---
+  duration_ms: 0.346974
+  type: 'test'
+  ...
+# Subtest: retained DPR2 lunar scene reaches admitted refinement within its existing sample and projected-error budgets
+ok 134 - retained DPR2 lunar scene reaches admitted refinement within its existing sample and projected-error budgets
+  ---
+  duration_ms: 45354.482391
+  type: 'test'
+  ...
+# Subtest: projected quality still admits the boundary and rejects a persistent excess at the sample ceiling
+ok 135 - projected quality still admits the boundary and rejects a persistent excess at the sample ceiling
+  ---
+  duration_ms: 1.251812
+  type: 'test'
+  ...
+# Subtest: diagnostic16384 sampling remains rejected by the production engine
+ok 136 - diagnostic16384 sampling remains rejected by the production engine
+  ---
+  duration_ms: 0.550291
+  type: 'test'
+  ...
+# Subtest: R33-01 a transient worker failure recovers automatically after its backoff, without an explicit retry()
+ok 137 - R33-01 a transient worker failure recovers automatically after its backoff, without an explicit retry()
+  ---
+  duration_ms: 325.268857
+  type: 'test'
+  ...
+# Subtest: R33-02 persistent failure stops at three automatic attempts with the declared backoff, leaves no schedule, and the initial tier keeps presenting
+ok 138 - R33-02 persistent failure stops at three automatic attempts with the declared backoff, leaves no schedule, and the initial tier keeps presenting
+  ---
+  duration_ms: 1091.557953
+  type: 'test'
+  ...
+# Subtest: R33-02 the automatic budget is per page lifetime: a successful recovery neither restores it nor resets the backoff step (DG-2)
+ok 139 - R33-02 the automatic budget is per page lifetime: a successful recovery neither restores it nor resets the backoff step (DG-2)
+  ---
+  duration_ms: 1065.039093
+  type: 'test'
+  ...
+# Subtest: R33-02 after a recovery the next failure uses the NEXT backoff step, not the first
+ok 140 - R33-02 after a recovery the next failure uses the NEXT backoff step, not the first
+  ---
+  duration_ms: 342.923011
+  type: 'test'
+  ...
+# Subtest: R33-02 exhaustion leaves the initial disc presented: surface, presence and the host are untouched
+ok 141 - R33-02 exhaustion leaves the initial disc presented: surface, presence and the host are untouched
+  ---
+  duration_ms: 110.024527
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class boot-error -> boot, retried
+ok 142 - R33-03 failure class boot-error -> boot, retried
+  ---
+  duration_ms: 15.870853
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class worker crash (onerror) -> crash, retried
+ok 143 - R33-03 failure class worker crash (onerror) -> crash, retried
+  ---
+  duration_ms: 10.053553
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class message decode -> crash, retried
+ok 144 - R33-03 failure class message decode -> crash, retried
+  ---
+  duration_ms: 74.682239
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class startup deadline -> deadline, retried
+ok 145 - R33-03 failure class startup deadline -> deadline, retried
+  ---
+  duration_ms: 128.378524
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class render error -> render, retried
+ok 146 - R33-03 failure class render error -> render, retried
+  ---
+  duration_ms: 44.33009
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class render deadline -> deadline, retried
+ok 147 - R33-03 failure class render deadline -> deadline, retried
+  ---
+  duration_ms: 16.767699
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class result contract -> contract, never retried
+ok 148 - R33-03 failure class result contract -> contract, never retried
+  ---
+  duration_ms: 128.066258
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class quality criterion -> contract, never retried
+ok 149 - R33-03 failure class quality criterion -> contract, never retried
+  ---
+  duration_ms: 321.237069
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class nonfinite surface -> contract, never retried
+ok 150 - R33-03 failure class nonfinite surface -> contract, never retried
+  ---
+  duration_ms: 6.610519
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class message contract -> contract, never retried
+ok 151 - R33-03 failure class message contract -> contract, never retried
+  ---
+  duration_ms: 2.904199
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class embedded payload missing -> transport-identity, never retried
+ok 152 - R33-03 failure class embedded payload missing -> transport-identity, never retried
+  ---
+  duration_ms: 3.132624
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class offline transport identity -> transport-identity, never retried
+ok 153 - R33-03 failure class offline transport identity -> transport-identity, never retried
+  ---
+  duration_ms: 4.471126
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class offline script unavailable -> transport, retried
+ok 154 - R33-03 failure class offline script unavailable -> transport, retried
+  ---
+  duration_ms: 2.418685
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class job post failure -> start, retried
+ok 155 - R33-03 failure class job post failure -> start, retried
+  ---
+  duration_ms: 2.689915
+  type: 'test'
+  ...
+# Subtest: R33-04 (VM) the first boot is cache-preferring and every recovery attempt revalidates
+ok 156 - R33-04 (VM) the first boot is cache-preferring and every recovery attempt revalidates
+  ---
+  duration_ms: 2.993825
+  type: 'test'
+  ...
+# Subtest: R33-04 (VM) the worker uses the boot message cache mode for asset reads, and only force-cache or no-cache
+ok 157 - R33-04 (VM) the worker uses the boot message cache mode for asset reads, and only force-cache or no-cache
+  ---
+  duration_ms: 12.983881
+  type: 'test'
+  ...
+# Subtest: R33-06 no automatic attempt while hidden; the due attempt starts on the next visible poll
+ok 158 - R33-06 no automatic attempt while hidden; the due attempt starts on the next visible poll
+  ---
+  duration_ms: 6.131665
+  type: 'test'
+  ...
+# Subtest: R33-06 dispose during a scheduled wait cancels it; disposed implies idle
+ok 159 - R33-06 dispose during a scheduled wait cancels it; disposed implies idle
+  ---
+  duration_ms: 1.51562
+  type: 'test'
+  ...
+# Subtest: R33-06 a live worker blocks automatic starts: explicit retry during the wait leaves exactly one worker
+ok 160 - R33-06 a live worker blocks automatic starts: explicit retry during the wait leaves exactly one worker
+  ---
+  duration_ms: 4.603216
+  type: 'test'
+  ...
+# Subtest: R33-06 stale callbacks from a terminated worker neither double-schedule nor spend budget
+ok 161 - R33-06 stale callbacks from a terminated worker neither double-schedule nor spend budget
+  ---
+  duration_ms: 1.20437
+  type: 'test'
+  ...
+# Subtest: R33-06 target change A->B->A during backoff: the recovered worker renders the current scope and no stale result adopts
+ok 162 - R33-06 target change A->B->A during backoff: the recovered worker renders the current scope and no stale result adopts
+  ---
+  duration_ms: 3.992834
+  type: 'test'
+  ...
+# Subtest: R33-07 a dead worker never reports paused in a visible document
+ok 163 - R33-07 a dead worker never reports paused in a visible document
+  ---
+  duration_ms: 2.114124
+  type: 'test'
+  ...
+# Subtest: R33-08 embedded chunks replay on an automatic attempt; file chunk scripts are requested once per attempt
+ok 164 - R33-08 embedded chunks replay on an automatic attempt; file chunk scripts are requested once per attempt
+  ---
+  duration_ms: 18.670554
+  type: 'test'
+  ...
+# Subtest: R33-10 one transient initial render throw is re-attempted after 60 s and restores the V5 initial tier [pre-R0041 configuration: rig without the phase-disc unit; shipped-configuration case at the end of this file]
+ok 165 - R33-10 one transient initial render throw is re-attempted after 60 s and restores the V5 initial tier [pre-R0041 configuration: rig without the phase-disc unit; shipped-configuration case at the end of this file]
+  ---
+  duration_ms: 4.155369
+  type: 'test'
+  ...
+# Subtest: R33-10 a scene epoch (clear) is an eligibility event, at most one re-attempt each, and three throws exhaust the tier
+ok 166 - R33-10 a scene epoch (clear) is an eligibility event, at most one re-attempt each, and three throws exhaust the tier
+  ---
+  duration_ms: 8.138499
+  type: 'test'
+  ...
+# Subtest: R33-10 a decode failure (SalahMoonInitialError) is permanent and never re-attempted
+ok 167 - R33-10 a decode failure (SalahMoonInitialError) is permanent and never re-attempted
+  ---
+  duration_ms: 8.907922
+  type: 'test'
+  ...
+# Subtest: R33-11 initial throw plus worker failure: no permanent empty slot while either tier can recover [pre-R0041 configuration: rig without the phase-disc unit; shipped-configuration case at the end of this file]
+ok 168 - R33-11 initial throw plus worker failure: no permanent empty slot while either tier can recover [pre-R0041 configuration: rig without the phase-disc unit; shipped-configuration case at the end of this file]
+  ---
+  duration_ms: 4.272818
+  type: 'test'
+  ...
+# Subtest: R33-18 presentable is true exactly when presentation() would be, without adopting or publishing
+ok 169 - R33-18 presentable is true exactly when presentation() would be, without adopting or publishing
+  ---
+  duration_ms: 309.636458
+  type: 'test'
+  ...
+# Subtest: R33-18 a failure without a still-matching surface withdraws presentability
+ok 170 - R33-18 a failure without a still-matching surface withdraws presentability
+  ---
+  duration_ms: 314.47494
+  type: 'test'
+  ...
+# Subtest: R33-27 syncTexture ImageData size: no escape, recorded, presentation withdrawn
+ok 171 - R33-27 syncTexture ImageData size: no escape, recorded, presentation withdrawn
+  ---
+  duration_ms: 320.314044
+  type: 'test'
+  ...
+# Subtest: R33-27 blendCalendarBytes RangeError: no escape, recorded, presentation withdrawn
+ok 172 - R33-27 blendCalendarBytes RangeError: no escape, recorded, presentation withdrawn
+  ---
+  duration_ms: 319.664763
+  type: 'test'
+  ...
+# Subtest: R33-27 SalahMoonHost.publish (toDataURL): no escape, recorded, presentation withdrawn
+ok 173 - R33-27 SalahMoonHost.publish (toDataURL): no escape, recorded, presentation withdrawn
+  ---
+  duration_ms: 453.993128
+  type: 'test'
+  ...
+# Subtest: R33-27 a queued-preview detail.adopt RangeError inside presentation(): surface()/request() do not throw
+ok 174 - R33-27 a queued-preview detail.adopt RangeError inside presentation(): surface()/request() do not throw
+  ---
+  duration_ms: 446.314485
+  type: 'test'
+  ...
+# Subtest: R33-27 render postMessage throw goes through failed(); cancel postMessage throw is recorded, never escapes
+ok 175 - R33-27 render postMessage throw goes through failed(); cancel postMessage throw is recorded, never escapes
+  ---
+  duration_ms: 12.410275
+  type: 'test'
+  ...
+# Subtest: R33-27 a throwing native fallback hook cannot escape request()
+ok 176 - R33-27 a throwing native fallback hook cannot escape request()
+  ---
+  duration_ms: 325.821597
+  type: 'test'
+  ...
+# Subtest: R33-13 a construction failure leaves an empty slot, a truthful record and a refinement tail that does not throw
+ok 177 - R33-13 a construction failure leaves an empty slot, a truthful record and a refinement tail that does not throw
+  ---
+  duration_ms: 1140.114382
+  type: 'test'
+  ...
+# Subtest: R33-14 under DG-1=B the head owner still installs after a construction failure but cannot present a Moon
+ok 178 - R33-14 under DG-1=B the head owner still installs after a construction failure but cannot present a Moon
+  ---
+  duration_ms: 4589.13818
+  type: 'test'
+  ...
+# Subtest: R33-13 the tail still fails loudly on a source-identity mismatch and stays idempotent on a live runtime
+ok 179 - R33-13 the tail still fails loudly on a source-identity mismatch and stays idempotent on a live runtime
+  ---
+  duration_ms: 1459.098582
+  type: 'test'
+  ...
+# Subtest: R33-10 (R0041 amendment, shipped configuration) one transient initial render throw is re-attempted after 60 s and restores the V5 initial tier; the fault fallback fills the slot meanwhile
+ok 180 - R33-10 (R0041 amendment, shipped configuration) one transient initial render throw is re-attempted after 60 s and restores the V5 initial tier; the fault fallback fills the slot meanwhile
+  ---
+  duration_ms: 6252.688763
+  type: 'test'
+  ...
+# Subtest: R33-10 (R0041 amendment, shipped configuration) a scene epoch is an eligibility event, at most one re-attempt each, and three throws exhaust the tier; the budget is not relaxed by the fallback
+ok 181 - R33-10 (R0041 amendment, shipped configuration) a scene epoch is an eligibility event, at most one re-attempt each, and three throws exhaust the tier; the budget is not relaxed by the fallback
+  ---
+  duration_ms: 24789.240301
+  type: 'test'
+  ...
+# Subtest: R33-11 (R0041 amendment, shipped configuration) initial throw plus worker failure: the slot is never empty, and both tiers recover as before
+ok 182 - R33-11 (R0041 amendment, shipped configuration) initial throw plus worker failure: the slot is never empty, and both tiers recover as before
+  ---
+  duration_ms: 5020.990697
+  type: 'test'
+  ...
+# Subtest: R36-30 observe() on a waiting preview reports it without adopting, publishing or enabling detail
+ok 183 - R36-30 observe() on a waiting preview reports it without adopting, publishing or enabling detail
+  ---
+  duration_ms: 357.029726
+  type: 'test'
+  ...
+# Subtest: R36-31 observe() reads no lunar layout without a candidate surface and reports a disposed runtime as not presentable
+ok 184 - R36-31 observe() reads no lunar layout without a candidate surface and reports a disposed runtime as not presentable
+  ---
+  duration_ms: 1.780541
+  type: 'test'
+  ...
+# Subtest: R36-32 a stale waiting preview is neither current nor would-present, and observation leaves it queued
+ok 185 - R36-32 a stale waiting preview is neither current nor would-present, and observation leaves it queued
+  ---
+  duration_ms: 410.283156
+  type: 'test'
+  ...
+# Subtest: R41-CAL-SRC: calendar bytes are set only in adopt() from an adopted message; the receiver renders in one place; no legacy producer
+ok 186 - R41-CAL-SRC: calendar bytes are set only in adopt() from an adopted message; the receiver renders in one place; no legacy producer
+  ---
+  duration_ms: 1.600018
+  type: 'test'
+  ...
+# Subtest: R41-CAL-1 (receiver available, up=1): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+ok 187 - R41-CAL-1 (receiver available, up=1): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+  ---
+  duration_ms: 314.656031
+  type: 'test'
+  ...
+# Subtest: R41-CAL-1 (receiver available, up=0): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+ok 188 - R41-CAL-1 (receiver available, up=0): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+  ---
+  duration_ms: 307.78622
+  type: 'test'
+  ...
+# Subtest: R41-CAL-2a (receiver missing at construction): the calendar presentation is NOT available; the route is not met
+ok 189 - R41-CAL-2a (receiver missing at construction): the calendar presentation is NOT available; the route is not met
+  ---
+  duration_ms: 307.641591
+  type: 'test'
+  ...
+# Subtest: R41-CAL-2b (receiver decode failure, SalahMoonInitialError): the calendar presentation is NOT available; the route is not met
+ok 190 - R41-CAL-2b (receiver decode failure, SalahMoonInitialError): the calendar presentation is NOT available; the route is not met
+  ---
+  duration_ms: 311.592572
+  type: 'test'
+  ...
+# Subtest: R41-CAL-3 (initial-tier budget exhausted): the calendar presentation is NOT available without breaking R0033 M2; the route is not met
+ok 191 - R41-CAL-3 (initial-tier budget exhausted): the calendar presentation is NOT available without breaking R0033 M2; the route is not met
+  ---
+  duration_ms: 304.719285
+  type: 'test'
+  ...
+# Subtest: R41-CAL-4 (waiting re-attempt, R0033 M2): inside the 60 s wait the receiver is not called early; not met until it is eligible
+ok 192 - R41-CAL-4 (waiting re-attempt, R0033 M2): inside the 60 s wait the receiver is not called early; not met until it is eligible
+  ---
+  duration_ms: 341.271031
+  type: 'test'
+  ...
+# Subtest: R41-CAL-LIGHT: moonlight eligibility follows the presented surface only (R0033 M4), never granted or withdrawn by the fallback itself
+ok 193 - R41-CAL-LIGHT: moonlight eligibility follows the presented surface only (R0033 M4), never granted or withdrawn by the fallback itself
+  ---
+  duration_ms: 652.980389
+  type: 'test'
+  ...
+# Subtest: R41-CAL-HANDOFF: the later refined result replaces the V5 tier without any withdrawal (blank-free swap)
+ok 194 - R41-CAL-HANDOFF: the later refined result replaces the V5 tier without any withdrawal (blank-free swap)
+  ---
+  duration_ms: 623.278896
+  type: 'test'
+  ...
+# Subtest: R41-CAL-R33: the DG-1=B construction-failure state is exactly as R0033 certified, and it has no presenter at all
+ok 195 - R41-CAL-R33: the DG-1=B construction-failure state is exactly as R0033 certified, and it has no presenter at all
+  ---
+  duration_ms: 2410.287907
+  type: 'test'
+  ...
+# Subtest: R41-CEN: 25 intervals and 2,953 wrong-way whole-minute steps over the year from 2026-11-16
+ok 196 - R41-CEN: 25 intervals and 2,953 wrong-way whole-minute steps over the year from 2026-11-16
+  ---
+  duration_ms: 2974.468301
+  type: 'test'
+  ...
+# [["2026-11-24T15:55Z","2026-11-24T17:35Z",101],["2026-12-08T23:18Z","2026-12-08T23:57Z",40],["2026-12-24T01:17Z","2026-12-24T01:45Z",29],["2027-01-07T19:04Z","2027-01-07T20:30Z",87],["2027-01-22T10:06Z","2027-01-22T11:09Z",64],["2027-02-06T16:32Z","2027-02-06T16:32Z",1],["2027-02-20T20:32Z","2027-02-20T21:04Z",33],["2027-03-08T10:05Z","2027-03-08T13:08Z",184],["2027-03-22T06:35Z","2027-03-22T09:34Z",180],["2027-04-07T00:38Z","2027-04-07T04:51Z",254],["2027-04-20T18:06Z","2027-04-20T21:58Z",233],["2027-05-06T12:05Z","2027-05-06T14:54Z",170],["2027-05-20T07:35Z","2027-05-20T09:47Z",133],["2027-06-04T20:47Z","2027-06-04T21:19Z",33],["2027-06-18T22:22Z","2027-06-18T22:45Z",24],["2027-07-04T02:46Z","2027-07-04T03:29Z",44],["2027-07-18T13:48Z","2027-07-18T14:50Z",63],["2027-08-02T09:15Z","2027-08-02T09:23Z",9],["2027-08-17T07:15Z","2027-08-17T08:36Z",82],["2027-08-31T15:43Z","2027-08-31T17:35Z",113],["2027-09-15T23:43Z","2027-09-16T03:52Z",250],["2027-09-29T23:44Z","2027-09-30T03:25Z",222],["2027-10-15T15:36Z","2027-10-15T19:55Z",260],["2027-10-29T10:30Z","2027-10-29T14:03Z",214],["2027-11-14T05:55Z","2027-11-14T08:04Z",130]]
+# Subtest: R41-CEN discriminator: a seeded waxing-flag inversion yields 525,600 - 2,953 wrong-way steps
+ok 197 - R41-CEN discriminator: a seeded waxing-flag inversion yields 525,600 - 2,953 wrong-way steps
+  ---
+  duration_ms: 2930.98097
+  type: 'test'
+  ...
+# Subtest: R41-VM full Moon 24 Nov 2026: no wrong-way expiry and no detail withdrawal on minute steps
+ok 198 - R41-VM full Moon 24 Nov 2026: no wrong-way expiry and no detail withdrawal on minute steps
+  ---
+  duration_ms: 393.283905
+  type: 'test'
+  ...
+# Subtest: R41-STV full Moon 24 Nov 2026: 70 s jobs still reach the refined tier
+ok 199 - R41-STV full Moon 24 Nov 2026: 70 s jobs still reach the refined tier
+  ---
+  duration_ms: 429.221124
+  type: 'test'
+  ...
+# Subtest: R41-VM new Moon 7 Jan 2027: no wrong-way expiry and no detail withdrawal on minute steps
+ok 200 - R41-VM new Moon 7 Jan 2027: no wrong-way expiry and no detail withdrawal on minute steps
+  ---
+  duration_ms: 382.214273
+  type: 'test'
+  ...
+# Subtest: R41-STV new Moon 7 Jan 2027: 70 s jobs still reach the refined tier
+ok 201 - R41-STV new Moon 7 Jan 2027: 70 s jobs still reach the refined tier
+  ---
+  duration_ms: 374.958022
+  type: 'test'
+  ...
+# Subtest: R41-CRR: no back-to-back re-request (intervals and mid-phase controls)
+ok 202 - R41-CRR: no back-to-back re-request (intervals and mid-phase controls)
+  ---
+  duration_ms: 4357.027961
+  type: 'test'
+  ...
+# Subtest: R41-CTL: normal operation unchanged in a control (job count as on main)
+ok 203 - R41-CTL: normal operation unchanged in a control (job count as on main)
+  ---
+  duration_ms: 6407.967379
+  type: 'test'
+  ...
+# Subtest: R41-SWP: a same-scope expiry with an adoptable successor never hides the presented Moon first
+ok 204 - R41-SWP: a same-scope expiry with an adoptable successor never hides the presented Moon first
+  ---
+  duration_ms: 327.876603
+  type: 'test'
+  ...
+# Subtest: R41-SWP-N: with no adoptable successor the historical withdrawal still runs (named residual, owner gate G41-F1)
+ok 205 - R41-SWP-N: with no adoptable successor the historical withdrawal still runs (named residual, owner gate G41-F1)
+  ---
+  duration_ms: 335.527093
+  type: 'test'
+  ...
+# Subtest: R41-RES-1: a host composing after resume composes the current successor, never an empty slot
+ok 206 - R41-RES-1: a host composing after resume composes the current successor, never an empty slot
+  ---
+  duration_ms: 359.594979
+  type: 'test'
+  ...
+# Subtest: R41-RES-2: with no host compose, the resume frame callback presents the successor before the next paint
+ok 207 - R41-RES-2: with no host compose, the resume frame callback presents the successor before the next paint
+  ---
+  duration_ms: 357.406027
+  type: 'test'
+  ...
+# Subtest: R41-RES-3: the pre-hide surface is never retained or re-shown; the successor is the current scene
+ok 208 - R41-RES-3: the pre-hide surface is never retained or re-shown; the successor is the current scene
+  ---
+  duration_ms: 349.597151
+  type: 'test'
+  ...
+# Subtest: R41-RES-4: a steady presented state is untouched by host composes (no poll, no adoption, no request)
+ok 209 - R41-RES-4: a steady presented state is untouched by host composes (no poll, no adoption, no request)
+  ---
+  duration_ms: 431.837902
+  type: 'test'
+  ...
+# Subtest: R41-RES-5: while the preview owns the sky, an adopted successor is composed by the preview in the same task
+ok 210 - R41-RES-5: while the preview owns the sky, an adopted successor is composed by the preview in the same task
+  ---
+  duration_ms: 642.742549
+  type: 'test'
+  ...
+# Subtest: R41-RET-1: publish keeps through decode only a re-blend of the same adopted record
+ok 211 - R41-RET-1: publish keeps through decode only a re-blend of the same adopted record
+  ---
+  duration_ms: 317.101208
+  type: 'test'
+  ...
+# Subtest: R41-RET-2: the native host defers a texture only for sameRecord, and a withdrawal drops a pending one
+ok 212 - R41-RET-2: the native host defers a texture only for sameRecord, and a withdrawal drops a pending one
+  ---
+  duration_ms: 2.73967
+  type: 'test'
+  ...
+# Subtest: R41-PD-SRC: the phase disc is a producer only; adopt() stays the one setter; no legacy Moon
+ok 213 - R41-PD-SRC: the phase disc is a producer only; adopt() stays the one setter; no legacy Moon
+  ---
+  duration_ms: 3.951442
+  type: 'test'
+  ...
+# Subtest: R41-PD-ALB: the uniform material is the disc mean of the accepted receiver material, not an invented tone
+ok 214 - R41-PD-ALB: the uniform material is the disc mean of the accepted receiver material, not an invented tone
+  ---
+  duration_ms: 288.731656
+  type: 'test'
+  ...
+# Subtest: R41-PD-LAW: the phase disc is the accepted V5 initial operator applied to a smooth uniform sphere
+ok 215 - R41-PD-LAW: the phase disc is the accepted V5 initial operator applied to a smooth uniform sphere
+  ---
+  duration_ms: 1837.569371
+  type: 'test'
+  ...
+# Subtest: R41-PD-GEO / R41-PD-OPQ: same scene as the receiver, correct lit side, opaque disc, same terminator and overall brightness
+ok 216 - R41-PD-GEO / R41-PD-OPQ: same scene as the receiver, correct lit side, opaque disc, same terminator and overall brightness
+  ---
+  duration_ms: 6480.167207
+  type: 'test'
+  ...
+# Subtest: R41-PD-ADM: a scene the phase disc cannot represent truthfully is refused, never approximated
+ok 217 - R41-PD-ADM: a scene the phase disc cannot represent truthfully is refused, never approximated
+  ---
+  duration_ms: 289.590753
+  type: 'test'
+  ...
+# Subtest: R41-PD-1 (start-up failure: the embedded receiver does not decode): the first presentation is the phase disc; expiry, invalidation and resume keep it
+ok 218 - R41-PD-1 (start-up failure: the embedded receiver does not decode): the first presentation is the phase disc; expiry, invalidation and resume keep it
+  ---
+  duration_ms: 8349.887322
+  type: 'test'
+  ...
+# Subtest: R41-PD-2 (missing receiver): removed after a healthy start, the next withdrawal presents the phase disc; a restored receiver replaces it in place
+ok 219 - R41-PD-2 (missing receiver): removed after a healthy start, the next withdrawal presents the phase disc; a restored receiver replaces it in place
+  ---
+  duration_ms: 9430.191508
+  type: 'test'
+  ...
+# Subtest: R41-PD-M2a (twin of R33-10, shipped bundle): one receiver throw is re-attempted after 60 s exactly as before; the slot is filled meanwhile
+ok 220 - R41-PD-M2a (twin of R33-10, shipped bundle): one receiver throw is re-attempted after 60 s exactly as before; the slot is filled meanwhile
+  ---
+  duration_ms: 5475.581962
+  type: 'test'
+  ...
+# Subtest: R41-PD-M2b (twin of R33-10, shipped bundle): an epoch is one eligibility event, three throws exhaust the tier, and the slot is never empty
+ok 221 - R41-PD-M2b (twin of R33-10, shipped bundle): an epoch is one eligibility event, three throws exhaust the tier, and the slot is never empty
+  ---
+  duration_ms: 24196.213571
+  type: 'test'
+  ...
+# Subtest: R41-PD-M2c (twin of R33-11, shipped bundle): receiver throw plus worker failure: the slot is filled, and both tiers recover as before
+ok 222 - R41-PD-M2c (twin of R33-11, shipped bundle): receiver throw plus worker failure: the slot is filled, and both tiers recover as before
+  ---
+  duration_ms: 5414.817922
+  type: 'test'
+  ...
+# Subtest: R41-PD-UP: a validated worker result replaces the phase disc in place (no withdrawal), and the worker is still asked to refine
+ok 223 - R41-PD-UP: a validated worker result replaces the phase disc in place (no withdrawal), and the worker is still asked to refine
+  ---
+  duration_ms: 5078.680015
+  type: 'test'
+  ...
+# Subtest: R41-PD-ABS: when the information for a truthful Moon is absent nothing is drawn and the limitation is reported
+ok 224 - R41-PD-ABS: when the information for a truthful Moon is absent nothing is drawn and the limitation is reported
+  ---
+  duration_ms: 17.405721
+  type: 'test'
+  ...
+# Subtest: R41-PD-FAULT (presenter): a publication fault withdraws truthfully, is reported, and is attempted once per epoch, never per poll
+ok 225 - R41-PD-FAULT (presenter): a publication fault withdraws truthfully, is reported, and is attempted once per epoch, never per poll
+  ---
+  duration_ms: 4198.380006
+  type: 'test'
+  ...
+# Subtest: R41-PD-FAULT (producer, R0033 rig with a stub): a producer throw is reported once per epoch; a result that no longer matches is never adopted
+ok 226 - R41-PD-FAULT (producer, R0033 rig with a stub): a producer throw is reported once per epoch; a result that no longer matches is never adopted
+  ---
+  duration_ms: 6.219579
+  type: 'test'
+  ...
+# Subtest: R41-PD-ABSENT (R0033 rig, no unit): with no producer installed the accepted behaviour is exactly as before, and it is reported
+ok 227 - R41-PD-ABSENT (R0033 rig, no unit): with no producer installed the accepted behaviour is exactly as before, and it is reported
+  ---
+  duration_ms: 1.125641
+  type: 'test'
+  ...
+# Subtest: R41-PD-R33: the DG-1 = B construction-failure state is unchanged; the phase disc cannot run without a runtime
+ok 228 - R41-PD-R33: the DG-1 = B construction-failure state is unchanged; the phase disc cannot run without a runtime
+  ---
+  duration_ms: 1211.895089
+  type: 'test'
+  ...
+# Subtest: R41-PD-LIGHT: light eligibility is the unchanged presence predicate (R0033 M4): a genuinely presented phase disc carries the light the ephemeris rules grant, and nothing else does (owner decision 2026-11-22, G1; magnitudes in R41-G1-*)
+ok 229 - R41-PD-LIGHT: light eligibility is the unchanged presence predicate (R0033 M4): a genuinely presented phase disc carries the light the ephemeris rules grant, and nothing else does (owner decision 2026-11-22, G1; magnitudes in R41-G1-*)
+  ---
+  duration_ms: 2032.07173
+  type: 'test'
+  ...
+# Subtest: R41-PD-REPORT: on the observe() path the limitation is reported only when information is absent or a fault occurred; withheld and awaiting states report none
+ok 230 - R41-PD-REPORT: on the observe() path the limitation is reported only when information is absent or a fault occurred; withheld and awaiting states report none
+  ---
+  duration_ms: 15065.585501
+  type: 'test'
+  ...
+# Subtest: R41-G1-NOLIGHT: no moonlight when the phase disc is not genuinely presented (hidden, paused, withheld, fault with an empty slot, absent information)
+ok 231 - R41-G1-NOLIGHT: no moonlight when the phase disc is not genuinely presented (hidden, paused, withheld, fault with an empty slot, absent information)
+  ---
+  duration_ms: 6590.539403
+  type: 'test'
+  ...
+# Subtest: R41-G1-RULES: under a presented phase disc the ordinary ephemeris, horizon, phase and darkness rules still decide: new or below-horizon Moon and daylight give moonlightOpacity 0
+ok 232 - R41-G1-RULES: under a presented phase disc the ordinary ephemeris, horizon, phase and darkness rules still decide: new or below-horizon Moon and daylight give moonlightOpacity 0
+  ---
+  duration_ms: 2194.802211
+  type: 'test'
+  ...
+# Subtest: R41-G1-NEVERMORE: a renderer failure never raises illumination: for the same instant the phase disc grants exactly the light the V5 tiers grant, and an empty slot grants none
+ok 233 - R41-G1-NEVERMORE: a renderer failure never raises illumination: for the same instant the phase disc grants exactly the light the V5 tiers grant, and an empty slot grants none
+  ---
+  duration_ms: 11603.588264
+  type: 'test'
+  ...
+# Subtest: R41-G2-ORDINARY: with V5 material available the phase disc is never rendered or presented: start-up, polling, expiry, invalidation, hide and resume, identity change, below the horizon
+ok 234 - R41-G2-ORDINARY: with V5 material available the phase disc is never rendered or presented: start-up, polling, expiry, invalidation, hide and resume, identity change, below the horizon
+  ---
+  duration_ms: 11209.463933
+  type: 'test'
+  ...
+# Subtest: R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the phase disc; the phase disc is never an ordinary tier
+ok 235 - R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the phase disc; the phase disc is never an ordinary tier
+  ---
+  duration_ms: 3900.318844
+  type: 'test'
+  ...
+# Subtest: R41-G8-1: back/forward restoration and tab resume end their event task with the Moon adopted, published and presentable (no frame callback, no poll)
+ok 236 - R41-G8-1: back/forward restoration and tab resume end their event task with the Moon adopted, published and presentable (no frame callback, no poll)
+  ---
+  duration_ms: 15075.527281
+  type: 'test'
+  ...
+# Subtest: R41-G8-2: the restoration composition is contained and narrow: a Moon fault cannot escape the task or stop the frame loop; boot, hide and a steady visible state do not touch the Moon
+ok 237 - R41-G8-2: the restoration composition is contained and narrow: a Moon fault cannot escape the task or stop the frame loop; boot, hide and a steady visible state do not touch the Moon
+  ---
+  duration_ms: 1278.171329
+  type: 'test'
+  ...
+# Subtest: R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record
+ok 238 - R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record
+  ---
+  duration_ms: 13369.383036
+  type: 'test'
+  ...
+# Subtest: R41-R3-2: a phase-disc fault is reported only in the epoch it occurred in (the slot-report epoch guard)
+ok 239 - R41-R3-2: a phase-disc fault is reported only in the epoch it occurred in (the slot-report epoch guard)
+  ---
+  duration_ms: 4.080757
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: newest-only pump suppresses stale preview/result and serves a job that arrives during execution
+ok 240 - ISM-MOON-007: newest-only pump suppresses stale preview/result and serves a job that arrives during execution
+  ---
+  duration_ms: 9.791259
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: cancel drops the queued job and silences the running one; a current error is reported and does not wedge the pump
+ok 241 - ISM-MOON-007: cancel drops the queued job and silences the running one; a current error is reported and does not wedge the pump
+  ---
+  duration_ms: 2.804429
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: jobs sent before the engine is ready collapse to the newest
+ok 242 - ISM-MOON-007: jobs sent before the engine is ready collapse to the newest
+  ---
+  duration_ms: 1.626849
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the publication serial check fails the discriminator
+ok 243 - ISM-MOON-007 mutant: drops the publication serial check fails the discriminator
+  ---
+  duration_ms: 3.947987
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the error serial check fails the discriminator
+ok 244 - ISM-MOON-007 mutant: drops the error serial check fails the discriminator
+  ---
+  duration_ms: 3.045583
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the running guard fails the discriminator
+ok 245 - ISM-MOON-007 mutant: drops the running guard fails the discriminator
+  ---
+  duration_ms: 2.29536
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: does not consume the latest job fails the discriminator
+ok 246 - ISM-MOON-007 mutant: does not consume the latest job fails the discriminator
+  ---
+  duration_ms: 2.525928
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: keeps the queued job on cancel fails the discriminator
+ok 247 - ISM-MOON-007 mutant: keeps the queued job on cancel fails the discriminator
+  ---
+  duration_ms: 5.336647
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: removes the drain loop and the finally re-pump together fails the discriminator
+ok 248 - ISM-MOON-007 mutant: removes the drain loop and the finally re-pump together fails the discriminator
+  ---
+  duration_ms: 2.368039
+  type: 'test'
+  ...
+1..248
+# tests 248
+# suites 0
+# pass 248
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 366444.523893

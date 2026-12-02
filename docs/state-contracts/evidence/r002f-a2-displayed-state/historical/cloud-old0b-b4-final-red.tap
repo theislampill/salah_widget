@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: B4a: ordinary eligible fetch replacement eases coverage, all tint channels and wind from the actual paint
+not ok 1 - B4a: ordinary eligible fetch replacement eases coverage, all tint channels and wind from the actual paint
+  ---
+  duration_ms: 928.394308
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-cloud-presentation.test.cjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ready replacement: the first paint must use the last completed scalar record
+    + actual - expected
+    
+      [
+    +   0.8454527421300045,
+    +   0.8297370672949467,
+    +   0.5485880980206926,
+    +   206.56,
+    +   210.8,
+    +   218.64,
+    +   232,
+    +   236,
+    +   243,
+    +   239.36,
+    +   242.08,
+    +   246.84,
+    +   -1,
+    +   0.6599999999999999
+    -   0.9146225457934832,
+    -   0.8949315948858116,
+    -   0.5962914108920572,
+    -   111.96000000000001,
+    -   120.51199999999999,
+    -   135.48,
+    -   124.5,
+    -   133.39999999999998,
+    -   148.5,
+    -   166.26,
+    -   172.31199999999998,
+    -   182.57999999999998,
+    -   0.7071067811865475,
+    -   0.34888888888888886
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 0.9146225457934832
+    1: 0.8949315948858116
+    2: 0.5962914108920572
+    3: 111.96000000000001
+    4: 120.51199999999999
+    5: 135.48
+    6: 124.5
+    7: 133.39999999999998
+    8: 148.5
+    9: 166.26
+    10: 172.31199999999998
+    11: 182.57999999999998
+    12: 0.7071067811865475
+    13: 0.34888888888888886
+  actual:
+    0: 0.8454527421300045
+    1: 0.8297370672949467
+    2: 0.5485880980206926
+    3: 206.56
+    4: 210.8
+    5: 218.64
+    6: 232
+    7: 236
+    8: 243
+    9: 239.36
+    10: 242.08
+    11: 246.84
+    12: -1
+    13: 0.6599999999999999
+  operator: 'deepStrictEqual'
+  stack: |-
+    sameOrigin (<candidate-checkout>/tests/r002f-cloud-presentation.test.cjs:33:10)
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-presentation.test.cjs:60:28)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: B4b: actual fetch during an unfinished short-hide ease starts from the last paint
+not ok 2 - B4b: actual fetch during an unfinished short-hide ease starts from the last paint
+  ---
+  duration_ms: 1353.872286
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-cloud-presentation.test.cjs:69:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    interrupted replacement: the first paint must use the last completed scalar record
+    + actual - expected
+    
+      [
+    +   0.5499259259259259,
+    +   0.5499259259259259,
+    +   0.5499259259259259,
+    +   134.43171570127262,
+    +   141.84214909005962,
+    +   155.03171067943543,
+    +   150.03604056962797,
+    +   157.63880578415865,
+    +   170.71785304481298,
+    +   183.624507587347,
+    +   188.79438793322788,
+    +   197.68814007047283,
+    +   0.23487407407407412,
+    +   0.3899555555555555
+    -   0.025,
+    -   0.04,
+    -   0,
+    -   206.56,
+    -   210.8,
+    -   218.64,
+    -   232,
+    -   236,
+    -   243,
+    -   239.36,
+    -   242.08,
+    -   246.84,
+    -   -0.85,
+    -   0.35999999999999993
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 0.025
+    1: 0.04
+    2: 0
+    3: 206.56
+    4: 210.8
+    5: 218.64
+    6: 232
+    7: 236
+    8: 243
+    9: 239.36
+    10: 242.08
+    11: 246.84
+    12: -0.85
+    13: 0.35999999999999993
+  actual:
+    0: 0.5499259259259259
+    1: 0.5499259259259259
+    2: 0.5499259259259259
+    3: 134.43171570127262
+    4: 141.84214909005962
+    5: 155.03171067943543
+    6: 150.03604056962797
+    7: 157.63880578415865
+    8: 170.71785304481298
+    9: 183.624507587347
+    10: 188.79438793322788
+    11: 197.68814007047283
+    12: 0.23487407407407412
+    13: 0.3899555555555555
+  operator: 'deepStrictEqual'
+  stack: |-
+    sameOrigin (<candidate-checkout>/tests/r002f-cloud-presentation.test.cjs:33:10)
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-presentation.test.cjs:70:31)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2412.304964

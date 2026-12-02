@@ -1,0 +1,123 @@
+{
+  "schema": "salah-widget-generated-clear-final-instrument-red-v1",
+  "created_utc": "2026-12-01T10:47:47.577007+00:00",
+  "scope": "The exact final proposed12-case instrument runs against the frozen current generated product. Only the two strict-local-identity regression mutants are filtered out because the healthy semantic helper is not yet present. This receipt supplies the unchanged instrument source for a later fixed-product RED-to-GREEN comparison.",
+  "repository_changed": false,
+  "author": "/root/stellar_design",
+  "test": {
+    "path": "{receipt}/clear-scope/r002f-generated-clear-scope.test.cjs",
+    "sha256_before": "ba6e2e0efdf10f5d2ea8124e19188b1439d6380193eab3721a701abef8af4b61",
+    "sha256_after": "ba6e2e0efdf10f5d2ea8124e19188b1439d6380193eab3721a701abef8af4b61",
+    "proposed_repository_path": "tests/r002f-generated-clear-scope.test.cjs"
+  },
+  "command": {
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-skip-pattern=strict local clear identity regression",
+      "{receipt}/clear-scope/r002f-generated-clear-scope.test.cjs"
+    ],
+    "cwd": "<candidate-checkout>",
+    "environment_override": {
+      "R2FA2_ROOT": "<candidate-checkout>"
+    },
+    "exit_code": 1
+  },
+  "source_sha256_before": {
+    "index.html": "c486c702b2fa36175fc6930bbec911249fb66abafa002113baea265aa48a0cdb",
+    "real-sky/native-sky.js": "5456a42056bbf05aace2c3080f6ab65c36f4021d5dc55acdea1d4a16b0aba4cc",
+    "real-sky/native-composition.mjs": "efba8a7fca0f45f6a11aae27a422951bc8b0eb310d29a5d8dba12f20f2fcc47b",
+    "real-sky/native-displayed-state.mjs": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+    "real-sky/native-preview-host.mjs": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29"
+  },
+  "source_sha256_after": {
+    "index.html": "c486c702b2fa36175fc6930bbec911249fb66abafa002113baea265aa48a0cdb",
+    "real-sky/native-sky.js": "5456a42056bbf05aace2c3080f6ab65c36f4021d5dc55acdea1d4a16b0aba4cc",
+    "real-sky/native-composition.mjs": "efba8a7fca0f45f6a11aae27a422951bc8b0eb310d29a5d8dba12f20f2fcc47b",
+    "real-sky/native-displayed-state.mjs": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+    "real-sky/native-preview-host.mjs": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29"
+  },
+  "source_unchanged": true,
+  "three_authored_runtime_inputs": {
+    "real-sky/native-composition.mjs": {
+      "execution_before_sha256": "efba8a7fca0f45f6a11aae27a422951bc8b0eb310d29a5d8dba12f20f2fcc47b",
+      "execution_after_sha256": "efba8a7fca0f45f6a11aae27a422951bc8b0eb310d29a5d8dba12f20f2fcc47b",
+      "unapplied_semantic_fix_after_sha256": "851d694a25c2b1bc260cf99a66d8df38f7f990620865bf6832ab5c65514488ce"
+    },
+    "real-sky/native-displayed-state.mjs": {
+      "execution_before_sha256": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+      "execution_after_sha256": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+      "unapplied_semantic_fix_after_sha256": "af3dbb4f15284c9c023e1d36d656a71c6a373b3831fa5606960e53b953aa8648"
+    },
+    "real-sky/native-preview-host.mjs": {
+      "execution_before_sha256": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29",
+      "execution_after_sha256": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29",
+      "unapplied_semantic_fix_after_sha256": "69df21a44067524bfc3b7ff6d25d51968535da27fd29367efc943bb6630f3d84"
+    }
+  },
+  "results": {
+    "tests": 10,
+    "pass": 2,
+    "fail": 8,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "executed": 10
+  },
+  "setup_failures": 0,
+  "expected_behavioral_failures": 8,
+  "observed_failure_transitions": [
+    {
+      "creator": "preview",
+      "boundary": "M0",
+      "retained": false,
+      "clearCalls": [
+        "render failure"
+      ],
+      "visible": false
+    },
+    {
+      "creator": "preview",
+      "boundary": "after5000",
+      "retained": false,
+      "clearCalls": [
+        "render failure"
+      ],
+      "visible": false
+    },
+    {
+      "creator": "refined",
+      "boundary": "M0",
+      "retained": false,
+      "clearCalls": [
+        "contained successor detail failure"
+      ],
+      "visible": false
+    },
+    {
+      "creator": "refined",
+      "boundary": "after5000",
+      "retained": false,
+      "clearCalls": [
+        "contained successor detail failure"
+      ],
+      "visible": false
+    }
+  ],
+  "log": {
+    "path": "{receipt}/clear-scope/final-instrument-current-generated-red.tap",
+    "sha256": "d411d831bb2a524db04709f88fb0590a9e8351b348e24b7d6140c105b601de06"
+  },
+  "filter_provenance": {
+    "method": "Node --test-skip-pattern excludes exactly the two names containing strict local clear identity regression.",
+    "preliminary_name_filter": "An initial negative-lookahead --test-name-pattern did not exclude the mutant cases under this Node runner. That unexcluded12-case output is retained separately and is not the10-case RED receipt.",
+    "preliminary_log_sha256": "2a1a98f672cbfc60c14d5866b48158753a14a1bd65185682df7944839e460ade"
+  },
+  "limits": [
+    "No fixed-source or mutant PASS claim; the proposed helper and builder output are still pending root.",
+    "Generated composition/shared-owner modules execute in two independent VM scopes with actual generated failure handlers and controlled authority/sinks.",
+    "No browser pixel, live-motion, compositor, timing-budget or performance claim.",
+    "No repository edits or builds were performed for this receipt."
+  ]
+}

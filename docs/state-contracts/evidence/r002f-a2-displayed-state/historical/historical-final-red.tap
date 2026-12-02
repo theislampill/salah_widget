@@ -1,0 +1,301 @@
+TAP version 13
+# Subtest: B1: late refinement continues the preview endpoint of an unfinished ease
+not ok 1 - B1: late refinement continues the preview endpoint of an unfinished ease
+  ---
+  duration_ms: 8730.747728
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: 'Refined takeover must continue the displayed endpoint: [{"before":{"t":8400,"owner":"preview","gas":157,"frameAt":8400},"after":{"t":8500,"owner":"refined","gas":197,"frameAt":8500},"delta":40}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:24:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: B2: routine worker acceptance cannot stall foreground publication during finite decode
+not ok 2 - B2: routine worker acceptance cannot stall foreground publication during finite decode
+  ---
+  duration_ms: 14888.773863
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:38:1'
+  failureType: 'testCodeFailure'
+  error: 'A changing foreground must keep publishing; longest gap was 6100 ms'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    finiteDecodePublication (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:35:3)
+    async TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:40:44)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B3: ending an ease never restores an older actual stellar plane
+not ok 3 - B3: ending an ease never restores an older actual stellar plane
+  ---
+  duration_ms: 22111.220467
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:60:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Actual published stellar source UTC must be monotone
+    + actual - expected
+    
+    + [
+    +   {
+    +     acceptedUtc: 1700000005300,
+    +     captureAt: 5300,
+    +     cloud: 217,
+    +     cloudGas: 197,
+    +     declaredStellarUtc: 1700000002000,
+    +     gas: 197,
+    +     gasOriginMeasured: true,
+    +     gasOriginUtc: 1700000002000,
+    +     generation: 1,
+    +     held: false,
+    +     mask: 'url("data:image/png;base64,a150")',
+    +     maskAlpha: 150,
+    +     moon: 199,
+    +     owner: 'refined',
+    +     planeUtc: 1700000002000,
+    +     planeValue: 0.032,
+    +     reportedGasOriginUtc: 1700000002000,
+    +     scene: 'A',
+    +     star: 231,
+    +     stellarUtc: 1700000002000,
+    +     t: 5300,
+    +     utc: 1700000002000
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      t: 5300
+      owner: 'refined'
+      mask: 'url("data:image/png;base64,a150")'
+      maskAlpha: 150
+      gas: 197
+      star: 231
+      moon: 199
+      cloud: 217
+      cloudGas: 197
+      planeUtc: 1700000002000
+      planeValue: 0.032
+      acceptedUtc: 1700000005300
+      generation: 1
+      scene: 'A'
+      gasOriginUtc: 1700000002000
+      gasOriginMeasured: true
+      reportedGasOriginUtc: 1700000002000
+      declaredStellarUtc: 1700000002000
+      utc: 1700000002000
+      stellarUtc: 1700000002000
+      captureAt: 5300
+      held: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:67:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: gas origin: a current successor does not extend an outgoing component beyond 30 seconds
+not ok 4 - gas origin: a current successor does not extend an outgoing component beyond 30 seconds
+  ---
+  duration_ms: 2612.435156
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:71:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    At 30001 ms no contribution from the original wet gas may remain
+    
+    197 !== 85
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 85
+  actual: 197
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:79:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: pair deadline: preview replaces a permanently pending cloud pair with a matched clear pair
+not ok 5 - pair deadline: preview replaces a permanently pending cloud pair with a matched clear pair
+  ---
+  duration_ms: 1009.926213
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:83:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    The last displayed cloud pair must retire by its finite deadline
+    
+    120 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 120
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:89:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: pair deadline: refined replaces a permanently pending cloud pair with a matched clear pair
+not ok 6 - pair deadline: refined replaces a permanently pending cloud pair with a matched clear pair
+  ---
+  duration_ms: 13053.125586
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:83:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    The last displayed cloud pair must retire by its finite deadline
+    
+    120 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 120
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:89:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: raster ancestry: interruptions retain a bounded number of planes
+not ok 7 - raster ancestry: interruptions retain a bounded number of planes
+  ---
+  duration_ms: 22404.19969
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:96:1'
+  failureType: 'testCodeFailure'
+  error: 'Interrupted presentation raster ancestry must be constant; observed depth 48'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:105:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: finite decode: a current preview resource replaces the clear pair despite intervening preparation
+not ok 8 - finite decode: a current preview resource replaces the clear pair despite intervening preparation
+  ---
+  duration_ms: 978.117891
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:109:41'
+  failureType: 'testCodeFailure'
+  error: 'The retained pair expires before the finite slow decode returns'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:117:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: finite decode: a current refined resource replaces the clear pair despite intervening preparation
+not ok 9 - finite decode: a current refined resource replaces the clear pair despite intervening preparation
+  ---
+  duration_ms: 13739.493037
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:109:41'
+  failureType: 'testCodeFailure'
+  error: 'The retained pair expires before the finite slow decode returns'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:117:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: gas origin: both presenters bridge the age cap while display preparation is asynchronous
+not ok 10 - gas origin: both presenters bridge the age cap while display preparation is asynchronous
+  ---
+  duration_ms: 2909.264817
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The first current fallback excludes all expired wet gas
+    
+    197 !== 85
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 85
+  actual: 197
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:133:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: published invariants under a seeded host schedule 2f960b1
+not ok 11 - published invariants under a seeded host schedule 2f960b1
+  ---
+  duration_ms: 7765.623128
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:188:41'
+  failureType: 'testCodeFailure'
+  error: 'Actual stellar UTC moved backward; {"t":8500,"owner":"refined","mask":"url(\\"data:image/png;base64,a150\\")","maskAlpha":150,"gas":197,"star":231,"moon":200,"cloud":217,"cloudGas":197,"planeUtc":1700000002500,"planeValue":0.032,"acceptedUtc":1700000008500,"generation":1,"scene":"A","gasOriginUtc":1700000002500,"gasOriginMeasured":true,"reportedGasOriginUtc":1700000002500,"declaredStellarUtc":1700000002500,"utc":1700000002500,"stellarUtc":1700000002500,"captureAt":8500,"held":false}; seed=2f960b1 trace=[{"at":2000,"weather":"wet","worker":6000,"decode":600}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    check (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:201:7)
+    advance (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:216:120)
+    async TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:221:63)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: published invariants under a seeded host schedule 2f960b2
+not ok 12 - published invariants under a seeded host schedule 2f960b2
+  ---
+  duration_ms: 6779.018716
+  type: 'test'
+  location: '<candidate-checkout>/tests/r002f-displayed-state.test.cjs:188:41'
+  failureType: 'testCodeFailure'
+  error: 'Actual stellar UTC moved backward; {"t":8500,"owner":"refined","mask":"url(\\"data:image/png;base64,a150\\")","maskAlpha":150,"gas":197,"star":231,"moon":200,"cloud":217,"cloudGas":197,"planeUtc":1700000002500,"planeValue":0.032,"acceptedUtc":1700000008500,"generation":1,"scene":"A","gasOriginUtc":1700000002500,"gasOriginMeasured":true,"reportedGasOriginUtc":1700000002500,"declaredStellarUtc":1700000002500,"utc":1700000002500,"stellarUtc":1700000002500,"captureAt":8500,"held":false}; seed=2f960b2 trace=[{"at":2000,"weather":"wet","worker":6000,"decode":600}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    check (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:201:7)
+    advance (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:216:120)
+    async TestContext.<anonymous> (<candidate-checkout>/tests/r002f-displayed-state.test.cjs:221:63)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 0
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117161.757932

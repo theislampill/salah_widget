@@ -929,6 +929,8 @@ Original audit: **N10** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weathe
 <a id="ism-wx-005"></a>
 ### ISM-WX-005 — Cloud publication authority receipt (weather → cloud consumers)
 
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** The held visual pair and eased cloud deck carry no authority. The inherited §10 weather-facts publisher and terminal factual withdrawal remain independent. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
+
 - **PROPOSED — R002F-A2 consumer boundary.** An active rain/snow effect requires the existing compatible scene and cloud receipt. An origin receipt can identify an earlier still-eligible record during a compatible refresh. Cloud painting can mutate `_colDens` without changing the last completed column snapshot. The snapshot's separate qualification and fallback are recorded in [ISM-SKY-004](#ism-sky-004). [R002F §10](docs/state-contracts/R002F.md#10-r002f-a2-immediate-weather-facts)
 
 Original audit: **new (NEW-B-02 + NEW-D-02; carries the NF02 resolution)** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md), [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **EIV / HRS / HRS** · Historical disposition: *new*
@@ -1713,6 +1715,8 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 ### ISM-SKY-003 — Cloud population, motion integration, coverage and paint cache
 
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** One fourteen-scalar displayed record is acknowledged by the final composed canvas, rather than the hidden native producer. Weather retargets retain the population and one motion integrator. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
+
 Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *implemented but not fully verified*
 
 - **Scope and decision.** Procedural cloud deck: population identity, wind integration, coverage easing/withdrawal, raster and density.
@@ -2125,6 +2129,8 @@ Original audit: **R09** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 <a id="ism-sky-015"></a>
 ### ISM-SKY-015 — Refined sky construction, accepted frame, displayed frame and DOM commit
 
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** The existing refined and preview hosts share NativeDisplayedSky; accepted jobs no longer own outgoing gas, a cloud-pair lease or completion of an ease. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
+
 Original audit: **R10** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **PEX / HRS / HRS** · Historical disposition: *resolved and independently verified*
 
 - **Scope and decision.** Construction, acceptance, composition and DOM commit of the refined sky.
@@ -2164,6 +2170,8 @@ Original audit: **R10** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 <a id="ism-sky-016"></a>
 ### ISM-SKY-016 — Solar cloud-mask decode-before-publish transaction
 
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** The displayed decoded cloud/mask pair has its own original-capture deadline and clear replacement. A pending job/decode does not own the publication lock; exact ready obstruction can join a fresh current capture. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
+
 Original audit: **R11** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **PEX / PEX / PEX** · Historical disposition: *partly resolved*
 
 - **Scope and decision.** Whether a decoded mask may be displayed.
@@ -2199,6 +2207,8 @@ Original audit: **R11** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 <a id="ism-sky-017"></a>
 ### ISM-SKY-017 — Preview base, pending paint, current display and shared DOM handoff
+
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** Preview commits to the same displayed endpoint and stellar watermark as refinement. Restoring a page projects a current bright stellar sample without relabelling pre-hide stars. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
 
 Original audit: **R12** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **EIV / EEV / EEV** · Historical disposition: *partly resolved*
 
@@ -2346,6 +2356,8 @@ Original audit: **R16** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 <a id="ism-sky-022"></a>
 ### ISM-SKY-022 — Preview raster private-byte custody and lazy fields
+
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** Transition endpoints whitelist flat numerical planes and preserve the oldest gas UTC. Lazy producer planes overwritten by worker output are not materialized, and raster ancestry is bounded. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
 
 Original audit: **R17** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **IMS / IMS / PEX** · Historical disposition: *still implicit or vulnerable*
 
@@ -2564,6 +2576,8 @@ Original audit: **R36** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 <a id="ism-sky-030"></a>
 ### ISM-SKY-030 — Page-lifecycle fan-out across sky owners
+
+- **PROPOSED — R002F-A2 displayed-state candidate (2026-12-01).** Native restoring publication refreshes Sun, Moon and preview stars before exposure, with the inherited prayer/weather-facts boundaries retained. Short hides preserve acknowledged intermediate values; wall/accepted-time bounds still run across hides. See [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) and its linked evidence/assertion inventory. No accepted registry code or browser qualification is changed.
 
 Original audit: **new (NEW-D-03)** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **EIV / IMS / EEV** · Historical disposition: *new*
 

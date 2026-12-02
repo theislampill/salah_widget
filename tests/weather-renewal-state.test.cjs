@@ -7,12 +7,20 @@
 // fail with an actual assertion (run with SALAH_WITHDRAWAL_SOURCE=<that src/native/index.html>).
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const F=require('./weather-renewal-fixture.cjs'),{B,STEP,FRAME}=F,M=3000;
+const {cloudWithdrawal}=require('./weather-no-timetable-fixture.cjs');
 const wxRequestsIn=(s,from,to)=>s.requestTimes().filter(t=>t>from&&t<=to).length;
-// Per-frame truth while the record is not selected: nothing weather-driven is presented.
+// Every frame withdraws factual authority, particles, strikes and header at the
+// same instant in all modes. Only the completed cloud deck may survive inside
+// its real five-second hold / three-second withdrawal owner; it cannot rebound.
 function assertWithdrawn(frames,from,to){
+  let previous=frames.filter(f=>f.t<=from).at(-1);
+  const firstWithdrawal=frames.find(f=>f.t>from&&f.t<to);
   for(const f of frames.filter(f=>f.t>from&&f.t<to)){
-    assert.equal(f.sel,false,'unselected at '+f.t);assert.equal(f.ready,false,'deck withdrawn at '+f.t);assert.equal(f.density,0,'no column density at '+f.t);
-    assert.deepEqual(f.cov,[0,0,0],'no coverage at '+f.t);assert.equal(f.precip,'off','no particles at '+f.t);assert.equal(f.lightning,'off','no strike at '+f.t);
+    assert.equal(f.sel,false,'unselected at '+f.t);assert.equal(f.ready,false,'deck authority withdrawn at '+f.t);
+    cloudWithdrawal(f);
+    if(f.t>=firstWithdrawal.t+8000+FRAME){assert.deepEqual(f.cov,[0,0,0],'independent withdrawal deadline at '+f.t);assert.equal(f.density,0);}
+    for(let i=0;i<3;i++)assert(f.cov[i]<=(previous?.cov[i]??f.cov[i])+1e-12,'no coverage rebound at '+f.t);
+    previous=f;assert.equal(f.precip,'off','no particles at '+f.t);assert.equal(f.lightning,'off','no strike at '+f.t);
     assert.equal(f.header.state,'unavailable','header unavailable at '+f.t);assert.equal(f.header.temperature,null);assert.equal(f.header.icon,'—');
   }
 }

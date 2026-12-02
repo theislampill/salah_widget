@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {NativeSolarMaskPublication} from '../../real-sky/native-composition.mjs';
+import {NativeSolarMaskPublication,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask} from '../../real-sky/native-composition.mjs';
+import {nativeJob,nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove} from '../../real-sky/native-contract.mjs';
+import {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS} from '../../real-sky/native-displayed-state.mjs';
+import {registerNativeStarPreview} from '../../real-sky/native-star-preview.mjs';
 
 // R0034 (issue 101) ISM-SKY-017 / ISM-SKY-030: the REAL preview host with
 // controlled DOM, foreground and astronomy. Counts every withdrawal side effect.
@@ -19,12 +22,12 @@ function fixture({snapshot={utcMs:0,generation:1,timeScale:1,sceneIdentity:null,
  const s={window:{SalahMoonDetail:detail},document:{querySelector:q=>q==='.c'?card:q==='#native-first-paint'?(n.headLookups++,null):null,createElement:canvas},
   Uint8ClampedArray,Float64Array,structuredClone,performance:{now:()=>now},requestAnimationFrame:fn=>(raf=fn,1),cancelAnimationFrame(){},
   ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h;}},
-  nativeResultCurrent:(j,c)=>j.generation===c.generation&&Math.abs(c.utcMs-j.utcMs)<=30000,
+  nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask,registerNativeStarPreview,
   NativeForegroundCapture:class{bottom(){return 0;}capture(){return {cloudRGBA:new Uint8ClampedArray(325*530*4),moonRGBA:new Uint8ClampedArray(325*530*4),native:{}};}prepareSolarMask(){return 'url("data:image/png;base64,fixture")';}},
   NativeSolarMaskPublication:Publication,nativeForegroundRows:()=>530,nativeCloudDisplayFrame:x=>x,encodeNativeFrame:()=>new Uint8ClampedArray(325*530*4),
   NativeStarPreview:class{},joinNativeStarPreview:x=>x,nativeStarPreviewRegion:()=>new Uint8ClampedArray(325*530*4),
-  renderNativeBackgroundPreview(c){n.renders++;return {job:{utcMs:c.utcMs,generation:c.generation},utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),width:325,height:530,physicalState:{sun:{altDeg:30}}}};}};
- let snap={...snapshot};
+  renderNativeBackgroundPreview(c){n.renders++;return {job:nativeJob(c,true),utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),effectiveExposure:24,width:325,height:530,physicalState:{sun:{altDeg:30}}}};}};
+ let snap={heightM:0,units:'c',camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},...snapshot};
  s.window.SalahNativeSkyHost={reconcileClouds(){n.reconcile++;return receipt;},cloudsCurrent(r){n.cloudsCurrent++;return r===undefined||r===receipt;},capture:()=>({...snap,utcMs:now})};
  vm.createContext(s);vm.runInContext(source+'\nstartNativeSkyPreview();',s);
  return {s,n,classes,detail,get preview(){return s.window.SalahSkyPreview;},set(p){snap={...snap,...p};},frames(k){for(let i=0;i<k;i++){now+=16;raf(now);}},present(k){for(let i=0;i<k;i++){now+=16;s.window.SalahSkyPreview.present(now);}},publishClouds(){receipt={revision:receipt.revision+1};}};
@@ -58,7 +61,7 @@ test('ES34-08 leaving awaiting-input on coordinates restores normal preview; re-
  const h=fixture();h.frames(10);
  h.set({sceneIdentity:'A',lat:1,lon:2});h.frames(1);
  assert.equal(h.preview.state.status,'ready');assert.ok(!h.classes.has('real-sky-awaiting-input'));assert.ok(h.classes.has('real-sky-preview-ready'));
- const before={...h.n};h.set({lat:null});h.frames(10);// fixture currentness ignores coordinates; the 100 ms repaint reaches update()
+ const before={...h.n};h.set({lat:null});h.frames(10);// Real job identity includes the withdrawn coordinates.
  assert.equal(h.preview.state.status,'pending');assert.ok(h.classes.has('real-sky-awaiting-input'));assert.ok(!h.classes.has('real-sky-preview-ready'));
  assert.equal(h.n.detailClear,before.detailClear+1,'a fresh entry runs the full withdrawal');
 });

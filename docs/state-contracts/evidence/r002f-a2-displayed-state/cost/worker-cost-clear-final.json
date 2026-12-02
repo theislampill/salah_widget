@@ -1,0 +1,293 @@
+{
+  "scope": "Node numerical and worker RPC costs; accepted UTC advances by controlled 50 ms steps, not browser paints. No DOM, compositor, foreground capture or device FPS claim.",
+  "node": "v24.22.3",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "samplesPerPhase": 24,
+  "rows": [
+    {
+      "scene": "day",
+      "phase": "hold",
+      "frames": 24,
+      "acceptedStepMs": 50,
+      "mainRequest": {
+        "count": 24,
+        "medianMs": 0.07052699999985634,
+        "p95Ms": 0.13642600000002858,
+        "maxMs": 0.26771499999995285,
+        "totalMs": 2.040973999995913
+      },
+      "workerSampleAndCompose": {
+        "count": 2,
+        "medianMs": 145.8642800000007,
+        "p95Ms": 618.073754,
+        "maxMs": 618.073754,
+        "totalMs": 763.9380340000007
+      },
+      "workerCachedCompose": {
+        "count": 22,
+        "medianMs": 33.414512999999715,
+        "p95Ms": 72.79507300000023,
+        "maxMs": 78.92551600000024,
+        "totalMs": 833.6319620000022
+      },
+      "roundTrip": {
+        "count": 24,
+        "medianMs": 35.524091000000226,
+        "p95Ms": 149.6829859999998,
+        "maxMs": 1001.519526,
+        "totalMs": 2022.1958159999976
+      },
+      "elapsedMs": 2023.207966,
+      "maxReachableOutputArrayBytes": 22048000
+    },
+    {
+      "scene": "day",
+      "phase": "ease",
+      "frames": 24,
+      "acceptedStepMs": 50,
+      "mainRequest": {
+        "count": 24,
+        "medianMs": 0.07147799999984272,
+        "p95Ms": 0.09645500000078755,
+        "maxMs": 0.1133109999991575,
+        "totalMs": 1.7588450000039302
+      },
+      "workerSampleAndCompose": {
+        "count": 10,
+        "medianMs": 107.67344899999989,
+        "p95Ms": 365.0707449999991,
+        "maxMs": 365.0707449999991,
+        "totalMs": 1378.321159000001
+      },
+      "workerCachedCompose": {
+        "count": 14,
+        "medianMs": 28.6551670000008,
+        "p95Ms": 37.8011230000011,
+        "maxMs": 37.8011230000011,
+        "totalMs": 426.4623670000037
+      },
+      "roundTrip": {
+        "count": 24,
+        "medianMs": 33.96810100000039,
+        "p95Ms": 150.2788240000009,
+        "maxMs": 367.56519500000104,
+        "totalMs": 1848.1163920000017
+      },
+      "elapsedMs": 1848.9226600000002,
+      "maxReachableOutputArrayBytes": 22048000
+    },
+    {
+      "scene": "day",
+      "transport": {
+        "postMessage": {
+          "count": 48,
+          "medianMs": 0.04250500000034663,
+          "p95Ms": 0.07219900000018242,
+          "maxMs": 19.307455000000118,
+          "totalMs": 21.45719999999801
+        },
+        "resultHandler": {
+          "count": 48,
+          "medianMs": 0.05259900000055495,
+          "p95Ms": 0.1627859999998691,
+          "maxMs": 0.22702300000037212,
+          "totalMs": 3.2804280000045765
+        },
+        "endpointPackets": 1,
+        "totalPackets": 48,
+        "heartbeatCount": 1812,
+        "largestHeartbeatGapMs": 20.10248700000011
+      }
+    },
+    {
+      "scene": "twilight",
+      "phase": "hold",
+      "frames": 24,
+      "acceptedStepMs": 50,
+      "mainRequest": {
+        "count": 24,
+        "medianMs": 0.059198999999352964,
+        "p95Ms": 0.1016540000000532,
+        "maxMs": 0.13083799999913026,
+        "totalMs": 1.5591029999959574
+      },
+      "workerSampleAndCompose": {
+        "count": 2,
+        "medianMs": 129.94681800000035,
+        "p95Ms": 561.2277969999996,
+        "maxMs": 561.2277969999996,
+        "totalMs": 691.1746149999999
+      },
+      "workerCachedCompose": {
+        "count": 22,
+        "medianMs": 23.338017000000036,
+        "p95Ms": 57.54918499999985,
+        "maxMs": 61.15515500000038,
+        "totalMs": 672.745511000001
+      },
+      "roundTrip": {
+        "count": 24,
+        "medianMs": 25.79036300000007,
+        "p95Ms": 132.14249999999993,
+        "maxMs": 865.5579159999998,
+        "totalMs": 1718.0445219999983
+      },
+      "elapsedMs": 1718.8179720000007,
+      "maxReachableOutputArrayBytes": 22048000
+    },
+    {
+      "scene": "twilight",
+      "phase": "ease",
+      "frames": 24,
+      "acceptedStepMs": 50,
+      "mainRequest": {
+        "count": 24,
+        "medianMs": 0.05807800000002317,
+        "p95Ms": 0.11717700000008335,
+        "maxMs": 0.1769270000004326,
+        "totalMs": 1.5828230000006442
+      },
+      "workerSampleAndCompose": {
+        "count": 10,
+        "medianMs": 127.76772800000072,
+        "p95Ms": 163.41013500000008,
+        "maxMs": 163.41013500000008,
+        "totalMs": 1330.2855859999981
+      },
+      "workerCachedCompose": {
+        "count": 14,
+        "medianMs": 31.529059999998935,
+        "p95Ms": 35.06251399999928,
+        "maxMs": 35.06251399999928,
+        "totalMs": 436.82708199999433
+      },
+      "roundTrip": {
+        "count": 24,
+        "medianMs": 34.891765999998825,
+        "p95Ms": 165.54304799999954,
+        "maxMs": 166.3423610000009,
+        "totalMs": 1839.579549999995
+      },
+      "elapsedMs": 1840.3104930000027,
+      "maxReachableOutputArrayBytes": 22048000
+    },
+    {
+      "scene": "twilight",
+      "transport": {
+        "postMessage": {
+          "count": 48,
+          "medianMs": 0.03755699999965145,
+          "p95Ms": 0.08958599999823491,
+          "maxMs": 20.345844999999827,
+          "totalMs": 22.27436299999681
+        },
+        "resultHandler": {
+          "count": 48,
+          "medianMs": 0.03110699999888311,
+          "p95Ms": 0.049805999999080086,
+          "maxMs": 0.22200599999996484,
+          "totalMs": 1.762931999983266
+        },
+        "endpointPackets": 1,
+        "totalPackets": 48,
+        "heartbeatCount": 1677,
+        "largestHeartbeatGapMs": 22.37344900000062
+      }
+    },
+    {
+      "scene": "night",
+      "phase": "hold",
+      "frames": 24,
+      "acceptedStepMs": 50,
+      "mainRequest": {
+        "count": 24,
+        "medianMs": 0.05892899999889778,
+        "p95Ms": 0.09247899999900255,
+        "maxMs": 0.12424699999974109,
+        "totalMs": 1.547177999997075
+      },
+      "workerSampleAndCompose": {
+        "count": 2,
+        "medianMs": 124.88120799999888,
+        "p95Ms": 495.4152959999992,
+        "maxMs": 495.4152959999992,
+        "totalMs": 620.2965039999981
+      },
+      "workerCachedCompose": {
+        "count": 22,
+        "medianMs": 18.345271000001958,
+        "p95Ms": 54.75417899999957,
+        "maxMs": 54.88166099999944,
+        "totalMs": 554.9894099999983
+      },
+      "roundTrip": {
+        "count": 24,
+        "medianMs": 19.978009000002203,
+        "p95Ms": 126.79995699999927,
+        "maxMs": 749.0010670000011,
+        "totalMs": 1465.315312000006
+      },
+      "elapsedMs": 1466.0539680000002,
+      "maxReachableOutputArrayBytes": 22048000
+    },
+    {
+      "scene": "night",
+      "phase": "ease",
+      "frames": 24,
+      "acceptedStepMs": 50,
+      "mainRequest": {
+        "count": 24,
+        "medianMs": 0.07586499999888474,
+        "p95Ms": 0.11160799999925075,
+        "maxMs": 0.1390400000018417,
+        "totalMs": 1.8716089999979886
+      },
+      "workerSampleAndCompose": {
+        "count": 10,
+        "medianMs": 102.78896900000109,
+        "p95Ms": 147.9358769999999,
+        "maxMs": 147.9358769999999,
+        "totalMs": 1101.160654000003
+      },
+      "workerCachedCompose": {
+        "count": 14,
+        "medianMs": 29.0026969999999,
+        "p95Ms": 39.30661799999871,
+        "maxMs": 39.30661799999871,
+        "totalMs": 421.8130299999975
+      },
+      "roundTrip": {
+        "count": 24,
+        "medianMs": 32.83834499999648,
+        "p95Ms": 141.64170000000013,
+        "maxMs": 149.95334999999977,
+        "totalMs": 1560.009095999998
+      },
+      "elapsedMs": 1560.7837770000006,
+      "maxReachableOutputArrayBytes": 22048000
+    },
+    {
+      "scene": "night",
+      "transport": {
+        "postMessage": {
+          "count": 48,
+          "medianMs": 0.046399999999266583,
+          "p95Ms": 0.08932500000082655,
+          "maxMs": 1.8742219999985537,
+          "totalMs": 4.1825040000039735
+        },
+        "resultHandler": {
+          "count": 48,
+          "medianMs": 0.03331099999923026,
+          "p95Ms": 0.05746699999872362,
+          "maxMs": 0.1241180000033637,
+          "totalMs": 1.747880000017176
+        },
+        "endpointPackets": 1,
+        "totalPackets": 48,
+        "heartbeatCount": 1440,
+        "largestHeartbeatGapMs": 4.860424999998941
+      }
+    }
+  ]
+}

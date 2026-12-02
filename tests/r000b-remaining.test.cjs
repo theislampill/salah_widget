@@ -9,6 +9,7 @@ const end=text.indexOf("test('control: actual fresh acquisition");assert(end>0);
 const mod=new Module(fixturePath,module);mod.filename=fixturePath;mod.paths=Module._nodeModulePaths(__dirname);
 mod._compile(text.slice(0,end)+'\nmodule.exports={fixture,healthy,NOW};',fixturePath);
 const {fixture,healthy,NOW}=mod.exports;
+const {cloudWithdrawal}=require('./weather-no-timetable-fixture.cjs');
 const evidence=[];
 function record(id,f){
   const v=f.view(),s=f.read();
@@ -26,6 +27,7 @@ function cloudView(f){
   return {...v,...JSON.parse(vm.runInContext(`paintClouds(simNow()/1000);JSON.stringify({
     selected:!!selectedWeather(),coverage:[cloudState.covLow,cloudState.covMid,cloudState.covHigh],
     targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],population:_cloudMotion.population,
+    presentation:typeof _cloudPresentation==='undefined'?null:_cloudPresentation,now:_RAFNOW(),easeAllowed:typeof cloudEaseAllowed==='function'&&cloudEaseAllowed(),publication:cloudPublicationReceipt(),
     ready:_cloudReady,density:_colDens?Math.max(..._colDens):null})`,f.context)),
     fills:f.cloudTrace.filter(x=>x[0]==='fill').length};
 }
@@ -35,7 +37,7 @@ function unavailable(f,v=f.view()){
   assert.equal(f.nodes.get('#wi').textContent,'—','unavailable condition must be an em dash');
   assert.equal(v.a.wxTemp,null);assert.equal(v.a.rainOp,0);
   assert.equal(v.qa.wxTruth.activeThunder,false);
-  const c=cloudView(f);assert.deepEqual(c.coverage,[0,0,0]);assert.deepEqual(c.targets,[0,0,0]);assert.equal(c.fills,0);
+  const c=cloudView(f);if(!cloudWithdrawal({...c,cov:c.coverage}))assert.equal(c.fills,0);
 }
 
 // Removing a raw or derived-epoch admission guard must cause a genuine Image/
@@ -117,8 +119,8 @@ for(const [age,eligible] of [[1199999,true],[1200000,true],[1200001,false]])for(
   const f=fixture({manifest:input});await f.fetchRadar();if(clock==='receipt')f.read().weatherRadar.retrievedAt=NOW-age;
   assert.equal(record('B13/radar-'+clock+'/'+age,f).qa.wxTruth.radarAvailable,eligible);assert.equal(f.radarPrecipNow(),0);
 });
-test('B13 M3 per-use expiry withdraws header temperature clouds and effects before outage recovery',async()=>{
-  let stage='fresh';const f=fixture({fetch:async(_url,clock)=>stage==='offline'?{ok:false,status:503,json:async()=>healthy()}:
+for(const reducedMotion of [false,true])test('B13 M3 per-use expiry withdraws header temperature and cloud authority before outage recovery, reduced motion='+reducedMotion,async()=>{
+  let stage='fresh';const f=fixture({reducedMotion,fetch:async(_url,clock)=>stage==='offline'?{ok:false,status:503,json:async()=>healthy()}:
     {ok:true,status:200,json:async()=>healthy({time:new Date(clock.now).toISOString().slice(0,16),cloud_cover_low:70,cloud_cover_mid:70,cloud_cover_high:70})}});
   await f.fetchWeather();const first=cloudView(f);assert(first.a.rainOp>0);assert(first.fills>0);record('B13/outage-fresh',f);
   const raw=f.read().weather,cache=f.storage.get('salahwx:24.47|39.61|c');f.clock.now=NOW+900000;
