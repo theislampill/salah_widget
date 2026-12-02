@@ -10274,7 +10274,8 @@ async function boot(){
 // preview stage; the finally block always releases this task-local guard.
 let _skyPresentationDeferred=false;
 function paintResumeBodies(card){
-  if(!simulationReady())return;
+  // The prayer stage already owns readiness publication in this restoring task.
+  if(SIM.time!=null&&!Number.isFinite(simNow()))return;
   paintNativeMoon(false);                                        // geometry only; one Moon request follows below
   const M=model(),decision=weatherDecision(),physicalSun=window.SalahNativeSkyHost?.cloudLighting?.()?.sun;
   const elevation=physicalSun?.altDeg??(M?sunMetrics(M).altDeg:null);

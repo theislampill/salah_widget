@@ -308,14 +308,14 @@ function mentions(name, tokens) {
       // current-body restoration; the optic helper, clamp and call remain exact.
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
       // R0042 stage 1 (issue 183): prayer and calendar withdrawal at authority boundaries.
-      assert.equal(digest(body),"f222302de9a8116d9d9c4cbfa3180aac044f565439c33e3559c4a29897c987ff",'delegated native script changed');
+      assert.equal(digest(body),"e472cbe3efe091d47e8ac1ff363c1d1f833830d60182576a8d6bfc85d53cd8aa",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
-      assert.equal(digest(source),"a040bbb0a8b0362490d6cd40284a3fd50c82e50c0f6ecb05fac0a8f15b6cae4f",'delegated current generated entry changed');
+      assert.equal(digest(source),"bea956c267cf60efde162c8e0e97b066f41f10589a1d2dbede250a11f20cb187",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

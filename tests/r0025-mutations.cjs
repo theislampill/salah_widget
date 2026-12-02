@@ -101,7 +101,7 @@ const intents={
 // healthy fixture has 130 gradients. Neither list comes from executed outcomes.
 for(const [name,intent] of Object.entries(intents))intent.members=name==='missing-periodic-wings'
   ?Array.from({length:117},(_,i)=>Array.from({length:6},(_,k)=>i+':'+k)).flat()
-  :name==='wrap-adds-positive-period'?['0','1','2']:['once'];
+  :name==='wrap-adds-positive-period'?['0','1','2']:name==='new-wind-before-elapsed'?['0','1000']:['once'];
 const CAPTURE='return {utcMs:simNow(),lat,lon,heightM:',SECOND='(window.__r0028Captures=(window.__r0028Captures||0)+1)>=2';
 // Harness controls: each must be reported NOT DETECTED, for the stated category, against the
 // capture-retains-prior-anchor intent (same case, same declared assertion id).
@@ -112,7 +112,7 @@ const harnessControls=[
   // A different assertion in the intended case: the second capture's scene identity is wrong while its tuple is right.
   ['unrelated-assertion-same-case','wrong-assertion',html=>change(html,'elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,','elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:'+SECOND+'?"wrong scene identity":identity,')],
   ['fixture-timeout','harness',html=>change(html,CAPTURE,'if('+SECOND+'){for(;;){}}'+CAPTURE)],
-  ['fixture-load-error','harness',html=>change(html,'function skySceneIdentity(){','function skySceneIdentity(){ (; ')],
+  ['fixture-load-error','harness',html=>change(html,'function skySceneIdentity(sceneUtcMs){','function skySceneIdentity(sceneUtcMs){ (; ')],
 ];
 // A child that times out, crashes or emits no terminal cannot be credited: it is a harness error.
 function observe(name,suite,file,intent){

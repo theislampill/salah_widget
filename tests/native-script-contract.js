@@ -71,6 +71,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F-A2 displayed state with non-publishing resume readiness: retain the exact new generated transport and authored source.
+    'c7fe6e73037b612c9aa132a85be5d38644b839870fff9270d32601578167f86f':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '87dd73b0bedf7846077526caf69212a1a6d7024f22c71b624f798d22c25a9763':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'bea956c267cf60efde162c8e0e97b066f41f10589a1d2dbede250a11f20cb187',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 displayed state on the landed facts stack: retain the exact new generated transport and authored source.
     '05f47188f1ea6ca1af387467d2531f634b78226bc4c7106ffb464a2f7dd66517':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

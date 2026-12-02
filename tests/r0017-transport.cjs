@@ -65,7 +65,7 @@ const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firs
     // R0036 diagnostic purity on main a196351b at 26e79798 (merged with main 47608f15 at 00f65298): previous parent 0329221a/3615841c (R0033, structural e0acbaae, retained).
     // Historical R0036 parent at 26e797983fbfda080307dc1fda336e9ad2fac560: c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12.
     // R002F-A2 independent facts: rebound generated parent; transport shells and historical pins retained.
-    parentCommit:'candidate',parentSha256:'a040bbb0a8b0362490d6cd40284a3fd50c82e50c0f6ecb05fac0a8f15b6cae4f',
+    parentCommit:'candidate',parentSha256:'bea956c267cf60efde162c8e0e97b066f41f10589a1d2dbede250a11f20cb187',
     transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.'}};
 async function setup(mode="healthy",options={}){
   let sourceCalls=0,realStorageCalls=0;const errorEl={};
@@ -237,7 +237,7 @@ async function main(){
     // R0035 candidate rebind (issue 102): same retained legacy Moon structural transform, new native parent (R0040 value 54b661f2; corrections rebind e73e66bd, 3f19df1d, a1a7d9e4).
     // R002F-A2 production rebind (21adb96): the unchanged transform of the generated
     // parent above is already pinned by native-script-contract.js; retain that exact pin.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'2e148caa965f188b440cdd47a99bb7f8532bccf93bd6381711e39d9019bab15b','retained structural input must be explicitly rebound on source change');
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'87dd73b0bedf7846077526caf69212a1a6d7024f22c71b624f798d22c25a9763','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);
