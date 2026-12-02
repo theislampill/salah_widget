@@ -1,0 +1,40 @@
+{
+  "schema": "r003c-s3-offline-geometry-verification-v1",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-geometry.mjs"
+  ],
+  "failingBefore": {
+    "pass": 1,
+    "fail": 1,
+    "assertion": "every census minute needs its own corresponding native clock, Sun and CSS input",
+    "expected": 8637,
+    "actual": "undefined",
+    "subject": "PR181 retained single-clock illustration offered as a corresponding-input census"
+  },
+  "passingAfter": {
+    "pass": 3,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "correspondingPaints": 8637,
+    "cameraComparisons": 34548,
+    "siteDateCameraGroups": 48
+  },
+  "controls": {
+    "oldIllustration": "REJECTED_AS_INCOMPLETE",
+    "wrongUtcPairing": "REJECTED",
+    "constant50PercentPublisher": "REJECTED",
+    "wrongAntisolarAltitudeSign": "REJECTED",
+    "nominalCoordinatesOfferedAsPaddingCoordinates": "REJECTED",
+    "equivalentConcatPublisherSyntax": "ADMITTED",
+    "equivalentCrlfSource": "ADMITTED_BY_COMPLETE_RUNTIME",
+    "changedPublisherTextIdentity": "DIFFERENT_FROM_BASELINE"
+  },
+  "cssPresentation": "UNMEASURED — engine required",
+  "scope": "complete authored model/atmosphere/paint in contained VM plus analytic geometry; declared synthetic timetable and layout; no native browser or visual acceptance",
+  "sourceHashEncoding": "UTF-8 text with CRLF normalized to LF; actual supplied native source is executed"
+}

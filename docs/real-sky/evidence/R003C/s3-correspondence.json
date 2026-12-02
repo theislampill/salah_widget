@@ -1,0 +1,2742 @@
+{
+  "schema": "r003c-s3-correspondence-v1",
+  "scope": "source execution and analytic geometry; synthetic timetable and layout",
+  "cssPresentation": "UNMEASURED — engine required",
+  "sourceHashEncoding": "UTF-8 text with CRLF normalized to LF; actual supplied native source is executed",
+  "sourceSha256": {
+    "src/native/index.html": "f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd",
+    "src/native/config.js": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+    "tests/r0002-ordinary.json": "40c6412a36a4644ec9db9a5c92ae2e682aa22dfd6bac45be249886cfe7e76282",
+    "real-sky/native-contract.mjs": "571d5ae80de8917cbc981b8ed0aeb1f05458a21a634b619e026799a084514092",
+    "real-sky/native-first-paint.mjs": "f00194793350e8d351106438f234313e15e1f65bbb2f610fc8c00058e4438974",
+    "real-sky/native-host-hooks.js": "7a4e2806908b6f6cde4924e13287243d7bb048a28d21afb2570c5bc914621e3e",
+    "real-sky/native-host.mjs": "9e617ae057b6ba523bf05a2948c60501b708f102ba3f70526957d99b068e306d",
+    "tools/build_native.py": "dc1d1064add9725a4a19bc34e51c72c8f9472d62e5a5d536a7b84a1bc8d70701",
+    "real-sky/core/src/sky-state.mjs": "4f3187db2fb967cb09c3a6a261c0fd351b5afbb9e195d7dbb3da473e0b2f2ab7",
+    "real-sky/core/src/projection.mjs": "d76857e2b12889f2848a62861aab4c089cf86fce1559a343036e096765438343"
+  },
+  "timetable": {
+    "path": "tests/r0002-ordinary.json",
+    "Dhuhr": "12:00",
+    "datesAndZones": "cloned per corresponding civil day/site; not a solar-transit or live-provider claim"
+  },
+  "coordinateFrame": {
+    "name": "declared card padding box",
+    "borderWidth": 1,
+    "paddingWidth": 323,
+    "paddingHeight": 528,
+    "arcHorizonY": 216,
+    "fanTopPercent": 122,
+    "mapping": "physical x * 323 / 325, physical y * 528 / 530; no border-origin mixing",
+    "nativeBoundary": "computed target positions only; no used layout, transition, visibility or pixel claim"
+  },
+  "views": {
+    "default": {
+      "type": "camera",
+      "width": 325,
+      "height": 530,
+      "azDeg": 180,
+      "altDeg": 45,
+      "fovYDeg": 90,
+      "rollDeg": 0
+    },
+    "low": {
+      "type": "camera",
+      "width": 325,
+      "height": 530,
+      "azDeg": 180,
+      "altDeg": 10,
+      "fovYDeg": 90,
+      "rollDeg": 0
+    },
+    "north": {
+      "type": "camera",
+      "width": 325,
+      "height": 530,
+      "azDeg": 0,
+      "altDeg": 45,
+      "fovYDeg": 90,
+      "rollDeg": 0
+    },
+    "northLow": {
+      "type": "camera",
+      "width": 325,
+      "height": 530,
+      "azDeg": 0,
+      "altDeg": 10,
+      "fovYDeg": 90,
+      "rollDeg": 0
+    }
+  },
+  "equalityTolerancePx": 0.000001,
+  "sampleCount": 8637,
+  "cameraQueries": 34548,
+  "groups": [
+    {
+      "site": "Madinah",
+      "date": "2026-03-20",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "default",
+      "daylight": 720,
+      "behindCamera": 719,
+      "outsideFrame": 1,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 1109,
+          "utcOffsetHours": 3,
+          "utcMs": 1774020540000,
+          "sun": {
+            "altDeg": 0.003038804,
+            "azDeg": 270.014717946
+          }
+        },
+        "camera": "default",
+        "reading": {
+          "utcMs": 1774020540000,
+          "minute": 1109,
+          "nowAbs": 1109,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.003038804,
+          "antix": "26.2%",
+          "sunx2": "20.0px",
+          "sunlift": "216.0px"
+        },
+        "anti": {
+          "altDeg": -0.003038804,
+          "azDeg": 90.014717946
+        },
+        "cssApex": {
+          "x": 84.626,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 216
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -1838375.353416414,
+          "y": 667.901091593
+        },
+        "physicalPadding": {
+          "x": -1827062.274318467,
+          "y": 665.380710115
+        },
+        "distanceToPhysicalPx": 1827146.900441697,
+        "distanceToOppositeCornerPx": 397.514112298
+      },
+      "minimumOppositeCornerDistancePx": 192.045849359,
+      "xPercentRange": [
+        26.2,
+        70.2
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-03-20",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "low",
+      "daylight": 720,
+      "behindCamera": 719,
+      "outsideFrame": 1,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 1109,
+          "utcOffsetHours": 3,
+          "utcMs": 1774020540000,
+          "sun": {
+            "altDeg": 0.003038804,
+            "azDeg": 270.014717946
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1774020540000,
+          "minute": 1109,
+          "nowAbs": 1109,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.003038804,
+          "antix": "26.2%",
+          "sunx2": "20.0px",
+          "sunlift": "216.0px"
+        },
+        "anti": {
+          "altDeg": -0.003038804,
+          "azDeg": 90.014717946
+        },
+        "cssApex": {
+          "x": 84.626,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 216
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -1086953.279601937,
+          "y": 370.273626229
+        },
+        "physicalPadding": {
+          "x": -1080264.336342848,
+          "y": 368.876367262
+        },
+        "distanceToPhysicalPx": 1080348.997415348,
+        "distanceToOppositeCornerPx": 397.514112298
+      },
+      "minimumOppositeCornerDistancePx": 192.045849359,
+      "xPercentRange": [
+        26.2,
+        70.2
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-03-20",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "north",
+      "daylight": 720,
+      "behindCamera": 718,
+      "outsideFrame": 2,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 390,
+          "utcOffsetHours": 3,
+          "utcMs": 1773977400000,
+          "sun": {
+            "altDeg": 0.117286104,
+            "azDeg": 90.254108529
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1773977400000,
+          "minute": 390,
+          "nowAbs": 390,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.117286104,
+          "antix": "70.2%",
+          "sunx2": "20.0px",
+          "sunlift": "215.5px"
+        },
+        "anti": {
+          "altDeg": -0.117286104,
+          "azDeg": 270.254108529
+        },
+        "cssApex": {
+          "x": 226.746,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.5
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.5
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -156774.416153746,
+          "y": 984.327387649
+        },
+        "physicalPadding": {
+          "x": -155809.650515877,
+          "y": 980.612944676
+        },
+        "distanceToPhysicalPx": 156036.759253209,
+        "distanceToOppositeCornerPx": 340.313132447
+      },
+      "minimumOppositeCornerDistancePx": 192.045849359,
+      "xPercentRange": [
+        26.2,
+        70.2
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-03-20",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "northLow",
+      "daylight": 720,
+      "behindCamera": 1,
+      "outsideFrame": 719,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 747,
+          "utcOffsetHours": 3,
+          "utcMs": 1773998820000,
+          "sun": {
+            "altDeg": 65.440175374,
+            "azDeg": 178.754872857
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1773998820000,
+          "minute": 747,
+          "nowAbs": 747,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 65.440175374,
+          "antix": "48.3%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -65.440175374,
+          "azDeg": 358.754872857
+        },
+        "cssApex": {
+          "x": 156.009,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 152.975523984,
+          "y": 1285.657448343
+        },
+        "physicalPadding": {
+          "x": 152.034136144,
+          "y": 1280.805910802
+        },
+        "distanceToPhysicalPx": 636.658319103,
+        "distanceToOppositeCornerPx": 214.458153683
+      },
+      "minimumOppositeCornerDistancePx": 192.045849359,
+      "xPercentRange": [
+        26.2,
+        70.2
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-06-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "default",
+      "daylight": 811,
+      "behindCamera": 646,
+      "outsideFrame": 165,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 1148,
+          "utcOffsetHours": 3,
+          "utcMs": 1782058080000,
+          "sun": {
+            "altDeg": 0.194128382,
+            "azDeg": 295.811179751
+          }
+        },
+        "camera": "default",
+        "reading": {
+          "utcMs": 1782058080000,
+          "minute": 1148,
+          "nowAbs": 1148,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 0.194128382,
+          "antix": "23.8%",
+          "sunx2": "20.0px",
+          "sunlift": "215.1px"
+        },
+        "anti": {
+          "altDeg": -0.194128382,
+          "azDeg": 115.811179751
+        },
+        "cssApex": {
+          "x": 76.874,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.1
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.9
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -618.433016177,
+          "y": 534.156631436
+        },
+        "physicalPadding": {
+          "x": -614.627274539,
+          "y": 532.140946034
+        },
+        "distanceToPhysicalPx": 700.51572512,
+        "distanceToOppositeCornerPx": 401.081233014
+      },
+      "minimumOppositeCornerDistancePx": 186.926330944,
+      "xPercentRange": [
+        23.8,
+        73.3
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-06-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "low",
+      "daylight": 811,
+      "behindCamera": 407,
+      "outsideFrame": 404,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 1148,
+          "utcOffsetHours": 3,
+          "utcMs": 1782058080000,
+          "sun": {
+            "altDeg": 0.194128382,
+            "azDeg": 295.811179751
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1782058080000,
+          "minute": 1148,
+          "nowAbs": 1148,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 0.194128382,
+          "antix": "23.8%",
+          "sunx2": "20.0px",
+          "sunlift": "215.1px"
+        },
+        "anti": {
+          "altDeg": -0.194128382,
+          "azDeg": 115.811179751
+        },
+        "cssApex": {
+          "x": 76.874,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.1
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.9
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -394.622740026,
+          "y": 313.855828829
+        },
+        "physicalPadding": {
+          "x": -392.194292395,
+          "y": 312.671467211
+        },
+        "distanceToPhysicalPx": 574.377672182,
+        "distanceToOppositeCornerPx": 401.081233014
+      },
+      "minimumOppositeCornerDistancePx": 186.926330944,
+      "xPercentRange": [
+        23.8,
+        73.3
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-06-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "north",
+      "daylight": 811,
+      "behindCamera": 811,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 186.926330944,
+      "xPercentRange": [
+        23.8,
+        73.3
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-06-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "northLow",
+      "daylight": 811,
+      "behindCamera": 811,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 186.926330944,
+      "xPercentRange": [
+        23.8,
+        73.3
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-09-23",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "default",
+      "daylight": 719,
+      "behindCamera": 719,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 190.368449931,
+      "xPercentRange": [
+        27.2,
+        71.1
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-09-23",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "low",
+      "daylight": 719,
+      "behindCamera": 719,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 190.368449931,
+      "xPercentRange": [
+        27.2,
+        71.1
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-09-23",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "north",
+      "daylight": 719,
+      "behindCamera": 717,
+      "outsideFrame": 2,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-09-23",
+          "minute": 1093,
+          "utcOffsetHours": 3,
+          "utcMs": 1790176380000,
+          "sun": {
+            "altDeg": 0.099664031,
+            "azDeg": 269.683883523
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1790176380000,
+          "minute": 1093,
+          "nowAbs": 1093,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "23-09-2026",
+          "solarElevationDeg": 0.099664031,
+          "antix": "27.2%",
+          "sunx2": "20.0px",
+          "sunlift": "215.6px"
+        },
+        "anti": {
+          "altDeg": -0.099664031,
+          "azDeg": 89.683883523
+        },
+        "cssApex": {
+          "x": 87.856,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.6
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.4
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 99363.903165772,
+          "y": 774.037000022
+        },
+        "physicalPadding": {
+          "x": 98752.432992444,
+          "y": 771.116105682
+        },
+        "distanceToPhysicalPx": 98664.658672448,
+        "distanceToOppositeCornerPx": 395.413250076
+      },
+      "minimumOppositeCornerDistancePx": 190.368449931,
+      "xPercentRange": [
+        27.2,
+        71.1
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-09-23",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "northLow",
+      "daylight": 719,
+      "behindCamera": 0,
+      "outsideFrame": 719,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-09-23",
+          "minute": 734,
+          "utcOffsetHours": 3,
+          "utcMs": 1790154840000,
+          "sun": {
+            "altDeg": 65.380596275,
+            "azDeg": 180.010263355
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1790154840000,
+          "minute": 734,
+          "nowAbs": 734,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "23-09-2026",
+          "solarElevationDeg": 65.380596275,
+          "antix": "49.1%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -65.380596275,
+          "azDeg": 0.010263355
+        },
+        "cssApex": {
+          "x": 158.593,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 162.578349415,
+          "y": 1280.940093681
+        },
+        "physicalPadding": {
+          "x": 161.577867264,
+          "y": 1276.106357478
+        },
+        "distanceToPhysicalPx": 631.953406639,
+        "distanceToOppositeCornerPx": 212.695386055
+      },
+      "minimumOppositeCornerDistancePx": 190.368449931,
+      "xPercentRange": [
+        27.2,
+        71.1
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-12-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "default",
+      "daylight": 629,
+      "behindCamera": 629,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 205.607570639,
+      "xPercentRange": [
+        29.6,
+        68
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-12-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "low",
+      "daylight": 629,
+      "behindCamera": 629,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 205.607570639,
+      "xPercentRange": [
+        29.6,
+        68
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-12-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "north",
+      "daylight": 629,
+      "behindCamera": 0,
+      "outsideFrame": 629,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 426,
+          "utcOffsetHours": 3,
+          "utcMs": 1797825960000,
+          "sun": {
+            "altDeg": 0.203705369,
+            "azDeg": 116.013172471
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1797825960000,
+          "minute": 426,
+          "nowAbs": 426,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 0.203705369,
+          "antix": "68.0%",
+          "sunx2": "20.0px",
+          "sunlift": "215.1px"
+        },
+        "anti": {
+          "altDeg": -0.203705369,
+          "azDeg": 296.013172471
+        },
+        "cssApex": {
+          "x": 219.64,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.1
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.9
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -611.713429424,
+          "y": 534.331575575
+        },
+        "physicalPadding": {
+          "x": -607.949039089,
+          "y": 532.315230007
+        },
+        "distanceToPhysicalPx": 835.112489546,
+        "distanceToOppositeCornerPx": 341.587583498
+      },
+      "minimumOppositeCornerDistancePx": 205.607570639,
+      "xPercentRange": [
+        29.6,
+        68
+      ]
+    },
+    {
+      "site": "Madinah",
+      "date": "2026-12-21",
+      "zone": "Asia/Riyadh",
+      "utcOffsetHours": 3,
+      "camera": "northLow",
+      "daylight": 629,
+      "behindCamera": 0,
+      "outsideFrame": 629,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Madinah",
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 738,
+          "utcOffsetHours": 3,
+          "utcMs": 1797844680000,
+          "sun": {
+            "altDeg": 42.091707885,
+            "azDeg": 179.507438714
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1797844680000,
+          "minute": 738,
+          "nowAbs": 738,
+          "noon": 720,
+          "zone": "Asia/Riyadh",
+          "latDeg": 24.47,
+          "lonDeg": 39.61,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 42.091707885,
+          "antix": "48.9%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -42.091707885,
+          "azDeg": 359.507438714
+        },
+        "cssApex": {
+          "x": 157.947,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 159.748351053,
+          "y": 605.318775951
+        },
+        "physicalPadding": {
+          "x": 158.765284277,
+          "y": 603.034554155
+        },
+        "distanceToPhysicalPx": 41.133585852,
+        "distanceToOppositeCornerPx": 213.134507786
+      },
+      "minimumOppositeCornerDistancePx": 205.607570639,
+      "xPercentRange": [
+        29.6,
+        68
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-03-20",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "default",
+      "daylight": 720,
+      "behindCamera": 719,
+      "outsideFrame": 1,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 1088,
+          "utcOffsetHours": 0,
+          "utcMs": 1774030080000,
+          "sun": {
+            "altDeg": 0.030606605,
+            "azDeg": 270.053717295
+          }
+        },
+        "camera": "default",
+        "reading": {
+          "utcMs": 1774030080000,
+          "minute": 1088,
+          "nowAbs": 1088,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.030606605,
+          "antix": "27.5%",
+          "sunx2": "20.0px",
+          "sunlift": "215.9px"
+        },
+        "anti": {
+          "altDeg": -0.030606605,
+          "azDeg": 90.053717295
+        },
+        "cssApex": {
+          "x": 88.825,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.9
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.1
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -928954.929336045,
+          "y": 1231.905041116
+        },
+        "physicalPadding": {
+          "x": -923238.283617054,
+          "y": 1227.256342848
+        },
+        "distanceToPhysicalPx": 923327.292734529,
+        "distanceToOppositeCornerPx": 395.138930283
+      },
+      "minimumOppositeCornerDistancePx": 214.036737968,
+      "xPercentRange": [
+        27.5,
+        71.5
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-03-20",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "low",
+      "daylight": 720,
+      "behindCamera": 719,
+      "outsideFrame": 1,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 1088,
+          "utcOffsetHours": 0,
+          "utcMs": 1774030080000,
+          "sun": {
+            "altDeg": 0.030606605,
+            "azDeg": 270.053717295
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1774030080000,
+          "minute": 1088,
+          "nowAbs": 1088,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.030606605,
+          "antix": "27.5%",
+          "sunx2": "20.0px",
+          "sunlift": "215.9px"
+        },
+        "anti": {
+          "altDeg": -0.030606605,
+          "azDeg": 90.053717295
+        },
+        "cssApex": {
+          "x": 88.825,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.9
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.1
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -318907.00046425,
+          "y": 484.798561294
+        },
+        "physicalPadding": {
+          "x": -316944.495846008,
+          "y": 482.969132761
+        },
+        "distanceToPhysicalPx": 317033.361823553,
+        "distanceToOppositeCornerPx": 395.138930283
+      },
+      "minimumOppositeCornerDistancePx": 214.036737968,
+      "xPercentRange": [
+        27.5,
+        71.5
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-03-20",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "north",
+      "daylight": 720,
+      "behindCamera": 3,
+      "outsideFrame": 717,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 726,
+          "utcOffsetHours": 0,
+          "utcMs": 1774008360000,
+          "sun": {
+            "altDeg": 38.448922695,
+            "azDeg": 179.365216282
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1774008360000,
+          "minute": 726,
+          "nowAbs": 726,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 38.448922695,
+          "antix": "49.6%",
+          "sunx2": "20.0px",
+          "sunlift": "46.8px"
+        },
+        "anti": {
+          "altDeg": -38.448922695,
+          "azDeg": 359.365216282
+        },
+        "cssApex": {
+          "x": 160.208,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 46.8
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 481.2
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 142.340573841,
+          "y": 2573.192323452
+        },
+        "physicalPadding": {
+          "x": 141.464631848,
+          "y": 2563.48216374
+        },
+        "distanceToPhysicalPx": 1919.413681851,
+        "distanceToOppositeCornerPx": 216.669141467
+      },
+      "minimumOppositeCornerDistancePx": 214.036737968,
+      "xPercentRange": [
+        27.5,
+        71.5
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-03-20",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "northLow",
+      "daylight": 720,
+      "behindCamera": 1,
+      "outsideFrame": 719,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 727,
+          "utcOffsetHours": 0,
+          "utcMs": 1774008420000,
+          "sun": {
+            "altDeg": 38.450487834,
+            "azDeg": 179.684506196
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1774008420000,
+          "minute": 727,
+          "nowAbs": 727,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 38.450487834,
+          "antix": "49.6%",
+          "sunx2": "20.0px",
+          "sunlift": "46.8px"
+        },
+        "anti": {
+          "altDeg": -38.450487834,
+          "azDeg": 359.684506196
+        },
+        "cssApex": {
+          "x": 160.208,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 46.8
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 481.2
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 160.777045659,
+          "y": 564.01140645
+        },
+        "physicalPadding": {
+          "x": 159.787648455,
+          "y": 561.88306152
+        },
+        "distanceToPhysicalPx": 82.278012258,
+        "distanceToOppositeCornerPx": 216.669141467
+      },
+      "minimumOppositeCornerDistancePx": 214.036737968,
+      "xPercentRange": [
+        27.5,
+        71.5
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-06-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "default",
+      "daylight": 984,
+      "behindCamera": 743,
+      "outsideFrame": 241,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 1274,
+          "utcOffsetHours": 1,
+          "utcMs": 1782072840000,
+          "sun": {
+            "altDeg": 0.06466449,
+            "azDeg": 309.606122977
+          }
+        },
+        "camera": "default",
+        "reading": {
+          "utcMs": 1782072840000,
+          "minute": 1274,
+          "nowAbs": 1274,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 0.06466449,
+          "antix": "16.1%",
+          "sunx2": "20.0px",
+          "sunlift": "215.7px"
+        },
+        "anti": {
+          "altDeg": -0.06466449,
+          "azDeg": 129.606122977
+        },
+        "cssApex": {
+          "x": 52.003,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.7
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.3
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -291.219677145,
+          "y": 530.939949046
+        },
+        "physicalPadding": {
+          "x": -289.427556055,
+          "y": 528.936402069
+        },
+        "distanceToPhysicalPx": 360.3488617,
+        "distanceToOppositeCornerPx": 416.089598054
+      },
+      "minimumOppositeCornerDistancePx": 191.483445303,
+      "xPercentRange": [
+        16.1,
+        76.2
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-06-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "low",
+      "daylight": 984,
+      "behindCamera": 611,
+      "outsideFrame": 373,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 1274,
+          "utcOffsetHours": 1,
+          "utcMs": 1782072840000,
+          "sun": {
+            "altDeg": 0.06466449,
+            "azDeg": 309.606122977
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1782072840000,
+          "minute": 1274,
+          "nowAbs": 1274,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 0.06466449,
+          "antix": "16.1%",
+          "sunx2": "20.0px",
+          "sunlift": "215.7px"
+        },
+        "anti": {
+          "altDeg": -0.06466449,
+          "azDeg": 129.606122977
+        },
+        "cssApex": {
+          "x": 52.003,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.7
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.3
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -162.802360018,
+          "y": 312.210529645
+        },
+        "physicalPadding": {
+          "x": -161.800499341,
+          "y": 311.032376703
+        },
+        "distanceToPhysicalPx": 395.83576106,
+        "distanceToOppositeCornerPx": 416.089598054
+      },
+      "minimumOppositeCornerDistancePx": 191.483445303,
+      "xPercentRange": [
+        16.1,
+        76.2
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-06-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "north",
+      "daylight": 984,
+      "behindCamera": 984,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 191.483445303,
+      "xPercentRange": [
+        16.1,
+        76.2
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-06-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "northLow",
+      "daylight": 984,
+      "behindCamera": 498,
+      "outsideFrame": 486,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 780,
+          "utcOffsetHours": 1,
+          "utcMs": 1782043200000,
+          "sun": {
+            "altDeg": 61.923550623,
+            "azDeg": 178.847898273
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1782043200000,
+          "minute": 780,
+          "nowAbs": 780,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 61.923550623,
+          "antix": "46.3%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -61.923550623,
+          "azDeg": 358.847898273
+        },
+        "cssApex": {
+          "x": 149.549,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 154.415529591,
+          "y": 1077.129596632
+        },
+        "physicalPadding": {
+          "x": 153.465280179,
+          "y": 1073.064956645
+        },
+        "distanceToPhysicalPx": 428.922835816,
+        "distanceToOppositeCornerPx": 218.936417713
+      },
+      "minimumOppositeCornerDistancePx": 191.483445303,
+      "xPercentRange": [
+        16.1,
+        76.2
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-09-23",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "default",
+      "daylight": 718,
+      "behindCamera": 718,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 220.112809523,
+      "xPercentRange": [
+        24.9,
+        68.7
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-09-23",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "low",
+      "daylight": 718,
+      "behindCamera": 718,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 220.112809523,
+      "xPercentRange": [
+        24.9,
+        68.7
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-09-23",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "north",
+      "daylight": 718,
+      "behindCamera": 0,
+      "outsideFrame": 718,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-09-23",
+          "minute": 774,
+          "utcOffsetHours": 1,
+          "utcMs": 1790164440000,
+          "sun": {
+            "altDeg": 38.298526675,
+            "azDeg": 180.351972719
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1790164440000,
+          "minute": 774,
+          "nowAbs": 774,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "23-09-2026",
+          "solarElevationDeg": 38.298526675,
+          "antix": "46.7%",
+          "sunx2": "20.0px",
+          "sunlift": "47.5px"
+        },
+        "anti": {
+          "altDeg": -38.298526675,
+          "azDeg": 0.351972719
+        },
+        "cssApex": {
+          "x": 150.841,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 47.5
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 480.5
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 173.448792462,
+          "y": 2520.515589456
+        },
+        "physicalPadding": {
+          "x": 172.381415278,
+          "y": 2511.004209873
+        },
+        "distanceToPhysicalPx": 1866.968476816,
+        "distanceToOppositeCornerPx": 223.465784587
+      },
+      "minimumOppositeCornerDistancePx": 220.112809523,
+      "xPercentRange": [
+        24.9,
+        68.7
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-09-23",
+      "zone": "Europe/London",
+      "utcOffsetHours": 1,
+      "camera": "northLow",
+      "daylight": 718,
+      "behindCamera": 0,
+      "outsideFrame": 718,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-09-23",
+          "minute": 767,
+          "utcOffsetHours": 1,
+          "utcMs": 1790164020000,
+          "sun": {
+            "altDeg": 38.285906725,
+            "azDeg": 178.121690538
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1790164020000,
+          "minute": 767,
+          "nowAbs": 767,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "23-09-2026",
+          "solarElevationDeg": 38.285906725,
+          "antix": "47.1%",
+          "sunx2": "20.0px",
+          "sunlift": "47.5px"
+        },
+        "anti": {
+          "altDeg": -38.285906725,
+          "azDeg": 358.121690538
+        },
+        "cssApex": {
+          "x": 152.133,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 47.5
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 480.5
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 152.2476814,
+          "y": 562.438713859
+        },
+        "physicalPadding": {
+          "x": 151.310772591,
+          "y": 560.316303618
+        },
+        "distanceToPhysicalPx": 83.847727941,
+        "distanceToOppositeCornerPx": 222.588066367
+      },
+      "minimumOppositeCornerDistancePx": 220.112809523,
+      "xPercentRange": [
+        24.9,
+        68.7
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-12-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "default",
+      "daylight": 456,
+      "behindCamera": 456,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 299.438990781,
+      "xPercentRange": [
+        36.2,
+        64
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-12-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "low",
+      "daylight": 456,
+      "behindCamera": 456,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 299.438990781,
+      "xPercentRange": [
+        36.2,
+        64
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-12-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "north",
+      "daylight": 456,
+      "behindCamera": 0,
+      "outsideFrame": 456,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 719,
+          "utcOffsetHours": 0,
+          "utcMs": 1797854340000,
+          "sun": {
+            "altDeg": 15.054891856,
+            "azDeg": 180.094966399
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1797854340000,
+          "minute": 719,
+          "nowAbs": 719,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 15.054891856,
+          "antix": "50.1%",
+          "sunx2": "20.0px",
+          "sunlift": "149.8px"
+        },
+        "anti": {
+          "altDeg": -15.054891856,
+          "azDeg": 0.094966399
+        },
+        "cssApex": {
+          "x": 161.823,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 149.8
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 378.2
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 163.349722972,
+          "y": 725.011044935
+        },
+        "physicalPadding": {
+          "x": 162.344493907,
+          "y": 722.275154199
+        },
+        "distanceToPhysicalPx": 78.116894917,
+        "distanceToOppositeCornerPx": 301.107400987
+      },
+      "minimumOppositeCornerDistancePx": 299.438990781,
+      "xPercentRange": [
+        36.2,
+        64
+      ]
+    },
+    {
+      "site": "London",
+      "date": "2026-12-21",
+      "zone": "Europe/London",
+      "utcOffsetHours": 0,
+      "camera": "northLow",
+      "daylight": 456,
+      "behindCamera": 0,
+      "outsideFrame": 194,
+      "inFrame": 262,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "London",
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 719,
+          "utcOffsetHours": 0,
+          "utcMs": 1797854340000,
+          "sun": {
+            "altDeg": 15.054891856,
+            "azDeg": 180.094966399
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1797854340000,
+          "minute": 719,
+          "nowAbs": 719,
+          "noon": 720,
+          "zone": "Europe/London",
+          "latDeg": 51.5074,
+          "lonDeg": -0.1278,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 15.054891856,
+          "antix": "50.1%",
+          "sunx2": "20.0px",
+          "sunlift": "149.8px"
+        },
+        "anti": {
+          "altDeg": -15.054891856,
+          "azDeg": 0.094966399
+        },
+        "cssApex": {
+          "x": 161.823,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 149.8
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 378.2
+        },
+        "physicalClass": "in-frame",
+        "physicalNominal": {
+          "x": 162.96821386,
+          "y": 388.880865192
+        },
+        "physicalPadding": {
+          "x": 161.965332544,
+          "y": 387.413390229
+        },
+        "distanceToPhysicalPx": 256.746649223,
+        "distanceToOppositeCornerPx": 301.107400987
+      },
+      "minimumOppositeCornerDistancePx": 299.438990781,
+      "xPercentRange": [
+        36.2,
+        64
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-03-20",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "default",
+      "daylight": 720,
+      "behindCamera": 720,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 198.638959814,
+      "xPercentRange": [
+        24.2,
+        68.2
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-03-20",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "low",
+      "daylight": 720,
+      "behindCamera": 4,
+      "outsideFrame": 716,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 788,
+          "utcOffsetHours": 11,
+          "utcMs": 1773972480000,
+          "sun": {
+            "altDeg": 56.311647375,
+            "azDeg": 357.638902033
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1773972480000,
+          "minute": 788,
+          "nowAbs": 788,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 56.311647375,
+          "antix": "45.8%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -56.311647375,
+          "azDeg": 177.638902033
+        },
+        "cssApex": {
+          "x": 147.934,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 147.410102884,
+          "y": 869.664459697
+        },
+        "physicalPadding": {
+          "x": 146.502963789,
+          "y": 866.382707019
+        },
+        "distanceToPhysicalPx": 222.227314657,
+        "distanceToOppositeCornerPx": 220.071374686
+      },
+      "minimumOppositeCornerDistancePx": 198.638959814,
+      "xPercentRange": [
+        24.2,
+        68.2
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-03-20",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "north",
+      "daylight": 720,
+      "behindCamera": 719,
+      "outsideFrame": 1,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 423,
+          "utcOffsetHours": 11,
+          "utcMs": 1773950580000,
+          "sun": {
+            "altDeg": 0.200986379,
+            "azDeg": 90.230083873
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1773950580000,
+          "minute": 423,
+          "nowAbs": 423,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.200986379,
+          "antix": "68.2%",
+          "sunx2": "20.0px",
+          "sunlift": "215.1px"
+        },
+        "anti": {
+          "altDeg": -0.200986379,
+          "azDeg": 270.230083873
+        },
+        "cssApex": {
+          "x": 220.286,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.1
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.9
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -737819.808741985,
+          "y": 4191.088479933
+        },
+        "physicalPadding": {
+          "x": -733279.379149727,
+          "y": 4175.273051707
+        },
+        "distanceToPhysicalPx": 733508.164599512,
+        "distanceToOppositeCornerPx": 341.430510347
+      },
+      "minimumOppositeCornerDistancePx": 198.638959814,
+      "xPercentRange": [
+        24.2,
+        68.2
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-03-20",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "northLow",
+      "daylight": 720,
+      "behindCamera": 718,
+      "outsideFrame": 2,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-03-20",
+          "minute": 423,
+          "utcOffsetHours": 11,
+          "utcMs": 1773950580000,
+          "sun": {
+            "altDeg": 0.200986379,
+            "azDeg": 90.230083873
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1773950580000,
+          "minute": 423,
+          "nowAbs": 423,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "20-03-2026",
+          "solarElevationDeg": 0.200986379,
+          "antix": "68.2%",
+          "sunx2": "20.0px",
+          "sunlift": "215.1px"
+        },
+        "anti": {
+          "altDeg": -0.200986379,
+          "azDeg": 270.230083873
+        },
+        "cssApex": {
+          "x": 220.286,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.1
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.9
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -79046.220601499,
+          "y": 593.870647714
+        },
+        "physicalPadding": {
+          "x": -78559.782320875,
+          "y": 591.629626402
+        },
+        "distanceToPhysicalPx": 78780.08583444,
+        "distanceToOppositeCornerPx": 341.430510347
+      },
+      "minimumOppositeCornerDistancePx": 198.638959814,
+      "xPercentRange": [
+        24.2,
+        68.2
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-06-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "default",
+      "daylight": 585,
+      "behindCamera": 0,
+      "outsideFrame": 585,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 426,
+          "utcOffsetHours": 10,
+          "utcMs": 1781989560000,
+          "sun": {
+            "altDeg": 0.264135053,
+            "azDeg": 61.176434306
+          }
+        },
+        "camera": "default",
+        "reading": {
+          "utcMs": 1781989560000,
+          "minute": 426,
+          "nowAbs": 426,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 0.264135053,
+          "antix": "68.0%",
+          "sunx2": "20.0px",
+          "sunlift": "214.8px"
+        },
+        "anti": {
+          "altDeg": -0.264135053,
+          "azDeg": 241.176434306
+        },
+        "cssApex": {
+          "x": 219.64,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 214.8
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 313.2
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 850.109287285,
+          "y": 535.116881277
+        },
+        "physicalPadding": {
+          "x": 844.877845517,
+          "y": 533.097572291
+        },
+        "distanceToPhysicalPx": 635.025374544,
+        "distanceToOppositeCornerPx": 341.296661572
+      },
+      "minimumOppositeCornerDistancePx": 233.161769253,
+      "xPercentRange": [
+        32.3,
+        68
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-06-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "low",
+      "daylight": 585,
+      "behindCamera": 0,
+      "outsideFrame": 364,
+      "inFrame": 221,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-06-21",
+          "minute": 717,
+          "utcOffsetHours": 10,
+          "utcMs": 1782007020000,
+          "sun": {
+            "altDeg": 32.693562741,
+            "azDeg": 359.979326134
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1782007020000,
+          "minute": 717,
+          "nowAbs": 717,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "21-06-2026",
+          "solarElevationDeg": 32.693562741,
+          "antix": "50.2%",
+          "sunx2": "20.0px",
+          "sunlift": "72.1px"
+        },
+        "anti": {
+          "altDeg": -32.693562741,
+          "azDeg": 179.979326134
+        },
+        "cssApex": {
+          "x": 162.146,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 72.1
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 455.9
+        },
+        "physicalClass": "in-frame",
+        "physicalNominal": {
+          "x": 162.390515138,
+          "y": 509.47985688
+        },
+        "physicalPadding": {
+          "x": 161.391188891,
+          "y": 507.557291382
+        },
+        "distanceToPhysicalPx": 136.604793992,
+        "distanceToOppositeCornerPx": 235.120558259
+      },
+      "minimumOppositeCornerDistancePx": 233.161769253,
+      "xPercentRange": [
+        32.3,
+        68
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-06-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "north",
+      "daylight": 585,
+      "behindCamera": 585,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 233.161769253,
+      "xPercentRange": [
+        32.3,
+        68
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-06-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "northLow",
+      "daylight": 585,
+      "behindCamera": 585,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 233.161769253,
+      "xPercentRange": [
+        32.3,
+        68
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-09-23",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "default",
+      "daylight": 720,
+      "behindCamera": 718,
+      "outsideFrame": 2,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-09-23",
+          "minute": 348,
+          "utcOffsetHours": 10,
+          "utcMs": 1790106480000,
+          "sun": {
+            "altDeg": 0.004039764,
+            "azDeg": 89.912044566
+          }
+        },
+        "camera": "default",
+        "reading": {
+          "utcMs": 1790106480000,
+          "minute": 348,
+          "nowAbs": 348,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "23-09-2026",
+          "solarElevationDeg": 0.004039764,
+          "antix": "72.7%",
+          "sunx2": "20.0px",
+          "sunlift": "216.0px"
+        },
+        "anti": {
+          "altDeg": -0.004039764,
+          "azDeg": 269.912044566
+        },
+        "cssApex": {
+          "x": 234.821,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 216
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 256044.716857719,
+          "y": 555.514613915
+        },
+        "physicalPadding": {
+          "x": 254469.057061672,
+          "y": 553.418332353
+        },
+        "distanceToPhysicalPx": 254234.252255498,
+        "distanceToOppositeCornerPx": 339.085006512
+      },
+      "minimumOppositeCornerDistancePx": 189.999723581,
+      "xPercentRange": [
+        28.8,
+        72.7
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-09-23",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "low",
+      "daylight": 720,
+      "behindCamera": 1,
+      "outsideFrame": 719,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-09-23",
+          "minute": 706,
+          "utcOffsetHours": 10,
+          "utcMs": 1790127960000,
+          "sun": {
+            "altDeg": 56.154828657,
+            "azDeg": 0.760866331
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1790127960000,
+          "minute": 706,
+          "nowAbs": 706,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "23-09-2026",
+          "solarElevationDeg": 56.154828657,
+          "antix": "50.9%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -56.154828657,
+          "azDeg": 180.760866331
+        },
+        "cssApex": {
+          "x": 164.407,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 167.348637234,
+          "y": 864.620935541
+        },
+        "physicalPadding": {
+          "x": 166.318799466,
+          "y": 861.35821503
+        },
+        "distanceToPhysicalPx": 217.206628788,
+        "distanceToOppositeCornerPx": 208.79167907
+      },
+      "minimumOppositeCornerDistancePx": 189.999723581,
+      "xPercentRange": [
+        28.8,
+        72.7
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-09-23",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "north",
+      "daylight": 720,
+      "behindCamera": 720,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 189.999723581,
+      "xPercentRange": [
+        28.8,
+        72.7
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-09-23",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 10,
+      "camera": "northLow",
+      "daylight": 720,
+      "behindCamera": 720,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 189.999723581,
+      "xPercentRange": [
+        28.8,
+        72.7
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-12-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "default",
+      "daylight": 855,
+      "behindCamera": 855,
+      "outsideFrame": 0,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": null,
+      "minimumOppositeCornerDistancePx": 189.614309175,
+      "xPercentRange": [
+        20.7,
+        72.9
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-12-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "low",
+      "daylight": 855,
+      "behindCamera": 762,
+      "outsideFrame": 93,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 773,
+          "utcOffsetHours": 11,
+          "utcMs": 1797817980000,
+          "sun": {
+            "altDeg": 79.564118898,
+            "azDeg": 0.054209674
+          }
+        },
+        "camera": "low",
+        "reading": {
+          "utcMs": 1797817980000,
+          "minute": 773,
+          "nowAbs": 773,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 79.564118898,
+          "antix": "46.8%",
+          "sunx2": "20.0px",
+          "sunlift": "40.0px"
+        },
+        "anti": {
+          "altDeg": -79.564118898,
+          "azDeg": 180.054209674
+        },
+        "cssApex": {
+          "x": 151.164,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 40
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 488
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": 168.469883275,
+          "y": 35098.461996148
+        },
+        "physicalPadding": {
+          "x": 167.433145531,
+          "y": 34966.014969748
+        },
+        "distanceToPhysicalPx": 34321.858825674,
+        "distanceToOppositeCornerPx": 217.80752167
+      },
+      "minimumOppositeCornerDistancePx": 189.614309175,
+      "xPercentRange": [
+        20.7,
+        72.9
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-12-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "north",
+      "daylight": 855,
+      "behindCamera": 681,
+      "outsideFrame": 174,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 346,
+          "utcOffsetHours": 11,
+          "utcMs": 1797792360000,
+          "sun": {
+            "altDeg": 0.133710375,
+            "azDeg": 118.510324977
+          }
+        },
+        "camera": "north",
+        "reading": {
+          "utcMs": 1797792360000,
+          "minute": 346,
+          "nowAbs": 346,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 0.133710375,
+          "antix": "72.9%",
+          "sunx2": "20.0px",
+          "sunlift": "215.4px"
+        },
+        "anti": {
+          "altDeg": -0.133710375,
+          "azDeg": 298.510324977
+        },
+        "cssApex": {
+          "x": 235.467,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.4
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.6
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -530.827484218,
+          "y": 532.603998159
+        },
+        "physicalPadding": {
+          "x": -527.560853546,
+          "y": 530.59417175
+        },
+        "distanceToPhysicalPx": 771.432889261,
+        "distanceToOppositeCornerPx": 338.367758052
+      },
+      "minimumOppositeCornerDistancePx": 189.614309175,
+      "xPercentRange": [
+        20.7,
+        72.9
+      ]
+    },
+    {
+      "site": "Sydney",
+      "date": "2026-12-21",
+      "zone": "Australia/Sydney",
+      "utcOffsetHours": 11,
+      "camera": "northLow",
+      "daylight": 855,
+      "behindCamera": 505,
+      "outsideFrame": 350,
+      "inFrame": 0,
+      "equalToCss": 0,
+      "closestPhysical": {
+        "scene": {
+          "site": "Sydney",
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "heightM": 0,
+          "date": "2026-12-21",
+          "minute": 346,
+          "utcOffsetHours": 11,
+          "utcMs": 1797792360000,
+          "sun": {
+            "altDeg": 0.133710375,
+            "azDeg": 118.510324977
+          }
+        },
+        "camera": "northLow",
+        "reading": {
+          "utcMs": 1797792360000,
+          "minute": 346,
+          "nowAbs": 346,
+          "noon": 720,
+          "zone": "Australia/Sydney",
+          "latDeg": -33.8688,
+          "lonDeg": 151.2093,
+          "dateStr": "21-12-2026",
+          "solarElevationDeg": 0.133710375,
+          "antix": "72.9%",
+          "sunx2": "20.0px",
+          "sunlift": "215.4px"
+        },
+        "anti": {
+          "altDeg": -0.133710375,
+          "azDeg": 298.510324977
+        },
+        "cssApex": {
+          "x": 235.467,
+          "y": 644.16
+        },
+        "cornerTarget": {
+          "x": 20,
+          "y": 215.4
+        },
+        "oppositeCorner": {
+          "x": 303,
+          "y": 312.6
+        },
+        "physicalClass": "outside-frame",
+        "physicalNominal": {
+          "x": -333.313070595,
+          "y": 313.063718737
+        },
+        "physicalPadding": {
+          "x": -331.261913237,
+          "y": 311.882346214
+        },
+        "distanceToPhysicalPx": 656.955173741,
+        "distanceToOppositeCornerPx": 338.367758052
+      },
+      "minimumOppositeCornerDistancePx": 189.614309175,
+      "xPercentRange": [
+        20.7,
+        72.9
+      ]
+    }
+  ],
+  "sampleDigest": {
+    "encoding": "UTF-8 JSON per site/date/minute/camera row, numeric values rounded to 9 decimal places, LF after every row",
+    "sha256": "937abe46cb11ebaf8c45d1e03d8cee41628492be57ad5aff39fc6defadba073e"
+  }
+}

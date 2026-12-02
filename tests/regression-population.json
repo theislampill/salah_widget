@@ -85,6 +85,14 @@
   "tests/r0038-f12-moon-lightkey-reset.test.cjs",
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
+  "tests/r003c-anticrep-docs.test.cjs",
+  "tests/r003c-fan-driver.test.cjs",
+  "tests/r003c-fan-lifecycle.test.cjs",
+  "tests/r003c-fan-observation.test.cjs",
+  "tests/r003c-fan-prefilter.test.cjs",
+  "tests/r003c-fan-syntax.test.cjs",
+  "tests/r003c-fan-transport.test.cjs",
+  "tests/r003c-firefox-startup.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/r0042-authority-withdrawal.test.cjs",
@@ -1807,6 +1815,217 @@
     "PYTHONUTF8": "1",
     "PYTHONDONTWRITEBYTECODE": "1"
    }
+  },
+  {
+   "name": "r003c-anticrep-gate",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-gate.cjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "docs/real-sky/evidence/R003C/s3-gate.json",
+    "src/native/config.js"
+   ]
+  },
+  {
+   "name": "r003c-anticrep-geometry",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-geometry.mjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host-hooks.js",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs",
+    "tools/qa/r003c_s3_geometry.mjs",
+    "docs/real-sky/evidence/R003C/s3-correspondence.json",
+    "docs/real-sky/evidence/R003C/native-harness-repair-20261201/gate-geometry.tap",
+    "tests/r0002-ordinary.json",
+    "src/native/config.js",
+    "real-sky/native-host.mjs",
+    "tools/build_native.py"
+   ]
+  },
+  {
+   "name": "r003c-fan-browser",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-fan-browser.cjs",
+    "tests/r0002-ordinary.json",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "docs/state-contracts/R003C-S3.md",
+    "GENERATED.json"
+   ]
+  },
+  {
+   "name": "r003c-s4-measure",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-s4-measure.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-s4-measure.test.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-s4-measure.test.mjs",
+    "tools/qa/r003c_s4_measure.mjs",
+    "src/native/index.html",
+    "src/native/config.js",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-host-hooks.js",
+    "docs/state-contracts/R003C-S4.md",
+    "docs/state-contracts/R003C-S4-research.md",
+    "docs/real-sky/evidence/R003C/offline-closure-20261202/r003c-s4-evidence.json",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs"
+   ]
+  },
+  {
+   "name": "r003c-optical-protocol",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-optical-campaign.test.mjs",
+    "tests/r003c-optical-store.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-optical-campaign.test.mjs",
+    "tests/r003c-optical-store.test.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-optical-campaign.test.mjs",
+    "tools/qa/r003c_optical_protocol.mjs",
+    "tools/qa/r003c_optical_build.mjs",
+    "tools/qa/r003c_optical_measurement.mjs",
+    "src/native/index.html",
+    "tools/build_native.py",
+    "tests/r003c-optical-store.test.mjs",
+    "tools/qa/r003c_optical_store.mjs"
+   ]
+  },
+  {
+   "name": "r003c-optical-browser-contract",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-optical-browser.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-optical-browser.test.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-optical-browser.test.mjs",
+    "tools/qa/r003c_optical_browser.mjs",
+    "src/native/index.html",
+    "src/native/config.js"
+   ]
+  },
+  {
+   "name": "py-r003c-process-owner",
+   "owner": "R003C",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r003c_process_owner.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r003c_process_owner.py"
+   ],
+   "inputs": [
+    "tests/test_r003c_process_owner.py",
+    "tools/qa/r003c_process_owner.py",
+    "tools/qa/r003c_optical_process.mjs"
+   ],
+   "env": {
+    "PYTHONUTF8": "1"
+   }
   }
  ],
  "modules": [
@@ -1929,6 +2148,61 @@
   {
    "path": "tools/qa/test_r0028_closure_readback.py",
    "reason": "readback controls imported by unittest discovery in tests/r0028-closure-index.test.cjs"
+  },
+  {
+   "path": "tests/r003c-firefox-startup.cjs",
+   "reason": "R003C isolated Firefox prelaunch policy and effective browser service/preference readback; used by the native adapter",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-cascade.cjs",
+   "reason": "R003C pre-filter establishes bounded entry and stylesheet byte facts and defers presentation to native engines",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-syntax.cjs",
+   "reason": "R003C bounded HTML reader for entry fixtures and tokenization helpers exercised by syntax tests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-chromium.cjs",
+   "reason": "R003C Chromium pipe transport for the registered computed-style browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-equivalents.cjs",
+   "reason": "R003C equivalent CSS fixtures shared by the pre-filter tests and native browser campaign",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-lifecycle.cjs",
+   "reason": "R003C browser request settlement and cleanup shared by the native browser adapters",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-transport.cjs",
+   "reason": "R003C loopback response transport binds browser-delivered entry and stylesheet bytes to their SHA-256 digests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-observation.cjs",
+   "reason": "R003C in-engine CSSOM and layout observations used by the registered browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-playwright.cjs",
+   "reason": "R003C optional local Firefox and WebKit browser driver imported by the browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutants.cjs",
+   "reason": "R003C optional browser mutation campaign imported by the browser command; isolated scratch inputs",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutation-inputs.cjs",
+   "reason": "R003C mutation inputs shared by the offline pre-filter tests and the browser campaign",
+   "owner": "R003C"
   }
  ],
  "exclusions": [
@@ -2508,6 +2782,25 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/r003c_optical_campaign.mjs",
+   "owner": "R003C",
+   "reason": "Explicit Windows native optical campaign: streamed exact-commit A1/B subjects, paired pixels and real-timing traces; no browser launch in the offline population. Pure protocol and adapter tests are separate registered commands.",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003c_optical_campaign.mjs",
+     "--diagnose",
+     "--out",
+     "<fresh campaign directory>",
+     "--font",
+     "<local TTF fixture>",
+     "--playwright",
+     "<installed package>"
+    ],
+    "protocol": "Prerequisite --prepare; diagnose runs every engine bounded controls. --run --resume captures complete manifest; --cell repeats one. results mapped to S3 row IDs; timeout/interruption NOT RUN, native observation limitations INCONCLUSIVE, literal contradictions FAIL. Measurement PASS grants no physical/visual/owner acceptance. See docs/state-contracts/R003C-optical-campaign-proposed.md."
    }
   }
  ]

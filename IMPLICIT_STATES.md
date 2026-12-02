@@ -2808,6 +2808,15 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   code change. Status accepted (R003A final certificate): D PEX / I PEX / V PEX (unchanged; the rim coefficients are still unpinned).
 
 <a id="ism-sky-035"></a>
+- **PROPOSED (R003C offline research, 2026-12-01).** The source-bound
+  [S4 recorder and angle census](tools/qa/r003c_s4_measure.mjs) observe the existing
+  painter and lighting hook; they do not alter either. The `0.85` coefficient
+  discriminator and reversed-Sun control qualify numerical sensitivity only.
+  [S4 research](docs/state-contracts/R003C-S4-research.md) recommends a documented
+  V0 exit; that recommendation is neither an accepted physical ruling nor an owner
+  disposition. Native appearance, candidate approval and final closure are not
+  implied. Existing D/I/V status remains unchanged.
+
 ### ISM-SKY-035 — Discrete optic gates (halo, sundogs, pillar, crepuscular, anticrepuscular, lunar) and visible-sun registration
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / IMS / EEV** · Historical disposition: *new*
@@ -2881,8 +2890,73 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   and healthy-scene pixel control in [R003A](docs/state-contracts/R003A.md). Documented: OPTICS.md crepuscular gate
   (`directional = 1 − cloud²`, `humid` from dew point), corner-ray gate, anticrepuscular "computed, hidden".
   Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. Whether anticrepuscular rays are shown is undecided and belongs to R003C (issue 126); they are documented as computed, published and hidden.
+- **PROPOSED (R003C S3, disposition B).** The fan is retained hidden pending the owner's R003C disposition
+  selection. At the R0034 baseline, `OPTICS.md` called the computed, forceable rays production while both
+  generated entries hid the element. The R003A amendment above records the documentation correction.
+  The document's fragment selects the force for `atmosphere()`. The natural scalar can be zero
+  or positive under the current weather decision. `paint()` publishes the scalar and the mirrored timetable x.
+  Weather withdrawal and the CI-07 no-timetable painter independently write zero. A later complete paint
+  can republish a positive scalar, including 0.64 under force. Scene supersession sets `sky-pending` and
+  `sky-initializing`. Pending hides the layer by visibility with the last write still present. Initialization
+  suppresses transitions. The builder's `display:none!important` rule suppresses the layer in both generated
+  entries independently of those states. In an exposed build, the 1.6 s opacity easing applies when the layer
+  remains present and initialized with transitions enabled. The advancing preview can add `.fast` even at
+  `timeScale=1` and disable the opacity transition ([ISM-PRAY-001](#ism-pray-001)). Witness easing on a
+  mocked advancing wall clock with `.fast` absent and the computed opacity transition duration recorded
+  before withdrawal. Observe the last write via inline style, the pending and initialization states via
+  classes, and effective presentation via computed display, visibility and opacity. The authored
+  `top:122%` places the fan's apex below the card. Gate C applicability, registration, perceptibility and
+  text contrast remain open. See [the S3 contract](docs/state-contracts/R003C-S3.md) for source and controls.
+  The [S3 sampler](tests/r003c-fan-browser.cjs) separately admits evidence from the widget's timetable
+  ([ISM-PRAY-003](#ism-pray-003)). The route records the fixture's `DD-MM-YYYY` request day, and the sampler
+  compares it with `qaState().cache.prayerDate` after checking the current scene day and live zone. A mismatch
+  withholds fan sampling even when the widget has a valid timetable. During baseline sampling it
+  withholds the command terminal. During a campaign the target is unmeasured and measurement continues
+  for the remaining targets.
+  Canonical neighbours remain ISM-SKY-005 (publication), ISM-WX-002/005 (weather decision and receipts),
+  ISM-SKY-036 (visible Sun) and ISM-SKY-037 (composition). The proposed comparison has hidden B, exposed
+  A1 and seeded-control build identities. The capture operator records the admitted timetable for the
+  scene's day and zone ([ISM-PRAY-003](#ism-pray-003)), phase, scale and renderer readiness before declaring
+  a matched pair. Missing, stale or mismatched timetables void healthy presentation and natural-null
+  pairs until a corrected fixture is admitted. The separately labelled S3-07 loss trace requires a
+  current timetable at the start and a missing timetable at the fault sample.
+  Healthy footer exhibits also require valid current and next-day calendar records and the expected
+  `qaState().dateTruth` display and Maghrib rollover ([ISM-PRAY-006](#ism-pray-006)). Calendar fallback is
+  a separate control even when the timetable is ready. For scalar evidence, clear the previous inline
+  property and admit only a fresh numeric `--anticrep` write. For the S3-03 illustration, read `--antix`
+  after `paint()` and compare it with the geometric estimate. The [browser instrument](tests/r003c-fan-browser.cjs)
+  owns computed-style and geometry evidence. The loader transitions from fallback to `html.webfonts` after face
+  admission ([ISM-PRAY-008](#ism-pray-008)). The browser instrument holds the stylesheet response for the fallback
+  observation, drives the class as a control and then releases the fixture to observe the loader's own class write.
+  At each font phase the instrument measures the B box and A1 exposed geometry, the computed masks,
+  the complete DOM ancestor chain and the clipped fan's viewport intersection. The source projection keeps
+  both authored mask namespaces distinct while the engine resolves their values. The Node prefilter establishes
+  bounded byte facts and defers CSS presentation as NEEDS-ENGINE. A native result remains UNMEASURED until the
+  entry and generated stylesheet identities, timetable admission, route settlement and context disposal are
+  established. The painter owns publication, the builder owns stylesheet association and the visual comparison
+  supplies pixel evidence. The observer independently calibrates shadow and canonical English language
+  in the same engine, records its reference writes and rejects changed-shadow/language controls. Raw custom
+  property tokens remain diagnostic; realisation uses the fan's engine-resolved opacity or centre X.
+  The repair leaves disposition B PENDING OWNER SELECTION.
+  [Engine qualification boundary and owner commands](docs/state-contracts/R003C-S3-engine-authority.md)
+  For S3-05b, the capture operator leaves the shortlist open if the panel misses the alpha-1.0 control
+  or reports a difference in blind identical pairs. Apply the measured threshold only after both controls
+  pass. Disposition selection remains with the owner.
+  The recipe uses the existing R0035 star producer, Moon presentation and canvas owners.
 
 <a id="ism-sky-036"></a>
+- **PROPOSED (R003C offline closure preparation, 2026-12-01).** The computed
+  [correspondence census](docs/real-sky/evidence/R003C/s3-correspondence.json) and
+  [independent history repeat](docs/real-sky/evidence/R003C/s3-history-repeat.json)
+  extend the S3 research without choosing A1/A2/B or G-C. The separately registered
+  [optical campaign](tools/qa/r003c_optical_campaign.mjs) prepares matched pixels,
+  contrast, controls and real-clock traces; native execution is NOT OBSERVED in
+  this offline execution. A scene's hidden stale scalar is not a literal S3-07
+  pass. The [proposed decisions](docs/state-contracts/R003C-owner-decisions-proposed.md),
+  [viewing specification](docs/state-contracts/R003C-viewing-pack-proposed.md) and
+  [closure drafts](docs/state-contracts/R003C-closure-records-proposed.md) grant no
+  acceptance or lifecycle transition. Existing D/I/V status remains unchanged.
+
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *new*
@@ -3754,6 +3828,14 @@ Original audit: **C13** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-instal
 - **Status accepted (R0029, issue 90).** D / I / V **EIV / EEV / EEV**, per the [R0029 final certificate](https://github.com/theislampill/salah_widget/issues/90#issuecomment-6860166513).
 - **Status evidence.** D: [R0029 contract](docs/state-contracts/R0029.md) + AGENTS CP9 sentence · I: explicit, centralised in `generated_outputs.py` · V: `tests/real-sky/generator_atomicity_test.py` (12 tests) and the re-expressed R0027 tests, with mutation controls recorded in R0029.md; independent review passed at candidate `c9290f8b` with advisories (orchestrator records the reference); codes change only on acceptance
 - **Work orders.** R0027 (issue 69: spectral transform added); R0029 (issue 90: staging, guards, inventory)
+- **PROPOSED (R003C S3 entry binding).** The sampler compares the digest of the loopback response buffer
+  fulfilled to the browser with the expected rebuilt entry and linked sheet. The offline entry contains the
+  generated CSS, which the sampler binds to the active style. Its inert control requires one matching template
+  child and zero live copies. The A1 diagnostic excludes only the fan from the generated hide declaration and
+  restores it after measurement. The font-fixture route has an explicit load or empty-CSS disposition;
+  two-phase teardown and early failure cannot start a TTF by releasing the real stylesheet. The builder
+  retains ownership of the generated outputs.
+  [Served-byte transport](tests/r003c-fan-transport.cjs) · [Sampler](tests/r003c-fan-browser.cjs)
 - **Accepted evidence.** `tests/real-sky/native_spectral_cache_build_test.py` 8 OK; build-twice parity (lane F probe: 0 diffs over 509 files; integrator re-run at hand-back). R0029 executor evidence (not yet accepted): see R0029.md ledger
 - **Tests.** `tests/real-sky/native_spectral_cache_build_test.py`, `native_horizon_build_test.py`, `generator_atomicity_test.py`
 - **Observed facts.** integrator confirmed write order and assert lines; R0029 re-ran S0–S4 at `5b846476` (G-01) and reproduced every partial state
@@ -3973,6 +4055,44 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **PROPOSED (R0028 terminal input identity).** Reporters supply the observed outputs. The runner binds classification and ledger extraction to the same raw log digest and binds scoped source parsing to the setup instrument digest. A missing or changed log withholds scope and matching. A changed instrument withholds scope. A verdict-bearing JSON suffix must validate and agree with TAP, later unittest starts invalidate the earlier footer even under another loader prefix, and malformed scientific child process facts withhold completion. The runner persists observed process exit and available counts with the digest or refusal reason for the qualification consumer. See [R0028 §13.8](docs/state-contracts/R0028.md#138-binding-terminal-evidence-to-the-observed-inputs) for fields, controls and remaining boundaries.
 - **PROPOSED (R0028 wrapper reconciliation).** TAP and wrapper reporters write independent observations. The runner admits a wrapper only after reconciling its assertion lines, terminal population and exact TAP titles. Inconsistent evidence keeps extra failures visible by name and withholds ledger credit. A verbose unittest footer belongs to the completed suite and cannot certify a later local-class or function test. Scientific stdout, JSON summary/exit rows and nested process terminals must agree before case matching. Receipt readers can observe refusal reasons, process exit and available counts. [R0028 §13.9](docs/state-contracts/R0028.md#139-reconciling-wrapper-evidence-before-awarding-credit) records the guards and offline controls. The case discovery denominator remains with each child.
 - **Status accepted (R0028, issue 89, 2026-12-02).** D / I / V **EIV / EEV / EIV**. The [registered population](tests/regression-population.json), [active ledger](tests/expected-failures.json) and [scientific inventory](tests/scientific-inventory.json) bind the 92-command exact subject. The source-bound runner is the sole ledger-credit adjudicator. G-18 and P2 A scope the independently accepted Windows PASS_WITH_DECLARED_FAILURES (13) and hosted Linux PASS_WITH_DECLARED_FAILURES (10). Executed failures and declared nonexecution remain separate; this entry supplies no independent historical or product runtime credit. See the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
+- **PROPOSED (R003C S3 registration).** The registered browser command emits prefixed diagnostics and a
+  single bare terminal JSON object after cleanup. The runner's `auto` protocol requires named baseline cases.
+  Invalid command modes stop before launch. A native reading requires the requested entry and sheet identity,
+  admitted timetable, observed font phase, finite geometry where applicable, settled requests and successful
+  context disposal. Each adapter retains request ID, owner, origin, resource type, route outcome and terminal
+  events. Only acknowledged disposal of the matching context can cancel a pending in-origin blob; live blob
+  errors, missing disposal acknowledgement, route/protocol errors and unresolved HTTP still fail. A failed
+  final drain or disposal bars subsequent pages on that engine. Sampling and cleanup causes remain together.
+  The lifecycle and protocol tests use controlled failures and grant no native CSS credit.
+  [Lifecycle](tests/r003c-fan-lifecycle.cjs) · [Sampler](tests/r003c-fan-browser.cjs)
+  Site and proxy owners retain accepted sockets, including CONNECT/upgrade handoff, through refusal and close.
+  A post-refusal peer reset is diagnostic without erasing the attempt; unexpected socket errors fail. Both
+  server and socket settlement are required. Browser-global startup traffic is distinct from page/context
+  routing and still defeats the zero-proxy-arrival gate. Firefox requests a per-invocation policy and service
+  preferences and reads their effective state, browser identity and service console before widget navigation
+  and before close. The startup-only probe cannot establish full-campaign isolation by itself.
+  [Firefox startup](tests/r003c-firefox-startup.cjs) · [Native owner recipe](docs/state-contracts/R003C-S3-engine-authority.md)
+  The campaign requires independent REALISED evidence before DETECTED. A winning marked property must match
+  its requested meaning and change on removal. For the two custom properties, engine-resolved opacity or
+  horizontal position supplies that meaning; raw values and every rejected phase's failed terms are retained.
+  The detector must agree with the proof's phase, stage, observed target and allowed effect. Binding, node,
+  mask-lane and root-language seeds have explicit structural proofs. A construction failure or unrealised
+  seed is UNCONSTRUCTED. An unadmitted, unsettled or missing observation is UNMEASURED. A realised control
+  without its assigned witness is SURVIVED. Independent targets continue and the terminal reconciles every
+  selected entry target. The earlier owner native run rejected `06203b14`; the repaired native gate remains
+  UNMEASURED until its startup, bounded controls and complete three-engine campaigns provide their evidence.
+  [Diagnosis, calibration and expected totals](docs/state-contracts/R003C-S3-engine-authority.md)
+  The [S3 manifest check](tests/r003c-anticrep-docs.test.cjs) checks that command inputs do not overlap module
+  and exclusion registrations. The historical row-scope discrepancy is addressed by the landed R0028
+  single source parser described above. Executed row credit still requires terminal TAP.
+- **PROPOSED (retained native-script provenance).** The [script contract](tests/native-script-contract.js) admits
+  full authored inputs and legacy Moon structural controls by digest. On replacement, the pin writer preserves
+  the old key and binds it to its verified revision. Readers of `admitScripts()` distinguish a current authored
+  input from a historical one and can identify the historical structural control's generated parent.
+  The superseded R002F-A2 S1, R0035, R0040 and R0041 inputs retain admission under their verified landed revisions.
+  The R0041 landed revision contains the matching authored input and the generated preview-clear parent.
+  The landed R0042 authored input and generated parent stay bound to the existing current keys.
+  This proposal does not change the digest admission guard.
 
 <a id="ism-bld-008"></a>
 
