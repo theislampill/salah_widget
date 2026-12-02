@@ -34,6 +34,10 @@
  function capture(withGeometry=true){
   nativeRead=null;
   const h=window.SalahMoonHost;if(!h)return null;let s;try{s=h.capture();}catch{return null;}
+  // A nonfinite direction has no phase authority. Keep the valid geometry
+  // and use the existing omitted-direction path without modifying the capture owner.
+  const direction=s?.phaseDirection;
+  if(typeof direction==='number'&&!Number.isFinite(direction))s={...s,phaseDirection:undefined};
   nativeRead=s??null;
   // Native observation can initialize the explicit clock. Preserve it even
   // when an empty surface query has no candidate needing geometric validation.
@@ -131,13 +135,9 @@
   if(recovery.state!=='scheduled'||disposed||worker||document.hidden||now<recovery.nextAt||typeof MOON_WORKER_SOURCE!=='string')return;
   recovery.attempts++;start();
  }
- // R0041: the leading edge follows the PHASE-DIRECTION authority; the lit limb (Sun y sign, scene.waxing) stays on
- // waxing. nativeCalendarMoonScene (accepted V5 source) is called with the lead's sense, then the lit side is restored;
- // the scene records leadDirection so phaseDrift signs by the record's own lead. Without a direction (override, no
- // location, dead band) the historical scene is returned unchanged.
+ // R0041: share the phase-direction scene policy with the head. Drift uses the resulting record's own lead.
  function directedCalendarScene(s,p){
-  const d=s.phaseDirection;if((s.timeScale??1)<=0||(d!==1&&d!==-1))return nativeCalendarMoonScene(s,p);
-  const out=nativeCalendarMoonScene({...s,waxing:d===1},p);out.sun=[out.sun[0],(s.waxing?1:-1)*Math.abs(out.sun[1]),out.sun[2]];out.waxing=s.waxing;out.leadDirection=d;return out;
+  return buildDirectedMoonScene(s,p,nativeCalendarMoonScene);
  }
  function scene(s){
   if(referenceScene)return {...structuredClone(referenceScene),profile:profile()};
