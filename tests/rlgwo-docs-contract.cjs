@@ -315,7 +315,8 @@ function mentions(name, tokens) {
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // Round 8 producer-label rebind observed after the body gate: previous entry 9d2871e3.
-      assert.equal(digest(source),"74713da4bba167c7c41e89aaec78da8a09c90999bdf000cdad2ee60d49ff2757",'delegated current generated entry changed');
+      // Round 8 A/B/C/D rebuild: native body and the executed optic predicates remain exact.
+      assert.equal(digest(source),"fc6b34aac45fbef7ceca4ad74a787598d46bcd1e632282685598b0c681bb49dc",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

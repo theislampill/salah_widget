@@ -204,6 +204,8 @@ function startMoonDetail(){
   // class creates an empty Moon slot when the preview hides the SVG fallback.
   const g=geometry();if(!g||!(g.card.classList.contains('real-sky-composed')||frame.preview&&frame.current())){clear();return;}
   const began=performance.now(),r=frame.raster;
+  const cloudGain=cloudDisplay?.gain??1,diffuseGain=r.diffusePresentationGain??1;
+  if(!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Moon cloud contribution');
   const base=document.querySelector(frame.preview?'.real-sky-preview':'.real-sky-canvas');
   // Native lunar optics precede the original opaque SVG photo. Preserve that
   // ownership when the photo is replaced: placing this canvas immediately
@@ -247,8 +249,8 @@ function startMoonDetail(){
   }
   }
   const cloudRGBA=validateNativeRGBA(cx.getImageData(0,0,W,H).data,W*H);
-  const key=JSON.stringify([surface.identity,W,H,g.left,g.top,g.x,g.y,g.w,g.h,g.rect.left,g.rect.top,g.rect.width,g.rect.height,g.opacity,dpr,r.effectiveExposure,g.up]);
-  if(last&&last.frame===frame&&last.key===key&&last.cloud.length===cloudRGBA.length&&last.cloud.every((x,i)=>x===cloudRGBA[i])){stat.skips++;return;}
+  const key=JSON.stringify([surface.identity,W,H,g.left,g.top,g.x,g.y,g.w,g.h,g.rect.left,g.rect.top,g.rect.width,g.rect.height,g.opacity,dpr,r.effectiveExposure,g.up,diffuseGain]);
+  if(last&&last.frame===frame&&last.key===key&&last.cloudGain===cloudGain&&last.cloud.length===cloudRGBA.length&&last.cloud.every((x,i)=>x===cloudRGBA[i])){stat.skips++;return;}
   const exposure=r.effectiveExposure;
   const linear=new Float64Array(W*H*3);
   if(!prepared||prepared.frame!==frame||prepared.key!==key){
@@ -274,12 +276,12 @@ function startMoonDetail(){
     const a=samples[4*i+3],sp=[samples[4*i],samples[4*i+1],samples[4*i+2]];
     const px=((g.left+x+.5)/dpr-g.rect.left)*r.width/g.rect.width-.5,py=((g.top+y+.5)/dpr-g.rect.top)*r.height/g.rect.height-.5;
     const gas=sampleField(sky,r.width,r.height,px,py),stars=sampleField(r.stellarLinear,r.width,r.height,px,py),diffuse=sampleField(r.diffusePhysicalLinear,r.width,r.height,px,py);
-    before.set(joinLunarPixel({gas,direct:stars.map((v,k)=>v+diffuse[k]),premult:sp,coverage:a,opacity:g.opacity,cloud:[0,0,0,0],exposure}),3*i);
+    before.set(joinLunarPixel({gas,direct:stars.map((v,k)=>v+diffuseGain*diffuse[k]),premult:sp,coverage:a,opacity:g.opacity,cloud:[0,0,0,0],exposure}),3*i);
    }
    prepared={frame,key,covered,before};
   }
   const covered=prepared.covered,before=prepared.before;
-  for(let i=0;i<covered.length;i++){if(!covered[i])continue;const ci=4*i,alpha=cloudRGBA[ci+3]/255;
+  for(let i=0;i<covered.length;i++){if(!covered[i])continue;const ci=4*i,alpha=cloudRGBA[ci+3]/255*cloudGain;
    for(let k=0;k<3;k++)linear[3*i+k]=nativeCloudChannel(before[3*i+k],cloudRGBA[ci+k],alpha,exposure);
   }
   const rgba=encode(linear,exposure);for(let i=0;i<covered.length;i++)rgba[4*i+3]=covered[i]?255:0;
@@ -287,7 +289,7 @@ function startMoonDetail(){
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   context.putImageData(new ImageData(rgba,W,H),0,0);
   Object.assign(cv.style,{left:`${(g.left/dpr-g.originX)/g.scaleX}px`,top:`${(g.top/dpr-g.originY)/g.scaleY}px`,width:`${W/dpr/g.scaleX}px`,height:`${H/dpr/g.scaleY}px`,visibility:'visible'});
-  last={frame,key,cloud:cloudRGBA};stat.renders++;stat.totalMs=performance.now()-began;stat.maxMs=Math.max(stat.maxMs,stat.totalMs);stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=frame.preview?'atmospheric-preview':'refined-sky';stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
+  last={frame,key,cloudGain,cloud:cloudRGBA};stat.renders++;stat.totalMs=performance.now()-began;stat.maxMs=Math.max(stat.maxMs,stat.totalMs);stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=frame.preview?'atmospheric-preview':'refined-sky';stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
  }
  return {adopt(s){
   last=null;prepared=null;projected=null;

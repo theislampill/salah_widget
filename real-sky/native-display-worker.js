@@ -1319,9 +1319,9 @@ function nativeWeatherOnlyMove(a,b){
 }
 /** Native calendar mask removes only direct astronomical light, never atmospheric sky. */
 function nativeCalendarComposite(raster,mask=null){
- const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;
+ const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,diffuseGain=raster.diffusePresentationGain??1;
  if(mask&&mask.length!==raster.width*raster.height)throw new RangeError('Calendar mask dimensions');
- for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+(diffuse?.[i]??0))*m;}return out;
+ for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+diffuseGain*(diffuse?.[i]??0))*m;}return out;
 }
 
 /** Map logical physics pixels through actual CSS bounds and the native SVG screen transform. */
@@ -1892,13 +1892,14 @@ function validateNativeRGBA(data,pixels){
 }
 /** Preview already holds display bytes. Evaluate the SAME display-linear
  * coverage directly, avoiding a redundant HDR inverse/encode round trip. */
-function nativeCloudDisplayFrame(base,cloud,moon=null){
+function nativeCloudDisplayFrame(base,cloud,moon=null,cloudGain=1){
+ if(!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Native cloud contribution');
  validateNativeRGBA(base,base?.length/4);validateNativeRGBA(cloud,base.length/4);
  if(moon)validateNativeRGBA(moon,base.length/4);
  const out=new Uint8ClampedArray(base);
  for(let i=0;i<base.length;i+=4){
   if(base[i+3]!==255)throw new RangeError('Preview background must be opaque');
-  const a=cloud[i+3]/255,ma=moon?moon[i+3]/255:0;if(a===0&&ma===0)continue;
+  const a=cloud[i+3]/255*cloudGain,ma=moon?moon[i+3]/255:0;if(a===0&&ma===0)continue;
   for(let k=0;k<3;k++){
    const gas=nativeCloudDisplay[base[i+k]],surface=ma?Math.min(1-1/131072,nativeCloudDisplay[moon[i+k]]):0;
    // Exponential shared encoding turns additive foreground gas + native
@@ -1949,6 +1950,16 @@ function nativeSolarTransmission(cloudRGBA){
  * callbacks; disposal also releases the decoded resource cache.
  */
 const nativeClearSolarMask=Object.freeze({mask:'linear-gradient(#fff,#fff)',image:null});
+// Source-over a uniform alpha (1-gain) onto the ALREADY decoded transmission
+// mask: (1-gain)+gain*T. This is the same contribution as cloud alpha*gain,
+// without another image decode, byte attenuation, or resource-wrapper ancestry.
+function nativeSolarMaskAtGain(resource,gain=1){
+ if(typeof resource?.mask!=='string'||!Number.isFinite(gain)||gain<0||gain>1)throw new RangeError('Native solar contribution');
+ if(gain===1)return resource.mask;
+ if(gain===0||isNativeClearSolarMask(resource))return nativeClearSolarMask.mask;
+ const clear=1-gain,colour=`rgba(255,255,255,${clear})`;
+ return `linear-gradient(${colour},${colour}),${resource.mask}`;
+}
 // Preview and refined bundles have independent module scopes. The built-in
 // no-decode resource has a stable value contract across their shared owner.
 function isNativeClearSolarMask(resource){return resource?.mask===nativeClearSolarMask.mask&&resource.image===null;}
@@ -1989,14 +2000,16 @@ class NativeSolarMaskPublication{
  acknowledge(resource){this.displayed=resource;if(isNativeClearSolarMask(resource))this.decoded=null;}
  dispose(){this.cancel();this.decoded=null;this.disposed=true;}
 }
-function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=null,exposure}={}){
+function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=null,exposure,cloudGain=1}={}){
  if(!base||base.length%3)throw new RangeError('Native linear RGB input required');
+ if(!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Native cloud contribution');
  const pixels=base.length/3;for(const a of [cloudRGBA,moonRGBA])if(a)validateNativeRGBA(a,pixels);
  if(atmosphereLinear&&atmosphereLinear.length!==base.length)throw new RangeError('Native atmosphere dimensions');
  const inv=Float64Array.from({length:256},(_,i)=>nativeInverseCode(i,exposure)),out=new Float64Array(base.length);
- let cloudAlphaSum=0,maxAlpha=0,moonPixels=0;
+ let cloudAlphaSum=0,maxAlpha=0,baseAlphaSum=0,baseMaxAlpha=0,moonPixels=0;
  for(let p=0;p<pixels;p++){
-  const ci=p*4,li=p*3,ma=moonRGBA?moonRGBA[ci+3]/255:0,ca=cloudRGBA?cloudRGBA[ci+3]/255:0;
+  const ci=p*4,li=p*3,ma=moonRGBA?moonRGBA[ci+3]/255:0,baseAlpha=cloudRGBA?cloudRGBA[ci+3]/255:0,ca=baseAlpha*cloudGain;
+  baseAlphaSum+=baseAlpha;baseMaxAlpha=Math.max(baseMaxAlpha,baseAlpha);
   cloudAlphaSum+=ca;maxAlpha=Math.max(maxAlpha,ca);if(ma>0)moonPixels++;
   for(let k=0;k<3;k++){
    const v=base[li+k];if(!Number.isFinite(v)||v<0)throw new RangeError('Nonphysical native base channel');
@@ -2008,14 +2021,16 @@ function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=nu
    out[li+k]=ca?nativeCloudChannel(lunar,cloudRGBA[ci+k],ca,exposure):lunar;
   }
  }
- return {linear:out,diagnostics:{cloudApplications:1,meanCloudAlpha:cloudAlphaSum/Math.max(1,pixels),maxCloudAlpha:maxAlpha,moonPixels,cloudTransmissionOwner:'1 - native painted alpha after native blur and vertical mask',order:'gas-transported sky → calendar direct-light cutout → native PBR material → bounded display-linear cloud screen → shared encode',cloudColour:'display-referred native painter; coverage before inverse tone map; not measured cloud radiance',exposureOwner:'CP7 sky+diffuse meter before calendar/foreground; native foreground excluded',saturation:'bounded cloud display energy; native lunar code 255 uses 1 - 1/131072'}};
+ return {linear:out,diagnostics:{cloudApplications:1,meanCloudAlpha:cloudAlphaSum/Math.max(1,pixels),maxCloudAlpha:maxAlpha,
+  cloudGain,baseMeanCloudAlpha:baseAlphaSum/Math.max(1,pixels),baseMaxCloudAlpha:baseMaxAlpha,
+  moonPixels,cloudTransmissionOwner:'1 - native painted alpha after native blur and vertical mask',order:'gas-transported sky → calendar direct-light cutout → native PBR material → bounded display-linear cloud screen → shared encode',cloudColour:'display-referred native painter; coverage before inverse tone map; not measured cloud radiance',exposureOwner:'CP7 sky+diffuse meter before calendar/foreground; native foreground excluded',saturation:'bounded cloud display energy; native lunar code 255 uses 1 - 1/131072'}};
 }
 /** Exact leading-row restriction of the calendar/direct-light join. */
 function nativeCalendarRegion(raster,mask=null,rows=raster.height){
  if(!Number.isInteger(rows)||rows<1||rows>raster.height)throw new RangeError('Native region rows');
  const pixels=raster.width*rows;if(mask&&mask.length!==pixels)throw new RangeError('Native regional mask dimensions');
- const out=new Float64Array(pixels*3),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;
- for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+(diffuse?.[i]??0))*m;}return out;
+ const out=new Float64Array(pixels*3),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,diffuseGain=raster.diffusePresentationGain??1;
+ for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+diffuseGain*(diffuse?.[i]??0))*m;}return out;
 }
 /** Cover the moving Moon's old and new bounds, and the native cloud support.
  * Two logical-pixel padding covers antialiasing; never crop the physical frame. */
@@ -2087,6 +2102,7 @@ class NativeForegroundCapture{
  */
 function sameNativePresentation(a,b){
  if(!a||!b||!a.frame||a.frame!==b.frame||a.rows!==b.rows||a.maskKey!==b.maskKey)return false;
+ if((a.cloudGain??1)!==(b.cloudGain??1))return false;
  for(const key of ['cloudRGBA','moonRGBA']){
   const x=a[key],y=b[key];if(!x||!y||x.length!==y.length)return false;
   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;
@@ -2225,7 +2241,7 @@ class NativeStarPreview {
    }
   }
   const stars=belowByteResolution?{linear:new Float64Array(325*530*3),width:325,height:530,drawn:0}:renderPreviewStars(sources,s=>flux.get(s),visible);
-  return {...stars,sources:sources.filter(s=>s.visible),diagnostics:{...this.identity,drawn:stars.drawn,belowByteResolution,summedFluxBound:sum,renderMs:performance.now()-started,utcMs:job.observer.utcMs,quality:'bright-catalogue-preview; registered diffuse and fainter catalogue pending',visibility:'shared apparent background/exposure; no solar threshold; native clouds/calendar once'}};
+  return {...stars,sources:sources.filter(s=>s.visible),sample:Object.freeze({identity:typeof job.native?.identity==='string'?job.native.identity:null,utcMs:job.observer.utcMs,physicalState:state,atmosphere:a}),diagnostics:{...this.identity,drawn:stars.drawn,belowByteResolution,summedFluxBound:sum,renderMs:performance.now()-started,utcMs:job.observer.utcMs,quality:'bright-catalogue-preview; registered diffuse and fainter catalogue pending',visibility:'shared apparent background/exposure; no solar threshold; native clouds/calendar once'}};
  }
 }
 
@@ -2258,7 +2274,12 @@ function joinNativeStarPreview(preview,background,stars){
  // R0035: the drawn bright-catalogue sources (identity, position, altitude,
  // magnitude) for presentation-rate scintillation of this same raster.
  const scintillationSources=(stars.sources??[]).map(s=>({id:s.id,name:s.properName??s.name??null,vmag:s.vmag,x:s.x,y:s.y,altDeg:s.altDeg}));
- preparedFields.set(raster,{source,decode,scintillationSources});
+ // Retain only this actually computed bright sample, never enclosing producer
+ // positions. The display owner can read it without resampling or materializing
+ // any lazy gas plane; unprepared/registered wrappers have no such authority.
+ const stellarSample=stars.sample?Object.freeze({...stars.sample,quality:stars.diagnostics.quality,
+  linear:stellar,sources:freezeStarData(scintillationSources),drawn:stars.drawn}):null;
+ preparedFields.set(raster,{source,decode,scintillationSources,stellarSample});
  return {...preview,rgba,atmosphereRGBA:source,quality:'physical-background-and-bright-catalogue-preview',raster,diagnostics:{...preview.diagnostics,stars:stars.diagnostics}};
 }
 
@@ -2280,6 +2301,8 @@ function nativeStarPreviewRegion(preview,mask,rows){
 /** R0035: drawn bright-catalogue sources of a joined preview, or [] when this
  * preview carries no star raster prepared by joinNativeStarPreview. */
 function nativeStarPreviewSources(preview){return preparedFields.get(preview?.raster)?.scintillationSources??[];}
+/** Read the actual already-computed bright tuple; never infer one for a wrapper. */
+function nativeStarPreviewSample(preview){return preparedFields.get(preview?.raster)?.stellarSample??null;}
 /** Admit the already-owned worker planes for the preview's sparse scintillation
  * join. No full raster is copied or sampled on this presentation path. */
 function registerNativeStarPreview(preview){
@@ -2295,14 +2318,14 @@ function registerNativeStarPreview(preview){
  * preview's nativeCloudDisplayFrame join with the SAME mask and captured bytes;
  * the tail repeats the joined raster bytes. Gain 1 is byte-identical to the
  * displayed preview; mask 0 (opaque calendar disc) keeps the atmosphere bytes. */
-function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA}={}){
+function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA,cloudGain=1}={}){
  const r=preview.raster,prepared=preparedFields.get(r),split=r.width*rows;
- if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4)throw new RangeError('Preview scintillation inputs');
- const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,{source,decode}=prepared;
+ if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4||!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Preview scintillation inputs');
+ const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,diffuseGain=r.diffusePresentationGain??1,{source,decode}=prepared;
  const code=(p,k,g)=>{const m=p<split&&mask?mask[p]:1,v=stellar[3*p+k];
   if(m===0)return preview.atmosphereRGBA[4*p+k];
   if(m===1&&(g===1||v===0))return preview.rgba[4*p+k];
-  return previewCode(decode[source[4*p+k]]+(v*g+(diffuse?.[3*p+k]??0))*m,E);};
+  return previewCode(decode[source[4*p+k]]+(v*g+diffuseGain*(diffuse?.[3*p+k]??0))*m,E);};
  return (indices,gains)=>{
   const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
   for(let j=0;j<n;j++)if(indices[j]<split)head++;
@@ -2312,9 +2335,83 @@ function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.ra
    if(p<split){for(let k=0;k<3;k++)region[4*h+k]=code(p,k,g);region[4*h+3]=255;for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];if(moon)moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
    else{for(let k=0;k<3;k++)out[4*j+k]=code(p,k,g);out[4*j+3]=255;}
   }
-  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
+  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon,cloudGain);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
   return out;
  };
+}
+
+// real-sky/native-display-gas.mjs
+
+const nativeDisplayGasPairs=new WeakSet();
+function gasNumber(value,name,min=-Infinity,max=Infinity){
+ if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max)throw new RangeError('Native display '+name);return value;
+}
+function gasToken(value,name){if(!Number.isSafeInteger(value)||value<0)throw new RangeError('Native display '+name);return value;}
+function gasEndpoint(value,width,height){
+ if(!value||typeof value!=='object')throw new TypeError('Native display endpoint');
+ const utcMs=gasNumber(value.utcMs,'endpoint UTC'),exposure=gasNumber(value.exposure,'endpoint exposure',Number.MIN_VALUE,100000),channels=width*height*3;
+ let gas;
+ if(value.gasLinear!=null){
+  if(value.gasRGBA!=null)throw new TypeError('Native display endpoint has two gas fields');
+  if(!(value.gasLinear instanceof Float64Array)||value.gasLinear.length!==channels)throw new RangeError('Native display gas dimensions');
+  gas=new Float64Array(channels);for(let i=0;i<channels;i++)gas[i]=gasNumber(value.gasLinear[i],'gas channel',0);
+ }else{
+  const bytes=value.gasRGBA;if(!(bytes instanceof Uint8ClampedArray)||bytes.length!==width*height*4)throw new RangeError('Native display gas RGBA dimensions');
+  const inverse=Float64Array.from({length:256},(_,i)=>nativeInverseCode(i,exposure));gas=new Float64Array(channels);
+  for(let p=0,i=0;p<bytes.length;p+=4,i+=3){if(bytes[p+3]!==255)throw new RangeError('Native display gas must be opaque');for(let k=0;k<3;k++)gas[i+k]=inverse[bytes[p+k]];}
+ }
+ const light=new Float64Array(channels);for(let i=0;i<light.length;i++)light[i]=-Math.expm1(-exposure*gas[i]);
+ // Whitelist flat numerical values. Diffuse light, producer frames and earlier
+ // transitions are never gas endpoint components or retained ancestors.
+ return Object.freeze({utcMs,exposure,gas,light});
+}
+
+/** The existing authored display-engine operator, shared without a second
+ * equation. This is display-light interpolation of already admitted gas fields,
+ * not a physical sky calculation. Endpoint arrays are owned immutable copies. */
+function prepareNativeDisplayGasPair({epoch,revision,width=325,height=530,from,to}){
+ gasToken(epoch,'epoch');gasToken(revision,'revision');
+ if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1||width>325||height>530)throw new RangeError('Native display gas dimensions');
+ const pair=Object.freeze({epoch,revision,width,height,from:gasEndpoint(from,width,height),to:gasEndpoint(to,width,height)});
+ nativeDisplayGasPairs.add(pair);return pair;
+}
+
+function nativeDisplayGasAt(pair,weight){
+ if(!nativeDisplayGasPairs.has(pair))throw new TypeError('Native display gas pair');
+ gasNumber(weight,'weight',0,1);
+ const from=pair.from,to=pair.to,exposure=weight===0?from.exposure:weight===1?to.exposure:from.exposure+(to.exposure-from.exposure)*weight;
+ // A fresh result is essential in the worker: transferring it must never
+ // detach either immutable cached endpoint or a subsequent preparation.
+ const gas=new Float64Array(pair.width*pair.height*3);
+ for(let i=0;i<gas.length;i++){
+  if(weight===0)gas[i]=from.gas[i];else if(weight===1)gas[i]=to.gas[i];else{
+   const light=(1-weight)*from.light[i]+weight*to.light[i];
+   gas[i]=-Math.log1p(-Math.min(1-1/131072,light))/exposure;
+  }
+ }
+ return Object.freeze({gasLinear:gas,exposure,weight,originUtcMs:weight===1?to.utcMs:Math.min(from.utcMs,to.utcMs),targetUtcMs:to.utcMs});
+}
+
+/** One bounded UI cache: two flat endpoints and the last gas result only. The
+ * owner retains successful/pending intentions separately, never a frame chain. */
+class NativeDisplayGas{
+ constructor(){this.cached=null;this.preparations=0;this.samples=0;this.hits=0;this.lastMs=0;this.totalMs=0;this.prepareMs=0;}
+ clear(){this.cached=null;}
+ at(input,weight){
+  const {epoch,revision,width,height,from,to}=input;
+  const key=[epoch,revision,width,height,from.utcMs,from.exposure,from.gasLinear,from.gasRGBA,to.utcMs,to.exposure,to.gasLinear,to.gasRGBA];
+  if(!this.cached||!key.every((value,i)=>value===this.cached.key[i])){
+   const started=performance.now(),pair=prepareNativeDisplayGasPair(input);
+   this.prepareMs=performance.now()-started;this.totalMs+=this.prepareMs;this.preparations++;
+   this.cached={key,pair,weight:null,value:null};
+  }
+  if(this.cached.weight===weight){this.hits++;return this.cached.value;}
+  const started=performance.now(),value=nativeDisplayGasAt(this.cached.pair,weight);
+  this.samples++;this.lastMs=performance.now()-started;this.totalMs+=this.lastMs;
+  this.cached.weight=weight;this.cached.value=value;return value;
+ }
+ get state(){return {cached:!!this.cached,endpointCount:this.cached?2:0,preparations:this.preparations,samples:this.samples,hits:this.hits,
+  lastMs:this.lastMs,prepareMs:this.prepareMs,totalMs:this.totalMs};}
 }
 
 // real-sky/native-display-engine.mjs
@@ -2330,29 +2427,10 @@ function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.ra
 
 const displayWidth=325,displayHeight=530,displayChannels=displayWidth*displayHeight*3;
 function displayNumber(value,name,min=-Infinity,max=Infinity){if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max)throw new RangeError('Native display '+name);return value;}
-function displayToken(value,name){if(!Number.isSafeInteger(value)||value<0)throw new RangeError('Native display '+name);return value;}
 function displayPlane(value,name){
  if(!(value instanceof Float64Array)||value.length!==displayChannels)throw new RangeError('Native display '+name+' dimensions');
  const own=new Float64Array(value.length);for(let i=0;i<value.length;i++)own[i]=displayNumber(value[i],name+' channel',0);return own;
 }
-function displayEndpoint(value,currentDiffuse=true){
- if(!value||typeof value!=='object')throw new TypeError('Native display endpoint');
- const utcMs=displayNumber(value.utcMs,'endpoint UTC'),exposure=displayNumber(value.exposure,'endpoint exposure',Number.MIN_VALUE,100000);
- let gas;
- if(value.gasLinear!=null){if(value.gasRGBA!=null)throw new TypeError('Native display endpoint has two gas fields');gas=displayPlane(value.gasLinear,'gas');}
- else{
-  const bytes=value.gasRGBA;if(!(bytes instanceof Uint8ClampedArray)||bytes.length!==displayWidth*displayHeight*4)throw new RangeError('Native display gas RGBA dimensions');
-  const inverse=Float64Array.from({length:256},(_,i)=>nativeInverseCode(i,exposure));gas=new Float64Array(displayChannels);
-  for(let p=0,i=0;p<bytes.length;p+=4,i+=3){if(bytes[p+3]!==255)throw new RangeError('Native display gas must be opaque');for(let k=0;k<3;k++)gas[i+k]=inverse[bytes[p+k]];}
- }
- // Whitelist flat numerical data. A composed frame, its source or any previous
- // transition never becomes an endpoint ancestor retained by this worker.
- // Each endpoint is immutable. Reusing these exact exponentials removes two
- // full expensive transcendental passes from every changing gas frame.
- const light=new Float64Array(displayChannels);for(let i=0;i<light.length;i++)light[i]=-Math.expm1(-exposure*gas[i]);
- return {utcMs,exposure,gas,light,diffuse:!currentDiffuse||value.diffuseLinear==null?null:displayPlane(value.diffuseLinear,'diffuse')};
-}
-
 /** Numerical display preparation only. The two existing atmosphere producers
  * remain authoritative for their gas fields; this worker never fetches weather,
  * paints Moon/Sun/clouds, or grants a displayed frame currentness. It retains
@@ -2371,9 +2449,9 @@ class NativeDisplayEngine{
  }
  setEndpoints({epoch,revision,from,to}){
   if(this.disposed)throw new Error('Native display engine disposed');
-  displayToken(epoch,'epoch');displayToken(revision,'revision');
   // Validate both complete replacements before replacing either endpoint.
-  const next={epoch,revision,from:displayEndpoint(from,false),to:displayEndpoint(to)};
+  const gas=prepareNativeDisplayGasPair({epoch,revision,width:displayWidth,height:displayHeight,from,to});
+  const next={epoch,revision,gas,from:gas.from,to:{...gas.to,diffuse:to.diffuseLinear==null?null:displayPlane(to.diffuseLinear,'diffuse')}};
   if(this.endpoints?.epoch!==epoch)this.stars=null;
   this.endpoints=next;
  }
@@ -2398,36 +2476,32 @@ class NativeDisplayEngine{
   for(const source of sources)if(source.emission?.enabled!==false&&visible(source))flux.set(source,spectralStarFlux(source,source.altDeg,{}, {response:'CIE1931',transportAt:lambda=>directTransmission(lambda,source.altDeg,a,1)}));
   const raster=renderPreviewStars(sources,s=>flux.get(s),visible);
   const shown=sources.filter(s=>s.visible&&s.emission?.enabled!==false).map(s=>({id:s.id,hip:s.hip,hygId:s.hygId,name:s.properName??s.name??null,vmag:s.vmag,x:s.x,y:s.y,altDeg:s.altDeg,azDeg:s.azDeg}));
-  this.stars={key,id:++this.samples,utcMs,atmosphere:a,physicalState:state,linear:raster.linear,sources:shown,drawn:raster.drawn,sampleMs:performance.now()-started};
+  this.stars={key,id:++this.samples,identity:typeof job.native?.identity==='string'?job.native.identity:null,utcMs,atmosphere:a,physicalState:state,linear:raster.linear,sources:shown,drawn:raster.drawn,sampleMs:performance.now()-started};
   return {sample:this.stars,sampled:true};
  }
  prepare(request){
   if(this.disposed)throw new Error('Native display engine disposed');
   const started=performance.now(),e=this.endpoints;
   if(!e||request?.epoch!==e.epoch||request?.revision!==e.revision)throw new Error('Native display endpoint revision superseded');
-  const weight=displayNumber(request.weight,'weight',0,1),bucketMs=request.sampleBucketMs??(request.isChanging?250:1000);
+  const weight=displayNumber(request.weight,'weight',0,1),diffusePresentationGain=displayNumber(request.diffusePresentationGain??1,'diffuse presentation gain',0,1),bucketMs=request.sampleBucketMs??(request.isChanging?250:1000);
   displayNumber(bucketMs,'stellar bucket',1,1000);
   const {sample:stars,sampled}=this.sample(request.job,request.visualAtmosphere??request.job.options.atmosphere,bucketMs,request.stellarAfterUtcMs??-Infinity);
-  const begin=performance.now(),from=e.from,to=e.to,exposure=weight===0?from.exposure:weight===1?to.exposure:from.exposure+(to.exposure-from.exposure)*weight;
-  const gas=new Float64Array(displayChannels),linear=new Float64Array(displayChannels),background=to.diffuse?new Float64Array(displayChannels):gas;
+  const begin=performance.now(),from=e.from,to=e.to,{gasLinear:gas,exposure}=nativeDisplayGasAt(e.gas,weight);
+  const linear=new Float64Array(displayChannels),background=to.diffuse?new Float64Array(displayChannels):gas;
   for(let i=0;i<displayChannels;i++){
-   if(weight===0)gas[i]=from.gas[i];else if(weight===1)gas[i]=to.gas[i];else{
-    const light=(1-weight)*from.light[i]+weight*to.light[i];
-    gas[i]=-Math.log1p(-Math.min(1-1/131072,light))/exposure;
-   }
    // Registered unresolved starlight belongs to the current target, never to
    // the outgoing gas ease. Its real producing job UTC stays explicit.
-   const diffuse=to.diffuse?.[i]??0;
+   const diffuse=(to.diffuse?.[i]??0)*diffusePresentationGain;
    if(background!==gas)background[i]=gas[i]+diffuse;
    linear[i]=gas[i]+stars.linear[i]+diffuse;
   }
   const encodedRGBA=encodeNativeFrame(linear,exposure),gasRGBA=encodeNativeFrame(gas,exposure);
   return {status:'ready',epoch:e.epoch,revision:e.revision,weight,jobUtcMs:request.job.observer.utcMs,
    gasOriginUtcMs:from.utcMs,gasTargetUtcMs:to.utcMs,diffuseUtcMs:to.diffuse?to.utcMs:null,
-   stellarSampleId:stars.id,stellarUtcMs:stars.utcMs,stellarAtmosphere:stars.atmosphere,stellarQuality:this.quality,sources:stars.sources,
+   stellarSampleId:stars.id,stellarIdentity:stars.identity,stellarUtcMs:stars.utcMs,stellarAtmosphere:stars.atmosphere,stellarQuality:this.quality,sources:stars.sources,
    catalogue:{...this.identity,records:this.catalogue.stars.length},
    raster:{width:displayWidth,height:displayHeight,linear,skyBackgroundLinear:gas,backgroundLinear:background,
-    diffusePhysicalLinear:to.diffuse,stellarLinear:stars.linear,effectiveExposure:exposure,encodedRGBA,gasRGBA,physicalState:stars.physicalState,atmosphere:stars.atmosphere,drawn:stars.drawn},
+    diffusePhysicalLinear:to.diffuse,diffusePresentationGain,stellarLinear:stars.linear,effectiveExposure:exposure,encodedRGBA,gasRGBA,physicalState:stars.physicalState,atmosphere:stars.atmosphere,drawn:stars.drawn},
    timings:{sampled,sampleMs:sampled?stars.sampleMs:0,composeMs:performance.now()-begin,totalMs:performance.now()-started}};
  }
  get state(){return {disposed:this.disposed,epoch:this.endpoints?.epoch??null,revision:this.endpoints?.revision??null,endpointCount:this.endpoints?2:0,stellarSamples:this.samples,stellarUtcMs:this.stars?.utcMs??null};}

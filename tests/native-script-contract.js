@@ -63,14 +63,21 @@
   // input for its device detail; geometry, surface and scientific rules stay.
   // Every split body is rebound explicitly after the deterministic builder.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'40cbb7430a42f61d55945812b9f42c783a4752ec39c9f0e4917fcef34fb585de',
-    'moon-initial':'471dbff21797a6f06a08debb33e7f3bc6e15edda5c51c1904ebfdaaefb04ea6e',
-    'moon-refinement':'3add7a35314739791cc72fb81803112e6fe5a75447e001b1e92f9a7479838441'
+    'first-paint':'3fb8e0b36ba0bda82edcfe29031296740f34ad92070570b2878a1b2699366df8',
+    'moon-initial':'fecd985eed4833dcac29cb13eca6a14aa2b8eae20bb8d0a5871cc1c0e1a25416',
+    'moon-refinement':'e74afcf4e3cb8349ad691cb6dcdc3faf8f3e6fec861d451717642f9659eea846'
   });
   // Complete older or authored documents need an independent identity, not
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F round 8 A/B/C/D generated rebind: exact reviewed presentation owners.
+    // Previous structural inputs below remain retained; assertions and admission rules stay.
+    '554d9e455718e23bebfa7e387b29c17f78c0b4059afaa524430e46dd78225607':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'fc6b34aac45fbef7ceca4ad74a787598d46bcd1e632282685598b0c681bb49dc',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F closure producer provenance: rejected/expired direct-fixture fallback names
     // its actual hourly, explicit synthetic or current producer; optical and Moon bytes unchanged.
     '67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12':Object.freeze({
