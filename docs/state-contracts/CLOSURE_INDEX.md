@@ -50,6 +50,7 @@ Rules:
 | R003A | #124 | FINAL-DELIVERED | 6892806875 | `<!-- R003A-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R003A.md |
 | R0038 | #105 | FINAL-DELIVERED | 7119129445 | `<!-- R0038-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0038.md |
 | R0033 | #100 | FINAL-DELIVERED | 7119252340 | `<!-- R0033-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0033.md |
+| R0028 | #89 | FINAL-DELIVERED | 7350017954 | `<!-- R0028-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0028.md |
 
 Kind `FINAL-DELIVERED` marks a final certificate whose first line carries no commit SHA (the rows
 above, work orders closed after the R0028 population was drafted). Its bound commits, pull requests and
@@ -90,6 +91,7 @@ stated tree in the repository. "Main commit" is the merge commit on `main` that 
 | R0033 | #150 `0c9cf063afbc9b1e929c8a9071c470891317e442` (test-only) | `50a46a4d2647b029e99b4f878f6cf04854d0b898` | `030af3861e8f8ad46f2f3a07451803f31877ce04` |
 | R0033 | #149 `ce3989144a14a8aa53407042858ce9f8fe676914` (evidence and QA tooling) | `1db21c5863ca59a8323935ebd475c59ec05e2656` | `96527a1b1235b40ea2fcdcf2b00474d4d1d558dd` |
 | R0033 | #151 `45789d786308edcb15c1814229f673854007839c` (documentation only) | `ff4d83d62b7077c441ee3b3e8103c27cf2647e17` | `bd697175bf4e9618492a66d825ae5cc9211189d6` |
+| R0028 | #189 reviewed and merged head `e8b20122e7dbabf91ee97e21db5ae82f87d050da` | `81ad3fbbc1e6159aaba1d581e2c7872be19c29db` | `8aaed420f9117e6a007fe8459acd78e0142b611a` |
 
 The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites are 43598595161 (`bf79d00f`) and
 43679602224 (`90cccd2f`), each `VERDICT identical`, 128 served files. Its contract text is updated in
@@ -130,6 +132,7 @@ reuse. R0007 is not reopened by this row.
 | WO | Issue | Contract and disposition | Admission required |
 |---|---|---|---|
 | R0028 | #89 | [Re-anchored evidence and draft frontier](R0028.md#13-post-landing-reconciliation-and-closure-draft). The R0015 supersession and R0007 reuse entries above remain the controlling records for those subjects. | Exact-candidate G-01–G-18 evidence, independent review, owner-approved merge, Pages readback and a posted FINAL with its comment ID and bound commit. |
+| R0028 | #89 | The earlier draft is succeeded at the bounded scope by FINAL-DELIVERED 7350017954, source main `81ad3fbbc1e6159aaba1d581e2c7872be19c29db`. The line dispositions above retain the false field. | Owner acceptance and exact comment readback on the admitted certificate. GitHub issue #89 remains open. |
 
 ## Proposed G-14 certificate scope witnesses
 
@@ -161,6 +164,7 @@ still false. Their certificate excerpts identify the limits. No disposition sets
 | R003A | 6892806875 | RETAINED-BOUNDED | `` it was not observed in a natural scene. `` |
 | R0038 | 7119129445 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
 | R0033 | 7119252340 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
+| R0028 | 7350017954 | RETAINED-BOUNDED | `` The R0028 record retains `wholeContractComplete: false`. `` |
 
 ## Proposed G-14 contract line dispositions
 
@@ -193,3 +197,7 @@ order, preserving indentation and punctuation. LF and CRLF delimit the same sour
 | docs/state-contracts/R0033.md | 30 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119252340 |
 | docs/state-contracts/R0033.md | 40 | `` (issue 100, comment 7119252340, 2026-11-24). `wholeContractComplete: false` — the certificate does not assert the `` | RETAINED-BOUNDED | 7119252340 |
 | docs/state-contracts/R0033.md | 850 | `` R0033 row; one is appended there when a certificate comment exists. `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119252340 |
+| docs/state-contracts/R0028.md | 8 | `` `wholeContractComplete: false` — merge, delivery readback, independent review (G-18), the native G-12(b) `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0028.md | 293 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0028.md | 368 | `` `wholeContractComplete: false`. D01–D09 depend on later work orders, and delivery and the certificate are pending. `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0028.md | 453 | `` `wholeContractComplete: false`. D01–D08 depend on R002F, R002E and R0033. L13 and L12/L14/L17 are routed. Delivery and the certificate are pending. `` | RETAINED-BOUNDED | 7350017954 |
