@@ -1,0 +1,2369 @@
+{
+  "schema": "r0028-coverage-behavioral-seeds/2",
+  "implementationCommit": "d247330f32e7f1914a1081e91ccd9c331c6f0e4c",
+  "implementationCommitRole": "final review context; not the execution commit of the retained focused runs",
+  "implementationTree": "8f1d3fbc9aee5ecf38bdb201908f4119022b99d8",
+  "finalSourceManifest": "implementation-source-manifest-replay-004.json",
+  "count": 19,
+  "scope": "Nineteen retained behavioral mutation trials: five assertion-site admission/credit seeds, three completed-child-scope seeds, and exactly the eleven scientific seeds in the inventory-expansion mutation receipt. Each is tied to its raw evidence and qualified source identity.",
+  "verificationSummary": {
+    "seedCount": 19,
+    "killed": 19,
+    "assertionSiteSeeds": 5,
+    "scopeSeeds": 3,
+    "scientificSeeds": 11,
+    "rawUnittestAssertionFailureTraces": 20,
+    "rawUnittestErrorTraces": 0,
+    "recordedNodeDiscriminatorExitOne": 5,
+    "scientificHealthyDiscriminatorTests": 9,
+    "scientificParentControlTests": 31,
+    "assertionSiteParentControlTests": 10,
+    "runtimeSourceBindingsVerified": 18,
+    "scientificSourceCopiesMatchingFinal": 7,
+    "mutationConsumerBaselinesMatchingFinal": 8,
+    "newTestExecutionPerformedByThisAudit": false
+  },
+  "evidenceFamilies": [
+    {
+      "id": "assertion-sites-portable-focused",
+      "executionCommit": null,
+      "parentControlLog": "footer-integration/portable-green.log",
+      "parentControlTests": 10,
+      "sourceIdentityBasis": "Retained typed fixture/runtime input digests, plus reverse-single-edit SHA equality for each mutated consumer."
+    },
+    {
+      "id": "completed-child-scope-focused",
+      "executionCommit": null,
+      "summary": "scopes/mutations/mutations.json",
+      "sourceIdentityBasis": "Recorded mutant consumer hashes verified; each differs by one seed edit from the retained final runtime consumer."
+    },
+    {
+      "id": "scientific-inventory-expansion-focused",
+      "executionCommit": null,
+      "summary": "inventory/inventory-expansion/mutations/mutations.json",
+      "parentControlLog": "inventory/inventory-expansion/combined-controls.log",
+      "parentControlTests": 31,
+      "retainedSourceCopies": [
+        {
+          "sourcePath": "tests/test_r0028_scientific_inventory.py",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "sha256": "388f218c7c56b0ffacae7b7a259e3e19fc7c4c65601596ed603827550be5ca0e",
+          "matchesFinalManifest": true,
+          "gitBlob": "aca70c1975607c0a649b57a7fc9b996a5b3170b2"
+        },
+        {
+          "sourcePath": "tools/cp9/node_runtime_evidence.cjs",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "matchesFinalManifest": true,
+          "gitBlob": "574fbec099c37e0fe523903ea3b1993819bd9179"
+        },
+        {
+          "sourcePath": "tools/cp9/node_test_reporter.cjs",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/node_test_reporter.cjs",
+          "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987",
+          "matchesFinalManifest": true,
+          "gitBlob": "a4e82c3d143c2d8092363b206a5b00c4df779a23"
+        },
+        {
+          "sourcePath": "tools/cp9/python_runtime_evidence.py",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/python_runtime_evidence.py",
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8",
+          "matchesFinalManifest": true,
+          "gitBlob": "4450f3c4d52ce0594813619f0a0fba311f00e299"
+        },
+        {
+          "sourcePath": "tools/cp9/run_scientific_regressions.py",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/run_scientific_regressions.py",
+          "sha256": "429a7245ea9cb76daadd92df0315b1d33246732863a9c8ede434be0782ec782c",
+          "matchesFinalManifest": true,
+          "gitBlob": "fd26218dd8a664ca2db84f1b83956f9d8f2b6117"
+        },
+        {
+          "sourcePath": "tools/cp9/runtime_evidence.py",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py",
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302",
+          "matchesFinalManifest": true,
+          "gitBlob": "a6f5f04460cdcb7af5d42db4a94d5ed53b9fdd1b"
+        },
+        {
+          "sourcePath": "tools/cp9/scientific_inventory.py",
+          "retainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+          "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+          "matchesFinalManifest": true,
+          "gitBlob": "99ee1ec9f5376f14298ab652d80a00b6e21d270e"
+        }
+      ],
+      "sourceIdentityBasis": "The exact retained test driver and six helper copies all match the immutable d247330 manifest. The expansion report describes the pre-commit corrected snapshot, not a later committed replay."
+    }
+  ],
+  "qualificationLimits": [
+    "implementationCommit is the final review context, not an assertion that these older focused invocations executed that committed checkout. No focused packet here independently binds the entire run to d247330; executionCommit remains null.",
+    "The seven scientific source/test copies match the immutable final-source manifest. The five assertion-site and three scope mutant consumers reverse through their single explicit seed edits to matching final consumer bytes. This is component byte continuity, not a whole-population replay verdict.",
+    "Five assertion-site seeds retain semantic decision/admission records, healthy/mutated discriminator exits 0/1, and a passing parent-control log. Standalone discriminator stderr was not retained, so no separate raw AssertionError trace is claimed for those five. The duplicate-ID seed exercises source-inventory admission.",
+    "Scientific mutation runs retain combined stdout/stderr and the exact test/helper copies. Their runner clears the inner fixture-retention variable and restores each mutated source after execution. Individual inner /tmp receipts and execution-time hashes of each mutant are not retained; reconstructed mutant hashes are explicitly labelled.",
+    "Scope seeds retain each mutant consumer, its recorded hash, and healthy/mutant unittest logs. Their inner temporary fixture channels and execution-time test-driver hash are not independently retained by this seed packet.",
+    "The late runtime exception in ignore-runtime-failure is an intentional specimen obligation preserved in its raw channel, not an unexplained control error.",
+    "These 19 seed trials supplement the retained PR184 population. Shared healthy/control logs overlap the registered controller population and are not additional population credit. The active replay-004 directory and driver companions were not read; its eventual whole-population result is separate."
+  ],
+  "seeds": [
+    {
+      "mechanism": "assertion-credit",
+      "seed": "ignore-runtime-failure",
+      "control": "MutationAssertionSiteTests.test_behavioral_mutation_seeds_fail_the_real_child_discriminators",
+      "rawEvidence": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/behavioral-mutations.json",
+      "observation": {
+        "seed": "ignore-runtime-failure",
+        "healthyDecision": {
+          "result": {
+            "detected": false,
+            "category": "harness",
+            "reason": "independent runtime evidence: runtime-process-failure: uncaughtException: late seeded failure"
+          },
+          "control": null
+        },
+        "mutatedDecision": {
+          "result": {
+            "detected": true,
+            "category": "detected",
+            "witness": {
+              "case": "target case",
+              "site": "intended",
+              "comparison": {
+                "line": 4,
+                "column": 62,
+                "sha256": "6ec32dd90faf782330e82992fba7cd9217fa7b54986d82f077e7183b07f9f203"
+              },
+              "invocation": {
+                "line": 5,
+                "column": 43,
+                "method": "check"
+              },
+              "members": [
+                "once"
+              ],
+              "failedMembers": [
+                "once"
+              ]
+            }
+          },
+          "control": null
+        },
+        "healthyExit": 0,
+        "mutatedDiscriminatorExit": 1
+      },
+      "evidenceFamily": "assertion-sites-portable-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "basis": "retained semantic decisions and discriminator exit pair, plus passing parent control log",
+        "behavioralObligation": "A late independent runtime failure must refuse assertion credit even when the intended comparison failed.",
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1,
+        "standaloneDiscriminatorStderrRetained": false,
+        "parentControlLog": "footer-integration/portable-green.log",
+        "channelReceiptIds": [
+          "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2"
+        ]
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/mutation_credit.cjs",
+        "baselineSha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-runtime-failure.cjs",
+        "retainedMutantSha256": "9b742618c3e10bc7bc18b098721c4a2e7acc9b9fd6580b4e9cb327dd72aa8b14",
+        "singleSeedEditFromBaseline": {
+          "startByte": 319,
+          "endByte": 357,
+          "removedSha256": "97106620dc576be78ca40f7dd8750a0f2735f17a6153ef494c1da86af23ebc9e",
+          "replacementUtf8": "  if (false) {\n"
+        },
+        "baselineVerification": "Reverse exactly the one seed edit in retained mutant bytes, then match the immutable final-source SHA-256.",
+        "executionCommit": null,
+        "qualification": "Retained consumer bytes and recorded input hashes are verified; the focused packet does not bind its whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "assertion-credit",
+      "seed": "passing-site-earns-credit",
+      "control": "MutationAssertionSiteTests.test_behavioral_mutation_seeds_fail_the_real_child_discriminators",
+      "rawEvidence": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/behavioral-mutations.json",
+      "observation": {
+        "seed": "passing-site-earns-credit",
+        "healthyDecision": {
+          "result": {
+            "detected": false,
+            "category": "wrong-assertion",
+            "reason": "a different comparison failed; intended assertion site passed: intended"
+          },
+          "control": null
+        },
+        "mutatedDecision": {
+          "result": {
+            "detected": true,
+            "category": "detected",
+            "witness": {
+              "case": "target case",
+              "site": "intended",
+              "comparison": {
+                "line": 4,
+                "column": 62,
+                "sha256": "6ec32dd90faf782330e82992fba7cd9217fa7b54986d82f077e7183b07f9f203"
+              },
+              "invocation": {
+                "line": 6,
+                "column": 43,
+                "method": "check"
+              },
+              "members": [
+                "once"
+              ],
+              "failedMembers": [
+                "once"
+              ]
+            }
+          },
+          "control": null
+        },
+        "healthyExit": 0,
+        "mutatedDiscriminatorExit": 1
+      },
+      "evidenceFamily": "assertion-sites-portable-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "basis": "retained semantic decisions and discriminator exit pair, plus passing parent control log",
+        "behavioralObligation": "A passing intended site must not earn credit from another failed comparison in the same case.",
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1,
+        "standaloneDiscriminatorStderrRetained": false,
+        "parentControlLog": "footer-integration/portable-green.log",
+        "channelReceiptIds": [
+          "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1"
+        ]
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/mutation_credit.cjs",
+        "baselineSha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/passing-site-earns-credit.cjs",
+        "retainedMutantSha256": "2e601a1b7880a46bf40aa1dfcf0b9ddb7c7af1f3f6faf129066faa1fb598d9ff",
+        "singleSeedEditFromBaseline": {
+          "startByte": 1999,
+          "endByte": 2095,
+          "removedSha256": "e93794aec5bc6eff9fecb82cd52a45c3c38510b93a83a8e8212b512c08a84608",
+          "replacementUtf8": "  const failedMembers=target.outcomes.filter(item=>item.state==='pass'||item.state==='fail').map(item=>item.member);\n"
+        },
+        "baselineVerification": "Reverse exactly the one seed edit in retained mutant bytes, then match the immutable final-source SHA-256.",
+        "executionCommit": null,
+        "qualification": "Retained consumer bytes and recorded input hashes are verified; the focused packet does not bind its whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "assertion-credit",
+      "seed": "ignore-exact-loop-members",
+      "control": "MutationAssertionSiteTests.test_behavioral_mutation_seeds_fail_the_real_child_discriminators",
+      "rawEvidence": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/behavioral-mutations.json",
+      "observation": {
+        "seed": "ignore-exact-loop-members",
+        "healthyDecision": {
+          "result": {
+            "detected": false,
+            "category": "coverage",
+            "reason": "intended assertion membership differs from its explicit mutation contract: intended"
+          },
+          "control": null
+        },
+        "mutatedDecision": {
+          "result": {
+            "detected": true,
+            "category": "detected",
+            "witness": {
+              "case": "target case",
+              "site": "intended",
+              "comparison": {
+                "line": 4,
+                "column": 62,
+                "sha256": "6ec32dd90faf782330e82992fba7cd9217fa7b54986d82f077e7183b07f9f203"
+              },
+              "invocation": {
+                "line": 5,
+                "column": 69,
+                "method": "at"
+              },
+              "members": [
+                "a"
+              ],
+              "failedMembers": [
+                "a"
+              ]
+            }
+          },
+          "control": null
+        },
+        "healthyExit": 0,
+        "mutatedDiscriminatorExit": 1
+      },
+      "evidenceFamily": "assertion-sites-portable-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "basis": "retained semantic decisions and discriminator exit pair, plus passing parent control log",
+        "behavioralObligation": "The executed loop-member set must match the explicit mutation contract.",
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1,
+        "standaloneDiscriminatorStderrRetained": false,
+        "parentControlLog": "footer-integration/portable-green.log",
+        "channelReceiptIds": [
+          "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3"
+        ]
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/mutation_credit.cjs",
+        "baselineSha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-exact-loop-members.cjs",
+        "retainedMutantSha256": "d0bf71077a817c679f2cc39ee099521df8e86db079b6de11d071bd05c216e99c",
+        "singleSeedEditFromBaseline": {
+          "startByte": 1819,
+          "endByte": 1999,
+          "removedSha256": "58503f4126a3fc9f162c39a39283d108bfd00a1eb0665b2fb72232b6f5329bec",
+          "replacementUtf8": "      false) return refusal('coverage','intended assertion membership differs from its explicit mutation contract: '+assertion);\n"
+        },
+        "baselineVerification": "Reverse exactly the one seed edit in retained mutant bytes, then match the immutable final-source SHA-256.",
+        "executionCommit": null,
+        "qualification": "Retained consumer bytes and recorded input hashes are verified; the focused packet does not bind its whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "assertion-registration",
+      "seed": "admit-duplicate-site-id",
+      "control": "MutationAssertionSiteTests.test_source_registration_mutation_seeds_change_real_admission",
+      "rawEvidence": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/registration-mutations.json",
+      "observation": {
+        "seed": "admit-duplicate-site-id",
+        "healthyAdmission": "refused-duplicate-site",
+        "mutatedAdmission": [
+          {
+            "id": "intended",
+            "binding": "first",
+            "operator": "equal",
+            "declaration": {
+              "line": 4,
+              "column": 13
+            },
+            "comparison": {
+              "line": 4,
+              "column": 59,
+              "sha256": "6ec32dd90faf782330e82992fba7cd9217fa7b54986d82f077e7183b07f9f203"
+            },
+            "invocation": {
+              "line": 6,
+              "column": 40,
+              "method": "check"
+            }
+          },
+          {
+            "id": "intended",
+            "binding": "second",
+            "operator": "equal",
+            "declaration": {
+              "line": 5,
+              "column": 14
+            },
+            "comparison": {
+              "line": 5,
+              "column": 60,
+              "sha256": "6ec32dd90faf782330e82992fba7cd9217fa7b54986d82f077e7183b07f9f203"
+            },
+            "invocation": {
+              "line": 6,
+              "column": 58,
+              "method": "check"
+            }
+          }
+        ],
+        "validSourceSmokeExit": 0,
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1
+      },
+      "evidenceFamily": "assertion-sites-portable-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "basis": "retained semantic decisions and discriminator exit pair, plus passing parent control log",
+        "behavioralObligation": "Source registration must refuse duplicate intended site identifiers.",
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1,
+        "standaloneDiscriminatorStderrRetained": false,
+        "parentControlLog": "footer-integration/portable-green.log",
+        "channelReceiptIds": [],
+        "sourceAdmissionInput": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/inventory-source.cjs"
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+        "baselineSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/duplicate-id-parser.cjs",
+        "retainedMutantSha256": "3f5b439f7eaa0130685e799693a693f5bf7164facc178258411124c405c6b0be",
+        "singleSeedEditFromBaseline": {
+          "startByte": 2031,
+          "endByte": 2127,
+          "removedSha256": "77cc7df6efcdc0ea8ff9bba132efb67fda1bc66caebe362492a794570c2639cd",
+          "replacementUtf8": "    /* seeded duplicate registration acceptance */\n"
+        },
+        "baselineVerification": "Reverse exactly the one seed edit in retained mutant bytes, then match the immutable final-source SHA-256.",
+        "executionCommit": null,
+        "qualification": "Retained consumer bytes and recorded input hashes are verified; the focused packet does not bind its whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "assertion-registration",
+      "seed": "admit-second-lexical-invocation",
+      "control": "MutationAssertionSiteTests.test_source_registration_mutation_seeds_change_real_admission",
+      "rawEvidence": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/registration-mutations.json",
+      "observation": {
+        "seed": "admit-second-lexical-invocation",
+        "healthyAdmission": "refused-second-location",
+        "mutatedDecision": {
+          "result": {
+            "detected": true,
+            "category": "detected",
+            "witness": {
+              "case": "target case",
+              "site": "intended",
+              "comparison": {
+                "line": 4,
+                "column": 62,
+                "sha256": "6ec32dd90faf782330e82992fba7cd9217fa7b54986d82f077e7183b07f9f203"
+              },
+              "invocation": {
+                "line": 5,
+                "column": 43,
+                "method": "check"
+              },
+              "members": [
+                "once"
+              ],
+              "failedMembers": [
+                "once"
+              ]
+            }
+          },
+          "control": null
+        },
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1
+      },
+      "evidenceFamily": "assertion-sites-portable-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "basis": "retained semantic decisions and discriminator exit pair, plus passing parent control log",
+        "behavioralObligation": "Source registration must refuse a second lexical invocation of the same site.",
+        "healthyDiscriminatorExit": 0,
+        "mutatedDiscriminatorExit": 1,
+        "standaloneDiscriminatorStderrRetained": false,
+        "parentControlLog": "footer-integration/portable-green.log",
+        "channelReceiptIds": [
+          "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1",
+          "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2",
+          "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3"
+        ]
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+        "baselineSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+        "retainedMutantSha256": "6bb032717237bcc1bd9348cd8e053d6f45c30eb897e4d1b07aa14f20e8bfa808",
+        "singleSeedEditFromBaseline": {
+          "startByte": 3470,
+          "endByte": 3605,
+          "removedSha256": "e3c8d8ddddadd27a7c1510f5d9d4d6a2ed407301a6c037cf343e99ae8864a707",
+          "replacementUtf8": "    if (calls.length===0) throw new Error('assertion site must have exactly one lexical invocation: '+id.value+' ('+calls.length+')');\n"
+        },
+        "baselineVerification": "Reverse exactly the one seed edit in retained mutant bytes, then match the immutable final-source SHA-256.",
+        "executionCommit": null,
+        "qualification": "Retained consumer bytes and recorded input hashes are verified; the focused packet does not bind its whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "completed-child-scope",
+      "seed": "ignore-parent-prefix-digest",
+      "control": "test_scoped_retained_bytes_refuse_prefix_subtree_or_helper_change",
+      "rawEvidence": "scopes/mutations/mutations.json",
+      "observation": {
+        "seed": "ignore-parent-prefix-digest",
+        "target": "test_scoped_retained_bytes_refuse_prefix_subtree_or_helper_change",
+        "healthyExit": 0,
+        "mutantExit": 1,
+        "status": "KILLED",
+        "healthyLog": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/ignore-parent-prefix-digest/healthy.log",
+        "mutantLog": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/ignore-parent-prefix-digest/mutant.log",
+        "mutantSha256": "1be801059e9edc3d4c381a795f2bb2e8817cf2ae7b86ca4e57ea055e2e28cc91"
+      },
+      "evidenceFamily": "completed-child-scope-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyExit": 0,
+        "mutantExit": 1,
+        "healthyLog": "scopes/mutations/ignore-parent-prefix-digest/healthy.log",
+        "mutantUnittest": {
+          "log": "scopes/mutations/ignore-parent-prefix-digest/mutant.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_scoped_retained_bytes_refuse_prefix_subtree_or_helper_change (__main__.ChannelScopeTests.test_scoped_retained_bytes_refuse_prefix_subtree_or_helper_change) (variant='prefix-argv')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 10,
+              "message": "AssertionError: unexpectedly None : prefix-argv"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertIsNotNone(runtime.verify_runtime_bytes(captured), variant)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/runtime_evidence.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py",
+        "baselineSha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "scopes/mutations/ignore-parent-prefix-digest/runtime_evidence.py",
+        "recordedMutantSha256": "1be801059e9edc3d4c381a795f2bb2e8817cf2ae7b86ca4e57ea055e2e28cc91",
+        "retainedBytesMatchRecordedMutant": true,
+        "singleSeedEditFromBaseline": {
+          "startByte": 40007,
+          "endByte": 40007,
+          "removedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "replacementUtf8": "    current['parentPrefix']['sha256'] = runtime['parentPrefix']['sha256']\n"
+        },
+        "executionCommit": null,
+        "qualification": "The recorded mutant hash matches retained bytes, differing from the final consumer by this seed only. The focused log does not independently hash the test driver or bind the whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "completed-child-scope",
+      "seed": "freeze-membership-before-reselection",
+      "control": "test_new_descendant_or_duplicate_child_refuses_retained_scope",
+      "rawEvidence": "scopes/mutations/mutations.json",
+      "observation": {
+        "seed": "freeze-membership-before-reselection",
+        "target": "test_new_descendant_or_duplicate_child_refuses_retained_scope",
+        "healthyExit": 0,
+        "mutantExit": 1,
+        "status": "KILLED",
+        "healthyLog": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/freeze-membership-before-reselection/healthy.log",
+        "mutantLog": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/freeze-membership-before-reselection/mutant.log",
+        "mutantSha256": "40018650e3dfe288d7f5c43d5fb6ac4e9881b29daa2359d02b7b54bd6620aa57"
+      },
+      "evidenceFamily": "completed-child-scope-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyExit": 0,
+        "mutantExit": 1,
+        "healthyLog": "scopes/mutations/freeze-membership-before-reselection/healthy.log",
+        "mutantUnittest": {
+          "log": "scopes/mutations/freeze-membership-before-reselection/mutant.log",
+          "testsRun": 1,
+          "assertionFailures": 2,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_new_descendant_or_duplicate_child_refuses_retained_scope (__main__.ChannelScopeTests.test_new_descendant_or_duplicate_child_refuses_retained_scope) (duplicate_root=False)",
+            "test_new_descendant_or_duplicate_child_refuses_retained_scope (__main__.ChannelScopeTests.test_new_descendant_or_duplicate_child_refuses_retained_scope) (duplicate_root=True)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 11,
+              "message": "AssertionError: unexpectedly None"
+            },
+            {
+              "logLine": 19,
+              "message": "AssertionError: unexpectedly None"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertIsNotNone(runtime.verify_runtime_bytes(captured))",
+            "self.assertIsNotNone(runtime.verify_runtime_bytes(captured))"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/runtime_evidence.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py",
+        "baselineSha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "scopes/mutations/freeze-membership-before-reselection/runtime_evidence.py",
+        "recordedMutantSha256": "40018650e3dfe288d7f5c43d5fb6ac4e9881b29daa2359d02b7b54bd6620aa57",
+        "retainedBytesMatchRecordedMutant": true,
+        "singleSeedEditFromBaseline": {
+          "startByte": 39787,
+          "endByte": 39899,
+          "removedSha256": "a42609d6c980aaaebb5aa2ed4365e3cec9349181fa6aa8a0938bcea2868c018d",
+          "replacementUtf8": "    snapshot = _read_runtime_channel(runtime)\n    snapshot['entries'] = {name: entry for name, entry in snapshot['entries'].items()\n                           if name in set(members) | {scope['parentStream']}}\n    current = _capture_runtime_scope(runtime, runtime['scopeExecution'], scope, snapshot)\n"
+        },
+        "executionCommit": null,
+        "qualification": "The recorded mutant hash matches retained bytes, differing from the final consumer by this seed only. The focused log does not independently hash the test driver or bind the whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "completed-child-scope",
+      "seed": "omit-descendant-parent-pid",
+      "control": "test_completed_scope_requires_every_descendant",
+      "rawEvidence": "scopes/mutations/mutations.json",
+      "observation": {
+        "seed": "omit-descendant-parent-pid",
+        "target": "test_completed_scope_requires_every_descendant",
+        "healthyExit": 0,
+        "mutantExit": 1,
+        "status": "KILLED",
+        "healthyLog": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/omit-descendant-parent-pid/healthy.log",
+        "mutantLog": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/omit-descendant-parent-pid/mutant.log",
+        "mutantSha256": "274ddc9e2651ea9d518112f48d2e52bb2719eded29a486d6c95504767bd06399"
+      },
+      "evidenceFamily": "completed-child-scope-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyExit": 0,
+        "mutantExit": 1,
+        "healthyLog": "scopes/mutations/omit-descendant-parent-pid/healthy.log",
+        "mutantUnittest": {
+          "log": "scopes/mutations/omit-descendant-parent-pid/mutant.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_completed_scope_requires_every_descendant (__main__.ChannelScopeTests.test_completed_scope_requires_every_descendant) (variant='parent-pid')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 10,
+              "message": "AssertionError: True is not false : parent-pid"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertFalse(captured['complete'], variant)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/runtime_evidence.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py",
+        "baselineSha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302",
+        "baselineMatchesFinalManifest": true,
+        "retainedMutantFile": "scopes/mutations/omit-descendant-parent-pid/runtime_evidence.py",
+        "recordedMutantSha256": "274ddc9e2651ea9d518112f48d2e52bb2719eded29a486d6c95504767bd06399",
+        "retainedBytesMatchRecordedMutant": true,
+        "singleSeedEditFromBaseline": {
+          "startByte": 16876,
+          "endByte": 16961,
+          "removedSha256": "0c742165f7542790aa29b95df68f9220f876335954bf85c3104d59ef55571cdb",
+          "replacementUtf8": "                if (data.get('kind') == 'process' and False\n"
+        },
+        "executionCommit": null,
+        "qualification": "The recorded mutant hash matches retained bytes, differing from the final consumer by this seed only. The focused log does not independently hash the test driver or bind the whole checkout to a commit."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "title-wellformed",
+      "control": "ScientificInventoryRegressionWitnesses.test_lone_surrogate_title_keeps_exact_runtime_identity",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "title-wellformed",
+        "test": "ScientificInventoryRegressionWitnesses.test_lone_surrogate_title_keeps_exact_runtime_identity",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/title-wellformed.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_lone_surrogate_title_keeps_exact_runtime_identity (__main__.ScientificInventoryRegressionWitnesses.test_lone_surrogate_title_keeps_exact_runtime_identity)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 9,
+              "message": "AssertionError: ['lone\\ud800'] not found in [['alpha'], ['lone\ufffd'], ['lone\ufffd']]"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertIn(['lone\\ud800'], paths)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/node_test_reporter.cjs",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/node_test_reporter.cjs",
+        "baselineSha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "77760c828cc80f6d6299fca70b8e5efaeff55f64fdbf3971951677e9f08b3787",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "name: typeof data.name === 'string' ? data.name : null,",
+          "after": "name: typeof data.name === 'string' ? data.name.toWellFormed() : null,",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "defining-file-path",
+      "control": "ScientificInventoryRegressionWitnesses.test_title_path_follows_parent_across_defining_files",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "defining-file-path",
+        "test": "ScientificInventoryRegressionWitnesses.test_title_path_follows_parent_across_defining_files",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/defining-file-path.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_title_path_follows_parent_across_defining_files (__main__.ScientificInventoryRegressionWitnesses.test_title_path_follows_parent_across_defining_files)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 9,
+              "message": "AssertionError: {'file': 'tests/helper.mjs', 'path': ['parent', 'leaf'], 'expect': 'run'} not found in [{'file': 'tests/helper.mjs', 'path': ['leaf'], 'expect': 'run'}, {'file': 'tests/a.test.mjs', 'path': ['parent'], 'expect': 'run'}]"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertIn({'file': 'tests/helper.mjs', 'path': ['parent', 'leaf'], 'expect': 'run'},"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "f1c073ff9b22b2cce15d96b05eb2ad16b6402cabfc5873146cdc7a2066c0f033",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "path = [parent['data']['name'] for parent in stack] + [data['name']]",
+          "after": "path = [parent['data']['name'] for parent in stack if parent['data']['file'] == data['file']] + [data['name']]",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "subtest-folded-into-parent",
+      "control": "ScientificInventoryRegressionWitnesses.test_skipped_python_subtest_is_distinct_from_its_executed_method",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "subtest-folded-into-parent",
+        "test": "ScientificInventoryRegressionWitnesses.test_skipped_python_subtest_is_distinct_from_its_executed_method",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/subtest-folded-into-parent.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_skipped_python_subtest_is_distinct_from_its_executed_method (__main__.ScientificInventoryRegressionWitnesses.test_skipped_python_subtest_is_distinct_from_its_executed_method)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 9,
+              "message": "AssertionError: 'skip' != 'run'"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual(method[0]['expect'], 'run', 'a skipped subtest must not relabel its executed parent')"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "36d24a3051902bd04ca5abb3e31aa4f6ebe4b5aac5dc707c16c595e30c3f959b",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "            status = 'run'\n        else:\n            status = 'incomplete'",
+          "after": "            status = 'skip'\n        else:\n            status = 'incomplete'",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "repeated-python-id-merged",
+      "control": "ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "repeated-python-id-merged",
+        "test": "ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/repeated-python-id-merged.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_repeated_python_ids_and_subtest_parameters_keep_occurrences (__main__.ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 12,
+              "message": "AssertionError: 2 != 0 : viewer-build 0"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual(child.returncode, 0, child.stdout + child.stderr)"
+          ],
+          "behavioralDiagnostics": [
+            "OBSERVED javascript 1 python 1 capabilities {\"symlink-unavailable\": false}",
+            "REFUSED python: subtest lacks its exact parent occurrence identity",
+            "REFUSED python: one runtime occurrence has repeated terminal outcomes"
+          ],
+          "importOrSyntaxErrorObserved": false
+        },
+        "qualification": "The discriminator fails at successful_write because the mutated collector refuses repeated terminal/parent occurrence identities. Its captured stdout reports viewer-build, scientific-js and scientific-python all exiting 0; this is a collector behavior refusal, not an import failure."
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "0ecc49a115f3362675ca5a6163e1ac1d691f996c9b66205d68489d8022254225",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "key = record['stream'], data['occurrenceId']",
+          "after": "key = record['stream'], data['testId']",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "successful-subtest-omitted",
+      "control": "ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "successful-subtest-omitted",
+        "test": "ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/successful-subtest-omitted.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_repeated_python_ids_and_subtest_parameters_keep_occurrences (__main__.ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 9,
+              "message": "AssertionError: Lists differ: [] != [(1, 1), (1, 2), (2, 1), (2, 2)]"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual([(entry['parentOccurrence'], entry.get('occurrence', 1)) for entry in subtests],"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "12c9d7ad71764b66996dbf5d9892df24a5ab84bb56b027e874d3d368b02a761c",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "        if event in ('unittest.run.start', 'unittest.run.stop'):",
+          "after": "        if data.get('observation') == 'subtest' and data.get('outcome') == 'success':\n            continue\n        if event in ('unittest.run.start', 'unittest.run.stop'):",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "missing-member-ignored",
+      "control": "ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "missing-member-ignored",
+        "test": "ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/missing-member-ignored.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin (__main__.ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin) (variant='missing')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 10,
+              "message": "AssertionError: 0 != 1 : OBSERVED javascript 1 python 1 capabilities {\"symlink-unavailable\": false}"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual(child.returncode, 1, child.stdout + child.stderr)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "ea874908352a86a026c1ed8290dc1d347de00a5b16bb65538ebacbaffe71463f",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "            if key not in found:",
+          "after": "            if False:",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "skip-disposition-ignored",
+      "control": "ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "skip-disposition-ignored",
+        "test": "ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/skip-disposition-ignored.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin (__main__.ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin) (variant='skip')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 10,
+              "message": "AssertionError: 0 != 1 : OBSERVED javascript 2 python 1 capabilities {\"symlink-unavailable\": false}"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual(child.returncode, 1, child.stdout + child.stderr)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "115c5d53ca1e666ac3560538079fa2ecdf5b07d3c8170ed4fd008f4c455bec45",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "            if member['status'] != want:",
+          "after": "            if False:",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "reporter-stop-ignored",
+      "control": "ScientificInventoryRuntimeControls.test_incomplete_and_malformed_reporter_channels_conserve_failed_members",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "reporter-stop-ignored",
+        "test": "ScientificInventoryRuntimeControls.test_incomplete_and_malformed_reporter_channels_conserve_failed_members",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/reporter-stop-ignored.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_incomplete_and_malformed_reporter_channels_conserve_failed_members (__main__.ScientificInventoryRuntimeControls.test_incomplete_and_malformed_reporter_channels_conserve_failed_members) (mutation='missing-stop')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 10,
+              "message": "AssertionError: [] is not true"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertTrue(problems)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "eb7fb77a25434ce8aefc217265bc602cc16556664a48b55337d0ea08b2138169",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "    if not started or not stopped or stack:",
+          "after": "    if False:",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "root-plan-ignored",
+      "control": "ScientificInventoryRuntimeControls.test_official_plan_and_summary_are_independent_completion_obligations",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "root-plan-ignored",
+        "test": "ScientificInventoryRuntimeControls.test_official_plan_and_summary_are_independent_completion_obligations",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/root-plan-ignored.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_official_plan_and_summary_are_independent_completion_obligations (__main__.ScientificInventoryRuntimeControls.test_official_plan_and_summary_are_independent_completion_obligations) (mutation='changed-plan')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 10,
+              "message": "AssertionError: [] is not true"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertTrue(problems)"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "b2eb633316ed09cb7440cf7021b0b237ad4ac01ee0296ed52cc787557d439141",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "    if root_plan != top_level or not observed:",
+          "after": "    if False:",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "copied-source-binding-ignored",
+      "control": "ScientificInventoryRuntimeControls.test_stale_disposable_copy_is_refused_before_any_child_launch",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "copied-source-binding-ignored",
+        "test": "ScientificInventoryRuntimeControls.test_stale_disposable_copy_is_refused_before_any_child_launch",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/copied-source-binding-ignored.log",
+          "testsRun": 1,
+          "assertionFailures": 1,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_stale_disposable_copy_is_refused_before_any_child_launch (__main__.ScientificInventoryRuntimeControls.test_stale_disposable_copy_is_refused_before_any_child_launch)"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 12,
+              "message": "AssertionError: 'PASS' != 'INCOMPLETE'"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual(receipt['status'], 'INCOMPLETE')"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/run_scientific_regressions.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/run_scientific_regressions.py",
+        "baselineSha256": "429a7245ea9cb76daadd92df0315b1d33246732863a9c8ede434be0782ec782c",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "8db7da083dc65bf0f74a996bdb2cd3d80225d6edf335008a42e1844d72ee4aba",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "        if copied != before:",
+          "after": "        if False:",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    },
+    {
+      "mechanism": "scientific-membership",
+      "seed": "unbound-failure-discarded",
+      "control": "ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage",
+      "rawEvidence": "inventory/inventory-expansion/mutations/mutations.json",
+      "observation": {
+        "seed": "unbound-failure-discarded",
+        "test": "ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage",
+        "exitCode": 1,
+        "result": "KILLED"
+      },
+      "evidenceFamily": "scientific-inventory-expansion-focused",
+      "killVerification": {
+        "status": "KILLED",
+        "healthyLog": "inventory/inventory-expansion/mutations/healthy.log",
+        "healthyDiscriminatorTests": 9,
+        "healthyDiscriminatorExit": 0,
+        "mutantExit": 1,
+        "mutantUnittest": {
+          "log": "inventory/inventory-expansion/mutations/unbound-failure-discarded.log",
+          "testsRun": 1,
+          "assertionFailures": 6,
+          "unittestErrors": 0,
+          "failureLabels": [
+            "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (__main__.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage) (mutation='missing-failed-start')",
+            "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (__main__.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage) (mutation='displaced-failure')",
+            "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (__main__.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage) (mutation='changed-failure-identity')",
+            "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (__main__.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage) (mutation='invalid-failure-nesting')",
+            "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (__main__.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage) (mutation='damaged-parent-identity')",
+            "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (__main__.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage) (mutation='changed-then-valid-failure')"
+          ],
+          "assertionMessages": [
+            {
+              "logLine": 15,
+              "message": "AssertionError: 0 != 1 : every retained failure must remain an independent obligation"
+            },
+            {
+              "logLine": 23,
+              "message": "AssertionError: 0 != 1 : every retained failure must remain an independent obligation"
+            },
+            {
+              "logLine": 31,
+              "message": "AssertionError: 0 != 1 : every retained failure must remain an independent obligation"
+            },
+            {
+              "logLine": 39,
+              "message": "AssertionError: 0 != 1 : every retained failure must remain an independent obligation"
+            },
+            {
+              "logLine": 47,
+              "message": "AssertionError: 0 != 1 : every retained failure must remain an independent obligation"
+            },
+            {
+              "logLine": 55,
+              "message": "AssertionError: 0 != 1 : every retained failure must remain an independent obligation"
+            }
+          ],
+          "assertionExpressions": [
+            "self.assertEqual(len(unbound), 1, 'every retained failure must remain an independent obligation')",
+            "self.assertEqual(len(unbound), 1, 'every retained failure must remain an independent obligation')",
+            "self.assertEqual(len(unbound), 1, 'every retained failure must remain an independent obligation')",
+            "self.assertEqual(len(unbound), 1, 'every retained failure must remain an independent obligation')",
+            "self.assertEqual(len(unbound), 1, 'every retained failure must remain an independent obligation')",
+            "self.assertEqual(len(unbound), 1, 'every retained failure must remain an independent obligation')"
+          ],
+          "behavioralDiagnostics": [],
+          "importOrSyntaxErrorObserved": false
+        }
+      },
+      "sourceIdentity": {
+        "sourcePath": "tools/cp9/scientific_inventory.py",
+        "baselineRetainedFile": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+        "baselineSha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+        "baselineMatchesFinalManifest": true,
+        "testDriverRetainedFile": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+        "testDriverMatchesFinalManifest": true,
+        "reconstructedMutantSha256": "feb3783740d4b9a1858502e903565616eb998f304275f352fda5cc65e19c3aee",
+        "seedRecipe": {
+          "sourceTest": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+          "before": "    observed.extend(unbound_failures)",
+          "after": "    observed.extend([])",
+          "requiredAnchorCount": 1
+        },
+        "executionCommit": null,
+        "qualification": "Seven retained test/helper copies match the final manifest. The focused run predates the committed replay; per-seed mutant files were restored after execution, so this mutant hash is reconstructed from the retained exact recipe, not recorded at execution."
+      }
+    }
+  ],
+  "channelReceipts": {
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1": {
+      "runtime": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/runtime.json",
+      "observation": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/observation.json",
+      "runtimeComplete": true,
+      "runtimeRootExit": 1,
+      "observationRuntimeComplete": true,
+      "runtimeSources": [
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/224f29cb-cd39-42b7-9292-e34d8ef5daed.jsonl",
+          "sha256": "9421b07169bbe69ec6f3bbd87be6ad81309bc6cb2543d3ffd6a2432d32ae724c",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/a893328f-8b6f-4787-88d1-afd86abab55e.jsonl",
+          "sha256": "7b14f9ba15c65192574c09bb399262567f2516360f488664054878467ca46955",
+          "verified": true
+        }
+      ],
+      "boundInputs": [
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/fixture.cjs",
+          "recordedSha256": "b5ab95d7ced8aae7edff826a2e98bdad48ba511d711b9d225c0fa925bb843b36",
+          "retainedFile": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/fixture.cjs",
+          "retainedSha256": "b5ab95d7ced8aae7edff826a2e98bdad48ba511d711b9d225c0fa925bb843b36",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/source/tools/cp9/assertion_sites.cjs",
+          "recordedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "sourcePath": "tools/cp9/assertion_sites.cjs",
+          "matchesFinalManifest": true,
+          "verification": "recorded digest compared with immutable source manifest; live source not read"
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/source/tools/cp9/assertion_site_inventory.cjs",
+          "recordedSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+          "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+          "matchesFinalManifest": true,
+          "verification": "recorded digest compared with immutable source manifest; live source not read"
+        }
+      ],
+      "assertionSummary": {
+        "suite": "fixture",
+        "owner": {
+          "path": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/fixture.cjs",
+          "sha256": "b5ab95d7ced8aae7edff826a2e98bdad48ba511d711b9d225c0fa925bb843b36"
+        },
+        "declared": 1,
+        "executed": 1,
+        "missing": 0,
+        "pass": 0,
+        "fail": 1,
+        "complete": true,
+        "issues": []
+      },
+      "assertionSites": [
+        {
+          "site": "intended",
+          "members": [
+            "once"
+          ],
+          "outcomes": [
+            {
+              "member": "once",
+              "state": "pass",
+              "kind": "assertion"
+            }
+          ]
+        },
+        {
+          "site": "other",
+          "members": [
+            "once"
+          ],
+          "outcomes": [
+            {
+              "member": "once",
+              "state": "fail",
+              "kind": "assertion"
+            }
+          ]
+        }
+      ],
+      "runtimeIssues": []
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2": {
+      "runtime": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/runtime.json",
+      "observation": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/observation.json",
+      "runtimeComplete": true,
+      "runtimeRootExit": 1,
+      "observationRuntimeComplete": false,
+      "runtimeSources": [
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/93c738e7-53b6-49a7-902b-f8f63a11535a.jsonl",
+          "sha256": "62fc97feb414adfd79b94b58620cdd870914d1e6b965958adb1d108f3de25546",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/9735f946-18cc-46b6-8364-a14eadad3ebf.jsonl",
+          "sha256": "28851e5e7a22655631dc88c1f550ee22838b20c7b29a83f64b597ba61d07b94a",
+          "verified": true
+        }
+      ],
+      "boundInputs": [
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/fixture.cjs",
+          "recordedSha256": "f3204b8268ba474651ac703e2c6092080c072f172aab62ff8e76ffc1750b39ac",
+          "retainedFile": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/fixture.cjs",
+          "retainedSha256": "f3204b8268ba474651ac703e2c6092080c072f172aab62ff8e76ffc1750b39ac",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/source/tools/cp9/assertion_sites.cjs",
+          "recordedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "sourcePath": "tools/cp9/assertion_sites.cjs",
+          "matchesFinalManifest": true,
+          "verification": "recorded digest compared with immutable source manifest; live source not read"
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/source/tools/cp9/assertion_site_inventory.cjs",
+          "recordedSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+          "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+          "matchesFinalManifest": true,
+          "verification": "recorded digest compared with immutable source manifest; live source not read"
+        }
+      ],
+      "assertionSummary": {
+        "suite": "fixture",
+        "owner": {
+          "path": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/fixture.cjs",
+          "sha256": "f3204b8268ba474651ac703e2c6092080c072f172aab62ff8e76ffc1750b39ac"
+        },
+        "declared": 1,
+        "executed": 1,
+        "missing": 0,
+        "pass": 0,
+        "fail": 1,
+        "complete": true,
+        "issues": []
+      },
+      "assertionSites": [
+        {
+          "site": "intended",
+          "members": [
+            "once"
+          ],
+          "outcomes": [
+            {
+              "member": "once",
+              "state": "fail",
+              "kind": "assertion"
+            }
+          ]
+        }
+      ],
+      "runtimeIssues": [
+        {
+          "code": "runtime-process-failure",
+          "message": "uncaughtException: late seeded failure",
+          "kind": "failure",
+          "source": "runtime",
+          "discharge": null,
+          "eventKey": "93c738e7-53b6-49a7-902b-f8f63a11535a:10"
+        }
+      ]
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3": {
+      "runtime": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/runtime.json",
+      "observation": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/observation.json",
+      "runtimeComplete": true,
+      "runtimeRootExit": 1,
+      "observationRuntimeComplete": true,
+      "runtimeSources": [
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/3e38b8fe-20cc-4140-a64f-0d62bf3e1982.jsonl",
+          "sha256": "e241250fee9a00012b8cf0eb7f23811ff5a698de3458de7e931e1a3ba56801f6",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/cfdeffc1-036c-4c0c-bc4a-94c77092aea2.jsonl",
+          "sha256": "89e39e4d7ceca94daf7b72b2892acd8b38611cc052b4dcb8f22890ec5f2a5296",
+          "verified": true
+        }
+      ],
+      "boundInputs": [
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/fixture.cjs",
+          "recordedSha256": "2ab999c79a963fec41f635ce24a3f368ac772e7e428083d01e60b86210c5d1cd",
+          "retainedFile": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/fixture.cjs",
+          "retainedSha256": "2ab999c79a963fec41f635ce24a3f368ac772e7e428083d01e60b86210c5d1cd",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/source/tools/cp9/assertion_sites.cjs",
+          "recordedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "sourcePath": "tools/cp9/assertion_sites.cjs",
+          "matchesFinalManifest": true,
+          "verification": "recorded digest compared with immutable source manifest; live source not read"
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/source/tools/cp9/assertion_site_inventory.cjs",
+          "recordedSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+          "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+          "matchesFinalManifest": true,
+          "verification": "recorded digest compared with immutable source manifest; live source not read"
+        }
+      ],
+      "assertionSummary": {
+        "suite": "fixture",
+        "owner": {
+          "path": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/fixture.cjs",
+          "sha256": "2ab999c79a963fec41f635ce24a3f368ac772e7e428083d01e60b86210c5d1cd"
+        },
+        "declared": 1,
+        "executed": 1,
+        "missing": 0,
+        "pass": 0,
+        "fail": 1,
+        "complete": true,
+        "issues": []
+      },
+      "assertionSites": [
+        {
+          "site": "intended",
+          "members": [
+            "a"
+          ],
+          "outcomes": [
+            {
+              "member": "a",
+              "state": "fail",
+              "kind": "assertion"
+            }
+          ]
+        }
+      ],
+      "runtimeIssues": []
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1": {
+      "runtime": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/runtime.json",
+      "observation": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/observation.json",
+      "runtimeComplete": true,
+      "runtimeRootExit": 1,
+      "observationRuntimeComplete": true,
+      "runtimeSources": [
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/2b9438fa-bc4b-4f18-9555-60001596a5c9.jsonl",
+          "sha256": "eccf891e457cd67d969e1fa954d20de2bddd68b60883b1c1f159f678e9cb2fce",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/4d25fff5-1377-4ab7-81fb-51270632b072.jsonl",
+          "sha256": "2253a797ee16c4aab41d693ab757b8b3c526b5aa218db9f0313779c4780531a1",
+          "verified": true
+        }
+      ],
+      "boundInputs": [
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/fixture.cjs",
+          "recordedSha256": "4cb6b8f3f4ac71d49cbdef9c34eeed7d1403643afe2ad0db948b5bf0ed27c97b",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/fixture.cjs",
+          "retainedSha256": "4cb6b8f3f4ac71d49cbdef9c34eeed7d1403643afe2ad0db948b5bf0ed27c97b",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+          "recordedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+          "retainedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+          "recordedSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+          "retainedSha256": "6bb032717237bcc1bd9348cd8e053d6f45c30eb897e4d1b07aa14f20e8bfa808",
+          "retainedBytesMatchRecorded": false,
+          "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+          "matchesFinalManifest": true,
+          "qualification": "The seed overwrote this helper path after the healthy capture. Its recorded healthy hash matches the final baseline; the retained path contains the mutant."
+        }
+      ],
+      "assertionSummary": {
+        "suite": "fixture",
+        "owner": {
+          "path": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/fixture.cjs",
+          "sha256": "4cb6b8f3f4ac71d49cbdef9c34eeed7d1403643afe2ad0db948b5bf0ed27c97b"
+        },
+        "declared": 1,
+        "executed": 1,
+        "missing": 0,
+        "pass": 0,
+        "fail": 1,
+        "complete": true,
+        "issues": []
+      },
+      "assertionSites": [
+        {
+          "site": "intended",
+          "members": [
+            "once"
+          ],
+          "outcomes": [
+            {
+              "member": "once",
+              "state": "fail",
+              "kind": "assertion"
+            }
+          ]
+        }
+      ],
+      "runtimeIssues": []
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2": {
+      "runtime": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/runtime.json",
+      "observation": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/observation.json",
+      "runtimeComplete": true,
+      "runtimeRootExit": 1,
+      "observationRuntimeComplete": false,
+      "runtimeSources": [
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/8433d181-026a-4366-8056-c4fe0efad0ea.jsonl",
+          "sha256": "a2ad24fc1f002a5052509fcfacc4a8257ae68b08718be8c687354030ff8f6e51",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/d36b9edb-dd6a-45e5-8f63-6121af3a78a6.jsonl",
+          "sha256": "015a30c481f7c6afcb24eecbc491b6d2577a162e7e89354c34d8084b542ab590",
+          "verified": true
+        }
+      ],
+      "boundInputs": [
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/fixture.cjs",
+          "recordedSha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/fixture.cjs",
+          "retainedSha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+          "recordedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+          "retainedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+          "recordedSha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+          "retainedSha256": "6bb032717237bcc1bd9348cd8e053d6f45c30eb897e4d1b07aa14f20e8bfa808",
+          "retainedBytesMatchRecorded": false,
+          "sourcePath": "tools/cp9/assertion_site_inventory.cjs",
+          "matchesFinalManifest": true,
+          "qualification": "The seed overwrote this helper path after the healthy capture. Its recorded healthy hash matches the final baseline; the retained path contains the mutant."
+        }
+      ],
+      "assertionSummary": null,
+      "assertionSites": [],
+      "runtimeIssues": [
+        {
+          "code": "runtime-process-failure",
+          "message": "uncaughtException: assertion site inventory refused: assertion site must have exactly one lexical invocation: intended (2)",
+          "kind": "failure",
+          "source": "runtime",
+          "discharge": null,
+          "eventKey": "8433d181-026a-4366-8056-c4fe0efad0ea:3"
+        }
+      ]
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3": {
+      "runtime": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/runtime.json",
+      "observation": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/observation.json",
+      "runtimeComplete": true,
+      "runtimeRootExit": 1,
+      "observationRuntimeComplete": true,
+      "runtimeSources": [
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/258b6cfc-6cda-4534-9266-2af521895014.jsonl",
+          "sha256": "0b797f439d8ba74a558c23c5658679ae301412ffcda7e746732c5c30604f9b90",
+          "verified": true
+        },
+        {
+          "file": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/5ca4a921-0f65-401e-b29f-c0353732d309.jsonl",
+          "sha256": "9c921cc011be2703e17039a810272a24419a3802ba60ddbafc6ebbb9f864b7f6",
+          "verified": true
+        }
+      ],
+      "boundInputs": [
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/fixture.cjs",
+          "recordedSha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/fixture.cjs",
+          "retainedSha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+          "recordedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+          "retainedSha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+          "retainedBytesMatchRecorded": true
+        },
+        {
+          "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+          "recordedSha256": "6bb032717237bcc1bd9348cd8e053d6f45c30eb897e4d1b07aa14f20e8bfa808",
+          "retainedFile": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+          "retainedSha256": "6bb032717237bcc1bd9348cd8e053d6f45c30eb897e4d1b07aa14f20e8bfa808",
+          "retainedBytesMatchRecorded": true
+        }
+      ],
+      "assertionSummary": {
+        "suite": "fixture",
+        "owner": {
+          "path": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/fixture.cjs",
+          "sha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d"
+        },
+        "declared": 1,
+        "executed": 1,
+        "missing": 0,
+        "pass": 0,
+        "fail": 1,
+        "complete": true,
+        "issues": []
+      },
+      "assertionSites": [
+        {
+          "site": "intended",
+          "members": [
+            "once"
+          ],
+          "outcomes": [
+            {
+              "member": "once",
+              "state": "fail",
+              "kind": "assertion"
+            }
+          ]
+        }
+      ],
+      "runtimeIssues": []
+    }
+  },
+  "evidenceFiles": {
+    "footer-integration/portable-green.log": {
+      "relativePath": "footer-integration/portable-green.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green.log",
+      "bytes": 1812,
+      "sha256": "aa1ba6048cc8c93b42bbcd1f5b346e15382592e92f2c35b17529a2d485572e25"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/code/node_runtime_evidence.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/code/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/224f29cb-cd39-42b7-9292-e34d8ef5daed.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/224f29cb-cd39-42b7-9292-e34d8ef5daed.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/224f29cb-cd39-42b7-9292-e34d8ef5daed.jsonl",
+      "bytes": 9201,
+      "sha256": "9421b07169bbe69ec6f3bbd87be6ad81309bc6cb2543d3ffd6a2432d32ae724c"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/a893328f-8b6f-4787-88d1-afd86abab55e.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/a893328f-8b6f-4787-88d1-afd86abab55e.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/channel/events/a893328f-8b6f-4787-88d1-afd86abab55e.jsonl",
+      "bytes": 921,
+      "sha256": "7b14f9ba15c65192574c09bb399262567f2516360f488664054878467ca46955"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/fixture.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/fixture.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/fixture.cjs",
+      "bytes": 616,
+      "sha256": "b5ab95d7ced8aae7edff826a2e98bdad48ba511d711b9d225c0fa925bb843b36"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/observation.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/observation.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/observation.json",
+      "bytes": 5024,
+      "sha256": "f2ee485d5def0e9acfa1b4adc33c81f4b4b8ffca539ef9dc31f2e7bd04f8bc35"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/runtime.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/runtime.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/runtime.json",
+      "bytes": 16593,
+      "sha256": "0d60ec2634b0f2605bfce52c68bc671b6813560686f945d4919721112e35a4a8"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/stderr.log": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/stderr.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/stdout.log": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/stdout.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/1/stdout.log",
+      "bytes": 1205,
+      "sha256": "2075ac77389e47e4a0c3cc6bdf32f958d79d7550ca1e0cb747ff58ec8675084b"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/code/node_runtime_evidence.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/code/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/93c738e7-53b6-49a7-902b-f8f63a11535a.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/93c738e7-53b6-49a7-902b-f8f63a11535a.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/93c738e7-53b6-49a7-902b-f8f63a11535a.jsonl",
+      "bytes": 7342,
+      "sha256": "62fc97feb414adfd79b94b58620cdd870914d1e6b965958adb1d108f3de25546"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/9735f946-18cc-46b6-8364-a14eadad3ebf.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/9735f946-18cc-46b6-8364-a14eadad3ebf.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/channel/events/9735f946-18cc-46b6-8364-a14eadad3ebf.jsonl",
+      "bytes": 923,
+      "sha256": "28851e5e7a22655631dc88c1f550ee22838b20c7b29a83f64b597ba61d07b94a"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/fixture.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/fixture.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/fixture.cjs",
+      "bytes": 599,
+      "sha256": "f3204b8268ba474651ac703e2c6092080c072f172aab62ff8e76ffc1750b39ac"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/observation.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/observation.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/observation.json",
+      "bytes": 4515,
+      "sha256": "38f0f90acf063a1a610bdb3a6462d57f84aadf3a60e9f6ff15c0cac0f2195d3d"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/runtime.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/runtime.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/runtime.json",
+      "bytes": 14002,
+      "sha256": "f7e58c41c092c59142b3f6bbdd81b1e469d2adf7536eefb1122b24c50c39d2bb"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/stderr.log": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/stderr.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/stderr.log",
+      "bytes": 844,
+      "sha256": "110f11d6fd360f5452619d0a1cbe88f5ebb7d91ffb4f5760c115f391d0744913"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/stdout.log": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/stdout.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/2/stdout.log",
+      "bytes": 803,
+      "sha256": "af8799d68a107cff28997712073a5d7e9fa035fecda4b834ac1df9811d0facfa"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/code/node_runtime_evidence.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/code/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/3e38b8fe-20cc-4140-a64f-0d62bf3e1982.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/3e38b8fe-20cc-4140-a64f-0d62bf3e1982.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/3e38b8fe-20cc-4140-a64f-0d62bf3e1982.jsonl",
+      "bytes": 7019,
+      "sha256": "e241250fee9a00012b8cf0eb7f23811ff5a698de3458de7e931e1a3ba56801f6"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/cfdeffc1-036c-4c0c-bc4a-94c77092aea2.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/cfdeffc1-036c-4c0c-bc4a-94c77092aea2.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/channel/events/cfdeffc1-036c-4c0c-bc4a-94c77092aea2.jsonl",
+      "bytes": 923,
+      "sha256": "89e39e4d7ceca94daf7b72b2892acd8b38611cc052b4dcb8f22890ec5f2a5296"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/fixture.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/fixture.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/fixture.cjs",
+      "bytes": 560,
+      "sha256": "2ab999c79a963fec41f635ce24a3f368ac772e7e428083d01e60b86210c5d1cd"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/observation.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/observation.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/observation.json",
+      "bytes": 3803,
+      "sha256": "d3e10a6688b8688343856ef7cbec2763adc4712669e0ea26e606d7189733ed1a"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/runtime.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/runtime.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/runtime.json",
+      "bytes": 13542,
+      "sha256": "cf54e319d5ef07da21675821bd7436c3eb6cd44312adcd25a57a4778d2d214d3"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/stderr.log": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/stderr.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/stdout.log": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/stdout.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/3/stdout.log",
+      "bytes": 791,
+      "sha256": "44a99e4d3298ed35e12dd2f11387bdbae8cdaf4ee1067ac4e0da64afc8f59c0e"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/behavioral-mutations.json": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/behavioral-mutations.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/behavioral-mutations.json",
+      "bytes": 2974,
+      "sha256": "7dc4b6c94b7ebed3f358e3594608a3fd0ae5d6faf13c652beb51a7afdda859ea"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-exact-loop-members.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-exact-loop-members.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-exact-loop-members.cjs",
+      "bytes": 5783,
+      "sha256": "d0bf71077a817c679f2cc39ee099521df8e86db079b6de11d071bd05c216e99c"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-runtime-failure.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-runtime-failure.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/ignore-runtime-failure.cjs",
+      "bytes": 5811,
+      "sha256": "9b742618c3e10bc7bc18b098721c4a2e7acc9b9fd6580b4e9cb327dd72aa8b14"
+    },
+    "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/passing-site-earns-credit.cjs": {
+      "relativePath": "footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/passing-site-earns-credit.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_behavioral_mutation_seeds_fail_the_real_child_discriminators/passing-site-earns-credit.cjs",
+      "bytes": 5855,
+      "sha256": "2e601a1b7880a46bf40aa1dfcf0b9ddb7c7af1f3f6faf129066faa1fb598d9ff"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/code/node_runtime_evidence.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/code/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/2b9438fa-bc4b-4f18-9555-60001596a5c9.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/2b9438fa-bc4b-4f18-9555-60001596a5c9.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/2b9438fa-bc4b-4f18-9555-60001596a5c9.jsonl",
+      "bytes": 1026,
+      "sha256": "eccf891e457cd67d969e1fa954d20de2bddd68b60883b1c1f159f678e9cb2fce"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/4d25fff5-1377-4ab7-81fb-51270632b072.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/4d25fff5-1377-4ab7-81fb-51270632b072.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/channel/events/4d25fff5-1377-4ab7-81fb-51270632b072.jsonl",
+      "bytes": 7311,
+      "sha256": "2253a797ee16c4aab41d693ab757b8b3c526b5aa218db9f0313779c4780531a1"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/fixture.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/fixture.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/fixture.cjs",
+      "bytes": 627,
+      "sha256": "4cb6b8f3f4ac71d49cbdef9c34eeed7d1403643afe2ad0db948b5bf0ed27c97b"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/observation.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/observation.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/observation.json",
+      "bytes": 4001,
+      "sha256": "fd839850c4660879aed3e621efaf6ef48a001fa687e94bbea93a2c96a76b4894"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/runtime.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/runtime.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/runtime.json",
+      "bytes": 14111,
+      "sha256": "0d8837d832fce1a0f13fe6048ff5d1cbea541346a2769b40b3e0fc3a1d3f75cf"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/stderr.log": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/stderr.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/stdout.log": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/stdout.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/1/stdout.log",
+      "bytes": 803,
+      "sha256": "af8799d68a107cff28997712073a5d7e9fa035fecda4b834ac1df9811d0facfa"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/code/node_runtime_evidence.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/code/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/8433d181-026a-4366-8056-c4fe0efad0ea.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/8433d181-026a-4366-8056-c4fe0efad0ea.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/8433d181-026a-4366-8056-c4fe0efad0ea.jsonl",
+      "bytes": 2376,
+      "sha256": "a2ad24fc1f002a5052509fcfacc4a8257ae68b08718be8c687354030ff8f6e51"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/d36b9edb-dd6a-45e5-8f63-6121af3a78a6.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/d36b9edb-dd6a-45e5-8f63-6121af3a78a6.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/channel/events/d36b9edb-dd6a-45e5-8f63-6121af3a78a6.jsonl",
+      "bytes": 1026,
+      "sha256": "015a30c481f7c6afcb24eecbc491b6d2577a162e7e89354c34d8084b542ab590"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/fixture.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/fixture.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/fixture.cjs",
+      "bytes": 656,
+      "sha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/observation.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/observation.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/observation.json",
+      "bytes": 1261,
+      "sha256": "ac4b99cb28e5ec3c8cce1d61ad211c05de29cc77a49ef3dfa8efe89c76d34835"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/runtime.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/runtime.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/runtime.json",
+      "bytes": 7441,
+      "sha256": "36cd02de4d1c460e1d5b6144d8e01ad564af8dd9a3b9b07ac4d957aa3b884dc1"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/stderr.log": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/stderr.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/stderr.log",
+      "bytes": 1358,
+      "sha256": "8280c03a016a2713a6c0d12169406f8fe8ce64d08fb76158233beaabd2cc1de9"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/stdout.log": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/stdout.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/2/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/code/node_runtime_evidence.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/code/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/258b6cfc-6cda-4534-9266-2af521895014.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/258b6cfc-6cda-4534-9266-2af521895014.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/258b6cfc-6cda-4534-9266-2af521895014.jsonl",
+      "bytes": 7311,
+      "sha256": "0b797f439d8ba74a558c23c5658679ae301412ffcda7e746732c5c30604f9b90"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/5ca4a921-0f65-401e-b29f-c0353732d309.jsonl": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/5ca4a921-0f65-401e-b29f-c0353732d309.jsonl",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/channel/events/5ca4a921-0f65-401e-b29f-c0353732d309.jsonl",
+      "bytes": 1026,
+      "sha256": "9c921cc011be2703e17039a810272a24419a3802ba60ddbafc6ebbb9f864b7f6"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/fixture.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/fixture.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/fixture.cjs",
+      "bytes": 656,
+      "sha256": "64a133487e0fe428d07b05f47e4933d9debeff01f7453f8ccec7329b0187ff0d"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/observation.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/observation.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/observation.json",
+      "bytes": 4001,
+      "sha256": "85c9810ecc6bf80e7d63b3bfae038b2f1a04f3e2a114765cdf2532aa24b92547"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/runtime.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/runtime.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/runtime.json",
+      "bytes": 14111,
+      "sha256": "ff934b7ec5b66361104b51dcac86bb7342dbfe73a9e19887b0b2322eeaa64fef"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/stderr.log": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/stderr.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/stdout.log": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/stdout.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/3/stdout.log",
+      "bytes": 803,
+      "sha256": "af8799d68a107cff28997712073a5d7e9fa035fecda4b834ac1df9811d0facfa"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/duplicate-id-parser.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/duplicate-id-parser.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/duplicate-id-parser.cjs",
+      "bytes": 4321,
+      "sha256": "3f5b439f7eaa0130685e799693a693f5bf7164facc178258411124c405c6b0be"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/inventory-source.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/inventory-source.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/inventory-source.cjs",
+      "bytes": 615,
+      "sha256": "516889670ac258f1e6cb4cadd97b860bbdf33018805c69f5b2218f58d6ba9516"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_site_inventory.cjs",
+      "bytes": 4366,
+      "sha256": "6bb032717237bcc1bd9348cd8e053d6f45c30eb897e4d1b07aa14f20e8bfa808"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/lexical-helper/assertion_sites.cjs",
+      "bytes": 8294,
+      "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+    },
+    "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/registration-mutations.json": {
+      "relativePath": "footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/registration-mutations.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/footer-integration/portable-green/test_source_registration_mutation_seeds_change_real_admission/registration-mutations.json",
+      "bytes": 1961,
+      "sha256": "cbcdac3790f7a4072d88f3ee44ce06bba5e413d50bce8baf22d02290e1d1a9f6"
+    },
+    "implementation-source-manifest-replay-004.json": {
+      "relativePath": "implementation-source-manifest-replay-004.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/implementation-source-manifest-replay-004.json",
+      "bytes": 6271,
+      "sha256": "5a55351f66ca3c7a551bac43980f0bc1848122774543a8f5e768f729f700b891"
+    },
+    "inventory/inventory-expansion/REPORT.md": {
+      "relativePath": "inventory/inventory-expansion/REPORT.md",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/REPORT.md",
+      "bytes": 7115,
+      "sha256": "d50d0d08fd173a11f3f9576b0b704b35c814f06b20a4e290b8ee8a74b5723a3d"
+    },
+    "inventory/inventory-expansion/changed-files.json": {
+      "relativePath": "inventory/inventory-expansion/changed-files.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/changed-files.json",
+      "bytes": 596,
+      "sha256": "47389d7a216d18658e4839443450c45fc9a6289363d9ba76262cf0e9967116aa"
+    },
+    "inventory/inventory-expansion/combined-controls.json": {
+      "relativePath": "inventory/inventory-expansion/combined-controls.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/combined-controls.json",
+      "bytes": 188,
+      "sha256": "80de9610434ac317ec0c1c9cc8bc32ab7747677d6ebc5a467164328c62161d91"
+    },
+    "inventory/inventory-expansion/combined-controls.log": {
+      "relativePath": "inventory/inventory-expansion/combined-controls.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/combined-controls.log",
+      "bytes": 6512,
+      "sha256": "dc9537b32f8346bd7e73708bc08b1d30039f3b9677986cd1f369327f412d7994"
+    },
+    "inventory/inventory-expansion/mutations/copied-source-binding-ignored.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/copied-source-binding-ignored.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/copied-source-binding-ignored.log",
+      "bytes": 1034,
+      "sha256": "91d4c81cede53a3bae729a40a32bdbecea0011b4f9eb8055602acc5b94e3e0f9"
+    },
+    "inventory/inventory-expansion/mutations/defining-file-path.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/defining-file-path.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/defining-file-path.log",
+      "bytes": 1161,
+      "sha256": "c330cfb4815d88e0a7cbf6d4a0663292ed5a6173ec7b2171117a28f6455a8a65"
+    },
+    "inventory/inventory-expansion/mutations/healthy.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/healthy.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/healthy.log",
+      "bytes": 1757,
+      "sha256": "db245d0ce107cce2477a62e74d4e13e9ff1399e735d3a62732a280d612bd6c1a"
+    },
+    "inventory/inventory-expansion/mutations/missing-member-ignored.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/missing-member-ignored.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/missing-member-ignored.log",
+      "bytes": 1427,
+      "sha256": "17070fc7d8fdd57bf4637c0374083f206f7ca34da1b8cae2961197a73745a496"
+    },
+    "inventory/inventory-expansion/mutations/mutations.json": {
+      "relativePath": "inventory/inventory-expansion/mutations/mutations.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/mutations.json",
+      "bytes": 2277,
+      "sha256": "19791562b589c454ad7d165ea7640a4c62ec48e8fb8152b04ebb09383c9293cf"
+    },
+    "inventory/inventory-expansion/mutations/repeated-python-id-merged.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/repeated-python-id-merged.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/repeated-python-id-merged.log",
+      "bytes": 1565,
+      "sha256": "e0b43151fe7e6fee5b39c68e2415239afbf66f9533913fc591bf08fd5731d1b6"
+    },
+    "inventory/inventory-expansion/mutations/reporter-stop-ignored.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/reporter-stop-ignored.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/reporter-stop-ignored.log",
+      "bytes": 1229,
+      "sha256": "3428e47810b182873b438304e5e14143b01dd2950ee477f8a3ec7a573ac17014"
+    },
+    "inventory/inventory-expansion/mutations/root-plan-ignored.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/root-plan-ignored.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/root-plan-ignored.log",
+      "bytes": 1215,
+      "sha256": "537016a5466812c91913b92bcd701c6a3410280f265b95a453e2a8ac84274d89"
+    },
+    "inventory/inventory-expansion/mutations/skip-disposition-ignored.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/skip-disposition-ignored.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/skip-disposition-ignored.log",
+      "bytes": 1421,
+      "sha256": "4ef5acc8302c0cac92dd3810e8e36576eafcc4d6e3ffc654f8f78be0dbe1579a"
+    },
+    "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tests/test_r0028_scientific_inventory.py",
+      "bytes": 44844,
+      "sha256": "388f218c7c56b0ffacae7b7a259e3e19fc7c4c65601596ed603827550be5ca0e"
+    },
+    "inventory/inventory-expansion/mutations/source/tools/cp9/node_runtime_evidence.cjs": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tools/cp9/node_runtime_evidence.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tools/cp9/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+    },
+    "inventory/inventory-expansion/mutations/source/tools/cp9/node_test_reporter.cjs": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tools/cp9/node_test_reporter.cjs",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tools/cp9/node_test_reporter.cjs",
+      "bytes": 3229,
+      "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+    },
+    "inventory/inventory-expansion/mutations/source/tools/cp9/python_runtime_evidence.py": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tools/cp9/python_runtime_evidence.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tools/cp9/python_runtime_evidence.py",
+      "bytes": 27217,
+      "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+    },
+    "inventory/inventory-expansion/mutations/source/tools/cp9/run_scientific_regressions.py": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tools/cp9/run_scientific_regressions.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tools/cp9/run_scientific_regressions.py",
+      "bytes": 6136,
+      "sha256": "429a7245ea9cb76daadd92df0315b1d33246732863a9c8ede434be0782ec782c"
+    },
+    "inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tools/cp9/runtime_evidence.py",
+      "bytes": 44148,
+      "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+    },
+    "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py": {
+      "relativePath": "inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/source/tools/cp9/scientific_inventory.py",
+      "bytes": 42031,
+      "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+    },
+    "inventory/inventory-expansion/mutations/subtest-folded-into-parent.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/subtest-folded-into-parent.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/subtest-folded-into-parent.log",
+      "bytes": 1102,
+      "sha256": "08ec497edc09ccece63ea273bafd34bac6889dd7c93ceaadde9d732f1541d6ad"
+    },
+    "inventory/inventory-expansion/mutations/successful-subtest-omitted.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/successful-subtest-omitted.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/successful-subtest-omitted.log",
+      "bytes": 1171,
+      "sha256": "181b22b22d46e88ae9e21e771b7db93cc118758b27863bd137876d92bed0501e"
+    },
+    "inventory/inventory-expansion/mutations/title-wellformed.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/title-wellformed.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/title-wellformed.log",
+      "bytes": 965,
+      "sha256": "f1f6c1ba07ca14309a05d83e3ee0cec7f8fcf01c0d5a8bbe4253db75fdc0dd56"
+    },
+    "inventory/inventory-expansion/mutations/unbound-failure-discarded.log": {
+      "relativePath": "inventory/inventory-expansion/mutations/unbound-failure-discarded.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/inventory/inventory-expansion/mutations/unbound-failure-discarded.log",
+      "bytes": 6553,
+      "sha256": "fc37a6cee8ab7be8db614d5bc546cb33399f005add99c97d89063c17ad8a5b4d"
+    },
+    "scopes/mutations/freeze-membership-before-reselection/healthy.log": {
+      "relativePath": "scopes/mutations/freeze-membership-before-reselection/healthy.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/freeze-membership-before-reselection/healthy.log",
+      "bytes": 257,
+      "sha256": "653ad28a0ab181b577bb9983c26d2a0ca6721ade82e890c41a9770933a1e9ccc"
+    },
+    "scopes/mutations/freeze-membership-before-reselection/mutant.log": {
+      "relativePath": "scopes/mutations/freeze-membership-before-reselection/mutant.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/freeze-membership-before-reselection/mutant.log",
+      "bytes": 1896,
+      "sha256": "57fa5938010a4b24d29993e2172539155a954f87a0cd5abf345e67a468c150ed"
+    },
+    "scopes/mutations/freeze-membership-before-reselection/runtime_evidence.py": {
+      "relativePath": "scopes/mutations/freeze-membership-before-reselection/runtime_evidence.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/freeze-membership-before-reselection/runtime_evidence.py",
+      "bytes": 44336,
+      "sha256": "40018650e3dfe288d7f5c43d5fb6ac4e9881b29daa2359d02b7b54bd6620aa57"
+    },
+    "scopes/mutations/ignore-parent-prefix-digest/healthy.log": {
+      "relativePath": "scopes/mutations/ignore-parent-prefix-digest/healthy.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/ignore-parent-prefix-digest/healthy.log",
+      "bytes": 265,
+      "sha256": "d1bf853ead665b4130aa2f1e9838d2118bd026ddc9f416fa833a20ad0bb1a72e"
+    },
+    "scopes/mutations/ignore-parent-prefix-digest/mutant.log": {
+      "relativePath": "scopes/mutations/ignore-parent-prefix-digest/mutant.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/ignore-parent-prefix-digest/mutant.log",
+      "bytes": 1138,
+      "sha256": "76646e389ff6e8b0d8f49c9416eddf207f09d0e245504bca593257255dd2ad4b"
+    },
+    "scopes/mutations/ignore-parent-prefix-digest/runtime_evidence.py": {
+      "relativePath": "scopes/mutations/ignore-parent-prefix-digest/runtime_evidence.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/ignore-parent-prefix-digest/runtime_evidence.py",
+      "bytes": 44222,
+      "sha256": "1be801059e9edc3d4c381a795f2bb2e8817cf2ae7b86ca4e57ea055e2e28cc91"
+    },
+    "scopes/mutations/mutations.json": {
+      "relativePath": "scopes/mutations/mutations.json",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/mutations.json",
+      "bytes": 1627,
+      "sha256": "2878119418e4a4d2c93b8df67ba66ab21dff1be197f1b87ec53ccef4c24d9a39"
+    },
+    "scopes/mutations/omit-descendant-parent-pid/healthy.log": {
+      "relativePath": "scopes/mutations/omit-descendant-parent-pid/healthy.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/omit-descendant-parent-pid/healthy.log",
+      "bytes": 227,
+      "sha256": "a76bcefa728a4dc4561dd78689cba4cf13bd778c8a792b8e1669352ee85abc73"
+    },
+    "scopes/mutations/omit-descendant-parent-pid/mutant.log": {
+      "relativePath": "scopes/mutations/omit-descendant-parent-pid/mutant.log",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/omit-descendant-parent-pid/mutant.log",
+      "bytes": 980,
+      "sha256": "aff6c492e3dae87c089ae66049fec272bc1e483a129959a7a6bdcff92791d7f9"
+    },
+    "scopes/mutations/omit-descendant-parent-pid/runtime_evidence.py": {
+      "relativePath": "scopes/mutations/omit-descendant-parent-pid/runtime_evidence.py",
+      "originalPath": "/home/agent/r0028-coverage-a9c6cc7e774e/evidence/scopes/mutations/omit-descendant-parent-pid/runtime_evidence.py",
+      "bytes": 44123,
+      "sha256": "274ddc9e2651ea9d518112f48d2e52bb2719eded29a486d6c95504767bd06399"
+    }
+  }
+}

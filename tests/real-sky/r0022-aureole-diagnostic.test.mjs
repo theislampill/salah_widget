@@ -12,21 +12,44 @@ import { renderNativeBackgroundPreview } from '../../real-sky/native-preview.mjs
 import { resolveSkyInputs } from '../../real-sky/core/src/physical-sky-renderer.mjs';
 import { physicalSkyState } from '../../real-sky/core/src/sky-state.mjs';
 import { measureContrast, publicScene, sampleScene } from '../../tools/qa/r0022_lunar_aureole.mjs';
+import fixtureEvaluation from '../../tools/cp9/fixture_evaluation.cjs';
 
 const diagnostic = new URL('../../tools/qa/r0022_lunar_aureole.mjs', import.meta.url);
 const engine = new URL('../../real-sky/native-engine.mjs', import.meta.url);
+const failureContract = Symbol('deliberate CLI failure');
 
 function sampleCli(preload, ...args) {
- const child = spawnSync(process.execPath, [
+ const failure = args.at(-1)?.[failureContract] ? args.pop() : null;
+ const argv = [
   '--import', 'data:text/javascript,' + encodeURIComponent(preload), fileURLToPath(diagnostic), ...args,
- ], { encoding: 'utf8' });
+ ];
+ const evaluation = failure && fixtureEvaluation.begin({
+  owner: fileURLToPath(import.meta.url), case: failure.case,
+  seed: createHash('sha256').update(JSON.stringify(argv)).digest('hex'), argv, environment: {},
+  expected: [{ event: 'uncaught', origin: 'unhandledRejection', type: 'object',
+   name: failure.name, message: failure.message, count: 1 }],
+ });
+ const child = spawnSync(process.execPath, argv, { encoding: 'utf8',
+  ...(evaluation ? { env: { ...process.env, ...evaluation.environment } } : {}),
+ });
  assert.ifError(child.error);
+ if (evaluation) child.consumeExpectedFailure = () => {
+  assert.equal(child.signal, null, 'the deliberate specimen must exit normally');
+  assert.equal(child.status, 1, 'the deliberate specimen must fail');
+  evaluation.consume();
+ };
  return child;
+}
+
+// Declare the exact deliberate failure before launch. Its raw runtime record
+// is retained; only the named passing test can consume it after its assertions.
+function expectedFailure(t, message, name = 'Error') {
+ return Object.freeze({ [failureContract]: true, case: t.name, name, message });
 }
 
 // Change only the named input read in a fresh CLI process. The actual engine,
 // native source and checked-in diffuse asset stay in place.
-function sampleWithInputDrift(path, edit) {
+function sampleWithInputDrift(path, edit, ...args) {
  const preload = `
   import fs from 'node:fs';
   import { syncBuiltinESMExports } from 'node:module';
@@ -40,7 +63,7 @@ function sampleWithInputDrift(path, edit) {
   };
   syncBuiltinESMExports();
  `;
- return sampleCli(preload);
+ return sampleCli(preload, ...args);
 }
 
 // Reproduce the reviewer preloads at the old engine-return boundary.
@@ -385,7 +408,7 @@ test('brighter twilight measures the intact unprepared worker sky', async () => 
  assert.deepEqual([report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes], [false, 198]);
 });
 
-test('brighter twilight refuses a genuine worker sky rendered for a different UTC', () => {
+test('brighter twilight refuses a genuine worker sky rendered for a different UTC', t => {
  const result = sampleWithDerivedDrift(async (raster, job, derive) => {
   assert.notEqual(raster.nativeLunarDisplayPrepared, true);
   const utcMs = Date.parse('2026-11-30T04:00:00Z');
@@ -395,19 +418,25 @@ test('brighter twilight refuses a genuine worker sky rendered for a different UT
   assert.notEqual(other.nativeLunarDisplayPrepared, true);
   raster.skyBackgroundLinear = other.skyBackgroundLinear;
   return raster;
- }, '--utc', brighterTwilight);
+ }, '--utc', brighterTwilight,
+  expectedFailure(t, 'Refined sky unavailable: worker raw sky disagrees with the requested scene'));
  assert.equal(result.status, 1, result.stderr || result.stdout);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: worker raw sky disagrees with the requested scene/);
+ result.consumeExpectedFailure();
 });
 
-for (const [fault, edit, error] of [
- ['a zero raw sky', sky => sky.fill(0), /Invalid lunar share of raw non-solar atmosphere/],
- ['an underscaled raw sky', sky => sky.forEach((value, i) => { sky[i] = value * 0.1; }), /Invalid lunar share of raw non-solar atmosphere/],
- ['a negative raw channel', sky => { sky[0] = -1; }, /invalid worker raw sky values/],
- ['a nonfinite raw channel', sky => { sky[0] = NaN; }, /invalid worker raw sky values/],
+for (const [fault, edit, error, failureName, failureMessage] of [
+ ['a zero raw sky', sky => sky.fill(0), /Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
+ ['an underscaled raw sky', sky => sky.forEach((value, i) => { sky[i] = value * 0.1; }), /Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
+ ['a negative raw channel', sky => { sky[0] = -1; }, /invalid worker raw sky values/,
+  'Error', 'Refined sky unavailable: invalid worker raw sky values'],
+ ['a nonfinite raw channel', sky => { sky[0] = NaN; }, /invalid worker raw sky values/,
+  'Error', 'Refined sky unavailable: invalid worker raw sky values'],
 ]) {
- test(`brighter twilight refuses ${fault} before reporting refined contrast`, () => {
+ test(`brighter twilight refuses ${fault} before reporting refined contrast`, t => {
   const result = sampleWithDerivedDrift(`raster => {
    assert.ok(raster.physicalState.sun.altDeg > -12);
    assert.notEqual(raster.nativeLunarDisplayPrepared, true);
@@ -415,121 +444,141 @@ for (const [fault, edit, error] of [
    assert.ok(sky.some(value => value > 0));
    (${edit})(sky);
    return raster;
-  }`, '--utc', brighterTwilight);
+  }`, '--utc', brighterTwilight, expectedFailure(t, failureMessage, failureName));
   assert.equal(result.status, 1, result.stderr);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, error);
+  result.consumeExpectedFailure();
  });
 }
 
-test('a one-byte tier-128 asset drift refuses the refined sample without a JSON report', () => {
- const result = sampleWithInputDrift('/registered-starlight/V-nside128.json', text => text + ' ');
+test('a one-byte tier-128 asset drift refuses the refined sample without a JSON report', t => {
+ const result = sampleWithInputDrift('/registered-starlight/V-nside128.json', text => text + ' ',
+  expectedFailure(t, 'Refined sky unavailable: diffuse tier 128 byte size mismatch'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /diffuse tier 128 byte size mismatch/);
+ result.consumeExpectedFailure();
 });
 
-test('the refined CLI refuses a worker result missing only the exposure', () => {
+test('the refined CLI refuses a worker result missing only the exposure', t => {
  const result = sampleWithDerivedDrift(raster => {
   assert.ok(raster.effectiveExposure > 0);
   delete raster.effectiveExposure;
   return raster;
- });
+ }, expectedFailure(t, 'Refined sky unavailable: invalid worker effectiveExposure'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: invalid worker effectiveExposure/);
+ result.consumeExpectedFailure();
 });
 
-test('the refined CLI refuses a dimension-mismatched worker sky field', () => {
+test('the refined CLI refuses a dimension-mismatched worker sky field', t => {
  const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.skyBackgroundLinear.length, 325 * 530 * 3);
   raster.skyBackgroundLinear = raster.skyBackgroundLinear.subarray(3);
   return raster;
- });
+ }, expectedFailure(t, 'Refined sky unavailable: invalid worker skyBackgroundLinear'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: invalid worker skyBackgroundLinear/);
+ result.consumeExpectedFailure();
 });
 
-test('the refined CLI refuses a worker result missing only the atmosphere', () => {
+test('the refined CLI refuses a worker result missing only the atmosphere', t => {
  const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.atmosphere.__cp6Atmosphere, true);
   delete raster.atmosphere;
   return raster;
- });
+ }, expectedFailure(t, 'Refined sky unavailable: invalid worker atmosphere'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: invalid worker atmosphere/);
+ result.consumeExpectedFailure();
 });
 
-test('the refined CLI refuses a deep-night worker result missing only the prepared marker', () => {
+test('the refined CLI refuses a deep-night worker result missing only the prepared marker', t => {
  const result = sampleWithDerivedDrift(raster => {
   assert.ok(raster.physicalState.sun.altDeg < -20);
   assert.equal(raster.nativeLunarDisplayPrepared, true);
   delete raster.nativeLunarDisplayPrepared;
   return raster;
- }, '--utc', '2026-11-30T01:30:00Z');
+ }, '--utc', '2026-11-30T01:30:00Z',
+  expectedFailure(t, 'Refined sky unavailable: missing worker lunar display'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: missing worker lunar display/);
+ result.consumeExpectedFailure();
 });
 
-test('the refined CLI refuses a prepared deep-night result missing its original raw sky field', () => {
+test('the refined CLI refuses a prepared deep-night result missing its original raw sky field', t => {
  const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.nativeLunarDisplayPrepared, true);
   assert.equal(raster.physicalSkyBackgroundLinear.length, 325 * 530 * 3);
   delete raster.physicalSkyBackgroundLinear;
   return raster;
- }, '--utc', '2026-11-30T01:30:00Z');
+ }, '--utc', '2026-11-30T01:30:00Z',
+  expectedFailure(t, 'Refined sky unavailable: invalid worker physicalSkyBackgroundLinear'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: invalid worker physicalSkyBackgroundLinear/);
+ result.consumeExpectedFailure();
 });
 
-test('the refined CLI refuses a prepared deep-night result missing its lunar field', () => {
+test('the refined CLI refuses a prepared deep-night result missing its lunar field', t => {
  const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.nativeLunarDisplayPrepared, true);
   assert.equal(raster.lunarBackgroundLinear.length, 325 * 530 * 3);
   delete raster.lunarBackgroundLinear;
   return raster;
- }, '--utc', '2026-11-30T01:30:00Z');
+ }, '--utc', '2026-11-30T01:30:00Z',
+  expectedFailure(t, 'Refined sky unavailable: invalid worker lunarBackgroundLinear'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Refined sky unavailable: invalid worker lunarBackgroundLinear/);
+ result.consumeExpectedFailure();
 });
 
-for (const [fault, edit, error] of [
+for (const [fault, edit, error, failureName, failureMessage] of [
  ['aliased raw and display arrays', raster => {
   raster.physicalSkyBackgroundLinear = raster.skyBackgroundLinear;
- }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
  ['display bytes copied into the raw array', raster => {
   raster.physicalSkyBackgroundLinear = raster.skyBackgroundLinear.slice();
- }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
  ['all shoulder fields removed', raster => {
   delete raster.physicalSkyBackgroundLinear;
   delete raster.lunarDisplayPresentation;
   delete raster.lunarNightDisplayLinear;
- }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
  ['an above-knee unmodified sky with no shoulder fields', raster => {
   raster.skyBackgroundLinear = raster.physicalSkyBackgroundLinear;
   delete raster.physicalSkyBackgroundLinear;
   delete raster.lunarDisplayPresentation;
   delete raster.lunarNightDisplayLinear;
- }, /Refined sky unavailable: worker lunar shoulder requires a separate original sky/],
+ }, /Refined sky unavailable: worker lunar shoulder requires a separate original sky/,
+  'Error', 'Refined sky unavailable: worker lunar shoulder requires a separate original sky'],
  ['an above-knee display with a separate copy of the unmodified sky', raster => {
   raster.skyBackgroundLinear = raster.physicalSkyBackgroundLinear.slice();
- }, /Refined sky unavailable: worker lunar display disagrees with original sky/],
+ }, /Refined sky unavailable: worker lunar display disagrees with original sky/,
+  'Error', 'Refined sky unavailable: worker lunar display disagrees with original sky'],
  ['a negative lunar channel', (raster, channel) => {
   raster.lunarBackgroundLinear[channel] *= -1;
- }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
  ['a nonfinite lunar channel', (raster, channel) => {
   raster.lunarBackgroundLinear[channel] = NaN;
- }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
  ['a lunar channel larger than its raw sky channel', (raster, channel) => {
   raster.lunarBackgroundLinear[channel] = 2 * raster.physicalSkyBackgroundLinear[channel];
- }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/,
+  'RangeError', 'Invalid lunar share of raw non-solar atmosphere'],
 ]) {
- test(`the refined CLI refuses ${fault} in a prepared deep-night result`, () => {
+ test(`the refined CLI refuses ${fault} in a prepared deep-night result`, t => {
   const result = sampleWithDerivedDrift(`raster => {
    assert.equal(raster.nativeLunarDisplayPrepared, true);
    assert.ok(raster.lunarDisplayPresentation.pixels > 0);
@@ -539,10 +588,11 @@ for (const [fault, edit, error] of [
    assert.ok(channel >= 0);
    (${edit})(raster, channel);
    return raster;
-  }`, '--utc', '2026-11-30T01:30:00Z');
+  }`, '--utc', '2026-11-30T01:30:00Z', expectedFailure(t, failureMessage, failureName));
   assert.equal(result.status, 1, result.stderr);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, error);
+  result.consumeExpectedFailure();
  });
 }
 
@@ -563,7 +613,7 @@ test('a real deep-night worker below the lunar knee can measure without a separa
 });
 
 for (const overlap of [false, true]) {
- test(`a prepared worker with ${overlap ? 'overlapping' : 'disjoint'} views of one buffer ${overlap ? 'is refused' : 'can measure'}`, () => {
+ test(`a prepared worker with ${overlap ? 'overlapping' : 'disjoint'} views of one buffer ${overlap ? 'is refused' : 'can measure'}`, t => {
   const result = sampleWithDerivedDrift(`raster => {
    assert.ok(raster.lunarDisplayPresentation.pixels > 0);
    const original = raster.physicalSkyBackgroundLinear;
@@ -576,11 +626,13 @@ for (const overlap of [false, true]) {
    raster.skyBackgroundLinear.set(display);
    raster.physicalSkyBackgroundLinear.set(original);
    return raster;
-  }`, '--utc', '2026-11-30T01:30:00Z');
+  }`, '--utc', '2026-11-30T01:30:00Z', ...(overlap ? [expectedFailure(t,
+   'Refined sky unavailable: worker lunar shoulder requires a separate original sky')] : []));
   if (overlap) {
    assert.equal(result.status, 1, result.stderr);
    assert.equal(result.stdout, '');
    assert.match(result.stderr, /Refined sky unavailable: worker lunar shoulder requires a separate original sky/);
+   result.consumeExpectedFailure();
   } else {
    assert.equal(result.status, 0, result.stderr);
    const report = JSON.parse(result.stdout);
@@ -731,12 +783,14 @@ test('ordinary cross-realm JSON and the host camera yield the same whole receipt
  await assert.rejects(sampleScene({ ...site, context: customSerialization }), /context.*plain JSON data/i);
 });
 
-test('an authored photo-width change cannot leave a stale modeled limb in a sample', () => {
+test('an authored photo-width change cannot leave a stale modeled limb in a sample', t => {
  const result = sampleWithInputDrift('/src/native/index.html', text =>
-  text.replace(/(<image class="mphoto"[^>]* width=")96"/, (_match, prefix) => prefix + '108"'));
+  text.replace(/(<image class="mphoto"[^>]* width=")96"/, (_match, prefix) => prefix + '108"'),
+  expectedFailure(t, 'Initial Moon mask radius 46.08 disagrees with ordinary painter radius 51.84'));
  assert.equal(result.status, 1);
  assert.equal(result.stdout, '');
  assert.match(result.stderr, /Initial Moon mask radius 46\.08 disagrees with ordinary painter radius 51\.84/);
+ result.consumeExpectedFailure();
 });
 
 test('the registered setup names both direct geometry imports', () => {

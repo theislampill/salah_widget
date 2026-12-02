@@ -4,6 +4,7 @@
 // under it for a behavioural reason (not a bootstrap error). The unmutated suite is the positive control.
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{spawnSync}=require("node:child_process");
 const {MUTANTS}=require("./r0030-mutants.cjs");
+const fixtureEvaluation=require("../tools/cp9/fixture_evaluation.cjs");
 const root=path.resolve(__dirname,".."),suite=path.join(__dirname,"r0030-reset-authority.test.cjs");
 const KILLERS={
   "keep-pre-dispatch-dirty":"ES30-02 pre-dispatch edit + Reset + detection failure in the open panel",
@@ -62,22 +63,38 @@ test("every R0030 mutant has a killer and every target is unique in authored and
 // Mutant children run in a bounded pool (each is an independent process on its own mutated copy in memory), so
 // the file fits the registered runner's per-command bound; each case below still judges exactly one mutant.
 const {spawn}=require("node:child_process"),POOL=Math.max(2,Math.min(6,require("node:os").cpus().length-1));
+const caseTitle=name=>`mutant ${name} is killed by "${KILLERS[name]}"`;
+// These mutations deliberately remove the product's rejection handlers. Their
+// exact injected runtime observations are specimen results, consumed only after
+// the existing named behavioral discriminator has passed in the parent test.
+const runtimeObservations={
+  "drop-reset-catch":[["injected bindConfig",2],["injected Reset",1]],
+  "drop-apply-catch":[["injected B",1],["late A",1],["injected beginRuntimeGeneration",1],
+    ["injected bindConfig",1],["injected resetForNewLocation",1],["injected loadPrayerData",1],
+    ["injected startRenderLoop",1],["once",1]],
+};
 function runMutant(name){
   return new Promise(resolve=>{
     // A fresh runner: drop the parent's NODE_TEST_CONTEXT so the child reports its own TAP lines.
     const env={...process.env,R0030_MUTANT:name,R0030_REF:""};delete env.NODE_TEST_CONTEXT;
-    const child=spawn(process.execPath,["--test","--test-reporter=tap",suite],{cwd:root,env});let out="";
-    child.stdout.on("data",d=>out+=d);child.stderr.on("data",d=>out+=d);child.on("close",status=>resolve({status,out}));
+    const argv=["--test","--test-reporter=tap",suite];
+    const evaluation=runtimeObservations[name]&&fixtureEvaluation.begin({owner:__filename,case:caseTitle(name),seed:name,
+      argv,environment:{R0030_MUTANT:name},expected:runtimeObservations[name].map(([message,count])=>({
+        event:"rejection",origin:"unhandledRejection",type:"object",name:"TypeError",message,count}))});
+    if(evaluation)Object.assign(env,evaluation.environment);
+    const child=spawn(process.execPath,argv,{cwd:root,env});let out="";
+    child.stdout.on("data",d=>out+=d);child.stderr.on("data",d=>out+=d);child.on("close",status=>resolve({status,out,evaluation}));
   });
 }
 const results=(()=>{const names=Object.keys(KILLERS),done={};let next=0;
   const worker=async()=>{while(next<names.length){const n=names[next++];done[n]=await runMutant(n);}};
   const all=Promise.all(Array.from({length:POOL},worker)).then(()=>done);return all;})();
 for(const [name,killer] of Object.entries(KILLERS)){
-  test(`mutant ${name} is killed by "${killer}"`,{timeout:300000},async()=>{
+  test(caseTitle(name),{timeout:300000},async()=>{
     const r=(await results)[name],out=r.out;
     assert.notEqual(r.status,0,name+" must fail the behaviour suite");
     assert.ok(out.split("\n").some(line=>/^not ok \d+ - /.test(line)&&line.includes(killer)),name+" did not reach "+killer+"\n"+out.slice(0,4000));
     assert.doesNotMatch(out,/SyntaxError|ReferenceError|boundary missing/,"bootstrap failure is not mutation evidence");
+    if(r.evaluation)r.evaluation.consume();
   });
 }
