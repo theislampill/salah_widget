@@ -1,0 +1,72 @@
+{
+  "schema": "r0040-ci-media-source-controls-v1",
+  "scope": "isolated source preparation; synthetic byte streams; no hosted population/native/display/human/owner qualification",
+  "node": "24.14.0",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r0040-ci-media.cjs"
+  ],
+  "baselineHostedFailure": {
+    "runId": 46717736891,
+    "artifactId": 15527069953,
+    "status": "FAIL",
+    "reason": "four R0040 groups lacked ffmpeg; unchanged historical verdict"
+  },
+  "controls": {
+    "red": {
+      "tests": 17,
+      "pass": 0,
+      "fail": 17,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "red-source-controls.log",
+      "sha256": "8cd561b9a4235351dd1a7e3b51bf8119863f4213c699a0d7f9c4d4742b4e4697",
+      "exitCode": 1
+    },
+    "green": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "log": "green-source-controls.log",
+      "sha256": "4cf45fffb8b5499604f68dec68579ecafef4c7668f4f16cb6afb3067afdbcf82",
+      "exitCode": 0
+    }
+  },
+  "files": [
+    {
+      "path": "tools/qualification/r0040_media_tools.cjs",
+      "bytes": 13770,
+      "sha256": "c32ac8123a7ee8cc58588ff3476bacc49734b1397714c880e9902980342f6de5"
+    },
+    {
+      "path": "tests/r0040-ci-media.cjs",
+      "bytes": 12165,
+      "sha256": "c1bec17e2994baed924287f017bdb6f474ef7986bc6b8a2cc223afb4b299ae9b"
+    },
+    {
+      "path": ".github/workflows/qualification.yml",
+      "bytes": 8669,
+      "sha256": "a88bf5c0ce74eded3e8907c838c81a27e41973237e1420d87587dcb0023ba808"
+    }
+  ],
+  "patch": {
+    "path": "ci-media-provisioning.patch",
+    "sha256": "aa3aa5df50af201f2f3c64fc5a8b97ef9d6660345cd8e5001d931036f7e5604a"
+  },
+  "actualProvisioning": {
+    "status": "FAIL_LOCAL_TRANSPORT_BEFORE_FIRST_ASSET",
+    "receipt": "ci-media-local-provision.json",
+    "hostedAdmission": "PENDING_FINAL_PUBLISHED_CANDIDATE",
+    "sourceControlsUnaffected": true
+  },
+  "hostedQualification": "PENDING_FINAL_PUBLISHED_CANDIDATE",
+  "registration": {
+    "path": "registration-proposed.json",
+    "sha256": "9fb24609fc409205655deb7c4afb4e1b5087b57f406b882dc610632c40cca87b",
+    "bytes": 723
+  }
+}

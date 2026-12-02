@@ -1,0 +1,68 @@
+{
+  "schema": "r0040-integrated-preflight-v1",
+  "scope": "Integrated worktree source/census controls only; not final exact-head or full-population qualification",
+  "baseCommit": "97c17add3ea395548de365fbc9f3313bd54775bd",
+  "node": "24.14.0",
+  "verdict": "PASS",
+  "sourceUnchanged": true,
+  "setupErrors": [],
+  "manifestSha256": "9733e84ddde0a20fb40101ee5f4985e0107d3c7db9bcdaadbc64ce214e7219f0",
+  "rawReceiptSha256": "6fe84beb25ad2000810df65024b6e5096d89d795c13d5ac6e14e857d5f2da7e8",
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 3.3552704930007167,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 46
+      }
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 3.4945284119967255,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0
+      }
+    },
+    {
+      "name": "r0040-source-controls",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 28.944033502997627,
+      "boundSeconds": 120,
+      "counts": {
+        "tests": 158,
+        "pass": 158,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "r0040-ci-media-source-controls",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.8277655719975883,
+      "boundSeconds": 60,
+      "counts": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ],
+  "nativeQualified": false,
+  "ownerAccepted": false,
+  "finalExactCandidateQualification": "PENDING_PR191_RECEIPTS"
+}

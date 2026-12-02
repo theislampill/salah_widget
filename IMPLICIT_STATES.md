@@ -750,6 +750,7 @@ Original audit: **new (independent review omission)** · Lane papers: none (adde
 ### ISM-WX-001 — Weather acquisition, current/hourly records and persistent cache
 
 - **R0040 provider field semantics (issue 145).** The [Phase 2 literature reconciliation](docs/state-contracts/R0040-input-literature-reconciliation.md#2-provider-input-contract) documents the backward accumulation interval and the separate provider fields for large-scale rain and convective showers. Rate conversion uses the admitted record's own interval. The source is provider documentation, with no queried weather response or observed local precipitation.
+- **PROPOSED (R0040 round 8; codes unchanged).** The [offline receiving record](docs/state-contracts/R0040.md#round-8-offline-preparation-unmerged-no-acceptance) retains the record's own interval, distinguishes unavailable from zero, and supplies fixture/held-response tools for later native runs. No provider request, acquisition change or accepted evidence status is added. Private original research-pack custody still needs the owner's local checklist.
 
 Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *partly resolved*
 
@@ -795,6 +796,8 @@ Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weathe
 
 <a id="ism-wx-002"></a>
 ### ISM-WX-002 — Weather truth/decision, information text and header publication
+
+- **PROPOSED (R0040 round 8; codes unchanged).** [The diagnostic adapter](docs/state-contracts/R0040-retained-readout-proposed.md) prepares amount/regime/emission/expiry reporting under an explicit proposed policy; it is not wired into the product. T2 acquisition records original-clock authority separately from actual pixel evidence. Sampled paired-pixel controls and source tests do not prove complete native expiry or owner acceptance.
 
 Original audit: **N09** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *implemented but not fully verified*
 
@@ -1705,6 +1708,8 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 ### ISM-SKY-003 — Cloud population, motion integration, coverage and paint cache
 
+- **PROPOSED (R0040 round 8; codes unchanged).** Rain/cloud direction agreement is retained at azimuth 180°. The non-default-camera cloud mismatch remains with issue 124; [R0040's campaign](docs/state-contracts/R0040-campaign-runbook.md) records the mismatch and does not change cloud motion or use rain qualification to close it.
+
 Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *implemented but not fully verified*
 
 - **Scope and decision.** Procedural cloud deck: population identity, wind integration, coverage easing/withdrawal, raster and density.
@@ -1773,6 +1778,8 @@ Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 <a id="ism-sky-004"></a>
 ### ISM-SKY-004 — Precipitation population, cloud-origin gating and lightning bucket
+
+- **PROPOSED (R0040 round 8; codes unchanged).** [Offline preparation](docs/state-contracts/R0040.md#round-8-offline-preparation-unmerged-no-acceptance) preserves the eight phase-1 choices, below-horizon label-only fallback, immediate expiry and existing column gating. Fixed columns, full desired diagnostics and the one-frame horizon transition are not declared accepted. Both horizon directions and physical/fallback altitude paths are in the later native campaign; no native, human or panel result exists in this record.
 
 Original audit: **N16** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *implemented but not fully verified*
 
@@ -2613,6 +2620,8 @@ R0034 owner-reported artifact; the cause was established afterwards (ISM-SKY-033
 
 <a id="ism-sky-032"></a>
 ### ISM-SKY-032 — Weather-to-sky driver projection and physical-input mapping
+
+- **PROPOSED (R0040 round 8; codes unchanged).** The [40-entry reconciliation](docs/state-contracts/R0040-parameter-ledger.md) binds the filed table and current main source, preserving explicit SIM's 900 s interval and the literal 900/3600 s D3 cells. Gain is reported as pre-cap multiplier, post-cap effective contrast and separate computed extinction. This exposes C1's owner question without amending it. Gust remains documented unused; absent research parameters are not a qualified implementation.
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **PEX / PEX / PEX** · Historical disposition: *new*
 

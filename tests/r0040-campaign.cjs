@@ -1,0 +1,221 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const {spawnSync}=require('node:child_process');
+const modulePath = path.join(__dirname, '../tools/qa/r0040/campaign.cjs');
+function api() { assert(fs.existsSync(modulePath), 'registered campaign driver must exist'); return require(modulePath); }
+function temp(t) { const dir=fs.mkdtempSync(path.join(os.tmpdir(),'r40-campaign-')); t.after(()=>fs.rmSync(dir,{recursive:true,force:true})); return dir; }
+const identity={commit:'a'.repeat(40),tree:'b'.repeat(40),productSha256:'c'.repeat(64),authoredSha256:'e'.repeat(64),instrumentSha256:'d'.repeat(64),configSha256:null};
+
+test('campaign accepts separated and equals CLI values, rejects unknown or stale selectors', () => {
+  const {parseArgs,planCells}=api();
+  assert.deepEqual(parseArgs(['--campaign','instrument','--out','pack','--engines','firefox,webkit','--diagnose']),
+    parseArgs(['--campaign=instrument','--out=pack','--engines=firefox,webkit','--diagnose']));
+  for(const args of [['--campaign=bad','--out=x'],['--campaign=phase1','--out=x','--engines=chrome'],['--campaign=phase1','--out=x','--typo'],['--campaign=phase1','--out=x','--engines=firefox,firefox']]) assert.throws(()=>parseArgs(args));
+  assert.throws(()=>planCells({...parseArgs(['--campaign=phase1','--out=x']),cell:'does-not-exist'}),/unknown cell/);
+});
+
+test('diagnose executes every engine control despite earlier failure and retains consolidated report', async t => {
+  const {runCampaign,parseArgs}=api(); const out=path.join(temp(t),'out'),seen=[];
+  const report=await runCampaign(parseArgs(['--campaign=instrument','--out='+out,'--diagnose']),{identity,
+    execute:async cell=>{seen.push(cell);if(cell.engine==='chromium')return {status:'FAIL',reason:'seeded control failure',rowResults:[]};return {status:'PASS',scope:'instrument-control',rowResults:[]};}});
+  assert.equal(report.status,'FAIL');
+  assert.deepEqual([...new Set(seen.map(x=>x.engine))],['chromium','firefox','webkit']);
+  assert.equal(seen.length,report.cells.length);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out,'report.json'))).status,'FAIL');
+});
+
+test('timeout remains NOT RUN, a single-cell resume appends, and stale inputs refuse', async t => {
+  const {runCampaign,parseArgs,planCells}=api();const out=path.join(temp(t),'out');
+  const base=parseArgs(['--campaign=phase1','--out='+out,'--engines=firefox']); const cell=planCells(base)[0].id;
+  let report=await runCampaign({...base,cell},{identity,execute:async()=>{const e=Error('owned timeout');e.code='CELL_TIMEOUT';throw e;}});
+  assert.equal(report.cells[0].attempts[0].status,'NOT RUN');
+  report=await runCampaign({...base,cell,resume:true},{identity,execute:async()=>({status:'PASS',scope:'source-control',rowResults:[]})});
+  assert.equal(report.cells[0].attempts.length,2);
+  assert.equal(report.cells[0].attempts[0].reason,'owned timeout');
+  assert.equal(report.cells[0].attempts[1].status,'PASS');
+  await assert.rejects(runCampaign({...base,cell,resume:true},{identity:{...identity,productSha256:'e'.repeat(64)},execute:async()=>({status:'PASS'})}),/identity/);
+});
+
+test('ordinary campaign stops early on a decisive failure and leaves later cells NOT RUN', async t => {
+  const {runCampaign,parseArgs}=api(); let calls=0;
+  const report=await runCampaign(parseArgs(['--campaign=phase1','--out='+path.join(temp(t),'out')]),{identity,
+    execute:async()=>{calls++;return {status:'FAIL',reason:'after-expiry pixels',rowResults:[]};}});
+  assert.equal(calls,1);assert(report.cells.slice(1).every(c=>c.status==='NOT RUN'&&c.attempts.length===0));
+});
+
+test('duplicate or incomplete terminal worker output cannot become PASS', async t => {
+  const {runCampaign,parseArgs}=api();
+  const options=parseArgs(['--campaign=phase1','--out='+path.join(temp(t),'out'),'--engines=chromium']);
+  const report=await runCampaign(options,{identity,execute:async()=>({status:'PASS'})});
+  assert.equal(report.cells[0].status,'FAIL');assert.match(report.cells[0].attempts[0].reason,/terminal/);
+});
+
+test('T2 refuses missing pixels, wrong clock, gaps and the actual after-expiry continuation', () => {
+  const {adjudicateExpiry}=api();
+  const frames=[{id:1,t:0,authority:true,pixels:7},{id:2,t:16,authority:false,pixels:0},{id:3,t:32,authority:false,pixels:0}];
+  const sample={clock:'original-page-performance',claimFrame:2,frames,mediaVerified:true,pixelReviewComplete:true};
+  assert.equal(adjudicateExpiry(sample).status,'PASS');
+  assert.equal(adjudicateExpiry({...sample,frames:frames.map(x=>x.id===2?{...x,pixels:3}:x)}).status,'FAIL');
+  for(const altered of [{clock:'host-Date-relabelled'}, {mediaVerified:false}, {pixelReviewComplete:false}, {frames:frames.map(x=>({...x,pixels:null}))}, {frames:[frames[0],{...frames[1],t:70}, {...frames[2],t:86}]}])
+    assert.notEqual(adjudicateExpiry({...sample,...altered}).status,'PASS');
+});
+
+test('cell census carries numeric mutants, both horizon paths and every declared research presentation',()=>{
+  const {planCells}=api();const options={engines:['chromium'],diagnose:false,campaign:'phase1'};
+  const phase=planCells(options);
+  assert(phase.some(c=>c.fixture.leanSignFlip===true));assert(phase.some(c=>c.fixture.ordinalOnly===true));
+  const horizon=phase.filter(c=>c.type==='horizon');assert.equal(horizon.length,4);
+  assert.deepEqual(new Set(horizon.map(c=>c.fixture.horizon+':'+c.fixture.fallbackAltitude)),new Set(['sunrise:false','sunrise:true','sunset:false','sunset:true']));
+  const t2=phase.find(c=>c.fixture.providerFailure);assert(t2.durationSeconds>=70);assert(t2.budgetSeconds>=390);
+  const research=planCells({...options,campaign:'research'});
+  for(const presentation of ['retained','physical','layered'])for(const block of ['day','twilight','moonlit','moonless'])for(const wind of [0,5])
+    assert(research.some(c=>c.fixture.presentation===presentation&&c.fixture.block===block&&c.fixture.wind===wind&&c.fixture.condition==='dry'));
+  assert.equal(new Set(research.map(c=>c.id)).size,research.length);
+  for(const presentation of ['retained','physical','layered']){
+    const d1=research.filter(c=>c.fixture.presentation===presentation&&c.acceptanceRows.includes('R40-D1'));
+    assert.equal(d1.length,4);assert(d1.every(c=>c.durationSeconds===60));
+  }
+});
+
+test('a real interrupted child leaves NOT RUN and the campaign cannot dispatch its next cell',async t=>{
+  const {executeCell,runCampaign,parseArgs}=api();assert.equal(typeof executeCell,'function');
+  const dir=temp(t),script=path.join(dir,'owned-sleep.cjs');fs.writeFileSync(script,'setInterval(()=>{},1000);\n');
+  const controller=new AbortController();const attempt=path.join(dir,'attempt');fs.mkdirSync(attempt);
+  const timer=setTimeout(()=>controller.abort(),250);t.after(()=>clearTimeout(timer));
+  const result=await executeCell({id:'control',budgetSeconds:10},attempt,{...parseArgs(['--campaign=instrument','--out=unused']),signal:controller.signal},identity,{workerPath:script});
+  assert.equal(result.status,'NOT RUN');assert.match(result.reason,/interrupt/);
+  let calls=0;const aborted=new AbortController();
+  const report=await runCampaign({...parseArgs(['--campaign=instrument','--out='+path.join(dir,'report')]),signal:aborted.signal},{identity,execute:async()=>{
+    calls++;aborted.abort();return {status:'NOT RUN',scope:'source-control',rowResults:[],reason:'interrupted'};}});
+  assert.equal(calls,1);assert.equal(report.interrupted,true);assert(report.cells.slice(1).every(c=>c.attempts.length===0));
+});
+
+test('source identity rejects untracked instruments and changed tracked files',t=>{
+  const {sourceIdentity}=api(),dir=temp(t);
+  function git(...args){const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});assert.equal(r.status,0,r.stderr);}
+  for(const p of ['src/native/index.html','offline.html','index.html','GENERATED.json','tools/qa/r0040/helper.cjs','tools/qa/r0041/iso.cjs']){
+    fs.mkdirSync(path.dirname(path.join(dir,p)),{recursive:true});fs.writeFileSync(path.join(dir,p),'fixture\n');}
+  git('init','-q');git('add','.');git('-c','user.name=R0040 test','-c','user.email=r0040-test.invalid','commit','-qm','source identity fixture');
+  const clean=sourceIdentity(null,dir);assert.equal(clean.commit.length,40);
+  fs.writeFileSync(path.join(dir,'tools/qa/r0040/unbound.cjs'),'untracked\n');assert.throws(()=>sourceIdentity(null,dir),/dirty|untracked/);
+  fs.unlinkSync(path.join(dir,'tools/qa/r0040/unbound.cjs'));fs.appendFileSync(path.join(dir,'src/native/index.html'),'changed\n');
+  assert.throws(()=>sourceIdentity(null,dir),/dirty/);
+});
+
+test('resume refuses a deleted or changed immutable cell and keeps historical failures visible',async t=>{
+  const {runCampaign,parseArgs}=api(),out=path.join(temp(t),'out');
+  const options=parseArgs(['--campaign=instrument','--engines=chromium','--out='+out]);
+  let r=await runCampaign(options,{identity,execute:async()=>({status:'FAIL',scope:'control',rowResults:[],reason:'retained failure'})});
+  r=await runCampaign({...options,resume:true,cell:r.cells[0].id},{identity,execute:async()=>({status:'PASS',scope:'control',rowResults:[]})});
+  assert.equal(r.historicalFailures.length,1);
+  const disk=JSON.parse(fs.readFileSync(path.join(out,'report.json')));disk.cells.pop();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(disk));
+  await assert.rejects(runCampaign({...options,resume:true},{identity,execute:async()=>({status:'PASS'})}),/immutable plan/);
+});
+
+test('worker request binds the complete plan in the selected engine order',async t=>{
+  const {executeCell,parseArgs,planCells}=api(),dir=temp(t),attempt=path.join(dir,'attempt');fs.mkdirSync(attempt);
+  const script=path.join(dir,'request-reader.cjs');
+  fs.writeFileSync(script,"const fs=require('node:fs'),path=require('node:path');const p=process.argv[3],r=JSON.parse(fs.readFileSync(p));fs.writeFileSync(path.join(path.dirname(p),'terminal.json'),JSON.stringify({status:'PASS',scope:'source-control',rowResults:[],planSha256:r.planSha256}));\n");
+  const options=parseArgs(['--campaign=instrument','--out=unused','--engines=webkit,chromium']);
+  const cells=planCells(options),result=await executeCell(cells[0],attempt,options,identity,{workerPath:script});
+  assert.equal(result.planSha256,require('node:crypto').createHash('sha256').update(JSON.stringify(cells)).digest('hex'));
+});
+
+test('resume refuses a stale current status and recovers a failure written before controller interruption',async t=>{
+  const {runCampaign,parseArgs}=api(),out=path.join(temp(t),'out');
+  const options=parseArgs(['--campaign=instrument','--out='+out,'--engines=chromium']);
+  let report=await runCampaign(options,{identity,execute:async()=>({status:'NOT RUN',reason:'interrupted',scope:'control',rowResults:[]})});
+  const reportFile=path.join(out,'report.json');report.cells[0].status='PASS';fs.writeFileSync(reportFile,JSON.stringify(report));
+  await assert.rejects(runCampaign({...options,resume:true},{identity,execute:async()=>({status:'PASS',scope:'control',rowResults:[]})}),/status.*history/);
+  report.cells[0].status='NOT RUN';delete report.cells[0].attempts[0].endedUtc;
+  const attempt=report.cells[0].attempts[0],folder=path.join(out,attempt.folder),request={schema:'r0040-worker-request-v1',attemptId:attempt.attemptId,
+    cell:api().planCells(options)[0],identity,planSha256:report.planSha256,config:null,configSource:null};
+  fs.writeFileSync(path.join(folder,'request.json'),JSON.stringify(request));
+  fs.writeFileSync(path.join(folder,'failure-journal.json'),JSON.stringify(failureFixture(request,'observed before controller stopped')));
+  fs.writeFileSync(reportFile,JSON.stringify(report));
+  report=await runCampaign({...options,resume:true,cell:report.cells[0].id},{identity,execute:async()=>({status:'PASS',scope:'control',rowResults:[]})});
+  assert.equal(report.cells[0].attempts[0].status,'FAIL');
+  assert.equal(report.historicalFailures.length,1);assert.match(report.historicalFailures[0].reason,/before controller stopped/);
+});
+
+// Independent literal producer for reader controls. It never calls the writer
+// being tested, and no source-control receipt claims a native observation.
+function failureFixture(request,reason='literal source-control wrong-sign observation'){
+  const crypto=require('node:crypto');
+  const canonical=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+  const digest=value=>crypto.createHash('sha256').update(canonical(value)).digest('hex');
+  const failure={status:'FAIL',reason,scope:'source-control',nativeQualified:false,humanQualified:false,ownerAccepted:false,
+    cellId:request.cell.id,engine:request.cell.engine,rowResults:[{row:request.cell.acceptanceRows[0],status:'FAIL',reason:'literal wrong-sign control'}]};
+  return {schema:'r0040-observed-failure-v1',phase:'cell-assessment',observedAtUtc:'2026-12-01T00:00:00.000Z',
+    binding:{requestSha256:digest(request),attemptId:request.attemptId,cellId:request.cell.id,engine:request.cell.engine,identity:request.identity,planSha256:request.planSha256},
+    failure,failureSha256:digest(failure)};
+}
+function sourceChild(dir,mode){
+  const script=path.join(dir,'failure-child.cjs');
+  const body="const fs=require('node:fs'),path=require('node:path');const input=process.argv[3],folder=path.dirname(input),request=JSON.parse(fs.readFileSync(input));"+
+    'const make='+failureFixture.toString()+';const journal=make(request);'+
+    (mode==='wrong-cell'?"journal.binding.cellId='another-cell';":mode==='wrong-attempt'?"journal.binding.attemptId='00000000-0000-4000-8000-000000000001';":
+    mode==='wrong-identity'?"journal.binding.identity={...journal.binding.identity,tree:'f'.repeat(40)};":mode==='wrong-request'?"journal.binding.requestSha256='0'.repeat(64);":
+    mode==='not-fail'?"journal.failure.status='PASS';":mode==='killed-mutant'?"journal.failure.mutation={name:'source-control',killed:true};":'')+
+    "fs.writeFileSync(path.join(folder,'failure-journal.json'),"+(mode==='malformed'?"'{not-json'":"JSON.stringify(journal)")+");fs.writeFileSync(path.join(folder,'cleanup-entered'),'source control only');"+
+    (mode==='interrupt'?"setInterval(()=>{},1000);":mode==='downgrade'?"fs.writeFileSync(path.join(folder,'terminal.json'),JSON.stringify({status:'NOT RUN',scope:'source-control',rowResults:[]}));process.exitCode=2;":"process.exitCode=2;");
+  fs.writeFileSync(script,body);return script;
+}
+
+test('controller recovers the bound observed failure after real child kill, crash or downgraded terminal',async t=>{
+  const {executeCell,parseArgs,planCells}=api();
+  for(const mode of ['interrupt','crash','downgrade']){
+    const dir=temp(t),attempt=path.join(dir,'attempt');fs.mkdirSync(attempt);
+    const options=parseArgs(['--campaign=phase1','--out=unused','--engines=chromium']),cell=planCells(options).find(c=>c.id==='chromium-sign-180-270');
+    const controller=new AbortController();
+    const running=executeCell(cell,attempt,{...options,signal:controller.signal},identity,{workerPath:sourceChild(dir,mode)});
+    if(mode==='interrupt'){
+      const until=Date.now()+5000;while(!fs.existsSync(path.join(attempt,'cleanup-entered'))){assert(Date.now()<until,'child did not reach cleanup');await new Promise(resolve=>setTimeout(resolve,5));}
+      controller.abort();
+    }
+    const result=await running;
+    assert.equal(result.status,'FAIL',mode+': '+result.reason);assert.equal(result.scope,'source-control');
+    assert.equal(result.nativeQualified,false);assert.equal(result.humanQualified,false);
+    assert.equal(result.rowResults[0].status,'FAIL');assert(result.failureJournal?.sha256);
+  }
+});
+
+test('controller refuses malformed, stale, mismatched or non-failure journals',async t=>{
+  const {executeCell,parseArgs,planCells}=api();
+  for(const mode of ['malformed','wrong-cell','wrong-attempt','wrong-identity','wrong-request','not-fail','killed-mutant']){
+    const dir=temp(t),attempt=path.join(dir,'attempt');fs.mkdirSync(attempt);
+    const options=parseArgs(['--campaign=phase1','--out=unused','--engines=chromium']),cell=planCells(options).find(c=>c.id==='chromium-sign-180-270');
+    const result=await executeCell(cell,attempt,options,identity,{workerPath:sourceChild(dir,mode)});
+    assert(fs.existsSync(path.join(attempt,'failure-journal.json')),'independent producer wrote its actual file');
+    assert.equal(result.status,'NOT RUN',mode);assert.match(result.reason,/failure journal.*refus|FAILURE_JOURNAL/i,mode);
+    assert.equal(result.failureJournal,undefined);
+  }
+});
+
+test('resume recovers a journal stranded before terminal and retains it after a later successful attempt',async t=>{
+  const {runCampaign,parseArgs,planCells}=api(),out=path.join(temp(t),'out');
+  const options=parseArgs(['--campaign=phase1','--out='+out,'--engines=chromium']),cell=planCells(options)[0];
+  let report=await runCampaign({...options,cell:cell.id},{identity,execute:async()=>({status:'NOT RUN',scope:'source-control',reason:'controller stopped',rowResults:[]})});
+  const attempt=report.cells[0].attempts[0];attempt.attemptId=require('node:crypto').randomUUID();delete attempt.endedUtc;
+  const folder=path.join(out,attempt.folder),request={schema:'r0040-worker-request-v1',attemptId:attempt.attemptId,cell,identity,
+    planSha256:report.planSha256,config:null,configSource:null};
+  fs.writeFileSync(path.join(folder,'request.json'),JSON.stringify(request));fs.writeFileSync(path.join(folder,'failure-journal.json'),JSON.stringify(failureFixture(request)));
+  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report));
+  report=await runCampaign({...options,cell:cell.id,resume:true},{identity,execute:async()=>({status:'PASS',scope:'source-control',rowResults:[]})});
+  assert.equal(report.cells[0].attempts[0].status,'FAIL');assert.equal(report.cells[0].attempts[1].status,'PASS');
+  assert.equal(report.historicalFailures.length,1);assert.equal(report.cells[0].attempts[0].failureJournal?.path,'failure-journal.json');
+  const old=JSON.parse(fs.readFileSync(path.join(folder,'failure-journal.json')));old.binding.attemptId=require('node:crypto').randomUUID();
+  fs.writeFileSync(path.join(folder,'failure-journal.json'),JSON.stringify(old));
+  await assert.rejects(runCampaign({...options,cell:cell.id,resume:true},{identity,execute:async()=>({status:'PASS',scope:'source-control',rowResults:[]})}),/FAILURE_JOURNAL|failure journal/i);
+});
+test('performance diagnose retains all eighteen arms after an earlier observed failure and six capability refusals',async t=>{
+  const {runCampaign,parseArgs}=api(),options=parseArgs(['--campaign=performance','--diagnose','--out='+path.join(temp(t),'performance')]);
+  const seen=[];const report=await runCampaign(options,{identity,execute:async cell=>{
+    seen.push(cell.id);return {status:seen.length===1?'FAIL':cell.engine!=='chromium'&&cell.fixture.cpuRate===4?'NOT RUN':'REVIEW REQUIRED',
+      scope:'source-control',reason:'literal scheduler control only',rowResults:[{row:'R40-P2',status:'NOT RUN'}],nativeQualified:false,humanQualified:false,ownerAccepted:false};
+  }});
+  assert.equal(seen.length,18);assert.equal(report.cells.filter(c=>c.status==='NOT RUN').length,6);
+  assert.equal(report.cells.filter(c=>c.status==='FAIL').length,1);assert.equal(report.historicalFailures.length,1);
+  assert.equal(report.campaign,'performance');assert(report.cells.every(c=>c.attempts.length===1));
+});

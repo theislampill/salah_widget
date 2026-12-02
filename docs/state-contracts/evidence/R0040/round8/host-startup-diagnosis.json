@@ -1,0 +1,52 @@
+{
+  "schema": "r0040-v1i03-host-diagnosis-v1",
+  "scope": "read-only host diagnosis; no source changes; no browser",
+  "node": "v24.22.3",
+  "baseline": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "identities": [
+    {
+      "path": "tests/r0036-v1-isolation.test.cjs",
+      "gitBlob": "b549dd3393c14440eef6efdd0dbbc47926c07eb4",
+      "baselineGitBlob": "b549dd3393c14440eef6efdd0dbbc47926c07eb4",
+      "unchanged": true,
+      "sha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376"
+    },
+    {
+      "path": "tools/qa/v1_net_guard.cjs",
+      "gitBlob": "63493018ea45757f78d42cec62a0ea802c0deeb9",
+      "baselineGitBlob": "63493018ea45757f78d42cec62a0ea802c0deeb9",
+      "unchanged": true,
+      "sha256": "2b00cb52a72384862156f7ba771bc5daedcb420780b05b84cf8366962b4affab"
+    }
+  ],
+  "environmentFacts": {
+    "NODE_USE_ENV_PROXY_was_1": true,
+    "NODE_OPTIONS_present": false,
+    "proxyValuesPrinted": false
+  },
+  "observations": [
+    {
+      "startup": "inherited NODE_USE_ENV_PROXY=1",
+      "testPass": 3,
+      "testFail": 1,
+      "failingCase": "V1I-03",
+      "causeCode": "UND_ERR_SOCKET",
+      "fixtureRequestsObserved": 0,
+      "logSha256": "5389fbdef42071ab17c395f15e0edde15645e4118601eeb7804d3d37daac5dac",
+      "controlSha256": "c3e848a205fa0306a649d712b64f2b18b9e3806c07f212b1c388bcce9e571f18"
+    },
+    {
+      "startup": "NODE_USE_ENV_PROXY=0 before Node launch",
+      "testPass": 4,
+      "testFail": 0,
+      "fixtureRequestsObserved": 1,
+      "body": "ok",
+      "logSha256": "4339b1422ccda2623506e42eb31b7209b5f2c29f8cf52f13ebde62ec245c5efe",
+      "controlSha256": "1414363b740616ba64c9155ce5cc81e2d33f23cd24662a2f6bf3d5be9140b723"
+    }
+  ],
+  "firstActionableCause": "Node pre_execution.setupHttpProxy installs an EnvHttpProxyAgent global fetch dispatcher before user code when NODE_USE_ENV_PROXY is enabled. The unchanged guard later deletes proxy variables, which does not remove that initialized dispatcher.",
+  "correction": "Launch the unchanged offline gate with NODE_USE_ENV_PROXY=0. Preserve every guard and refusal assertion; do not patch R0036 source or add a waiver.",
+  "remainingGate": "Parent must run the full restored exact-candidate population with this launch setting. This focused diagnosis does not establish that full gate.",
+  "installedSourceEvidenceSha256": "835a3060c297082c043ffc941cb76be5f96710852a2673adb34394711182de91"
+}
