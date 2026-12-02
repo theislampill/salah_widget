@@ -15,6 +15,23 @@ let api = {};
 try { api = require('../tools/qa/r003b_campaign_common.cjs'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
 function required(name) { assert.equal(typeof api[name], 'function', name + ' must implement the campaign boundary'); return api[name]; }
 const scratch = async t => { const d = await fsp.mkdtemp(path.join(os.tmpdir(), 'r003b-common-test-')); t.after(() => fsp.rm(d,{recursive:true,force:true})); return d; };
+const fixtureInterrupt = `if (process.platform === 'win32' && process.channel) {
+  process.once('message', message => {
+    if (message === 'r003b-fixture-interrupt') process.emit('SIGINT', 'SIGINT');
+  });
+  process.channel.unref();
+}`;
+const controllerStdio = ['ignore', 'pipe', 'pipe'];
+const interruptibleStdio = process.platform === 'win32' ? [...controllerStdio, 'ipc'] : controllerStdio;
+function interruptController(child) {
+  // A Windows child.kill('SIGINT') terminates the parent without entering its handler.
+  return process.platform === 'win32' ? child.send('r003b-fixture-interrupt') : child.kill('SIGINT');
+}
+function fixtureCheckpoint(out) {
+  // These controls all wait for the first Chromium attempt. Reading the live
+  // report instead can block the supervisor's atomic replacement on Windows.
+  return path.join(out,'attempts','00001-chromium-control','checkpoint-ready.json');
+}
 const row = (id, verdict, reason='synthetic control observation') => ({id,verdict,reason});
 const cells = [
   {id:'chromium-control',engine:'chromium',dpr:1,rowIds:['R-1'],diagnostic:true,timeoutMs:500},
@@ -142,10 +159,17 @@ test('browser boundary installs routes and fixtures before navigation, blocks re
 async function exerciseDriver(t, behavior='pass') {
   const d=await scratch(t), repo=createRepository(d);
   const driver=path.join(repo.root,'driver.cjs'), common=path.resolve(__dirname,'../tools/qa/r003b_campaign_common.cjs');
-  fs.writeFileSync(driver,`'use strict';\nconst {runCampaign}=require(${JSON.stringify(common)});\nconst fs=require('node:fs'),path=require('node:path');\nconst cells=${JSON.stringify(cells.map(c=>({...c,timeoutMs:1500})))};\nconst campaign={id:'synthetic-controller-test',version:'1',requiredRows:['R-1'],driver:__filename,registrationFiles:['driver.cjs'],evidenceKind:'synthetic-unit-control'};\nrunCampaign({campaign,cells,argv:process.argv.slice(2),runCell:async({cell,options,writeJSON,outputDir})=>{\n const behavior=${JSON.stringify(behavior)};\n if(behavior==='timeout'&&cell.engine==='chromium'){setInterval(()=>{},1000);await new Promise(()=>{});}\n if(behavior==='crash'&&cell.engine==='chromium')process.exit(19);\n if(behavior==='fail'&&cell.engine==='chromium')return {rows:[{id:'R-1',verdict:'FAIL',reason:'seeded native-collector surrogate'}]};\n if(behavior==='missing-evidence')return {rows:[{id:'R-1',verdict:'PASS',reason:'bad collector references missing capture',evidence:['missing.png']}]};\n if(behavior==='resume-once'&&cell.engine==='chromium'&&!fs.existsSync(path.join(options.out,'permit.txt'))){setInterval(()=>{},1000);await new Promise(()=>{});}\n await writeJSON('synthetic.json',{synthetic:true});fs.writeFileSync(path.join(outputDir,'unlisted.raw'),'synthetic raw evidence');\n return {rows:[{id:'R-1',verdict:'PASS',reason:'synthetic orchestration observation; never native acceptance',evidence:['synthetic.json']}],measurements:{synthetic:true}};\n}}).then(result=>{process.exitCode=result.exitCode}).catch(e=>{console.error(e.message);process.exitCode=2});\n`);
+  fs.writeFileSync(driver,`'use strict';\n${fixtureInterrupt}\nconst {runCampaign}=require(${JSON.stringify(common)});\nconst fs=require('node:fs'),path=require('node:path');\nconst cells=${JSON.stringify(cells.map(c=>({...c,timeoutMs:1500})))};\nconst campaign={id:'synthetic-controller-test',version:'1',requiredRows:['R-1'],driver:__filename,registrationFiles:['driver.cjs'],evidenceKind:'synthetic-unit-control'};\nrunCampaign({campaign,cells,argv:process.argv.slice(2),runCell:async({cell,options,writeJSON,outputDir})=>{\n const behavior=${JSON.stringify(behavior)};\n if((behavior==='timeout'||behavior==='interruptible-timeout')&&cell.engine==='chromium'){\n  if(behavior==='interruptible-timeout')await writeJSON('checkpoint-ready.json',{workerPid:process.pid});\n  setInterval(()=>{},1000);await new Promise(()=>{});\n }\n if(behavior==='crash'&&cell.engine==='chromium')process.exit(19);\n if(behavior==='fail'&&cell.engine==='chromium')return {rows:[{id:'R-1',verdict:'FAIL',reason:'seeded native-collector surrogate'}]};\n if(behavior==='missing-evidence')return {rows:[{id:'R-1',verdict:'PASS',reason:'bad collector references missing capture',evidence:['missing.png']}]};\n if(behavior==='resume-once'&&cell.engine==='chromium'&&!fs.existsSync(path.join(options.out,'permit.txt'))){setInterval(()=>{},1000);await new Promise(()=>{});}\n await writeJSON('synthetic.json',{synthetic:true});fs.writeFileSync(path.join(outputDir,'unlisted.raw'),'synthetic raw evidence');\n return {rows:[{id:'R-1',verdict:'PASS',reason:'synthetic orchestration observation; never native acceptance',evidence:['synthetic.json']}],measurements:{synthetic:true}};\n}}).then(result=>{process.exitCode=result.exitCode}).catch(e=>{console.error(e.message);process.exitCode=2});\n`);
   const out=path.join(d,'results');
   const args=[driver,'--repo',repo.root,'--baseline',repo.base,'--candidate',repo.candidate,'--out',out];
-  const run=extra=>new Promise((resolve,reject)=>{const child=spawn(process.execPath,[...args,...extra],{stdio:['ignore','pipe','pipe']});let stdout='',stderr='';child.stdout.on('data',b=>stdout+=b);child.stderr.on('data',b=>stderr+=b);child.on('error',reject);child.on('close',(code,signal)=>resolve({code,signal,stdout,stderr,report:fs.existsSync(path.join(out,'report.json'))?JSON.parse(fs.readFileSync(path.join(out,'report.json'),'utf8')):null}));});
+  const run=(extra, onOutput)=>new Promise((resolve,reject)=>{
+    const child=spawn(process.execPath,[...args,...extra],{stdio:controllerStdio});
+    let stdout='',stderr='';
+    child.stdout.on('data',b=>{stdout+=b;onOutput?.(stdout);});
+    child.stderr.on('data',b=>stderr+=b);
+    child.on('error',reject);
+    child.on('close',(code,signal)=>resolve({code,signal,stdout,stderr,report:fs.existsSync(path.join(out,'report.json'))?JSON.parse(fs.readFileSync(path.join(out,'report.json'),'utf8')):null}));
+  });
   return {d,repo,driver,out,args,run};
 }
 
@@ -176,9 +200,25 @@ test('resume preserves prior timeout attempts and rejects changed source or tree
 });
 
 test('interruption leaves an explicit unfinished attempt and all unstarted cells visible', async t => {
-  required('runCampaign');const x=await exerciseDriver(t,'timeout');
-  const run=await new Promise((resolve,reject)=>{const child=spawn(process.execPath,[...x.args,'--diagnose','--timeout-ms=10000'],{stdio:['ignore','pipe','pipe']});let stderr='';child.stderr.on('data',b=>stderr+=b);child.on('error',reject);const timer=setInterval(()=>{const file=path.join(x.out,'report.json');if(fs.existsSync(file)){const report=JSON.parse(fs.readFileSync(file,'utf8'));if(report.attempts.length){clearInterval(timer);child.kill('SIGINT');}}},25);child.on('close',code=>{clearInterval(timer);resolve({code,stderr});});});
-  const report=JSON.parse(fs.readFileSync(path.join(x.out,'report.json'),'utf8'));assert.notEqual(run.code,0,run.stderr);assert.equal(report.attempts.length,1);assert.equal(report.attempts[0].status,'INTERRUPTED');assert.ok(report.cells.every(c=>c.verdict==='NOT RUN'));
+  required('runCampaign');const x=await exerciseDriver(t,'interruptible-timeout');
+  const run=await new Promise((resolve,reject)=>{
+    const child=spawn(process.execPath,[...x.args,'--diagnose','--timeout-ms=10000'],{stdio:interruptibleStdio});
+    let stderr='';child.stderr.on('data',b=>stderr+=b);
+    const timer=setInterval(()=>{
+      if(fs.existsSync(fixtureCheckpoint(x.out))){
+        clearInterval(timer);
+        interruptController(child);
+      }
+    },25);
+    child.on('error',error=>{clearInterval(timer);reject(error);});
+    child.on('close',code=>{clearInterval(timer);resolve({code,stderr});});
+  });
+  const report=JSON.parse(fs.readFileSync(path.join(x.out,'report.json'),'utf8'));
+  assert.notEqual(run.code,0,run.stderr);
+  assert.equal(report.runs[0].stopped,'SIGINT');
+  assert.equal(report.attempts.length,1);
+  assert.equal(report.attempts[0].status,'INTERRUPTED');
+  assert.ok(report.cells.every(c=>c.verdict==='NOT RUN'));
 });
 
 test('lossless capture options accept Windows executable paths and refuse sub-30fps acquisition',()=>{
@@ -333,7 +373,17 @@ async function failureDriver(t,behavior){
  const population=cells.map(c=>({...c,rowIds:['R-FAIL','R-PENDING'],timeoutMs:2000}));
  fs.writeFileSync(x.driver,`'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const {runCampaign}=require(${JSON.stringify(common)});
+ ${fixtureInterrupt}
+ const childProcess=require('node:child_process');
+ const spawn=childProcess.spawn;
+ const preserveOrphan=${behavior==='late-fail-after-parent'}&&process.platform==='win32'&&
+   !process.argv.includes('--resume')&&!process.argv.includes('--_r003b-worker');
+ // Admit a surviving synthetic worker only for the late-failure stimulus.
+ if(preserveOrphan)childProcess.spawn=(file,args,options)=>spawn(file,args,
+   file===process.execPath&&args[0]===__filename&&args[1]==='--_r003b-worker'?{...options,detached:true}:options);
+ let runCampaign;
+ try { ({runCampaign}=require(${JSON.stringify(common)})); }
+ finally { if(preserveOrphan)childProcess.spawn=spawn; }
 const cells=${JSON.stringify(population)};
 const campaign={id:'failure-authority-control',version:'1',driver:__filename,requiredRows:['R-FAIL','R-PENDING'],registrationFiles:['driver.cjs','fake-playwright.cjs'],evidenceKind:'synthetic-unit-control'};
 runCampaign({campaign,cells,runCell:async({cell,options,outputDir,writeJSON,openSubject,recordRows})=>{
@@ -395,25 +445,26 @@ test('recordRows snapshots FAIL and cannot be revoked by mutable input or a late
 });
 
 async function stopAfterCheckpoint(x,signal,{killWorker=true,timeoutMs=20000}={}){
- const child=spawn(process.execPath,[...x.args,'--cell=chromium-control','--timeout-ms='+timeoutMs],{stdio:['ignore','pipe','pipe'],env:{...process.env,TMPDIR:x.d,TEMP:x.d,TMP:x.d}});
+  const stdio=signal==='SIGINT'?interruptibleStdio:controllerStdio;
+  const child=spawn(process.execPath,[...x.args,'--cell=chromium-control','--timeout-ms='+timeoutMs],{stdio,env:{...process.env,TMPDIR:x.d,TEMP:x.d,TMP:x.d}});
  let stderr='',workerPid;child.stderr.on('data',b=>stderr+=b);const exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',code=>resolve(code));});
+  const ready=fixtureCheckpoint(x.out);
  const deadline=Date.now()+7000;
- while(Date.now()<deadline){
-   const reportFile=path.join(x.out,'report.json');
-   if(fs.existsSync(reportFile)){
-     const report=JSON.parse(fs.readFileSync(reportFile,'utf8')),attempt=report.attempts[0],ready=attempt&&path.join(x.out,attempt.artifactDirectory,'checkpoint-ready.json');
-     if(ready&&fs.existsSync(ready)){workerPid=JSON.parse(fs.readFileSync(ready,'utf8')).workerPid;break;}
-   }
+  while(Date.now()<deadline&&child.exitCode===null&&child.signalCode===null){
+    if(fs.existsSync(ready)){workerPid=JSON.parse(fs.readFileSync(ready,'utf8')).workerPid;break;}
    await new Promise(resolve=>setTimeout(resolve,20));
  }
  if(!workerPid){child.kill('SIGKILL');await exited;assert.fail('synthetic worker never checkpointed: '+stderr);}
- child.kill(signal);const code=await exited;
+  if(signal==='SIGINT')interruptController(child);else child.kill(signal);
+  const code=await exited;
  if(signal==='SIGKILL'&&killWorker)try{process.kill(process.platform==='win32'?workerPid:-workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}
  return {code,stderr,workerPid,report:JSON.parse(fs.readFileSync(path.join(x.out,'report.json'),'utf8'))};
 }
 
 test('interruption preserves checkpointed FAIL while unobserved rows stay NOT RUN',async t=>{
- const x=await failureDriver(t,'checkpoint-timeout'),run=await stopAfterCheckpoint(x,'SIGINT');assertRetainedFailure(run,'INTERRUPTED');
+  const x=await failureDriver(t,'checkpoint-timeout'),run=await stopAfterCheckpoint(x,'SIGINT');
+  assertRetainedFailure(run,'INTERRUPTED');
+  assert.equal(run.report.runs[0].stopped,'SIGINT');
 });
 
 test('hard parent interruption recovers a bound failure checkpoint on resume',async t=>{
@@ -422,26 +473,64 @@ test('hard parent interruption recovers a bound failure checkpoint on resume',as
  const run=await x.run(['--resume','--cell=chromium-control']);assertRetainedFailure(run,'INTERRUPTED');assert.equal(run.report.attempts.length,2);assert.equal(run.report.attempts[1].verdict,'PASS');assert.equal(run.report.verdict,'FAIL');
 });
 
+function workerIsRunning(pid){
+  try{
+    process.kill(pid,0);
+    return process.platform!=='linux'||!fs.readFileSync('/proc/'+pid+'/stat','utf8').match(/\) Z /);
+  }catch(error){
+    if(['ESRCH','ENOENT'].includes(error.code))return false;
+    throw error;
+  }
+}
+
 test('worker fallback lifetime remains bounded after its parent is killed',async t=>{
- const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL',{killWorker:false,timeoutMs:900});
- const running=()=>{try{process.kill(stopped.workerPid,0);return process.platform!=='linux'||!fs.readFileSync('/proc/'+stopped.workerPid+'/stat','utf8').match(/\) Z /);}catch(error){if(['ESRCH','ENOENT'].includes(error.code))return false;throw error;}};
- try{const deadline=Date.now()+5000;while(running()&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,30));assert.equal(running(),false,'lost supervisor must not leave a live worker indefinitely');}
- finally{if(running())try{process.kill(process.platform==='win32'?stopped.workerPid:-stopped.workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}}
+  const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL',{killWorker:false,timeoutMs:900});
+  try{
+    const deadline=Date.now()+5000;
+    while(workerIsRunning(stopped.workerPid)&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,30));
+    assert.equal(workerIsRunning(stopped.workerPid),false,'lost supervisor must not leave a live worker indefinitely');
+  }finally{
+    if(workerIsRunning(stopped.workerPid))try{process.kill(process.platform==='win32'?stopped.workerPid:-stopped.workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}
+  }
 });
 
 test('quick resume waits for the orphan final checkpoint before a healthy retry',async t=>{
  const x=await failureDriver(t,'late-fail-after-parent'),stopped=await stopAfterCheckpoint(x,'SIGKILL',{killWorker:false,timeoutMs:1500});
  const directory=path.join(x.out,stopped.report.attempts[0].artifactDirectory);
- fs.writeFileSync(path.join(x.out,'permit.txt'),'healthy retries');
- const resumed=x.run(['--resume','--diagnose','--timeout-ms=1500']);
- await new Promise(resolve=>setTimeout(resolve,600));fs.writeFileSync(path.join(x.out,'release-late-failure.txt'),'release old worker only');
- const deadline=Date.now()+5000;while(!fs.existsSync(path.join(directory,'late-failure.json'))&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,20));
- assert.ok(fs.existsSync(path.join(directory,'late-failure.json')),'old worker must really observe FAIL after resume begins');
- const run=await resumed;assertRetainedFailure(run,'INTERRUPTED');
- assert.equal(run.report.attempts.length,4);assert.ok(run.report.attempts.slice(1).every(a=>a.verdict==='PASS'));
- assert.equal(run.report.attempts[0].observationStream.state,'TERMINAL');
- assert.ok(run.report.attempts[0].failureObservations.sequence>=2);
- assert.ok(Date.parse(run.report.attempts[0].endedAt)>=JSON.parse(fs.readFileSync(path.join(directory,'late-failure.json'),'utf8')).at);
+  let resumed;
+  try{
+    assert.ok(workerIsRunning(stopped.workerPid),'orphan must survive supervisor exit');
+    fs.writeFileSync(path.join(x.out,'permit.txt'),'healthy retries');
+    let acknowledgeRecovery;
+    const waiting=new Promise(resolve=>{acknowledgeRecovery=resolve;});
+    const recoveryLine=JSON.stringify({cell:'chromium-control',recovery:'waiting for the previous observation stream to become terminal'});
+    resumed=x.run(['--resume','--diagnose','--timeout-ms=1500'],stdout=>{
+      if(stdout.includes(recoveryLine+'\n'))acknowledgeRecovery(true);
+    });
+    assert.equal(await Promise.race([waiting,resumed.then(()=>false)]),true,'resume must acknowledge the old attempt before stimulus');
+    assert.ok(workerIsRunning(stopped.workerPid),'old writer must still be alive when recovery starts');
+    fs.writeFileSync(path.join(x.out,'release-late-failure.txt'),'release old worker only');
+    const run=await resumed;
+    const lateFailure=path.join(directory,'late-failure.json');
+    assert.ok(fs.existsSync(lateFailure),'old worker must really observe FAIL after resume begins');
+    assertRetainedFailure(run,'INTERRUPTED');
+    const [first,...retries]=run.report.attempts;
+    assert.equal(retries.length,3);
+    assert.ok(retries.every(a=>a.verdict==='PASS'));
+    assert.equal(first.observationStream.state,'TERMINAL');
+    assert.ok(first.failureObservations.sequence>=2);
+    assert.ok(Date.parse(first.endedAt)>=JSON.parse(fs.readFileSync(lateFailure,'utf8')).at);
+    assert.ok(retries.every(a=>Date.parse(a.startedAt)>=Date.parse(first.observationStream.terminal.sealedAt)));
+  }finally{
+    const outcome=await resumed?.catch(()=>null);
+    if(outcome?.report?.attempts[0]?.observationStream?.state!=='TERMINAL'){
+      // A stored PID can already belong to another process. Wait for this
+      // attempt's owned writer lease to close under its existing deadline.
+      const input=JSON.parse(fs.readFileSync(path.join(directory,'worker-input.json'),'utf8'));
+      const settled=await required('settleObservationStream')(input);
+      assert.equal(settled.observationStream.state,'TERMINAL','aborted orphan fixture must release its observation lease');
+    }
+  }
 });
 
 test('an unverified prior observation stream blocks PASS even after a completed healthy retry',()=>{

@@ -12,7 +12,7 @@ const source = fs.readFileSync(path.join(ROOT, 'tools/build_native.py'), 'utf8')
 function emittedCss(text) {
   // Execute only the literal stylesheet assignments, selected by Python's AST.
   // Importing the builder would mutate generated files and obscure this oracle.
-  const py = 'import ast,sys\nt=ast.parse(sys.stdin.read()); out=""\nfor n in ast.walk(t):\n if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="css" for x in n.targets): out=ast.literal_eval(n.value)\n if isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=="css": out+=ast.literal_eval(n.value)\nsys.stdout.write(out)';
+  const py = 'import ast,sys\nt=ast.parse(sys.stdin.read()); out=""\nfor n in ast.walk(t):\n if isinstance(n,ast.Assign) and any(isinstance(x,ast.Name) and x.id=="css" for x in n.targets): out=ast.literal_eval(n.value)\n if isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=="css": out+=ast.literal_eval(n.value)\nsys.stdout.buffer.write(out.encode("utf-8"))';
   return cp.execFileSync(process.env.PYTHON || 'python3', ['-c', py], {input:text, encoding:'utf8'});
 }
 function rules(css, selector) {
