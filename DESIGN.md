@@ -551,7 +551,9 @@ No prayer model, source timestamp or request is manufactured.
 The render, cloud painter and foreground capture boundaries reconcile consumed authority.
 Full-motion display-only appearance has its own compatible origin, acknowledged scalars and
 bounded cloud/mask pair; expiry of factual authority does not itself renew those presentation
-bounds. Pair expiry installs matching clear cloud and Sun-mask surfaces; incompatible scene or
+bounds. The round8 countermeasure reduces the acknowledged cloud/Sun pair contribution
+inside its original deadline; clear cloud and Sun-mask surfaces are reached together at expiry.
+A compatible recovery progresses only through successfully published gains. Incompatible scene or
 generation cannot use weather-only grace. Reduced motion preserves immediate truthful clearing.
 No retained appearance grants particle or optical evidence. Population and integrated motion
 remain independent of coverage permission, and independently current celestial output remains
@@ -990,3 +992,7 @@ qaState hash).** Optics: use the six supported forces with suitable solar/lunar 
 `prefers-reduced-motion` freezes motion by default; `&motion=full` overrides. Layout: footer visible + header
 buckle cut-out (no strap through the buckle) + readability in every scene. Dawn: near-Fajr brightening comes only
 from the real twilight sky (no painted band/cone), Fajr clear on the arc.
+
+### R002F round8 presentation countermeasures — qualification pending
+
+The current candidate builds the recommended bounded correction for long decode, held stars, diffuse arrival and delayed gas preparation. Its [presentation design](docs/state-contracts/R002F-round8-presentation-repair-design.md) and [reconciliation](docs/state-contracts/R002F-closure-reconciliation.md) identify each source subject and real RED/GREEN limit. A/B/C/D have scoped offline source/control evidence. D is committed as `ef0e859e091026e7dca1b82cf0fee0f78dca3659`, with author and independent 27/27 controls on the exact frozen bytes. Final integrated qualification remains pending at this record boundary. Current stellar and diffuse physical provenance is separate from display-only gas and pair gains. Full-catalogue physical sampling remains in the existing worker; no new atmosphere model or core transform is authorized. Node numerical outputs and cost measurements do not substitute for native physical, experiential or composed-scene judgments.

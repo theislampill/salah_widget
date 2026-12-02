@@ -60,7 +60,7 @@ qualification, Playwright campaign prepared for another executor.
   final-frame rejection; kill the previously surviving seeded defect.
 - [x] Reconciliation/decision records: original clauses and authorized changes,
   exact Moon protected-section bytes, changed assertions, superseded drafts,
-  corrected PR 182 description, PROPOSED registry and closure records.
+  prepared PR 182 description correction, PROPOSED registry and closure records. The live PR description is unchanged; publication is a separate authorized metadata action.
 - [ ] Browser campaign: one registered driver, offline guard controls, all required
   cells and fixtures, resumability/diagnose, PowerShell runbook and viewing pack.
 - [ ] Rebuild, discover and rebind affected pins by executing registered commands;
@@ -74,28 +74,35 @@ removing the campaign's observation of the existing blocking listener.
 
 ## Remaining acceptance sequence
 
-Windows/browser runs and owner viewing follow this offline delivery. Merge PR 182
-before PR 186 and this follow-up; recheck integrated qualification and generated
-identity after each merge. Public Pages/build/served-byte readback, final independent
-clip review, entitled owner acceptance, then FINAL certificate and dependent
-closure-index/registry/portfolio records remain distinct steps. Unknown values stay
-named placeholders; no historical result qualifies changed candidate bytes.
+Windows/browser runs and owner viewing follow this offline delivery. After the exact
+candidate has the required qualification and acceptance, integrate PR182, then PR186,
+then the new round8 follow-up. Rebind each successor to new main. After each merge
+retain the actual merge/tree, reviewed-source equivalence or fresh review, applicable
+complete qualification and generated identity, matching Pages build, and public
+served-byte/exact-commit delivery receipt. Changes invalidate affected test/native/
+owner claims. Post the FINAL certificate only under actual authority; its returned
+comment ID then enables the append-only index, accepted facet/portfolio records,
+structural check and independent live readback. Owner closure and actual GitHub-state
+readback are later actions. Unknown values remain named placeholders.
 
 ## Added bounded presentation countermeasures
 
-The shared instruction to build the recommended repair option also applies to
-OD-2A and OD-2C where a source-only mechanism is justified. The original
+The shared instruction to build the recommended repair option applies to the
+proportionate A/B/C/D source countermeasures for OD-1 and OD-2A/B/C. The original
 capture-first proposal was not an owner exemption. The separately reviewed
 [R002F presentation design](R002F-round8-presentation-repair-design.md) records
 the source causes, chosen candidate mechanisms, alternatives and actual limits.
 
-- [ ] Paired cloud withdrawal and recovery inside the existing deadline, with
+- [x] Scoped source implementation: paired cloud withdrawal and recovery inside the existing deadline, with
   coherent Sun/foreground/Moon/scintillation contribution and behavioral mutants.
-- [ ] Current stellar requests and admitted-producer joins during preparation,
+- [x] Scoped source implementation: current stellar requests and admitted-producer joins during preparation,
   preserving real provenance and convergence under delayed display work.
-- [ ] Current-only diffuse presentation gain across actual handovers and joins.
+- [x] Scoped source implementation: current-only diffuse presentation gain across actual handovers and joins; late completed-return replies retain the final gain.
+- [x] Scoped D source implementation at `ef0e859e091026e7dca1b82cf0fee0f78dca3659`: exact shared gas interpolation, one acknowledged intent and actual stellar/cache provenance. Author and independent 27/27 observations bind the frozen source. Final generated/full-population and native/owner acceptance remain in the unchecked gates below.
 - [ ] Rebuild and pin discovery, independent assessment, complete registered
   population, final record reconciliation and updated unrun viewing campaign.
 
 These are candidate engineering tasks, not accepted visual results or authority
 to change the factual, age, protected-source or owner-acceptance requirements.
+
+The 0aa9c20d boundary is historical. At the later `ef0e859e091026e7dca1b82cf0fee0f78dca3659` source checkpoint, A/B/C retain their separately scoped receipts and D has author and independent 27/27 controls on its frozen source bytes. None of those receipts is relabeled a combined final candidate, generated build, full registered verdict, Windows/native observation or visual acceptance. The historical C.4 instrument is committed and independently exercised; its direct historical-record observations remain distinct from new native RED clips.

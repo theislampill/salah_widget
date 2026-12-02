@@ -79,3 +79,9 @@ The existing hosted alternative is workflow `installer-preview-docs.yml`, job `r
 ## Status to carry forward
 
 R2F-20's offline pin/sentence preparation and the pending rendered receipt are separate facts. Until the actual rendered outputs and review are received, keep this record PENDING-BROWSER/PENDING-HOSTED and retain the placeholder fields in `receipt.json`. Any further README/builder/config change invalidates the corresponding source binding and requires a new exact successor. Nothing here supplies owner viewing, final acceptance, merge, Pages or issue-action evidence.
+
+## Presentation-repair preparation boundary
+
+At `0aa9c20dd410b68c1b875518f4f1f959007a1f50`, the three renderer inputs and renderer source still match the separately observed pin update. The JSON records their current sizes/hashes without changing historical receipt identities. README did change in round8, so the successor is mandatory; it remains PENDING-BROWSER/PENDING-HOSTED. Final candidate identity, actual current registered census and the renderer's genuine output/exit plus independent screenshot inspection still need their own receipts. Historical88/89 command totals must not be copied as the final count.
+
+**D source checkpoint (separate later observation).** At `ef0e859e091026e7dca1b82cf0fee0f78dca3659`, the three renderer inputs and renderer source are still byte-identical to the hashes above. The 16 D introducing files match their frozen source manifest; their scoped author/independent results do not render documentation or satisfy the required successor. Preserve the original pending-pin/preparation record and this later exact-source observation separately. README already changed, so PENDING-BROWSER/PENDING-HOSTED and the actual rendered/independent/hosted receipt requirements remain.
