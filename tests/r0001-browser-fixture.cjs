@@ -70,9 +70,9 @@ function hooks(testCase) {
 // Selection now validates preview numbers; inject hostile text at the reached output boundary.
 if(window.__uiFixture.testCase==='preview-day' && typeof renderCalendarDates==='function'){
   const uiFixtureDateSink=renderCalendarDates;
-  renderCalendarDates=function(projection){
+  renderCalendarDates=function(projection,...args){
     if(projection.previewDay)projection={...projection,previewDay:window.__uiFixture.canary,previewText:phaseEmoji(moonNow().phase)+' '+window.__uiFixture.canary};
-    return uiFixtureDateSink(projection);
+    return uiFixtureDateSink(projection,...args);
   };
 }
 const uiFixtureRender=render;

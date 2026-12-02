@@ -55,7 +55,7 @@ test('an earlier painted second cannot suppress a backward clock correction',asy
 
 test('an advancing preview displays its clock even before a slow next simulated second',async()=>{
   const h=harness({hash:'#lat=10&lon=10&tz=UTC&method=2&simTime=12:00&timeScale=0.01'});
-  const raw=source(),begin=raw.indexOf('function updateSimClock(n){'),end=raw.indexOf('// QA frame-diff',begin);
+  const raw=source(),begin=raw.indexOf('function updateSimClock('),end=raw.indexOf('// QA frame-diff',begin);
   assert.ok(begin>=0&&end>begin);h.run(raw.slice(begin,end));
   const boot=h.boot();await h.paintBoot();req(h).ok(record());await boot;await h.frame();
   assert.equal(h.paints.length,1,'showing the readout must not require another full render');

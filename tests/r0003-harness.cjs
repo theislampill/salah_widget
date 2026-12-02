@@ -102,7 +102,7 @@ function harness(options={}){
     slice("function lunarPresentation(","function atmosphere(M){")+"\n"+
     slice("// ---- state ----","// ---- continuous time-of-day sky")+"\n"+
     slice("function solarElevationDeg(M,a){","function sunAltAt(M,a){")+"\n"+
-    slice("let _lastBolt=-1, _lastRender=null;","function updateSimClock(n){")+"\n"+
+    slice("let _lastBolt=-1, _lastRender=null;","function updateSimClock(")+"\n"+
     slice("let _loopStarted=false;","// ——————————————————————— in-widget settings"));
   async function advance(to){assert.ok(to>=elapsed);let budget=0;while(true){await settle();const next=[...timers].filter(([,t])=>t.at<=to).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;if(++budget>200)throw Error("fixture timer bound");const [id,t]=next;timers.delete(id);const at=Math.max(elapsed,t.at);wall+=at-elapsed;elapsed=at;t.fn();}wall+=to-elapsed;elapsed=to;await settle();}
   async function frame(){const pending=[...frames];frames.clear();for(const [,fn]of pending)fn(elapsed);await settle();}
