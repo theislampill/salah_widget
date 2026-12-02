@@ -577,13 +577,27 @@ test('an outer timeout retains an already sealed handler failure instead of eras
   }finally{fs.rmSync(out,{recursive:true,force:true});}
 });
 
-test('managed timeout waits for actual process close and log flush before sealing or starting the next cell',async()=>{
+test('managed timeout waits for actual process close and log flush before sealing or starting the next cell',async t=>{
+  if(process.platform==='win32'&&observeProcessLoss('managed-timeout',t))return;
   const windows=process.platform==='win32',closeLog=windows?/before forced shutdown/:/late shutdown log/;
+  const scopedStop=windows&&process.argv[2]==='--r002f-adverse-child=managed-timeout';
   const out=temporary(),cells=api.makePlan().filter(c=>c.kind==='diagnostic');
   const expectedExit=windows?1:7;
   let firstAttempt,managed,nextStarted=false;
+  const spawnSync=cp.spawnSync;
   const script=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]);const cell=api.makePlan()[0],attempt=process.argv[2];api.publishHandlerOutcome(cell,attempt,{status:'FAIL',reason:'durable producer handler failure'});console.log('handler finished');if(process.platform==='win32')console.error('before forced shutdown');process.on('SIGTERM',()=>setTimeout(()=>{console.error('late shutdown log');process.exit(7);},80));setTimeout(()=>process.exit(98),2400);`;
   try{
+    if(scopedStop){
+      const prefix='--r002f-system-stop=',option=process.argv[3];
+      assert.ok(option?.startsWith(prefix));
+      const executable=option.slice(prefix.length);
+      assert.ok(path.isAbsolute(executable));
+      cp.spawnSync=(command,args,options)=>{
+        if(command!=='taskkill')return spawnSync(command,args,options);
+        assert.deepEqual(args,['/PID',String(managed.pid),'/T','/F']);
+        return spawnSync(executable,args,options);
+      };
+    }
     const report=await run(cells,{out,identity:'managed',diagnose:true,operationTimeoutMs:windows?700:350,shutdownTimeoutMs:windows?750:undefined,execute:(c,attempt,signal)=>{
       if(c.engine==='chromium'){firstAttempt=attempt;managed=api.startManagedProducer(c,attempt,{args:['-e',script,driverPath,attempt],identity:'managed',signal,stopSignal:'SIGTERM'});return managed;}
       assert.throws(()=>process.kill(managed.pid,0),error=>error.code==='ESRCH');
@@ -597,10 +611,18 @@ test('managed timeout waits for actual process close and log flush before sealin
     const observed=readJSONLocal(path.join(firstAttempt,'producer-exit.json'));
     assert.equal(observed.exitCode,expectedExit);assert.equal(observed.deadlineAborted,true);
     assert.deepEqual(diagnostics(report).map(c=>c.status),['FAIL','PASS','PASS']);
+    if(windows){
+      const launch=readJSONLocal(path.join(firstAttempt,'producer-start.json'));
+      assert.equal(observed.pid,managed.pid);assert.equal(observed.pid,launch.pid);
+      assert.equal(observed.attemptId,path.basename(firstAttempt));assert.equal(observed.pendingDigest,launch.pendingDigest);
+      t.diagnostic(JSON.stringify({case:'managed-timeout-stop',pid:observed.pid,attemptId:observed.attemptId,
+        exitCode:observed.exitCode,signal:observed.signal,deadlineAborted:observed.deadlineAborted}));
+    }
   }finally{
     // A refused forced stop may outlast the queue's observation window.
     // The fixture child has its own failure deadline, and this promise follows close.
     if(managed)await managed.completion.catch(()=>{});
+    if(scopedStop)cp.spawnSync=spawnSync;
     fs.rmSync(out,{recursive:true,force:true});
   }
 });

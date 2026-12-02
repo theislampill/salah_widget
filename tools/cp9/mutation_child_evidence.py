@@ -140,7 +140,70 @@ def isolated_control(request):
 R002F_LOSS_CASES = {
     'interrupted-writer': 'real process interruption leaves a recoverable dead writer and immutable NOT RUN attempt',
     'unplanned-producer-loss': 'actual unplanned signal and missing payload cannot be accepted as successful producer completion',
+    'managed-timeout': 'managed timeout waits for actual process close and log flush before sealing or starting the next cell',
 }
+
+
+def windows_taskkill():
+    from ctypes import WinDLL, create_unicode_buffer, wintypes
+
+    system_directory = WinDLL('kernel32', use_last_error=True).GetSystemDirectoryW
+    system_directory.argtypes = (wintypes.LPWSTR, wintypes.UINT)
+    system_directory.restype = wintypes.UINT
+    buffer = create_unicode_buffer(32768)
+    length = system_directory(buffer, len(buffer))
+    if not 0 < length < len(buffer):
+        raise OSError('Windows system directory is unavailable')
+    return (Path(buffer.value) / 'taskkill.exe').resolve(strict=True)
+
+
+def r002f_managed_timeout_observed(root, records, launches, ends, starts, output, system_stop):
+    if os.name != 'nt' or len(launches) != 2 or len(ends) != 2 or len(starts) != 2:
+        return False
+    producer, stop = launches
+    stop_end, producer_end = ends
+    chain = (producer, stop, stop_end, producer_end)
+    if any(event['stream'] != root for event in chain) or not all(
+            first['seq'] < second['seq'] for first, second in zip(chain, chain[1:])):
+        return False
+    for birth, death, mode, code in ((producer, producer_end, 'spawn', 1), (stop, stop_end, 'spawnSync', 0)):
+        birth, death = birth['data'], death['data']
+        if (birth['launch'] != death['launch'] or birth['kind'] != 'process' or death['kind'] != 'process'
+                or birth['mode'] != mode or death['mode'] != mode or death['launched'] is not True
+                or type(death['pid']) is not int or death['pid'] <= 0 or death['code'] != code
+                or any(death[field] is not None for field in ('signal', 'errorCode', 'error'))):
+            return False
+    owners = [item for item in starts if item['stream'] == root]
+    if len(owners) != 1:
+        return False
+    owner = owners[0]
+    child = next(item for item in starts if item is not owner)
+    birth, stopper = producer['data'], stop['data']
+    pid = producer_end['data']['pid']
+    args = birth['argv']
+    driver = HERE.parents[1] / 'tools/qa/r002f_closure_campaign.cjs'
+    if len(args) != 4:
+        return False
+    witness = {'case': 'managed-timeout-stop', 'pid': pid, 'attemptId': Path(args[3]).name,
+               'exitCode': 1, 'signal': None, 'deadlineAborted': True}
+    recorded = [line[2:] for line in output.splitlines() if line.startswith('# {"case":"managed-timeout-stop",')]
+    if len(recorded) != 1:
+        return False
+    try:
+        observed = runtime_evidence.strict_json(recorded[0])
+    except ValueError:
+        return False
+    if observed != witness or type(observed['exitCode']) is not int or observed['deadlineAborted'] is not True:
+        return False
+    return (birth['expectedRuntime'] == 'node' and Path(birth['executable']) == Path(owner['data']['argv'][0])
+            and args[0] == '-e' and Path(args[2]) == driver
+            and Path(args[3]).parent.name == 'DIAG-chromium' and Path(args[3]).name.startswith('attempt-')
+            and Path(stopper['executable']) == system_stop
+            and stopper['expectedRuntime'] is None and stopper['argv'] == ['/PID', str(pid), '/T', '/F']
+            and len({owner['pid'], pid, stop_end['data']['pid']}) == 3
+            and child['pid'] == pid and child['ppid'] == owner['pid']
+            and child['data']['parentStream'] == root and child['data']['launch'] == birth['launch']
+            and [event['event'] for event in records if event['stream'] == child['stream']] == ['start'])
 
 
 def r002f_loss_observed(case, receipt, output):
@@ -163,13 +226,20 @@ def r002f_loss_observed(case, receipt, output):
     launches = [item for item in records if item['event'] == 'child-launch']
     ends = [item for item in records if item['event'] == 'child-end']
     starts = [item for item in records if item['event'] == 'start']
+    required_issues = Counter(['runtime-exit-missing'])
+    if case == 'managed-timeout':
+        if os.name != 'nt':
+            return False
+        system_stop = windows_taskkill()
+        return (runtime['boundInputs'].get(str(system_stop)) == runtime_evidence.sha256(system_stop.read_bytes())
+                and r002f_managed_timeout_observed(root, records, launches, ends, starts, output, system_stop)
+                and Counter(item['code'] for item in required_runtime_issues(runtime)) == required_issues)
     expected = [('started', None, 'SIGKILL', False)] if case == 'interrupted-writer' else [
         ('signal', 1 if os.name == 'nt' else None, None if os.name == 'nt' else 'SIGKILL', False),
         ('missing', 0, None, True),
     ]
     if not (len(launches) == len(ends) == len(expected) == len(starts) - 1):
         return False
-    required_issues = Counter(['runtime-exit-missing'])
     for launch, ending, (marker, code, signal, normal_exit) in zip(launches, ends, expected):
         birth, death = launch['data'], ending['data']
         if (launch['stream'] != root or ending['stream'] != root or launch['seq'] >= ending['seq']
@@ -192,18 +262,24 @@ def r002f_loss_observed(case, receipt, output):
 
 def r002f_process_loss(request):
     case = request['case']
-    if case not in R002F_LOSS_CASES:
+    if case not in R002F_LOSS_CASES or (case == 'managed-timeout' and os.name != 'nt'):
         raise ValueError('unregistered R002F adverse process case')
     root = HERE.parents[1]
     owner = root / 'tests/r002f-closure-campaign.test.cjs'
     driver = root / 'tools/qa/r002f_closure_campaign.cjs'
-    inputs = {str(file): runtime_evidence.sha256(file.read_bytes()) for file in (owner, driver, Path(__file__).resolve())}
+    files = [owner, driver, Path(__file__).resolve()]
+    if case == 'managed-timeout':
+        system_stop = windows_taskkill()
+        files.append(system_stop)
+    inputs = {str(file): runtime_evidence.sha256(file.read_bytes()) for file in files}
     if request['ownerSha256'] != inputs[str(owner)]:
         raise ValueError('R002F adverse process owner changed before launch')
     directory = Path(tempfile.mkdtemp(prefix=case + '-', dir=os.environ.get('SALAH_REGRESSION_DIAGNOSTICS')))
     environment = {key: value for key, value in os.environ.items() if key != 'NODE_TEST_CONTEXT'}
     argv = [request['node'], '--test-reporter=tap', '--test-name-pattern=^' + re.escape(R002F_LOSS_CASES[case]) + '$',
             str(owner), '--r002f-adverse-child=' + case]
+    if case == 'managed-timeout':
+        argv.append('--r002f-system-stop=' + str(system_stop))
     scoped = {'argv': argv, 'cwd': str(root), 'directory': str(directory / 'runtime'), 'boundInputs': inputs,
               'receiptPath': str(directory / 'runtime.json')}
     execution, runtime, stdout, stderr, facts = execute_child(scoped, timeout=12, environment=environment)
