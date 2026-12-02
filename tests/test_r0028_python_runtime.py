@@ -539,8 +539,9 @@ class PythonRuntimeTests(unittest.TestCase):
             selected.write_text("print('baseline prelude ' + 'x' * 9000, flush=True)\n"
                                 "raise RuntimeError('deliberate baseline import failure')\n", encoding='utf-8')
             orchestration = load_selected_runner(HELPER.with_name('run_native_regressions.py'))
-            binding = orchestration.command_env(root / 'owner', 'baseline-control', {}, 'unittest-cases')
-            bound_temp = Path(binding['SALAH_REGRESSION_TEMP_ROOT'])
+            with patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='', SALAH_REGRESSION_TEMP_TOKEN=''):
+                binding = orchestration.command_env(root / 'owner', 'baseline-control', {}, 'unittest-cases')
+            diagnostics = Path(binding['SALAH_REGRESSION_DIAGNOSTICS'])
             # This is an unhealthy runner, not a mutation kill. Its failed
             # baseline must be retained and must prevent changing the target.
             with patch.dict(os.environ, dict(binding, R0028_RUNNER_UNDER_TEST=str(selected))):
@@ -558,7 +559,7 @@ class PythonRuntimeTests(unittest.TestCase):
             self.assertEqual(case['mutant']['state'], 'not-run')
             self.assertEqual(hashlib.sha256(Path(case['mutationPath']).read_bytes()).hexdigest(),
                              case['sourceSha256'])
-            self.assertEqual(Path(case['workDirectory']).parent, bound_temp)
+            self.assertEqual(Path(case['workDirectory']).parent, diagnostics)
 
     def test_error_text_cannot_forge_a_behavioral_mutation_kill(self):
         harness = load_mutation_harness()

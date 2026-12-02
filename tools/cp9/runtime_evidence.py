@@ -17,6 +17,7 @@ import subprocess
 import sys
 import uuid
 from collections import Counter
+from functools import cache
 
 SCHEMA = 'salah-runtime-events/1'
 HERE = Path(__file__).resolve().parent
@@ -53,14 +54,34 @@ def strict_json(text):
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError('non-finite JSON')))
 
 
+def _temporary_identity(path, *, directory):
+    info = path.lstat()
+    reparse = getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+    expected = stat.S_ISDIR if directory else stat.S_ISREG
+    if reparse or not expected(info.st_mode):
+        raise ValueError('temporary owner object has unexpected type: ' + str(path))
+    return [info.st_dev, info.st_ino]
+
+
+def _temporary_owner_path(anchor):
+    sidecar = anchor.parent / 'temp-ownership'
+    return sidecar / 'owner.json' if os.path.lexists(sidecar) else anchor / '.owner.json'
+
+
 def _temporary_binding(anchor):
     """Read the receipt marker; an ambient path alone is not an owner binding."""
     try:
-        binding = strict_json((anchor / '.owner.json').read_text(encoding='utf-8'))
+        marker = _temporary_owner_path(anchor)
+        if marker.parent != anchor:
+            _temporary_identity(marker.parent, directory=True)
+        _temporary_identity(marker, directory=False)
+        binding = strict_json(marker.read_text(encoding='utf-8'))
         if (not isinstance(binding, dict) or binding.get('schema') != TEMPORARY_ROOT_SCHEMA
                 or anchor.name != 'tmp' or binding.get('receipt') != str(anchor.parent)
                 or not isinstance(binding.get('token'), str)
                 or re.fullmatch(r'[0-9a-f]{32}', binding['token']) is None):
+            return None
+        if marker.parent != anchor and binding.get('rootIdentity') != _temporary_identity(anchor, directory=True):
             return None
         return binding
     except (OSError, ValueError):
@@ -68,36 +89,214 @@ def _temporary_binding(anchor):
 
 
 def inherited_temporary_root(out, environment):
-    """Reuse only a current containing receipt's explicitly inherited marker."""
+    """Reuse the live containing receipt's explicitly inherited marker."""
     inherited, token = (environment.get(key) for key in
                         ('SALAH_REGRESSION_TEMP_ROOT', 'SALAH_REGRESSION_TEMP_TOKEN'))
     if not inherited or not token:
         return None
     anchor = Path(inherited).resolve()
-    if not Path(out).resolve().is_relative_to(anchor):
+    out = Path(out).resolve()
+    diagnostics = anchor.parent / 'e'
+    in_temporary = out.is_relative_to(anchor)
+    if not in_temporary and not out.is_relative_to(diagnostics):
         return None
     binding = _temporary_binding(anchor)
-    return (anchor, token) if binding and binding['token'] == token else None
+    if not binding or binding['token'] != token:
+        return None
+    # The short diagnostics sibling retains nested witnesses. Their TMPs
+    # remain under the original temporary root.
+    if in_temporary or binding.get('diagnostics') == str(diagnostics):
+        return anchor, token
+    return None
 
 
-def temporary_root(out, environment):
+def temporary_root(out, environment, *, track=False):
     inherited = inherited_temporary_root(out, environment)
     if inherited is not None:
         return inherited
     anchor = Path(out).resolve() / 'tmp'
-    anchor.mkdir(parents=True, exist_ok=True)
-    marker = anchor / '.owner.json'
-    if marker.exists():
+    anchor.mkdir(parents=True, exist_ok=not track)
+    if track:
+        (anchor.parent / 'temp-ownership').mkdir()
+        (anchor.parent / 'e').mkdir()
+    marker = _temporary_owner_path(anchor)
+    if os.path.lexists(marker):
         binding = _temporary_binding(anchor)
         if binding is None:
             raise ValueError('temporary root has an invalid receipt binding: ' + str(anchor))
     else:
         binding = {'schema': TEMPORARY_ROOT_SCHEMA, 'receipt': str(anchor.parent),
-                   'token': uuid.uuid4().hex}
+                   'token': uuid.uuid4().hex, 'diagnostics': str(anchor.parent / 'e')}
+        if track:
+            binding['rootIdentity'] = _temporary_identity(anchor, directory=True)
         with marker.open('x', encoding='utf-8') as stream:
             json.dump(binding, stream, sort_keys=True)
             stream.write('\n')
     return anchor, binding['token']
+
+
+def durable_output(out, environment):
+    """Resolve the receipt's application-facing diagnostic path before launch."""
+    inherited = inherited_temporary_root(out, environment)
+    anchor = inherited[0] if inherited is not None else Path(out).resolve() / 'tmp'
+    base = anchor.parent / 'e'
+    base.mkdir(exist_ok=True)
+    _temporary_identity(base, directory=True)
+    return base
+
+
+def allocate_temporary_directory(out, environment):
+    anchor, token = temporary_root(out, environment)
+    leaf = anchor / ('c-' + uuid.uuid4().hex[:12])
+    leaf.mkdir()
+    if _temporary_owner_path(anchor).parent != anchor:
+        with (anchor.parent / 'temp-ownership' / (leaf.name + '.json')).open('x', encoding='utf-8') as stream:
+            json.dump({'token': token, 'identity': _temporary_identity(leaf, directory=True)}, stream)
+    return anchor, token, leaf
+
+
+def prepare_temporary_retirement(out, environment):
+    if inherited_temporary_root(out, environment) is not None:
+        return None
+    anchor, token = temporary_root(out, environment, track=True)
+    owner = _temporary_owner_path(anchor)
+    return (anchor, token, _temporary_identity(anchor, directory=True),
+            _temporary_identity(anchor.parent, directory=True),
+            _temporary_identity(owner.parent, directory=True))
+
+
+def _temporary_residuals(anchor, identity, allocations):
+    """Name remaining entries, without descending into an unproved directory."""
+    if not os.path.lexists(anchor):
+        return []
+    if _temporary_identity(anchor, directory=True) != identity:
+        return [str(anchor)]
+    names = []
+    for path in anchor.iterdir():
+        names.append(path.name)
+        if path.name not in allocations:
+            continue
+        try:
+            if _temporary_identity(path, directory=True) == allocations[path.name]:
+                names.extend(str(entry.relative_to(anchor)) for entry in path.iterdir())
+        except (OSError, ValueError):
+            continue
+    return sorted(names)
+
+
+@cache
+def _windows_directory_api():
+    from ctypes import WinDLL, c_int
+    from ctypes.wintypes import BOOL, DWORD, HANDLE, LPCWSTR, LPDWORD, LPVOID, LPWSTR
+
+    kernel = WinDLL('kernel32', use_last_error=True)
+    kernel.CreateFileW.argtypes = (LPCWSTR, DWORD, DWORD, LPVOID, DWORD, DWORD, HANDLE)
+    kernel.CreateFileW.restype = HANDLE
+    kernel.GetVolumeInformationByHandleW.argtypes = (
+        HANDLE, LPWSTR, DWORD, LPDWORD, LPDWORD, LPDWORD, LPWSTR, DWORD)
+    kernel.GetVolumeInformationByHandleW.restype = BOOL
+    kernel.SetFileInformationByHandle.argtypes = (HANDLE, c_int, LPVOID, DWORD)
+    kernel.SetFileInformationByHandle.restype = BOOL
+    kernel.CloseHandle.argtypes = (HANDLE,)
+    kernel.CloseHandle.restype = BOOL
+    return kernel
+
+
+def _remove_empty_directory(path, identity):
+    if os.name != 'nt':
+        path.rmdir()
+        return
+
+    import ctypes
+    import msvcrt
+
+    # Grant only read sharing. Existing conflicting handles refuse this open;
+    # new delete/rename handles cannot displace the opened directory.
+    delete, read_attributes, share_read, open_existing = 0x10000, 0x80, 1, 3
+    backup_semantics, open_reparse = 0x02000000, 0x00200000
+    file_disposition_info = 4
+    if not path.is_absolute() or re.fullmatch(r'[A-Za-z]:', path.drive) is None:
+        raise ValueError('temporary removal requires a local NTFS path')
+    try:
+        kernel = _windows_directory_api()
+    except (AttributeError, ImportError, OSError) as error:
+        raise OSError('Windows directory disposition is unavailable') from error
+    handle = kernel.CreateFileW('\\\\?\\' + str(path), delete | read_attributes, share_read,
+                                None, open_existing, backup_semantics | open_reparse, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
+    except OSError:
+        kernel.CloseHandle(handle)
+        raise
+    try:
+        opened = os.fstat(descriptor)
+        attributes = opened.st_file_attributes
+        if (not stat.S_ISDIR(opened.st_mode) or attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                or not opened.st_dev or not opened.st_ino
+                or [opened.st_dev, opened.st_ino] != identity):
+            raise ValueError('opened temporary directory identity or type changed: ' + str(path))
+        filesystem = ctypes.create_unicode_buffer(32)
+        if not kernel.GetVolumeInformationByHandleW(
+                handle, None, 0, None, None, None, filesystem, len(filesystem)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        if filesystem.value != 'NTFS':
+            raise ValueError('temporary removal requires NTFS, found ' + filesystem.value)
+        # FILE_DISPOSITION_INFO contains one BOOLEAN. NTFS rejects a nonempty
+        # directory and performs any successful disposition on this same handle.
+        delete_file = ctypes.c_ubyte(1)
+        if not kernel.SetFileInformationByHandle(
+                handle, file_disposition_info, ctypes.byref(delete_file), ctypes.sizeof(delete_file)):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        os.close(descriptor)
+
+
+def cleanup_temporary_root(ownership):
+    """Remove only the original allocated directories, and only when empty."""
+    anchor, token, identity, parent_identity, journal_identity = ownership
+    journal = anchor.parent / 'temp-ownership'
+
+    def verify_owner():
+        if (_temporary_identity(anchor.parent, directory=True) != parent_identity
+                or _temporary_identity(journal, directory=True) != journal_identity
+                or _temporary_identity(anchor, directory=True) != identity
+                or (_temporary_binding(anchor) or {}).get('token') != token):
+            raise ValueError('temporary owner binding changed')
+
+    errors, allocations = [], {}
+    try:
+        verify_owner()
+        for record in sorted(journal.iterdir()):
+            if re.fullmatch(r'c-[0-9a-f]{12}\.json', record.name) is None:
+                continue
+            verify_owner()
+            leaf = anchor / record.stem
+            try:
+                _temporary_identity(record, directory=False)
+                allocation = strict_json(record.read_text(encoding='utf-8'))
+                if (not isinstance(allocation, dict) or allocation.get('token') != token
+                        or allocation.get('identity') != _temporary_identity(leaf, directory=True)):
+                    raise ValueError('allocated directory identity or token changed')
+                allocations[leaf.name] = allocation['identity']
+                _remove_empty_directory(leaf, allocation['identity'])
+            except (OSError, ValueError) as error:
+                errors.append(leaf.name + ': ' + str(error))
+        verify_owner()
+        if not errors:
+            _remove_empty_directory(anchor, identity)
+    except (OSError, ValueError) as error:
+        errors.append(str(error))
+    try:
+        residuals = _temporary_residuals(anchor, identity, allocations)
+    except (OSError, ValueError) as error:
+        residuals = [str(anchor)]
+        errors.append(str(error))
+    if errors or residuals or os.path.lexists(anchor):
+        return {'status': 'refused', 'residuals': residuals, 'reason': '; '.join(errors)
+                or 'the owned temporary root still exists'}
+    return {'status': 'cleaned', 'residuals': []}
 
 
 def reserve_scientific_output(out, environment):
@@ -245,7 +444,7 @@ def prepare_launch_paths(environment, *, cwd=None, descriptor=None):
             add(role, value)
     anchor = environment.get('SALAH_REGRESSION_TEMP_ROOT')
     if anchor:
-        marker = Path(anchor) / '.owner.json'
+        marker = _temporary_owner_path(Path(anchor))
         try:
             marker_digest = sha256(marker.read_bytes())
         except OSError:

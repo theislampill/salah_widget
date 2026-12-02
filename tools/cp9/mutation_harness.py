@@ -146,11 +146,10 @@ def run_mutation(output, *, selected_runner, test_file, name, witness, target_na
         output.mkdir(parents=True, exist_ok=False)
         witness_sha256 = hashlib.sha256(test_file.read_bytes()).hexdigest()
         result['witnessSha256'] = witness_sha256
-        # G-17 keeps work under the original receipt. Reuse that containing
-        # root for nested witnesses instead of appending receipt/seed/source
-        # and another receipt/tmp chain at every evaluator level.
+        # Witnesses and copied evaluators are consumed after their child exits.
+        # Keep their shallow paths in durable output, even for nested receipts.
         inherited = _PROCESS_OWNER.inherited_temporary_root(output, os.environ)
-        anchor = inherited[0] if inherited else output
+        anchor = _PROCESS_OWNER.durable_output(output, os.environ) if inherited else output
         anchor.mkdir(parents=True, exist_ok=True)
         work = Path(tempfile.mkdtemp(prefix='m-', dir=anchor))
         copied = work / 'tools' / 'cp9'

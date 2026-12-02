@@ -577,13 +577,16 @@ class ScientificBindingTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('r0028_temp_root_owner', RUNNER)
         owner = importlib.util.module_from_spec(spec)
         exec(compile(RUNNER.read_bytes(), str(RUNNER), 'exec'), owner.__dict__)
-        environment = owner.command_env(self.base / 'outer', 'outer', {}, 'unittest')
-        temporary_root = Path(environment['SALAH_REGRESSION_TEMP_ROOT'])
-        out = temporary_root / ('nested-' + 'x' * 70) / ('retained-' + 'y' * 70) / 'receipt'
+        ownership = owner.runtime_evidence.prepare_temporary_retirement(self.base / 'outer', {})
+        temporary_root, token, *_ = ownership
+        environment = {'SALAH_REGRESSION_TEMP_ROOT': str(temporary_root), 'SALAH_REGRESSION_TEMP_TOKEN': token}
+        out = temporary_root.parent / 'e' / ('nested-' + 'x' * 70) / ('retained-' + 'y' * 70) / 'receipt'
         child, result, _ = self.invoke_registered(out, temporary_environment=environment)
+        self.assertEqual(child.returncode, 3, child.stdout + child.stderr)
+        cleanup = owner.runtime_evidence.cleanup_temporary_root(ownership)
+        self.assertEqual(cleanup['status'], 'cleaned', cleanup)
+        self.assertFalse(temporary_root.exists())
         science = json.loads((out / 'scientific/results.json').read_text(encoding='utf-8'))
-        self.assertEqual(child.returncode, 3,
-                         (child.stdout + child.stderr, execution_diagnostics(science)))
         self.assertEqual(result['verdict'], 'PASS_WITH_DECLARED_FAILURES (1)')
         self.assertEqual([row['exitCode'] for row in science['commands']], [0, 1, 0],
                          execution_diagnostics(science))
@@ -596,6 +599,9 @@ class ScientificBindingTests(unittest.TestCase):
             working_directory = Path(row['workingDirectory'])
             self.assertTrue(working_directory.is_relative_to(temporary_root.resolve()), diagnostic)
             self.assertFalse(working_directory.is_relative_to(out.resolve()), diagnostic)
+            self.assertFalse(working_directory.exists(), diagnostic)
+            log = (out / 'scientific' / (row['name'] + '.log')).read_bytes()
+            self.assertEqual(hashlib.sha256(log).hexdigest(), row['logSha256'], diagnostic)
 
     def test_registered_prior_science_cannot_credit_a_new_failure(self):
         # Same child exit vector does not make prior beta evidence current gamma evidence.

@@ -37,7 +37,7 @@ const mutationCases=[
 ];
 if(require.main===module){
   const sourcePath=process.argv[2]||path.join(ROOT,'index.html'),source=fs.readFileSync(sourcePath,'utf8');
-  const parent=process.argv[3]?path.resolve(process.argv[3]):os.tmpdir();
+  const parent=path.resolve(process.argv[3]||process.env.SALAH_REGRESSION_DIAGNOSTICS||os.tmpdir());
   fs.mkdirSync(parent,{recursive:true});
   const directory=fs.mkdtempSync(path.join(parent,'date-mutations-')),results=[],healthy=new Map();
   const run=(suite,file)=>{const r=spawnSync(process.execPath,[path.join(__dirname,suite),file],{cwd:ROOT,encoding:'utf8'});assert.equal(r.error,undefined,'Child guard executed');const result=JSON.parse(r.stdout);assert.ok(Array.isArray(result.results),'Actual guard result parsed');return {exitCode:r.status,result,stderr:r.stderr};};

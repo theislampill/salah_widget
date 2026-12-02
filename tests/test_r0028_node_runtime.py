@@ -243,7 +243,8 @@ console.log(JSON.stringify({summary:{cases:1,passed:1,failed:0}}));"""
     def test_sanitized_shell_environment_keeps_descendant_failure_evidence(self):
         source = SHELL_HELPERS + """const {spawnSync}=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const file=path.join(process.env.TMPDIR,'shell child ü & space.cjs');
+const workspace=fs.mkdtempSync(path.join(process.env.SALAH_REGRESSION_DIAGNOSTICS,'shell-'));
+const file=path.join(workspace,'shell child ü & space.cjs');
 fs.writeFileSync(file,"console.log('descendant reached');throw Error('shell descendant failure')");
 const shell=shellLaunch(shellCommand(process.execPath,[file]));
 const result=spawnSync(shell.file,shell.args,{...shell.options,env:{PATH:process.env.PATH},encoding:'utf8'});
@@ -258,7 +259,8 @@ assert.equal(result.stdout.trim(),'descendant reached',result.stderr);console.lo
     def test_preload_text_inside_user_option_cannot_hide_descendant_failure(self):
         source = SHELL_HELPERS + """const cp=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const file=path.join(process.env.TMPDIR,'shell child.cjs');
+const workspace=fs.mkdtempSync(path.join(process.env.SALAH_REGRESSION_DIAGNOSTICS,'shell-'));
+const file=path.join(workspace,'shell child.cjs');
 fs.writeFileSync(file,"console.log('descendant reached');throw Error('user-option descendant failure')");
 // This is one valid title operand, not a --require option. Its text contains
 // the old producer's misleading substring even when the path has spaces.
@@ -278,10 +280,11 @@ assert.equal(result.stdout.trim(),'descendant reached',result.stderr);console.lo
     def test_shell_shim_keeps_descendant_failure_evidence(self):
         source = SHELL_HELPERS + """const cp=require('node:child_process');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const file=path.join(process.env.TMPDIR,'shim child ü & space.cjs');
+const workspace=fs.mkdtempSync(path.join(process.env.SALAH_REGRESSION_DIAGNOSTICS,'shell-'));
+const file=path.join(workspace,'shim child ü & space.cjs');
 fs.writeFileSync(file,"console.log('shim descendant reached');throw Error('shim descendant failure')");
 const windows=process.platform==='win32';
-const shim=path.join(process.env.TMPDIR,windows?'node bridge ü & space.cmd':'node bridge ü & space.sh');
+const shim=path.join(workspace,windows?'node bridge ü & space.cmd':'node bridge ü & space.sh');
 const command=shellCommand(process.execPath,[file]);
 // Keep batch bytes ASCII; cmd.exe's script code page is independent of its
 // Unicode environment and must not corrupt a Unicode executable/fixture path.

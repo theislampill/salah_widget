@@ -55,20 +55,23 @@ class RunnerLifecycleTests(unittest.TestCase):
 
     def run_fixture(self, output=JSON_PASS, code=0, *, named=(), fault=None,
                     historical=None, history_inputs=None, history_available=False,
-                    classification_fault=False, source_changed=False, population=None):
+                    classification_fault=False, source_changed=False, population=None,
+                    temp_effect=None, receipt_parent=None):
         self.counter += 1
         self.timeouts = []
         if population is not None:
             manifest = {"schema": runner.POPULATION_SCHEMA, "commands": [], "modules": [], "exclusions": [],
                         "nativeTestGlob": ["tests/probe.test.cjs"], **population}
             (self.root / runner.POPULATION_FILE).write_text(json.dumps(manifest))
-        out = self.root / ("run-" + str(self.counter))
+        out = (receipt_parent or self.root) / ("run-" + str(self.counter))
         for name in named:
             (self.root / "tests" / name).write_text("// controlled child boundary\n")
         calls = []
 
         def child(command, **kwargs):
             calls.append(command)
+            if temp_effect is not None:
+                temp_effect(kwargs["env"])
             self.timeouts.append(kwargs["timeout"])
             kwargs["stdout"].write(output)
             kwargs["stdout"].flush()
@@ -113,9 +116,112 @@ class RunnerLifecycleTests(unittest.TestCase):
             if classification_fault:
                 stack.enter_context(patch.object(runner, "classify_output", side_effect=KeyboardInterrupt))
             stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            if receipt_parent is None:
+                stack.enter_context(patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='',
+                                               SALAH_REGRESSION_TEMP_TOKEN=''))
             result = runner.run(self.root, out)
         self.assertEqual(json.loads((out / "results.json").read_text()), result)
         return result, out, calls
+
+    def test_full_run_removes_only_allocated_empty_scratch(self):
+        result, out, _ = self.run_fixture()
+        self.assertEqual(result['status'], 'PASS')
+        self.assertEqual(result['temporaryEvidence']['status'], 'cleaned')
+        self.assertFalse((out / 'tmp').exists())
+        self.assertTrue((out / 'temp-ownership/owner.json').is_file())
+
+    def test_full_run_preserves_unregistered_regular_files(self):
+        def leave_unregistered(environment):
+            Path(environment['TMP'], 'owner-data.txt').write_bytes(b'keep original content')
+
+        result, out, _ = self.run_fixture(temp_effect=leave_unregistered)
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(result['temporaryEvidence']['status'], 'refused')
+        residual = Path(result['commands'][0]['temporaryDirectory'], 'owner-data.txt')
+        self.assertEqual(residual.read_bytes(), b'keep original content')
+        self.assertIn(str(residual.relative_to(out / 'tmp')), result['temporaryEvidence']['residuals'])
+
+    def test_full_run_preserves_file_arriving_at_rmdir(self):
+        runtime = runner.runtime_evidence
+        remove_empty = runtime._remove_empty_directory
+        arriving = []
+
+        def leave_concurrent(path, identity):
+            if path.name.startswith('c-') and not arriving:
+                arrival = path / 'late.txt'
+                arrival.write_bytes(b'late writer')
+                arriving.append(arrival)
+            return remove_empty(path, identity)
+
+        with patch.object(runtime, '_remove_empty_directory', leave_concurrent):
+            result, out, _ = self.run_fixture()
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(arriving[0].read_bytes(), b'late writer')
+        self.assertIn(str(arriving[0].relative_to(out / 'tmp')), result['temporaryEvidence']['residuals'])
+
+    def test_full_run_refuses_wrong_token_and_preserves_workspace(self):
+        def replace_token(environment):
+            root = Path(environment['SALAH_REGRESSION_TEMP_ROOT'])
+            marker = root.parent / 'temp-ownership/owner.json'
+            if not marker.exists():
+                marker = root / '.owner.json'
+            data = json.loads(marker.read_text())
+            data['token'] = '0' * 32
+            marker.write_text(json.dumps(data))
+
+        result, _, _ = self.run_fixture(temp_effect=replace_token)
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(result['temporaryEvidence']['status'], 'refused')
+        self.assertIn('owner', result['temporaryEvidence']['reason'])
+        self.assertTrue(Path(result['commands'][0]['temporaryDirectory']).is_dir())
+
+    def test_full_run_preserves_replacement_of_allocated_directory(self):
+        def replace_workspace(environment):
+            old = Path(environment['TMP'])
+            old.rename(old.with_name('displaced'))
+            old.mkdir()
+            (old / 'foreign.txt').write_bytes(b'keep the replacement')
+
+        result, out, _ = self.run_fixture(temp_effect=replace_workspace)
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(result['temporaryEvidence']['status'], 'refused')
+        folder = Path(result['commands'][0]['temporaryDirectory'])
+        self.assertEqual((folder / 'foreign.txt').read_bytes(), b'keep the replacement')
+        self.assertTrue((folder.parent / 'displaced').is_dir())
+
+    def test_full_run_refuses_to_traverse_reparse_or_symlink(self):
+        target = self.root / 'foreign'
+        target.mkdir()
+        sentinel = target / 'owner.txt'
+        sentinel.write_bytes(b'foreign target')
+
+        def replace_with_link(environment):
+            old = Path(environment['TMP'])
+            old.rename(old.with_name('displaced'))
+            if os.name == 'nt':
+                child = subprocess.run(['cmd.exe', '/d', '/c', 'mklink', '/J', str(old), str(target)],
+                                       capture_output=True)
+                self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+            else:
+                old.symlink_to(target, target_is_directory=True)
+
+        result, _, _ = self.run_fixture(temp_effect=replace_with_link)
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(result['temporaryEvidence']['status'], 'refused')
+        self.assertEqual(sentinel.read_bytes(), b'foreign target')
+        self.assertTrue(os.path.lexists(result['commands'][0]['temporaryDirectory']))
+
+    def test_full_nested_run_leaves_ancestor_temp_to_its_owner(self):
+        owner = self.root / "ancestor-receipt"
+        anchor, token = runner.runtime_evidence.temporary_root(owner, {})
+        env = {"SALAH_REGRESSION_TEMP_ROOT": str(anchor), "SALAH_REGRESSION_TEMP_TOKEN": token}
+        with patch.dict(os.environ, env):
+            result, out, _ = self.run_fixture(receipt_parent=anchor)
+        self.assertEqual(result["status"], "PASS")
+        self.assertNotIn("temporaryEvidence", result)
+        self.assertTrue((anchor / ".owner.json").exists())
+        self.assertTrue(Path(result["commands"][0]["temporaryDirectory"]).is_dir())
+        self.assertFalse((out / "temp-evidence.zip").exists())
 
     def test_leading_json_one_second(self):
         result, _, _ = self.run_fixture()
@@ -458,12 +564,14 @@ class RunnerCliTests(unittest.TestCase):
             self.addCleanup(temporary.cleanup)
             directory = Path(temporary.name)
         root = RUNNER_PATH.parents[2]
-        out = directory / 'receipt with spaces'
-        inherited = runner.runtime_evidence.inherited_temporary_root(out, os.environ)
-        expected_root = inherited[0] if inherited else out / 'tmp'
+        ownership = runner.runtime_evidence.prepare_temporary_retirement(directory / 'owner', {})
+        expected_root, token, *_ = ownership
+        out = expected_root.parent / 'e/receipt with spaces'
+        environment = dict(os.environ, SALAH_REGRESSION_TEMP_ROOT=str(expected_root),
+                           SALAH_REGRESSION_TEMP_TOKEN=token)
         child = subprocess.run(
             [sys.executable, '-B', str(RUNNER_PATH), '--root', str(root), '--output', str(out),
-             '--select', 'r0009-date-mutations'], cwd=root, capture_output=True, timeout=240)
+             '--select', 'r0009-date-mutations'], cwd=root, env=environment, capture_output=True, timeout=240)
         (directory / 'runner.stdout.log').write_bytes(child.stdout)
         (directory / 'runner.stderr.log').write_bytes(child.stderr)
         self.assertTrue((out / 'results.json').is_file(), child.stdout + child.stderr)
@@ -481,10 +589,14 @@ class RunnerCliTests(unittest.TestCase):
         self.assertEqual(Path(row['temporaryRoot']).resolve(), expected_root.resolve())
         self.assertEqual(temporary_path.parent, expected_root.resolve())
         self.assertRegex(temporary_path.name, r'^c-[0-9a-f]{12}$')
+        cleanup = runner.runtime_evidence.cleanup_temporary_root(ownership)
+        self.assertEqual(cleanup['status'], 'cleaned', cleanup)
+        self.assertFalse(expected_root.exists())
         payload = runner.terminal_json((out / row['log']).read_text(encoding='utf-8'))
         self.assertIsInstance(payload, dict)
         artifacts = Path(payload['directory']).resolve()
-        self.assertEqual(artifacts.parent, temporary_path)
+        self.assertEqual(artifacts.parent, (expected_root.parent / 'e').resolve())
+        self.assertFalse(artifacts.is_relative_to(expected_root.resolve()))
         self.assertTrue(artifacts.is_dir())
         self.assertEqual([item['name'] for item in payload['results'][:2]],
                          ['r0009-date-selection.cjs unmodified positive',
@@ -502,6 +614,11 @@ class RunnerCliTests(unittest.TestCase):
                 specimen = Path(item['file']).resolve()
                 self.assertEqual(specimen.parent, artifacts)
                 self.assertEqual(runner.digest(specimen), item['sourceSha256'])
+                companion = json.loads(specimen.with_suffix('.json').read_text(encoding='utf-8'))
+                self.assertEqual(companion['exitCode'], 1)
+                self.assertIn(item['detectedBy'], companion['result']['results'])
+        self.assertEqual({item.name for item in artifacts.iterdir()},
+                         {item['name'] + suffix for item in mutants for suffix in ('.html', '.json')})
 
     def test_debug_runtime_reports_paths_and_keys_without_environment_values(self):
         with tempfile.TemporaryDirectory(prefix='r28-debug-') as directory:
@@ -1084,7 +1201,8 @@ class RuntimeLaunchPortabilityTests(unittest.TestCase):
 
     def test_ambient_temporary_root_cannot_redirect_nested_work(self):
         with tempfile.TemporaryDirectory(prefix='r28-temp-') as directory:
-            original = runner.command_env(Path(directory) / 'receipt', 'outer', {}, 'unittest')
+            with patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='', SALAH_REGRESSION_TEMP_TOKEN=''):
+                original = runner.command_env(Path(directory) / 'receipt', 'outer', {}, 'unittest')
             anchor = Path(original['SALAH_REGRESSION_TEMP_ROOT'])
             for token in ('', 'not-the-current-receipt-token'):
                 with self.subTest(token=token):

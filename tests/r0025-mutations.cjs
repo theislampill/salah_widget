@@ -8,7 +8,11 @@ const bridge=path.join(root,'tools/cp9/mutation_child_evidence.py'),python=proce
 function main(){
 const sourcePath=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.join(root,'index.html'),source=fs.readFileSync(sourcePath,'utf8');
 const outputArg=process.argv.find(a=>a.startsWith('--output-dir='));
-const outputDir=outputArg?path.resolve(outputArg.slice('--output-dir='.length)):fs.mkdtempSync(path.join(os.tmpdir(),'salah-sky-mutants-'));
+const requested=outputArg?path.resolve(outputArg.slice('--output-dir='.length)):null;
+const diagnostics=process.env.SALAH_REGRESSION_DIAGNOSTICS;
+const outputDir=diagnostics&&(!requested||requested===path.resolve(os.tmpdir()))
+ ?fs.mkdtempSync(path.join(diagnostics,'r0025-'))
+ :requested||fs.mkdtempSync(path.join(os.tmpdir(),'salah-sky-mutants-'));
 fs.mkdirSync(outputDir,{recursive:true});
 function change(html,from,to){assert.equal(html.split(from).length,2,'mutation anchor matches once: '+from.slice(0,65));return html.replace(from,to);}
 const counts={'r0021-reveal':19,'r0025-continuity':9,'r0025-lifecycle':16},controls=[],mutations=[];
@@ -18,7 +22,8 @@ const childObserver=process[Symbol.for('salah-runtime-evidence.children/1')];
 if(!childObserver){
   assert.ok(!process.env.SALAH_EVIDENCE_DIR,'advertised runtime channel has no child observer');
   const channel=path.join(fs.mkdtempSync(path.join(outputDir,'observer-')),'channel');
-  const request={argv:[process.execPath,__filename,...process.argv.slice(2)],cwd:root,directory:channel,
+  const args=process.argv.slice(2).filter(arg=>!arg.startsWith('--output-dir='));
+  const request={argv:[process.execPath,__filename,...args,'--output-dir='+outputDir],cwd:root,directory:channel,
     boundInputs:boundInputs(),receiptPath:path.join(channel+'.json')};
   const child=cp.spawnSync(python,[bridge,'bootstrap'],{cwd:root,encoding:'utf8',input:JSON.stringify(request),maxBuffer:16*1024*1024});
   process.stdout.write(child.stdout||'');process.stderr.write(child.stderr||'');

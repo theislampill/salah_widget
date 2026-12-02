@@ -245,10 +245,15 @@ class InterruptionEvidenceTests(unittest.TestCase):
                 ready = ready_path.exists()
             return original_wait(child, timeout=timeout)
 
-        with patch.object(runner.subprocess.Popen, 'wait', wait_after_child_ready):
+        # This negative fixture deliberately kills the producer before its
+        # TemporaryDirectory cleanup runs. Keep that copy in this fixture's
+        # own teardown boundary, outside the enclosing runner's allocations.
+        with (patch.object(runner.subprocess.Popen, 'wait', wait_after_child_ready),
+              patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='', SALAH_REGRESSION_TEMP_TOKEN='')):
             root, out, row = self.execute('timeout', self.scientific_wrapper(), protocol='scientific',
                                           declarations=[self.declaration('viewer-build', 'exit 1')],
                                           prepare=prepare, timeout=0.2)
+        self.assertTrue(Path(row['temporaryDirectory']).is_relative_to(self.base))
         self.assertTrue(ready, 'the timeout must be armed only after the intended JS child is ready')
         self.assertTrue(ready_path.exists(), 'the subsequent scientific JS child must have started')
         self.assertEqual(row['execution']['state'], 'timed-out')

@@ -703,18 +703,24 @@ def load_ledger(root, known, excluded):
 
 def probe_capabilities(directory):
     """Host facts a conditional entry may depend on; probed, never assumed."""
-    directory.mkdir(parents=True, exist_ok=True)
     link, target = directory / 'symlink-probe', directory / 'symlink-target'
-    target.write_text('probe', encoding='utf-8')
+    with target.open('x', encoding='utf-8') as stream:
+        stream.write('probe')
+    for_cleanup = {target: target.lstat()}
     try:
         link.symlink_to(target.name)
+        for_cleanup[link] = link.lstat()
         available = True
     except OSError:
         available = False
     finally:
-        for path in (link, target):
+        for path, original in for_cleanup.items():
             try:
-                path.unlink()
+                current = path.lstat()
+                if (current.st_dev, current.st_ino, current.st_mode) == (
+                    original.st_dev, original.st_ino, original.st_mode
+                ):
+                    path.unlink()
             except OSError:
                 pass
     return {'symlink-unavailable': not available}
@@ -1540,11 +1546,10 @@ def adjudicate(row, out, entries, capabilities):
 
 def command_env(out, name, options, protocol):
     """Keep temporary effects in the original receipt without nesting cwd paths."""
-    anchor, token = runtime_evidence.temporary_root(out, os.environ)
-    temp = anchor / ('c-' + uuid.uuid4().hex[:12])
-    temp.mkdir()
+    anchor, token, temp = runtime_evidence.allocate_temporary_directory(out, os.environ)
     environment = dict(os.environ, **options.get('env', {}), TMP=str(temp), TEMP=str(temp), TMPDIR=str(temp),
-                       SALAH_REGRESSION_TEMP_ROOT=str(anchor), SALAH_REGRESSION_TEMP_TOKEN=token)
+                       SALAH_REGRESSION_TEMP_ROOT=str(anchor), SALAH_REGRESSION_TEMP_TOKEN=token,
+                       SALAH_REGRESSION_DIAGNOSTICS=str(runtime_evidence.durable_output(out, os.environ)))
     if options.get('debugRuntime'):
         environment['SALAH_REGRESSION_DEBUG_RUNTIME'] = '1'
     if protocol in ('unittest', 'unittest-cases', 'scientific'):
@@ -1574,7 +1579,8 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         options['scientificInventorySha256'] = next(item['sha256'] for item in row['setup']['files']
                                                    if item['path'] == inventory)
         options['scientificInventory'] = str((root / inventory).resolve())
-        options['capabilities'] = probe_capabilities(out / 'tmp' / name / 'inventory-capabilities')
+        _, _, workspace = runtime_evidence.allocate_temporary_directory(out, os.environ)
+        options['capabilities'] = probe_capabilities(workspace)
     row['lifecycle'].append('setup-checked')
     if disposition:
         if (not isinstance(disposition, dict) or not disposition.get('reason')
@@ -1772,7 +1778,11 @@ def run(root, out, *, selected=None, timeout=180, debug_runtime=False):
     entries = [entry for entry in entries if entry['command'] in selected_names]
     # Existing receipts are immutable input, never an output slot to overwrite.
     out.mkdir(parents=True, exist_ok=False)
-    capabilities = probe_capabilities(out / 'tmp' / 'runner-capabilities')
+    # Selected and inherited invocations leave scratch custody with their caller.
+    temp_ownership = (runtime_evidence.prepare_temporary_retirement(out, os.environ)
+                      if selected is None else None)
+    _, _, capability_workspace = runtime_evidence.allocate_temporary_directory(out, os.environ)
+    capabilities = probe_capabilities(capability_workspace)
     source = source_identity(root, excluded=(out,))
     records = []
     result = {'schema': SCHEMA, 'status': 'RUNNING', 'commands': records,
@@ -1835,6 +1845,23 @@ def run(root, out, *, selected=None, timeout=180, debug_runtime=False):
         if result['status'] != 'FAIL':
             result['status'] = 'INCOMPLETE'
         result['identityError'] = 'source identity changed or was unavailable during invocation'
+    if temp_ownership is not None:
+        temp_evidence = {'sourceRoot': str(temp_ownership[0]), 'status': 'preserved'}
+        result['temporaryEvidence'] = temp_evidence
+        if (result['status'] in ('PASS', DECLARED)
+                and all(row['execution']['state'] == 'exited' for row in records)):
+            # A killed launcher can recover the planned source and destination
+            # from the last receipt without promoting that attempt to PASS.
+            temp_evidence.update(status='pending', ownershipLog=str(out / 'temp-ownership'))
+            terminal_status = result['status']
+            result['status'] = 'RUNNING'
+            save()
+            result['status'] = terminal_status
+            temp_evidence.update(runtime_evidence.cleanup_temporary_root(temp_ownership))
+            if temp_evidence['status'] != 'cleaned':
+                result['status'] = 'INCOMPLETE'
+        else:
+            temp_evidence['reason'] = 'command verdict or termination did not establish the cleanup boundary'
     result['verdict'] = result['status'] + (' (' + str(len(declared)) + ')' if result['status'] == DECLARED else '')
     save()
     return result
