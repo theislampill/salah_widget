@@ -11,13 +11,28 @@ function cloudFixture(options={}){
   // Explicit setup publication after a test finalizes its intended clock. UTC
   // seeks may request corresponding synthetic prayer bundles through the real
   // admission owner; painting/stepping never repairs setup or rewrites a receipt.
-  function publish({admitPrayerDay=false}={}){
+  function publish({admitPrayerDay=false,weather:replacement=null}={}){
+    // Fixture inputs are prepared only at this explicit setup boundary. Painter
+    // and step calls never create weather authority or repair a missing track.
+    if(replacement)Object.assign(h.ctx.__fixtureWeatherCurrent,replacement);
     if(admitPrayerDay){
       for(const day of [h.run('prayerCivilDay()'),h.run('prayerNextDay(prayerCivilDay())')]){
         h.ctx.__fixtureCloudPrayer=prayerForDate(day);
         assert.equal(h.run('adoptPrayerBundle(__fixtureCloudPrayer,__fixtureCloudPrayer.date.gregorian.date,null,true,false)'),true,'actual prayer bundle admission for the selected fixture day');
       }
       delete h.ctx.__fixtureCloudPrayer;
+    }
+    if(h.run('SIM.wx!=null'))h.run('startWeather(true)');
+    else if(h.run('ADVANCING||_clockPreview')){
+      assert.equal(h.run('tz'),'Asia/Riyadh','motion fixture hourly wall text has its declared zone');
+      const hour=Math.floor(h.run('simNow()')/3600000)*3600000;
+      const times=[-1,0,1,2].map(offset=>new Date(hour+offset*3600000+3*3600000).toISOString().slice(0,16));
+      const hourly={time:times};
+      for(const [field,value]of Object.entries(h.ctx.__fixtureWeatherCurrent))if(field!=='time'&&field!=='interval')hourly[field]=times.map(()=>value);
+      h.ctx.__fixtureCloudHourly=hourly;
+      h.run('weatherTrack=admitWeatherTrack(__fixtureCloudHourly,{units,zone:tz,retrievedAt:Date.now(),target:currentWeatherTarget()});');
+      delete h.ctx.__fixtureCloudHourly;
+      assert.equal(h.run('wxTrackRange(simNow())'),'inside','explicit motion preview has an admitted in-range hourly track');
     }
     assert.equal(h.run('model()!==null'),true,'motion setup requires the actual current prayer model');
     h.run('render()');

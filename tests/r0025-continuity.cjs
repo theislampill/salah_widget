@@ -30,7 +30,10 @@ test('old velocity integrates before a newly received speed is installed',()=>{
   for(const receiptAt of [0,1000]){
     const a=fixture('&timeScale=1'),b=fixture('&timeScale=1');a.run('TIMESCALE=1');b.run('TIMESCALE=1');a.publish();b.publish();established(a);established(b);
     a.clock.now=b.clock.now=receiptAt;a.clock.wall+=receiptAt;b.clock.wall+=receiptAt;
-    a.run('weather.wind=3.1;render();');b.run('render();');
+    a.publish({weather:{wind_speed_10m:3.1}});b.run('render();');
+    assert.equal(a.run('selectedWeather().src'),'forecast');
+    assert.equal(a.run('selectedWeather().wind'),3.1,'the new speed receipt changes the actually selected hourly wind');
+    assert.equal(b.run('selectedWeather().wind'),3,'the control retains its independently selected old wind');
     a.clock.now=b.clock.now=1000;a.clock.wall+=1000-receiptAt;b.clock.wall+=1000-receiptAt;
     assert.deepEqual(a.paint().trace,b.paint().trace,'old interval before receipt at '+receiptAt);
   }

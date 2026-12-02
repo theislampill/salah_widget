@@ -57,7 +57,10 @@ test('all decks advance once with coverage-independent state and equal-time idem
 });
 test('new speed/heading/gust affect subsequent travel without changing accumulated axes',()=>{
   const h=fixture('&timeScale=1');h.run('TIMESCALE=1');h.publish();h.paint();h.step(1000);const before=axes(h);
-  h.run('weather.wind=9;weather.windDir=45;weather.gust=18;render()');h.paint();assert.deepEqual(axes(h),before);
+  h.publish({weather:{wind_speed_10m:9,wind_direction_10m:45,wind_gusts_10m:18}});
+  assert.equal(h.run('selectedWeather().src'),'forecast');
+  assert.deepEqual(Array.from(h.run('[selectedWeather().wind,selectedWeather().windDir,selectedWeather().gust]')),[9,45,18],'the actual selected hourly receipt changes speed, heading and gust');
+  h.paint();assert.deepEqual(axes(h),before);
   const wind=h.run('cloudState.wx*cloudState.wspd');assert.ok(wind<0);h.step(1000);const after=axes(h);
   for(let di=0;di<3;di++){const expected=((before.phase[di]-wind*(.024+di*.006))%1.25+1.25)%1.25;assert.ok(Math.abs(after.phase[di]-expected)<1e-10);}
 });
@@ -73,7 +76,11 @@ test('periodic edge copies keep actual painter commands continuous at phase wrap
   assert.equal(a.columns.length,144);assert.equal(b.columns.length,144);
 });
 test('accelerated motion remains finite and bounded with a fixed amount of retained state',()=>{
-  const h=fixture('&timeScale=1');h.run('TIMESCALE=1e12');h.publish();h.paint();h.step(1000);const a=axes(h);
+  // This numerical stress scene travels beyond representable provider dates;
+  // explicitly synthetic weather supplies its declared input, not a held forecast.
+  const h=fixture('&timeScale=1&simWx=2&simCloud=50&simTemp=24&simHumid=55&simWind=3&simWindDir=225');
+  h.run('TIMESCALE=1e12');h.publish();h.paint();const before=axes(h);h.step(1000);const a=axes(h);
+  assert.equal(h.run('selectedWeather().src'),'sim');assert.notDeepEqual(a,before,'the bounded stress case exercises actual motion');
   assert.equal(a.phase.length,3);assert.equal(a.life.length,3);for(const x of a.phase)assert.ok(Number.isFinite(x)&&x>=0&&x<1.25);
   for(const x of [...a.life,a.wander])assert.ok(Number.isFinite(x)&&x>=0&&x<4294967296);assert.equal(h.run('_colDens.length'),144);
 });
