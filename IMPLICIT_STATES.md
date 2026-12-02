@@ -749,6 +749,8 @@ Original audit: **new (independent review omission)** · Lane papers: none (adde
 <a id="ism-wx-001"></a>
 ### ISM-WX-001 — Weather acquisition, current/hourly records and persistent cache
 
+- **R0040 provider field semantics (issue 145).** The [Phase 2 literature reconciliation](docs/state-contracts/R0040-input-literature-reconciliation.md#2-provider-input-contract) documents the backward accumulation interval and the separate provider fields for large-scale rain and convective showers. Rate conversion uses the admitted record's own interval. The source is provider documentation, with no queried weather response or observed local precipitation.
+
 Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *partly resolved*
 
 - **Scope and decision.** Whether a current-model record and hourly track exist for the current target, and whether a request is issued.
