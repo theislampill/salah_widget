@@ -1167,7 +1167,7 @@ html.webfonts body{
   };
 })(typeof window !== "undefined" ? window : this);
 </script>
-<script id="native-first-paint-code" data-sha256="3f436215e03f9d97c7da04f661ab3af8ece6f074144446e05c3a11f7e7c5fc9a">(function(){"use strict";
+<script id="native-first-paint-code" data-sha256="4fb839c65f42c3e4ab4eddc48c187439fbdab96ea2023b4b17cd25a8ea07e88c">(function(){"use strict";
 // real-sky/core/src/time-scales.mjs
 /** Time policy: USNO TAI-UTC table, IERS Bulletin C72 (2026-07-06), NASA historical DeltaT.
  * See docs/CHECKPOINT_4.md. Numeric POSIX milliseconds cannot represent a leap-second label.
@@ -4453,7 +4453,9 @@ class NativeDisplayedSky{
    // A finite-decode bridge at the same painted gain must not restart a
    // committed recovery. Real withdrawal/clear supersedes it; the next fresh
    // publication then recovers from that actual lower displayed contribution.
-   if(contribution.gain===1||held&&(isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain))this.pairRecovery=null;
+   // A naturally transparent acknowledged sample is a valid recovery origin.
+   // Only an owner-issued explicit clear intent supersedes it, not its resource.
+   if(contribution.gain===1||held&&(contribution.mode==='clear'||contribution.gain<previousGain))this.pairRecovery=null;
    else if(!held){
     if(this.pairRecovery){this.pairRecovery.startedAt+=Math.max(0,now-contribution.at);this.pairRecovery.pending=null;}
     else this.pairRecovery={from:contribution.gain,startedAt:now,pending:null};
@@ -14403,7 +14405,9 @@ class NativeDisplayedSky{
    // A finite-decode bridge at the same painted gain must not restart a
    // committed recovery. Real withdrawal/clear supersedes it; the next fresh
    // publication then recovers from that actual lower displayed contribution.
-   if(contribution.gain===1||held&&(isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain))this.pairRecovery=null;
+   // A naturally transparent acknowledged sample is a valid recovery origin.
+   // Only an owner-issued explicit clear intent supersedes it, not its resource.
+   if(contribution.gain===1||held&&(contribution.mode==='clear'||contribution.gain<previousGain))this.pairRecovery=null;
    else if(!held){
     if(this.pairRecovery){this.pairRecovery.startedAt+=Math.max(0,now-contribution.at);this.pairRecovery.pending=null;}
     else this.pairRecovery={from:contribution.gain,startedAt:now,pending:null};

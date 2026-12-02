@@ -67,7 +67,7 @@ const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firs
     // R002F closure producer-label repair: rebind observed parent/structural digests;
     // previous 9d2871e3/f1d7403d remain admitted by the shared adapter. Transport assertions unchanged.
     // Round 8 A/B/C/D generated-only successor; original structural transform retained.
-    parentCommit:'candidate',parentSha256:'2cfc8a4d5bbaded34e5a7db11e033f7dca3808a55a9c2d2913ff4677929ceb3a',
+    parentCommit:'candidate',parentSha256:'476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031',
     transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.'}};
 async function setup(mode="healthy",options={}){
   let sourceCalls=0,realStorageCalls=0;const errorEl={};
@@ -239,7 +239,7 @@ async function main(){
     // R0035 candidate rebind (issue 102): same retained legacy Moon structural transform, new native parent (R0040 value 54b661f2; corrections rebind e73e66bd, 3f19df1d, a1a7d9e4).
     // R002F-A2 production rebind (21adb96): the unchanged transform of the generated
     // parent above is already pinned by native-script-contract.js; retain that exact pin.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'8156c9a5c1e32b557abdb45b822013807842f97450aa7b628fb36638bdf99635','retained structural input must be explicitly rebound on source change');
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'3dcf0aaed3a294005f66f8ff9b112c5d04b460fd1f035488681bd80fcd91456c','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);

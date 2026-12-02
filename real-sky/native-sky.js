@@ -2982,7 +2982,9 @@ class NativeDisplayedSky{
    // A finite-decode bridge at the same painted gain must not restart a
    // committed recovery. Real withdrawal/clear supersedes it; the next fresh
    // publication then recovers from that actual lower displayed contribution.
-   if(contribution.gain===1||held&&(isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain))this.pairRecovery=null;
+   // A naturally transparent acknowledged sample is a valid recovery origin.
+   // Only an owner-issued explicit clear intent supersedes it, not its resource.
+   if(contribution.gain===1||held&&(contribution.mode==='clear'||contribution.gain<previousGain))this.pairRecovery=null;
    else if(!held){
     if(this.pairRecovery){this.pairRecovery.startedAt+=Math.max(0,now-contribution.at);this.pairRecovery.pending=null;}
     else this.pairRecovery={from:contribution.gain,startedAt:now,pending:null};

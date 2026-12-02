@@ -63,7 +63,7 @@
   // input for its device detail; geometry, surface and scientific rules stay.
   // Every split body is rebound explicitly after the deterministic builder.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'3f436215e03f9d97c7da04f661ab3af8ece6f074144446e05c3a11f7e7c5fc9a',
+    'first-paint':'4fb839c65f42c3e4ab4eddc48c187439fbdab96ea2023b4b17cd25a8ea07e88c',
     'moon-initial':'fecd985eed4833dcac29cb13eca6a14aa2b8eae20bb8d0a5871cc1c0e1a25416',
     'moon-refinement':'e74afcf4e3cb8349ad691cb6dcdc3faf8f3e6fec861d451717642f9659eea846'
   });
@@ -71,6 +71,12 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F transparent-origin repair: exact generated successor; older inputs remain.
+    '3dcf0aaed3a294005f66f8ff9b112c5d04b460fd1f035488681bd80fcd91456c':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F finite-decode recovery and held-atmosphere repair; exact generated rebind.
     '8156c9a5c1e32b557abdb45b822013807842f97450aa7b628fb36638bdf99635':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
