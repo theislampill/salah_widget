@@ -30,6 +30,7 @@ D source is committed as `ef0e859e091026e7dca1b82cf0fee0f78dca3659` (tree `9a6a6
 
 | Gate or amendment | Actual accepted decision and evidence |
 |---|---|
+| OD-6 registry vocabulary | [OD6_REGISTRY_VOCABULARY_CONFIRMATION]: actual owner confirmation of D EIV / I EEV / V EIV for WX-001/WX-003 renewal, with all filed documentation/enforcement/independent-verification duties and sibling facets preserved; or [ACTUAL_SEPARATELY_REVIEWED_REGISTRY_VOCABULARY_AMENDMENT_IF_LITERAL_I_EIV_RETAINED]. |
 | D-2F-1 | Historical record selects B. The November 15 bounded atmospheric-presentation amendment and the exact original-atom mapping in R002F-closure-reconciliation.md; [OWNER_ACCEPTANCE_OF_CONCRETE_FINAL_CLIPS_AND_TIMINGS]. Do not call the new post-expiry appearance hold original option C without defining the difference. |
 | D-2F-2 | Historical main records Option D: one admitted-valid, not-advanced early-renewal miss restores its prior spacing; at most one exemption per provider step, otherwise unchanged R000D spacing. [FINAL_EXACT_TREE_OPTION_D_BOUND_TEST_RECEIPT]. |
 | D-2F-3 | Historical choice A: diagnostic-only disagreement with sign, normal request policy retained. [FINAL_EXACT_TREE_SIGN_AND_RATE_RESULTS_FOR_BOTH_DIRECTIONS_20MIN_5MIN_3SEC]. |
@@ -181,7 +182,7 @@ If an actual certificate correction is needed later, append the repository's cor
 For each actually accepted IMPLICIT_STATES facet, append:
 “Status accepted (R002F, issue 96), [PRECISE_FACET], D / I / V [VALID_DIMENSION_CODES], per [ACTUAL_FINAL_CERTIFICATE]. Source [FINAL_DELIVERED_COMMIT_AND_FILE_LINES]; evidence [EXACT_TEST_BROWSER_REVIEW_LOCATORS]; limits [ACTUAL_ACCEPTED_RESIDUALS]. Historical proposals remain below.”
 
-Do not copy the body's D=I=V=EIV mechanically: EIV in the I dimension has a distinct installer-only meaning in the current registry. State the corrected accepted target with the actual evidence scope.
+Do not copy the body's D=I=V=EIV mechanically: EIV in the I dimension has a distinct installer-only meaning in the current registry. Resolve OD-6 through [OD6_REGISTRY_VOCABULARY_CONFIRMATION] or the actual separately reviewed vocabulary amendment before recording an accepted target. Every original evidence duty remains binding.
 
 Append to RLGWO_PORTFOLIO.md:
 
@@ -195,7 +196,7 @@ Only after the certificate, required records and their readback are complete: [A
 
 ## Proposed registry dispositions; no accepted cells change now
 
-The parent registry is `IMPLICIT_STATES.md`, SHA-256 `e50bd6e7953512c48183408ab3f9cc75b3c575ec72cfbc3aa5e271baec5c70be`. These proposals are restricted to R002F facets. Existing accepted sibling facets and historical evidence remain intact. EIV is not a valid implementation code for these non-installer entries. Before acceptance, the evidence field is a named placeholder, not a passing receipt.
+The parent registry is `IMPLICIT_STATES.md`, SHA-256 `e50bd6e7953512c48183408ab3f9cc75b3c575ec72cfbc3aa5e271baec5c70be`. These proposals are restricted to R002F facets. Existing accepted sibling facets and historical evidence remain intact. EIV is not a valid implementation code for these non-installer entries. OD-6 owner confirmation of the proposed renewal-facet terminology is pending; the audit did not amend the body by itself. Before acceptance, the evidence field is a named placeholder, not a passing receipt.
 
 | Entry / R002F facet | Parent D / I / V | PROPOSED target for this facet after the named gates | Required evidence before acceptance |
 |---|---|---|---|
