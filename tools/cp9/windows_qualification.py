@@ -562,8 +562,9 @@ def inspect_subject(control, subject, expected_head, *, mode='candidate', byte_a
 
 def run_subject(subject, out, console_log):
     environment = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
+    # Debug evidence is uploaded with the receipt. The runner retires out/tmp.
     for key, child in RETENTION_KEYS.items():
-        environment[key] = str(out / 'tmp/debug' / child)
+        environment[key] = str(out / 'e' / 'debug' / child)
     argv = [sys.executable, '-B', str(subject / 'tools/cp9/run_native_regressions.py'),
             '--root', str(subject), '--output', str(out), '--debug-runtime']
     started = time.monotonic()

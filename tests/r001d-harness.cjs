@@ -50,13 +50,14 @@ function prayerForDate(dateStr) {
       hijri:{day:+day+18,month:{number:3,en:'Rabi'},year:1448}}};
 }
 
-function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false, extraHash='', hash, prayerMode='healthy', prayerFailures=0}={}) {
+function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false, extraHash='', hash, prayerMode='healthy', prayerFailures=0,
+  initialStorage=[], seedScene=true}={}) {
   const html=source||fs.readFileSync(sourcePath,'utf8');
   const inline=nativeInlineRuntime(html);
   // Hold only the final entrypoint so pre-first-render and ordered fixtures are possible.
   const runtime=inline.replace(/\nboot\(\);\s*$/, '\n');
   if(runtime===inline)throw new SetupError('boot interception did not match actual entrypoint');
-  const elements=new Map(), storage=new Map(), warnings=[], rafs=[], frameOwners=new Map(), tasks=[], timers=new Map(), requests=[], timerEvents=[],images=[];
+  const elements=new Map(), storage=new Map(initialStorage), warnings=[], rafs=[], frameOwners=new Map(), tasks=[], timers=new Map(), requests=[], timerEvents=[],images=[];
   const clock={now:0,wall:Date.parse('2026-09-08T19:00:00Z')}; let timerId=0,frameId=0,failures=prayerFailures;
   class FixtureDate extends Date {
     constructor(...args){super(...(args.length?args:[clock.wall]));}
@@ -108,7 +109,7 @@ function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false,
     temperature_2m:24,apparent_temperature:24,relative_humidity_2m:55,dew_point_2m:15,
     wind_speed_10m:3,wind_direction_10m:225,wind_gusts_10m:5,precipitation:0,rain:0,showers:0,snowfall:0,
     is_day:1,cloud_cover:30,cloud_cover_low:0,cloud_cover_mid:8,cloud_cover_high:28,visibility:20000};
-  run("today=__fixturePrayer; tomorrow=__fixtureNextPrayer; lastDate='08-09-2026'; _simBase=Date.parse('2026-09-08T19:00:00Z'); _simTz=tz; _rafT0=0; TIMESCALE=0; weather=typeof admitWeatherRecord==='function'?admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:'c',zone:tz,retrievedAt:Date.now()}):{code:2,cloud:30,cloudLow:0,cloudMid:8,cloudHigh:28,precip:0,temp:24,feels:24,rh:55,dew:15,vis:20000,wind:3,windDir:225,gust:5,rain:0,showers:0,snow:0,isDay:1,units:'c',src:'synthetic-test'}; buildStars();");
+  if(seedScene) run("today=__fixturePrayer; tomorrow=__fixtureNextPrayer; lastDate='08-09-2026'; _simBase=Date.parse('2026-09-08T19:00:00Z'); _simTz=tz; _rafT0=0; TIMESCALE=0; weather=typeof admitWeatherRecord==='function'?admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:'c',zone:tz,retrievedAt:Date.now()}):{code:2,cloud:30,cloudLow:0,cloudMid:8,cloudHigh:28,precip:0,temp:24,feels:24,rh:55,dew:15,vis:20000,wind:3,windDir:225,gust:5,rain:0,showers:0,snow:0,isDay:1,units:'c',src:'synthetic-test'}; buildStars();");
   warnings.length=0;
   function advanceTimer(){
     const next=[...timers].sort((a,b)=>a[1].at-b[1].at||a[0]-b[0])[0]; if(!next)return false;

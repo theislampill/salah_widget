@@ -33,12 +33,20 @@ class ScientificBindingTests(unittest.TestCase):
         if retained:
             Path(retained).mkdir(parents=True, exist_ok=True)
             self.base = Path(tempfile.mkdtemp(prefix='case-', dir=retained))
+            # Retain receipts in the archive, while children inherit the runner's
+            # managed temporary root through the actual per-command temp directory.
+            self.child_temp = Path(tempfile.mkdtemp(prefix='sc-'))
+            owner = self.runtime_owner()
+            identity = owner._temporary_identity(self.child_temp, directory=True)
+            self.addCleanup(self.retire_child_temp, owner, self.child_temp, identity)
             (self.base / 'test-name.json').write_text(
                 json.dumps({'testId': self.id()}, indent=2) + '\n', encoding='utf-8')
         else:
             self.temporary = tempfile.TemporaryDirectory(prefix='r0028-science-binding-')
             self.addCleanup(self.temporary.cleanup)
             self.base = Path(self.temporary.name)
+            self.child_temp = self.base / 'child-temp'
+            self.child_temp.mkdir()
         self.root = self.base / 'source'
         self.javascript_name = 'built viewer is available'
         vendor = self.root / 'vendor/real-sky'
@@ -63,8 +71,12 @@ class ScientificBindingTests(unittest.TestCase):
             "    def test_built_viewer_is_available(self):\n"
             "        self.assertEqual(Path('dist/viewer.txt').read_text(encoding='utf-8'), 'viewer-built')\n",
             encoding='utf-8')
-        self.child_temp = self.base / 'child-temp'
-        self.child_temp.mkdir()
+
+    @staticmethod
+    def retire_child_temp(owner, path, identity):
+        if owner._temporary_identity(path, directory=True) != identity:
+            raise ValueError('scientific fixture scratch identity changed')
+        owner._remove_empty_directory(path, identity)
 
     def invoke(self, out, *, token=TOKEN, direct=False, child_executable=None,
                reservation_environment=None, before_run=''):
@@ -399,15 +411,42 @@ class ScientificBindingTests(unittest.TestCase):
             fixture.setUp()
             try:
                 out = fixture.base / 'receipt'
-                fixture.read_success(out, fixture.invoke(out, token=None, direct=True))
+                result = fixture.read_success(out, fixture.invoke(out, token=None, direct=True))
             finally:
                 fixture.doCleanups()
+        self.assertTrue(fixture.child_temp.resolve().is_relative_to(Path(tempfile.gettempdir()).resolve()))
+        self.assertFalse(fixture.child_temp.resolve().is_relative_to(fixture.base.resolve()))
+        self.assertFalse(fixture.child_temp.exists(), 'empty nested scratch must retire')
         self.assertTrue(out.is_dir(), 'retained mode must preserve receipts after unittest cleanup')
         self.assertEqual(fixture.base.parent, retained)
         self.assertTrue(fixture.base.name.startswith('case-'))
         self.assertLess(len(fixture.base.name), 24)
         self.assertEqual(json.loads((fixture.base / 'test-name.json').read_text()),
                          {'testId': fixture.id()})
+        self.assertEqual(json.loads((out / 'results.json').read_bytes()), result)
+        for row in result['commands']:
+            self.assertEqual(hashlib.sha256((out / (row['name'] + '.log')).read_bytes()).hexdigest(),
+                             row['logSha256'])
+
+    def test_retained_fixture_does_not_remove_unregistered_scratch_file(self):
+        retained = self.base / 'retained-leak'
+        with patch.dict(os.environ, {'R0028_SCIENTIFIC_EVIDENCE_DIR': str(retained)}):
+            fixture = ScientificBindingTests('test_standalone_run_api_does_not_invent_parent_provenance')
+            fixture.setUp()
+        leftover = fixture.child_temp / 'unregistered'
+        try:
+            leftover.write_bytes(b'keep the diagnostic')
+            owner = fixture.runtime_owner()
+            identity = owner._temporary_identity(fixture.child_temp, directory=True)
+            with self.assertRaises(OSError):
+                fixture.retire_child_temp(owner, fixture.child_temp, identity)
+            self.assertEqual(leftover.read_bytes(), b'keep the diagnostic')
+        finally:
+            if leftover.exists():
+                leftover.unlink()
+            fixture.doCleanups()
+        self.assertFalse(fixture.child_temp.exists())
+        self.assertTrue((fixture.base / 'test-name.json').is_file())
 
     def test_receipt_binds_invocation_and_canonical_output_directory(self):
         # Missing/wrong parent token or a noncanonical path lets an old receipt be mistaken for this run.

@@ -10,7 +10,7 @@ function fixture(failSave=false){
   _publishPersistence:(...a)=>calls.push(['persistence',...a]),
   beginRuntimeGeneration(){calls.push(['generation']);s._runtimeGeneration++;},
   resetForNewLocation(){calls.push(['reset']);s.weather=s.sky=s.today=null;},
-  simulationReady:()=>true,setLocLabel(){},startWeather:()=>calls.push(['weather']),loadPrayerData:async()=>calls.push(['prayer']),startRenderLoop:()=>calls.push(['loop']),render:()=>calls.push(['render'])};
+  simulationReady:()=>true,setLocLabel(){},startWeather:()=>calls.push(['weather']),resetLocationPresentation(){},loadPrayerData:async afterLocationPrayer=>{ afterLocationPrayer?.(); calls.push(['prayer']); },startRenderLoop:()=>calls.push(['loop']),render:()=>calls.push(['render'])};
  s.window=s;vm.createContext(s);vm.runInContext(fs.readFileSync(path.join(root,'config.js'),'utf8'),s);
  s.CONFIG=s.SalahConfig.normalize({lat:28.5383,lon:-81.3792,tz:'America/New_York',label:'CENTRAL FL',source:'manual',appearance:'glass',seed:1});
  vm.runInContext(bind+'\n'+body,s);
