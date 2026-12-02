@@ -11,9 +11,19 @@ async function modules(){return loaded??=(async()=>{
  return Object.assign({},...await Promise.all(paths.map(p=>loadModule('real-sky/'+p))));
 })();}
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
-function replaceOnce(source,before,after){assert.equal(source.split(before).length,2,'unique source mutation');return source.replace(before,after);}
-function sourceAt(file){let source=fs.readFileSync(path.join(ROOT,file),'utf8');const mutation=MUTANTS[process.env.R002F_PAIR_MUTANT];
- if(mutation?.file===file)source=replaceOnce(source,mutation.before,mutation.after);return source;}
+function replaceOnce(source,before,after){
+ if(source.split(before).length!==2){const error=new Error('source mutation anchor must match exactly once');error.code='R002F_MUTATION_ANCHOR';throw error;}
+ return source.replace(before,after);
+}
+function sourceAt(file){let source=fs.readFileSync(path.join(ROOT,file),'utf8');const name=process.env.R002F_PAIR_MUTANT,mutation=MUTANTS[name];
+ if(mutation?.file===file){
+  const beforeSha256=sha(source),changed=replaceOnce(source,mutation.before,mutation.after);
+  if(changed===source){const error=new Error('source mutation must change actual bytes');error.code='R002F_MUTATION_NO_EFFECT';throw error;}
+  console.log('R002F_MUTATION_APPLIED '+JSON.stringify({mutation:name,file,beforeSha256,afterSha256:sha(changed),matchedOccurrences:1}));
+  source=changed;
+ }
+ return source;
+}
 async function loadModule(file){const plain=fs.readFileSync(path.join(ROOT,file),'utf8'),source=sourceAt(file);
  if(source===plain)return import(pathToFileURL(path.join(ROOT,file)).href);
  const linked=source.replace(/from '(\.\.?\/[^']+)'/g,(_,p)=>'from '+JSON.stringify(pathToFileURL(path.resolve(ROOT,path.dirname(file),p)).href));
@@ -42,7 +52,7 @@ async function fixture(Owner,initialOverrides={}){
 
 async function withdrawalCase(Owner){
  const f=await fixture(Owner);try{
-  const first=f.display.pair(state(100),100);assert.equal(first.deadline,5000);assert(f.commit(first,100));
+  const first=f.display.pair(state(100),100);assert.equal(first.deadline,5000,'held pair retains its original capture deadline');assert(f.commit(first,100));
   for(const [at,expected] of [[2000,1],[2750,.84375],[3500,.5],[4250,.15625]]){
    const pair=f.display.pair(state(at),at);
    assert.equal(pair.gain,expected,'paired contribution withdraws continuously inside its original deadline');
@@ -84,7 +94,7 @@ test('R002F paired mask is source-over of one immutable decoded resource without
   else if(w===0)assert.equal(css,M.nativeClearSolarMask.mask,'zero is exactly clear');
   else{
    const match=/^linear-gradient\(rgba\(255,255,255,([^)]*)\),rgba\(255,255,255,\1\)\),(.+)$/.exec(css);assert(match,'one uniform gradient and one decoded base mask');
-   assert.equal(match[2],resource.mask);const uniform=Number(match[1]);assert.equal(uniform,1-w);
+   assert.equal(match[2],resource.mask);const uniform=Number(match[1]);assert.equal(uniform,1-w,'mask gradient complement matches the selected contribution');
    for(const alpha of [0,1,127,128,254,255]){
     const T=(255-alpha)/255,composed=uniform+T*(1-uniform);
     assert(Math.abs(composed-(1-w*alpha/255))<2e-16,'CSS source-over and cloud-alpha operator are the same contribution');
@@ -111,14 +121,52 @@ test('R002F repeated holds and failed recovery intentions never renew age or ack
   assert.equal(f.display.pairRecord.resource,f.resource);assert(!('parent' in f.display.pairRecord.resource));
  }finally{f.display.dispose();}
 });
-test('R002F interrupted recovery withdraws from its committed gain and restarts only at a new successful capture',async()=>{
+test('R002F ordinary held decode bridges preserve recovery while real withdrawal restarts from displayed gain',async()=>{
  const f=await fixture();try{
   assert(f.commit(f.display.pair(state(3500),3500),3500));assert(f.commit(f.fresh(3600),3600,false));
   const recovery=f.fresh(4600);assert(recovery.gain>.5&&recovery.gain<1);assert(f.commit(recovery,4600,false));
-  const held=f.display.pair(state(4700),4700);assert.equal(held.gain,recovery.gain);assert(f.commit(held,4700));assert.equal(f.display.pairRecovery,null);
-  const fresh=f.fresh(4800);assert.equal(fresh.gain,held.gain);assert(f.commit(fresh,4800,false));assert.equal(f.display.pairRecovery.startedAt,4800);
+  const held=f.display.pair(state(4700),4700);assert.equal(held.gain,recovery.gain);assert(f.commit(held,4700));
+  assert.equal(f.display.pairRecovery?.startedAt,3600,'same-gain finite decode bridge preserves the committed recovery phase');
+  assert.equal(f.display.pairRecord.capturedAt,4600);assert.equal(f.display.state.pairDeadline,9600,'held bridge retains original capture deadline');
+  const fresh=f.fresh(4800);assert(fresh.gain>held.gain,'fresh progress survives an ordinary held bridge');assert(f.commit(fresh,4800,false));
+  assert.equal(f.display.pairRecovery.startedAt,3600);
   const forged={...fresh,contribution:undefined,gain:1,capturedAt:4801};assert.equal(f.commit(forged,4801,false),false,'a scalar acknowledgment cannot bypass the contribution receipt');
-  assert.equal(f.display.pairRecord.gain,held.gain);
+  assert.equal(f.display.pairRecord.gain,fresh.gain);
+  const withdrawing=f.display.pair(state(8500),8500);assert(withdrawing.gain<fresh.gain);assert(f.commit(withdrawing,8500));
+  assert.equal(f.display.pairRecovery,null,'actual deadline withdrawal ends the superseded recovery phase');
+  assert.equal(f.display.pairRecord.capturedAt,4800);assert.equal(f.display.state.pairDeadline,9800);
+  const restarted=f.fresh(8600);assert.equal(restarted.gain,withdrawing.gain,'recovery after actual withdrawal starts at the last painted gain');
+  assert(f.commit(restarted,8600,false));assert.equal(f.display.pairRecovery.startedAt,8600);
+ }finally{f.display.dispose();}
+});
+test('R002F finite decoded captures progress across repeated held bridges after forced clear',async()=>{
+ const f=await fixture();try{
+  assert(f.commit(f.display.pair(state(5000),5000),5000));assert.equal(f.display.state.pairGain,0);
+  const firstContribution=f.display.contribution(state(5100),5100),first={...f.pair,capturedAt:5100,gain:firstContribution.gain,contribution:firstContribution};
+  assert.equal(first.gain,0);assert(f.commit(first,5100,false));
+  const bridge=f.display.pair(state(5200),5200);assert(f.commit(bridge,5200));assert.equal(f.display.state.pairGain,0);
+  assert.equal(f.display.pairRecord.capturedAt,5100);assert.equal(f.display.state.pairDeadline,10100);
+  const second=f.fresh(5400);assert(second,'finite decoded successor remains admissible after a held bridge');
+  assert(Math.abs(second.gain-.028)<2e-16,'finite decoded successors make nonzero progress through held bridges');assert(f.commit(second,5400,false));
+  const nextBridge=f.display.pair(state(5500),5500);assert(f.commit(nextBridge,5500));assert.equal(f.display.state.pairGain,second.gain);
+  const third=f.fresh(5800);assert(third);assert(Math.abs(third.gain-.13792592592592592)<2e-16,'repeated finite-decode bridges do not restart the original recovery');
+  assert(f.commit(third,5800,false));assert.equal(f.display.pairRecovery.startedAt,5100);
+ }finally{f.display.dispose();}
+});
+test('R002F held commits reissue a pending recovery step without spending failed time or admitting stale receipts',async()=>{
+ const f=await fixture();try{
+  assert(f.commit(f.display.pair(state(3500),3500),3500));assert(f.commit(f.fresh(3600),3600,false));
+  const pending=f.fresh(3700);assert.equal(pending.gain,.5016296296296296);const oldReceipt=pending.contribution;
+  for(const at of [3800,3900])assert(f.commit(f.display.pair(state(at),at),at));
+  const acknowledged=f.acknowledgments.length;
+  assert.equal(f.display.pairAdmissible(pending,state(3901),3901),false,'held publication invalidates the old contribution receipt');
+  assert.equal(f.commit(pending,3901,false),false);assert.equal(f.acknowledgments.length,acknowledged);
+  const late=f.fresh(7200);assert(late,'same-epoch pending step is rebound to the current publication serial');
+  assert.notEqual(late.contribution,oldReceipt);assert.equal(late.contribution.at,3700,'rebinding preserves original uncommitted preparation time');
+  assert.equal(late.gain,pending.gain,'serial rebinding cannot spend time while the step was not published');
+  assert.equal(f.display.pairAdmissible(pending,state(7200),7200),false);assert.equal(f.display.state.pairGain,.5);
+  assert(f.commit(late,7200,false));assert.equal(f.display.pairRecovery.startedAt,7100,'failed time remains excluded after intervening held publications');
+  const following=f.fresh(7300);assert(following.gain>late.gain&&following.gain<.51);assert(f.commit(following,7300,false));
  }finally{f.display.dispose();}
 });
 test('R002F recovery latches an unpublished step and resumes without spending failed time',async()=>{
@@ -294,7 +342,7 @@ async function moonCase(){
   if(outputs.length)assert.equal(h.s.calls,samples,'presentation gain does not recompute the protected material projection');
   outputs.push(Buffer.from(h.s.publishes.at(-1).bytes));
  }
- assert.notDeepEqual(outputs[0],outputs[1]);assert.notDeepEqual(outputs[1],outputs[2]);assert.deepEqual(outputs[1],outputs[3]);assert.deepEqual(outputs[0],outputs[4]);
+ assert.notDeepEqual(outputs[0],outputs[1],'selected Moon cloud gain changes actual composed pixels');assert.notDeepEqual(outputs[1],outputs[2]);assert.deepEqual(outputs[1],outputs[3]);assert.deepEqual(outputs[0],outputs[4]);
  for(let i=0;i<outputs[0].length;i+=4){assert.equal(outputs[0][i+3],outputs[1][i+3]);assert.equal(outputs[0][i+3],outputs[2][i+3]);}
  assert.equal(Buffer.from(material.linear.buffer).toString('hex'),materialBytes,'lunar material is immutable');assert.deepEqual([...rgba.subarray(0,4)],h.s.cloud);
  const renders=h.api.state.renders;h.api.compose(f,M.encodeNativeDisplay,{rgba,width:325,height:530,rows:530,gain:1});assert.equal(h.api.state.renders,renders,'ordinary same-input skip remains');h.api.dispose();
@@ -340,22 +388,25 @@ test('R002F active refined scintillation and gate restore retain the actual clou
 test('R002F active preview scintillation and gate restore retain the actual cloud gain',()=>patchCase('preview'));
 
 const MUTANTS={
- 'full-held-pair':{file:'real-sky/native-displayed-state.mjs',before:'gain=Math.min(this.pairRecord?.gain??1,1-nativeSkyEase((now-(deadline-displayEaseMs))/displayEaseMs));',after:'gain=this.pairRecord?.gain??1;',case:'R002F pair withdrawal uses intermediate matched contributions and exact original deadline'},
- 'renewed-deadline':{file:'real-sky/native-displayed-state.mjs',before:'const deadline=Math.min(this.pairRecord.deadline??Infinity,this.pairHeldAt+NATIVE_DISPLAY_PAIR_MS,(this.pairRecord.capturedAt??this.pairHeldAt)+NATIVE_DISPLAY_PAIR_MS);',after:'const deadline=now+NATIVE_DISPLAY_PAIR_MS;',case:'R002F pair withdrawal uses intermediate matched contributions and exact original deadline'},
- 'fresh-full-gain':{file:'real-sky/native-displayed-state.mjs',before:'gain=this.pairRecord.gain;mode=\'recovering\';',after:'gain=1;mode=\'recovering\';',case:'R002F fresh recovery begins at last successful displayed gain and does not restart'},
- 'unlatched-recovery':{file:'real-sky/native-displayed-state.mjs',before:'if(recovery.pending)return recovery.pending;',after:'/* abandon the uncommitted contribution */',case:'R002F recovery latches an unpublished step and resumes without spending failed time'},
- 'hidden-old-intent':{file:'real-sky/native-displayed-state.mjs',before:'this.pausedAt=now;this.resumeRemaining=this.ease?.startedAt==null?null:Math.max(0,this.ease.endAt-now);\n  this.pairRecovery=null;',after:'this.pausedAt=now;this.resumeRemaining=this.ease?.startedAt==null?null:Math.max(0,this.ease.endAt-now);',case:'R002F hidden recovery invalidates pending gain and retains the original withdrawal deadline'},
- 'reduced-motion-ease':{file:'real-sky/native-displayed-state.mjs',before:'else if(nativeSkyEaseAllowed(state)){\n   if(held){',after:'else {\n   if(held){',case:'R002F reduced motion and scene lifecycle preserve exact clear/deadline and stale receipt rejection'},
- 'unpaired-mask':{file:'real-sky/native-composition.mjs',before:'const clear=1-gain,colour=',after:'const clear=0,colour=',case:'R002F paired mask is source-over of one immutable decoded resource without alpha rounding'},
- 'refined-full-alpha':{file:'real-sky/native-composition.mjs',before:'ca=baseAlpha*cloudGain;',after:'ca=baseAlpha;',case:'R002F refined foreground applies a separate float contribution without altering base alpha'},
- 'preview-full-alpha':{file:'real-sky/native-cloud-transfer.mjs',before:'const a=cloud[i+3]/255*cloudGain,ma=',after:'const a=cloud[i+3]/255,ma=',case:'R002F preview foreground applies the same float contribution before output quantization'},
- 'Moon-full-alpha':{file:'moon/src/moon-detail.mjs',before:'alpha=cloudRGBA[ci+3]/255*cloudGain;',after:'alpha=cloudRGBA[ci+3]/255;',case:'R002F actual Moon selected-cloud adapter responds to gain without altering material or projection'},
- 'Moon-skip-gain':{file:'moon/src/moon-detail.mjs',before:'last.key===key&&last.cloudGain===cloudGain&&',after:'last.key===key&&',case:'R002F actual Moon selected-cloud adapter responds to gain without altering material or projection'},
- 'refined-patch-full-alpha':{file:'real-sky/native-host.mjs',before:'moonRGBA:shown.moonRGBA,cloudGain:shown.cloudGain}',after:'moonRGBA:shown.moonRGBA}',case:'R002F active refined scintillation and gate restore retain the actual cloud gain'},
- 'preview-patch-full-alpha':{file:'real-sky/native-preview-host.mjs',before:'pixels:nativeStarPreviewScintillationPixels(shown.value,shown)',after:'pixels:nativeStarPreviewScintillationPixels(shown.value,{...shown,cloudGain:1})',case:'R002F active preview scintillation and gate restore retain the actual cloud gain'},
- 'skip-base-as-effective':{file:'real-sky/native-host.mjs',before:'maxCloudAlpha:native.maxCloudAlpha*actual.cloudGain,meanCloudAlpha:native.meanCloudAlpha*actual.cloudGain,lastComposeMs:',after:'maxCloudAlpha:native.maxCloudAlpha,meanCloudAlpha:native.meanCloudAlpha,lastComposeMs:',case:'R002F actual refined publisher keeps cloud Sun Moon diagnostics and long-decode recovery paired'},
- 'omitted-final-pair-guard':{file:'real-sky/native-host.mjs',before:'if(!display.pairAdmissible(pair,published,now,{held}))return composeOverDisplayedPair(published,{force:true});',after:'/* omitted final pair guard */',case:'R002F fallible publication and final deadline guard commit only actually written gain'},
- 'disposed-decode-resurrection':{file:'real-sky/native-composition.mjs',before:'finish(candidate,revision,commit,onError,context){\n  if(this.disposed||revision!==this.revision)return;',after:'finish(candidate,revision,commit,onError,context){',case:'R002F pending decode callbacks cannot restore a disposed or replaced pair owner'}
+ 'held-recovery-starvation':{file:'real-sky/native-displayed-state.mjs',before:'if(contribution.gain===1||held&&(isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain))this.pairRecovery=null;',after:'if(held||contribution.gain===1)this.pairRecovery=null;',case:'R002F finite decoded captures progress across repeated held bridges after forced clear',discriminator:'finite decoded successors make nonzero progress through held bridges'},
+ 'stale-pending-serial':{file:'real-sky/native-displayed-state.mjs',before:'const rebound=Object.freeze({...pending,serial:this.pairSerial});',after:'const rebound=pending;',case:'R002F held commits reissue a pending recovery step without spending failed time or admitting stale receipts',discriminator:'same-epoch pending step is rebound to the current publication serial'},
+ 'continued-recovery-after-withdrawal':{file:'real-sky/native-displayed-state.mjs',before:'isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain',after:'isNativeClearSolarMask(pair.resource)||false',case:'R002F ordinary held decode bridges preserve recovery while real withdrawal restarts from displayed gain',discriminator:'actual deadline withdrawal ends the superseded recovery phase'},
+ 'full-held-pair':{file:'real-sky/native-displayed-state.mjs',before:'gain=Math.min(this.pairRecord?.gain??1,1-nativeSkyEase((now-(deadline-displayEaseMs))/displayEaseMs));',after:'gain=this.pairRecord?.gain??1;',case:'R002F pair withdrawal uses intermediate matched contributions and exact original deadline',discriminator:"paired contribution withdraws continuously inside its original deadline"},
+ 'renewed-deadline':{file:'real-sky/native-displayed-state.mjs',before:'const deadline=Math.min(this.pairRecord.deadline??Infinity,this.pairHeldAt+NATIVE_DISPLAY_PAIR_MS,(this.pairRecord.capturedAt??this.pairHeldAt)+NATIVE_DISPLAY_PAIR_MS);',after:'const deadline=now+NATIVE_DISPLAY_PAIR_MS;',case:'R002F pair withdrawal uses intermediate matched contributions and exact original deadline',discriminator:"held pair retains its original capture deadline"},
+ 'fresh-full-gain':{file:'real-sky/native-displayed-state.mjs',before:'gain=this.pairRecord.gain;mode=\'recovering\';',after:'gain=1;mode=\'recovering\';',case:'R002F fresh recovery begins at last successful displayed gain and does not restart',discriminator:"fresh resource cannot snap a half-withdrawn pair to full"},
+ 'unlatched-recovery':{file:'real-sky/native-displayed-state.mjs',before:'if(recovery.pending){',after:'if(false){',case:'R002F recovery latches an unpublished step and resumes without spending failed time',discriminator:"an unpublished recovery step cannot jump to full strength"},
+ 'hidden-old-intent':{file:'real-sky/native-displayed-state.mjs',before:'this.gasProgress=null;this.gasSerial++;this.gasOperator.clear();\n  this.pairRecovery=null;\n  this.epoch++;this.revision++;this.ready=null;',after:'this.gasProgress=null;this.gasSerial++;this.gasOperator.clear();\n  this.epoch++;this.revision++;this.ready=null;',case:'R002F hidden recovery invalidates pending gain and retains the original withdrawal deadline',discriminator:"fresh resumed capture is not blocked by an old contribution token"},
+ 'reduced-motion-ease':{file:'real-sky/native-displayed-state.mjs',before:'else if(nativeSkyEaseAllowed(state)){\n   if(held){',after:'else {\n   if(held){',case:'R002F reduced motion and scene lifecycle preserve exact clear/deadline and stale receipt rejection',discriminator:"steady reduced motion retains its existing no-ease policy"},
+ 'unpaired-mask':{file:'real-sky/native-composition.mjs',before:'const clear=1-gain,colour=',after:'const clear=0,colour=',case:'R002F paired mask is source-over of one immutable decoded resource without alpha rounding',discriminator:"mask gradient complement matches the selected contribution"},
+ 'refined-full-alpha':{file:'real-sky/native-composition.mjs',before:'ca=baseAlpha*cloudGain;',after:'ca=baseAlpha;',case:'R002F refined foreground applies a separate float contribution without altering base alpha',discriminator:"refined operator consumes the displayed contribution"},
+ 'preview-full-alpha':{file:'real-sky/native-cloud-transfer.mjs',before:'const a=cloud[i+3]/255*cloudGain,ma=',after:'const a=cloud[i+3]/255,ma=',case:'R002F preview foreground applies the same float contribution before output quantization',discriminator:"half-coverage white cloud over black uses linear-light byte quantization"},
+ 'Moon-full-alpha':{file:'moon/src/moon-detail.mjs',before:'alpha=cloudRGBA[ci+3]/255*cloudGain;',after:'alpha=cloudRGBA[ci+3]/255;',case:'R002F actual Moon selected-cloud adapter responds to gain without altering material or projection',discriminator:"selected Moon cloud gain changes actual composed pixels"},
+ 'Moon-skip-gain':{file:'moon/src/moon-detail.mjs',before:'last.key===key&&last.cloudGain===cloudGain&&',after:'last.key===key&&',case:'R002F actual Moon selected-cloud adapter responds to gain without altering material or projection',discriminator:"changed gain invalidates the output even with the same frame and alpha"},
+ 'refined-patch-full-alpha':{file:'real-sky/native-host.mjs',before:'moonRGBA:shown.moonRGBA,cloudGain:shown.cloudGain}',after:'moonRGBA:shown.moonRGBA}',case:'R002F active refined scintillation and gate restore retain the actual cloud gain',discriminator:"refined active patch and restore keep the committed cloud contribution"},
+ 'preview-patch-full-alpha':{file:'real-sky/native-preview-host.mjs',before:'pixels:nativeStarPreviewScintillationPixels(shown.value,shown)',after:'pixels:nativeStarPreviewScintillationPixels(shown.value,{...shown,cloudGain:1})',case:'R002F active preview scintillation and gate restore retain the actual cloud gain',discriminator:"preview active patch and restore keep the committed cloud contribution"},
+ 'skip-base-as-effective':{file:'real-sky/native-host.mjs',before:'maxCloudAlpha:native.maxCloudAlpha*actual.cloudGain,meanCloudAlpha:native.meanCloudAlpha*actual.cloudGain,lastComposeMs:',after:'maxCloudAlpha:native.maxCloudAlpha,meanCloudAlpha:native.meanCloudAlpha,lastComposeMs:',case:'R002F actual refined publisher keeps cloud Sun Moon diagnostics and long-decode recovery paired',discriminator:"skip preserves effective alpha separately from the raw base capture"},
+ 'omitted-final-pair-guard':{file:'real-sky/native-host.mjs',before:'if(!display.pairAdmissible(pair,published,now,{held}))return composeOverDisplayedPair(published,{force:true});',after:'/* omitted final pair guard */',case:'R002F fallible publication and final deadline guard commit only actually written gain',discriminator:"crossing the original deadline during detail cannot write the prepared nonclear pair"},
+ 'disposed-decode-resurrection':{file:'real-sky/native-composition.mjs',before:'finish(candidate,revision,commit,onError,context){\n  if(this.disposed||revision!==this.revision)return;',after:'finish(candidate,revision,commit,onError,context){',case:'R002F pending decode callbacks cannot restore a disposed or replaced pair owner',discriminator:"disposed decode cache stays released"}
 };
 if(process.env.R002F_PAIR_MUTANT)assert(Object.hasOwn(MUTANTS,process.env.R002F_PAIR_MUTANT),'known source mutation');
 else for(const [name,mutation] of Object.entries(MUTANTS))test('R002F behavioral mutant is rejected: '+name,()=>{
@@ -365,9 +416,16 @@ else for(const [name,mutation] of Object.entries(MUTANTS))test('R002F behavioral
  // worker. Inheriting that internal worker marker suppresses every child case.
  const env={...process.env,R002F_PAIR_MUTANT:name};delete env.NODE_TEST_CONTEXT;
  const child=spawnSync(process.execPath,argv,{cwd:ROOT,env,encoding:'utf8',timeout:15000,maxBuffer:4*1024*1024});
- const receipt={mutation:name,file:mutation.file,case:mutation.case,exit:child.status,signal:child.signal,stdoutSha256:sha(child.stdout??''),stderrSha256:sha(child.stderr??'')};
+ const applied=[...(child.stdout??'').matchAll(/^# R002F_MUTATION_APPLIED (.+)$/gm)].map(match=>JSON.parse(match[1]));
+ const failure=/(?:^|\n)\s+error: ([\s\S]*?)\n\s+code: 'ERR_ASSERTION'/.exec(child.stdout??'');
+ const receipt={mutation:name,file:mutation.file,case:mutation.case,discriminator:mutation.discriminator,applied,exit:child.status,signal:child.signal,stdoutSha256:sha(child.stdout??''),stderrSha256:sha(child.stderr??'')};
  if(process.env.R002F_PAIR_MUTANT_DIR){fs.mkdirSync(process.env.R002F_PAIR_MUTANT_DIR,{recursive:true});fs.writeFileSync(path.join(process.env.R002F_PAIR_MUTANT_DIR,name+'.log'),(child.stdout??'')+(child.stderr??''));fs.writeFileSync(path.join(process.env.R002F_PAIR_MUTANT_DIR,name+'.json'),JSON.stringify(receipt,null,2)+'\n');}
  assert.equal(child.error,undefined,child.error?.message);assert.equal(child.signal,null);assert.equal(child.status,1,JSON.stringify(receipt));
- assert.match(child.stdout,/code: 'ERR_ASSERTION'/,'mutation must reach its behavioral discriminator');assert.match(child.stdout,/# tests 1\b/);assert.match(child.stdout,/# fail 1\b/);assert.match(child.stdout,/# pass 0\b/);
+ assert(applied.length>0,'source mutation actually applied before behavioral execution');
+ const original=fs.readFileSync(path.join(ROOT,mutation.file),'utf8'),mutated=replaceOnce(original,mutation.before,mutation.after);
+ for(const record of applied){assert.equal(record.mutation,name);assert.equal(record.file,mutation.file);assert.equal(record.matchedOccurrences,1);assert.equal(record.beforeSha256,sha(original));assert.equal(record.afterSha256,sha(mutated));assert.notEqual(record.afterSha256,record.beforeSha256);}
+ assert.doesNotMatch((child.stdout??'')+(child.stderr??''),/R002F_MUTATION_ANCHOR|R002F_MUTATION_NO_EFFECT|unique source mutation/,'source-binding or no-effect failure is not a behavioral kill');
+ assert(failure&&failure[1].includes(mutation.discriminator),'mutation must reach its named behavioral discriminator');
+ assert.match(child.stdout,/# tests 1\b/);assert.match(child.stdout,/# fail 1\b/);assert.match(child.stdout,/# pass 0\b/);
  console.log(JSON.stringify(receipt));
 });
