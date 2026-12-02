@@ -103,7 +103,12 @@
  "commands": [
   {
    "name": "r002f-closure-pair",
-   "argv": ["node", "--test", "--test-reporter=tap", "tests/r002f-closure-pair.cjs"],
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r002f-closure-pair.cjs"
+   ],
    "protocol": "auto",
    "inputs": [
     "tests/r002f-closure-pair.cjs",
@@ -122,7 +127,9 @@
     "tests/real-sky/moon-projection-cache.test.mjs",
     "real-sky/native-display-gas.mjs"
    ],
-   "covers": ["tests/r002f-closure-pair.cjs"]
+   "covers": [
+    "tests/r002f-closure-pair.cjs"
+   ]
   },
   {
    "name": "r002f-closure-current-stellar",
@@ -236,10 +243,21 @@
   },
   {
    "name": "r0040-phase1-rain",
-   "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
+   "argv": [
+    "node",
+    "--test-reporter=tap",
+    "tests/r0040-rain-red.cjs",
+    "--phase1"
+   ],
    "protocol": "auto",
-   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md", "tests/r0040-rain-red.cjs"],
-   "covers": ["tests/r0040-rain-red.cjs"],
+   "inputs": [
+    "src/native/index.html",
+    "docs/state-contracts/R0040.md",
+    "tests/r0040-rain-red.cjs"
+   ],
+   "covers": [
+    "tests/r0040-rain-red.cjs"
+   ],
    "rowInventory": "tests/r0040-rain-red.cjs",
    "outOfPopulationCases": [
     {
@@ -1094,7 +1112,18 @@
    "inputs": [
     "tests/real-sky/initial_source_association_test.py",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/build_moon.py",
+    "tools/compact_receivers.py",
+    "moon/initial-manifest.json",
+    "moon/initial-source-association.json",
+    "moon/src/asset-digest.mjs",
+    "moon/src/surface_v5.mjs",
+    "moon/src/moon-detail.mjs",
+    "moon/src/moon-calendar.mjs",
+    "moon/src/moon-engine.mjs",
+    "moon/src/moon_kernel.c",
+    "moon/tools/build_initial.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1120,7 +1149,9 @@
    "inputs": [
     "tests/real-sky/moon_build_guard_test.py",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/build_moon.py",
+    "tools/compact_receivers.py"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1729,7 +1760,10 @@
   }
  ],
  "modules": [
-  {"path": "tests/r002f-display-fixture.cjs", "reason": "R002F-A2 imported actual-host VM fixture with controlled DOM, decoding and numerical transport boundaries"},
+  {
+   "path": "tests/r002f-display-fixture.cjs",
+   "reason": "R002F-A2 imported actual-host VM fixture with controlled DOM, decoding and numerical transport boundaries"
+  },
   {
    "path": "tests/r002f-weather-baseline-probe.cjs",
    "reason": "R002F-A2 imported inventory of pinned legacy paint and factual writer fault sites"
@@ -1881,7 +1915,11 @@
    "reason": "Historical characterization of exact main 004339e4741a4478c49dc963489f4ad50f3cf20d, with pinned generated runtime, config and adapters. Passing characterization preserves actual defects; R2F_A2_REQUIRE_COHERENCE=1 is deliberately RED. Replay against a pinned historical checkout via R2F_A2_BASELINE_ROOT, never rebind or weaken these observations to qualify a changing candidate.",
    "owner": "R002F-A2 (issue 96; docs/state-contracts/R002F-A2-weather-decision-design.md)",
    "recipe": {
-    "argv": ["node", "--test", "tests/r002f-weather-publication-baseline.cjs"],
+    "argv": [
+     "node",
+     "--test",
+     "tests/r002f-weather-publication-baseline.cjs"
+    ],
     "protocol": "Node TAP; 14 characterization groups. Environment R2F_A2_BASELINE_ROOT selects the exact historical checkout; R2F_A2_REQUIRE_COHERENCE=1 asserts the desired protocol and exposes retained defects. R2F_A2_BASELINE_REPORT writes the independently read sink traces."
    }
   },
@@ -2170,7 +2208,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md §5)"
+    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
    }
   },
   {
@@ -2205,7 +2243,7 @@
      "<tree>",
      "1800"
     ],
-    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md §3a)"
+    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
    }
   },
   {
@@ -2267,7 +2305,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md §2)"
+    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
    }
   },
   {

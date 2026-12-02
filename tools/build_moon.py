@@ -17,7 +17,7 @@ HOST_UNITS=['moon-install-guard.mjs','asset-digest.mjs','surface_v5.mjs','moon-d
 PROFILE={'schema':'lunar-presentation/5','profile_id':'calendar-neutral-v5-01','mode':'calendar','exposure':2.9195482731525044,'lift':0.003,'knee':5.388411226362526e-6,'colour_basis':'linear-sRGB','gamut':'luminance-preserving-neutral-axis'}
 CHUNK_BYTES=786432  # independently padded base64 chunks, 1 MiB script text
 INITIAL_MANIFEST_SHA256='f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5'
-INITIAL_SOURCE_ASSOCIATION_SHA256='9190736a290aaf0eb72605e28a68cda875f99219c7514f74ad34a4cd3575e9f0'
+INITIAL_SOURCE_ASSOCIATION_SHA256='3818428fcd29f4ecab2b6e3b7105c497e6da8313856417f8560fe429b97f085b'
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 def inline(text):return text.replace('</script','<\\/script')
