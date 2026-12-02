@@ -82,10 +82,15 @@ function widget(options={}) {
   }
   // R000D's per-source elapsed retry record is cleared by resetForNewLocation; load its actual declaration.
   if(/^const _WX_RETRY=/m.test(source))load(declaration(/^const _WX_RETRY=/m));
-  load(helper("resetForNewLocation")); load(helper("resetLocationPresentation"));
+  const reset=helper("resetForNewLocation");
+  load(reset);
   const applyStart=source.indexOf("async function applyConfig("), bootStart=source.indexOf("async function boot(){",applyStart), bootEnd=source.indexOf("// SINGLE rAF render clock",bootStart);
   if(applyStart<0 || bootStart<applyStart || bootEnd<bootStart)throw new SetupError("apply/boot source boundary missing");
   let runtime=source.slice(applyStart,bootEnd);
+  // Historical consumers use an earlier reset path. Validate and extract the
+  // split presentation helper only when this source calls it.
+  if (/\bresetLocationPresentation\s*\(/.test(reset) || /\bresetLocationPresentation\s*\(/.test(runtime))
+    load(helper("resetLocationPresentation"));
   if(options.mutate)runtime=options.mutate(runtime);
   f.run(runtime);
   const settingsStart=source.indexOf("function enableSettingsAffordance(){"), settingsEnd=source.lastIndexOf("\nboot();");
