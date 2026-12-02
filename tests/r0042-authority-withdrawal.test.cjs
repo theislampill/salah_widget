@@ -441,7 +441,7 @@ test('P06 unchanged authority, including same-zone cache/network refresh and pre
   assert.deepEqual(display(h),shown);
 });
 
-function assertInvalid(h, status='Simulation time unavailable') {
+function assertInvalidDisplay(h, status='Simulation time unavailable') {
   assert.equal(h.run('Number.isNaN(simNow()) && _simBase===null'),true,'the New York gap really invalidates the anchor');
   for (const selector of ['.sky','#wxfx','.climate','.arc','.bar','.cn','.times','.d']) {
     assert.equal(h.select(selector).style.visibility,'hidden',selector);
@@ -449,6 +449,10 @@ function assertInvalid(h, status='Simulation time unavailable') {
   assert.equal(h.select('.simclock').textContent,'SIM unavailable');
   assert.equal(h.select('.simclock').style.display,'block');
   assertWithdrawn(display(h),{status});
+}
+
+function assertInvalid(h, status='Simulation time unavailable') {
+  assertInvalidDisplay(h,status);
   assert.equal(h.run('_lastRender'),null,'no earlier successful full-render receipt survives');
 }
 
@@ -495,6 +499,32 @@ function assertNotReadyResume(h) {
 
 test('P05 resume withdraws retained prayer and open dialog in the restoring task before any callback', async () => {
   const h = await firstInvalidObserver(source,{paused:true});
+  h.visibility('visible');
+  assertNotReadyResume(h);
+  assertInvalid(h);
+});
+
+test('P05 unready resume under unchanged authority withdraws visible facts while retaining the historical frame', async () => {
+  const h = await healthy({preview:true});
+  const historical = h.run('_lastRender');
+  assert.ok(historical && historical.generation===h.run('_runtimeGeneration') && historical.zone===h.run('tz'));
+  h.visibility('hidden');
+  advance(h,1000);
+  h.run('_simValid=false;_simBase=null;_simInvalidTz=tz;');
+  h.visibility('visible');
+  assertNotReadyResume(h);
+  assertInvalidDisplay(h);
+  assert.equal(h.run('_lastRender'),historical,'same-authority not-ready return retains only the last historical frame');
+});
+
+test('P05 unready resume clears a retired generation even when the zone is unchanged', async () => {
+  const h = await healthy({preview:true});
+  const historical = h.run('_lastRender');
+  assert.ok(historical);
+  h.visibility('hidden');
+  h.run('beginRuntimeGeneration(); _simValid=false; _simBase=null; _simInvalidTz=tz;');
+  assert.equal(historical.zone,h.run('tz'));
+  assert.equal(historical.generation+1,h.run('_runtimeGeneration'));
   h.visibility('visible');
   assertNotReadyResume(h);
   assertInvalid(h);
@@ -623,6 +653,7 @@ test('P01 preservation: a one-millisecond midnight split withdraws, then mainten
 });
 
 function editOnce(html, before, after) {
+  assert.equal(typeof before,'string','required seeded-defect anchor');
   assert.equal(html.split(before).length,2,'exactly one seeded-defect anchor');
   assert.notEqual(before,after);
   return html.replace(before,after);
@@ -634,7 +665,7 @@ function rejectsOldDialog(check, oldDate) {
     error.actual?.[0]===oldDate && error.expected?.[0]==='Gregorian date unavailable');
 }
 
-const invalidWithdrawal = 'if(!directRender) runRenderStage("prayer",withdrawnPrayerStage);';
+const invalidWithdrawal = /if\(caller!=="render"\) runRenderStage\("prayer",\(\)=>\{[^}]+\}\);/.exec(source)?.[0];
 
 test('R0042 mutant P05: hiding the footer without clearing the dialog is rejected', async () => {
   const mutant = editOnce(source,invalidWithdrawal,invalidWithdrawal.replace('withdrawnPrayerStage','withdrawPrayerPresentation'));
@@ -651,8 +682,8 @@ test('R0042 mutant P05: withdrawal only on direct render is rejected at a loop c
 
 test('R0042 mutant P05: restoring the retired calendar projection on resume is rejected', async () => {
   const mutant = editOnce(source,
-    '  _prayerResume=Object.freeze({...attempt,reason:"pending"});\n  try{\n    if(!simulationReady()){',
-    '  _prayerResume=Object.freeze({...attempt,reason:"pending"});\n  const retired=_lastDateTruth;\n  try{\n    if(!simulationReady()){\n      if(retired) renderCalendarDates(retired);');
+    '  _prayerResume=Object.freeze({...attempt,reason:"pending"});\n  try{\n    if(!simulationReady("resume")){',
+    '  _prayerResume=Object.freeze({...attempt,reason:"pending"});\n  const retired=_lastDateTruth;\n  try{\n    if(!simulationReady("resume")){\n      if(retired) renderCalendarDates(retired);');
   const h = await firstInvalidObserver(mutant,{paused:true});
   h.visibility('visible');
   assertNotReadyResume(h);

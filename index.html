@@ -5293,7 +5293,7 @@ function simDate(){ return new Date(simNow()); }
 // An unresolved explicit scene has no celestial/prayer clock. Hide its retained outputs without changing
 // geometry or settings access, and restore each element's prior visibility when a valid scene recovers.
 const _simHidden=new Map(); let _simClockDisplay=null;
-function simulationReady(directRender=false){
+function simulationReady(caller){
   const valid=SIM.time==null || Number.isFinite(simNow()), sc=$(".simclock");
   if(!valid){
     for(const selector of [".sky","#wxfx",".climate",".arc",".bar",".cn",".times",".d"]){
@@ -5301,7 +5301,12 @@ function simulationReady(directRender=false){
     }
     // The dialog is outside the hidden footer. Early-return callers must
     // withdraw its data too; direct render owns its prayer stage and status.
-    if(!directRender) runRenderStage("prayer",withdrawnPrayerStage);
+    if(caller!=="render") runRenderStage("prayer",()=>{
+      // A not-ready resume does not publish a frame. Keep only a historical
+      // full frame from this generation and zone, never a departed authority.
+      const keepFrame=caller==="resume" && _lastRender?.generation===_runtimeGeneration && _lastRender.zone===tz;
+      withdrawnPrayerStage(keepFrame);
+    });
     showError("Simulation time unavailable");
     if(sc){ if(_simClockDisplay===null) _simClockDisplay=sc.style.display; sc.textContent="SIM unavailable"; sc.style.display="block"; }
     return false;
@@ -7997,15 +8002,15 @@ function recordRenderFault(name,error){
 function runRenderStage(name,fn){ try{ fn(); return true; }catch(e){ recordRenderFault(name,e); return false; } }
 function renderFaultSnapshot(){ const out={}; for(const [name,record] of _renderFaults) out[name]=record; return Object.freeze(out); }
 // The truthful no-timetable prayer publication (withdrawal and calendar), shared by the withdrawn branches.
-function withdrawnPrayerStage(){ withdrawPrayerPresentation(); renderCalendarDates(selectCalendarDisplay(null)); }
-function withdrawPrayerPresentation(){
+function withdrawnPrayerStage(keepFrame=false){ withdrawPrayerPresentation(keepFrame); renderCalendarDates(selectCalendarDisplay(null)); }
+function withdrawPrayerPresentation(keepFrame=false){
   $(".cn").textContent="—";writePrayerStatus("—","Prayer times unavailable");
   $(".arc").innerHTML="";$(".times").innerHTML=prayers.map(k=>`<div class="p" data-prayer-key="${k}"><b>${k}</b><span class="tm">—</span></div>`).join("");
-  const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";_lastRender=null;
+  const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";if(!keepFrame) _lastRender=null;
 }
 function render(){
   _frameFaults.clear(); _frameRecorded=new WeakSet();         // this render's own fault set (P-3 receipt truth)
-  if(!simulationReady(true)){ runRenderStage("prayer",withdrawnPrayerStage);runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));return; }
+  if(!simulationReady("render")){ runRenderStage("prayer",withdrawnPrayerStage);runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));return; }
   setLocLabel();                                              // keep the header location label in sync with runtime config (local mode / settings panel)
   const {M,prayerPublished}=publishPrayerStage();
   runRenderStage("weather-sync",syncWeather);                 // sim/fast-forward: pull weather from the forecast track at simTime
@@ -8095,7 +8100,7 @@ function publishResumePrayer(){
   const attempt={stage:"prayer-resume",atMs:Math.round(_RAFNOW()),published:false,acceptedUtcMs:null};
   _prayerResume=Object.freeze({...attempt,reason:"pending"});
   try{
-    if(!simulationReady()){
+    if(!simulationReady("resume")){
       _prayerResume=Object.freeze({...attempt,reason:"not-ready"});
       return;
     }
