@@ -1,0 +1,69 @@
+{
+  "schema": "r002f-census-metadata-producer/2",
+  "command": [
+    "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+    "-I",
+    "<EVIDENCE>/records/final-currentness-v3/propose_row_currentness_v4.py",
+    "--plan",
+    "<EVIDENCE>/records/remaining-kind-reconciliation-v1/row-plan-residual-successor.proposed.private.json",
+    "--proof-index",
+    "<EVIDENCE>/records/final-native-768-02/R002F-final-registered-proof-index.json",
+    "--matrix",
+    "<EVIDENCE>/records/final-row-adjudications-v1/actual03/T-matrix-exact.json",
+    "--adjudications",
+    "<EVIDENCE>/records/final-row-adjudications-v1/actual03/row-adjudications.json",
+    "--output",
+    "<EVIDENCE>/records/final-row-adjudications-v1/actual03/guarded-row-proposal.json"
+  ],
+  "startedUtc": "2026-12-02T08:54:17.530671+00:00",
+  "sourceInputsBefore": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/final-currentness-v3/propose_row_currentness_v4.py",
+      "bytes": 11623,
+      "sha256": "1dc6c5e2173b97c90f3b85c09af9880138470b6852cf2ab38620fb5ad5e6bd50"
+    }
+  ],
+  "productTestsRun": false,
+  "sharedSourceChanges": false,
+  "noProductOrNativeAcceptance": true,
+  "finishedUtc": "2026-12-02T08:54:18.352695+00:00",
+  "elapsedSeconds": 0.8218912079901202,
+  "actualProducerExitCode": 0,
+  "producerSignal": null,
+  "streams": {
+    "stdout": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/actual265-row-proposal02.stdout.log",
+      "bytes": 500,
+      "sha256": "61d53375408574bb29154e38ea61b3185f92495e1725c98e91c7a56b9a817440"
+    },
+    "stderr": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/actual265-row-proposal02.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "sourceInputsAfter": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/final-currentness-v3/propose_row_currentness_v4.py",
+      "bytes": 11623,
+      "sha256": "1dc6c5e2173b97c90f3b85c09af9880138470b6852cf2ab38620fb5ad5e6bd50"
+    }
+  ],
+  "rusageChildren": {
+    "userSeconds": 0.587167,
+    "systemSeconds": 0.23882799999999998,
+    "maxRssKiB": 46860,
+    "scope": "RUSAGE_CHILDREN observed by this fresh wrapper; no failure cause inferred"
+  },
+  "sourceInputsUnchanged": true
+}

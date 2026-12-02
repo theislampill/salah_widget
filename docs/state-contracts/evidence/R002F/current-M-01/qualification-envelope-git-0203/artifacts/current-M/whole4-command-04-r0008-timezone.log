@@ -1,0 +1,236 @@
+SOURCE 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031 TEMPORAL b4059b2af8a44e058e57a3296c32fa0d89a0c68fd4f41c8fda4015724643fd72
+MUTANT single-offset a8b929b8268191c0f858105ad3a05d65f398b6d93a1a8dd3fd56ce984770ef80 rejected spring oracle; ordinary control retained
+MUTANT first-fold 5ad510efc25703c48a10f95e3ee6931cd0e571ef2004975995ab5c6daf5aa22b / ignored-zone 05ffd868eacfcad5431f43c09993401cbf60d78dc9741e7fe21e891f7e108e6a rejected
+MUTANT invalid-scene-bypass b319aad0fa14c4facc0afadd0b966b4f95314944e0b36b0d31157fe510d839e8 rejected by boot boundary
+TAP version 13
+# Subtest: CLOCK DOM begins with actual SKY markup while successful prayer rendering cannot qualify excluded producers
+ok 1 - CLOCK DOM begins with actual SKY markup while successful prayer rendering cannot qualify excluded producers
+  ---
+  duration_ms: 100.840533
+  type: 'test'
+  ...
+# Subtest: actual SKY reset clears stale gates before CLOCK boot and retains the unavailable surface
+ok 2 - actual SKY reset clears stale gates before CLOCK boot and retains the unavailable surface
+  ---
+  duration_ms: 14.286995
+  type: 'test'
+  ...
+# Subtest: valid spring post-transition 03:30
+ok 3 - valid spring post-transition 03:30
+  ---
+  duration_ms: 43.023879
+  type: 'test'
+  ...
+# Subtest: pre-transition positive control
+ok 4 - pre-transition positive control
+  ---
+  duration_ms: 0.586855
+  type: 'test'
+  ...
+# Subtest: ordinary positive control
+ok 5 - ordinary positive control
+  ---
+  duration_ms: 38.733299
+  type: 'test'
+  ...
+# Subtest: post-fold valid control
+ok 6 - post-fold valid control
+  ---
+  duration_ms: 37.142504
+  type: 'test'
+  ...
+# Subtest: fractional offset and previous UTC date
+ok 7 - fractional offset and previous UTC date
+  ---
+  duration_ms: 37.745499
+  type: 'test'
+  ...
+# Subtest: leap day
+ok 8 - leap day
+  ---
+  duration_ms: 37.305952
+  type: 'test'
+  ...
+# Subtest: year one does not become 1901
+ok 9 - year one does not become 1901
+  ---
+  duration_ms: 36.981939
+  type: 'test'
+  ...
+# Subtest: year 99 does not become 1999
+ok 10 - year 99 does not become 1999
+  ---
+  duration_ms: 34.821966
+  type: 'test'
+  ...
+# Subtest: spring gap fails closed
+ok 11 - spring gap fails closed
+  ---
+  duration_ms: 41.764296
+  type: 'test'
+  ...
+# Subtest: fall fold fails closed
+ok 12 - fall fold fails closed
+  ---
+  duration_ms: 36.741919
+  type: 'test'
+  ...
+# Subtest: invalid Gregorian date fails closed
+ok 13 - invalid Gregorian date fails closed
+  ---
+  duration_ms: 0.483855
+  type: 'test'
+  ...
+# Subtest: invalid IANA zone fails closed
+ok 14 - invalid IANA zone fails closed
+  ---
+  duration_ms: 0.610402
+  type: 'test'
+  ...
+# Subtest: nonfinite year fails closed
+ok 15 - nonfinite year fails closed
+  ---
+  duration_ms: 0.600457
+  type: 'test'
+  ...
+# Subtest: fractional fields fails closed
+ok 16 - fractional fields fails closed
+  ---
+  duration_ms: 0.428341
+  type: 'test'
+  ...
+# Subtest: hour 24 fails closed
+ok 17 - hour 24 fails closed
+  ---
+  duration_ms: 0.370391
+  type: 'test'
+  ...
+# Subtest: minute 60 fails closed
+ok 18 - minute 60 fails closed
+  ---
+  duration_ms: 0.344738
+  type: 'test'
+  ...
+# Subtest: nonpositive year fails closed
+ok 19 - nonpositive year fails closed
+  ---
+  duration_ms: 0.356549
+  type: 'test'
+  ...
+# Subtest: synthetic 30-second offset rejects and caches the unsupported profile
+ok 20 - synthetic 30-second offset rejects and caches the unsupported profile
+  ---
+  duration_ms: 11.529457
+  type: 'test'
+  ...
+# Subtest: synthetic >24-hour offset rejects and caches the unsupported profile
+ok 21 - synthetic >24-hour offset rejects and caches the unsupported profile
+  ---
+  duration_ms: 3.474122
+  type: 'test'
+  ...
+# Subtest: same-day callers reuse the bounded exhaustive profile and fifth day evicts
+ok 22 - same-day callers reuse the bounded exhaustive profile and fifth day evicts
+  ---
+  duration_ms: 310.672611
+  type: 'test'
+  ...
+# Subtest: invalid explicit simulation rejects its anchor; changing to a valid zone recovers
+ok 23 - invalid explicit simulation rejects its anchor; changing to a valid zone recovers
+  ---
+  duration_ms: 83.775936
+  type: 'test'
+  ...
+# Subtest: legacy valid hour/minute parsing and frozen/accelerated explicit modes survive
+ok 24 - legacy valid hour/minute parsing and frozen/accelerated explicit modes survive
+  ---
+  duration_ms: 82.810823
+  type: 'test'
+  ...
+# Subtest: actual boot rejects an invalid scene before stars/moon/day acquisition
+ok 25 - actual boot rejects an invalid scene before stars/moon/day acquisition
+  ---
+  duration_ms: 54.594534
+  type: 'test'
+  ...
+# Subtest: actual render/apply/loop invalidate a prior scene and restore valid configuration visibility
+ok 26 - actual render/apply/loop invalidate a prior scene and restore valid configuration visibility
+  ---
+  duration_ms: 108.088478
+  type: 'test'
+  ...
+# Subtest: all actual inline widget scripts parse
+ok 27 - all actual inline widget scripts parse
+  ---
+  duration_ms: 21.667505
+  type: 'test'
+  ...
+# Subtest: single-offset mutant preserves ordinary control and fails the exact spring oracle
+ok 28 - single-offset mutant preserves ordinary control and fails the exact spring oracle
+  ---
+  duration_ms: 2.990598
+  type: 'test'
+  ...
+# Subtest: first-fold-candidate and ignored-explicit-zone mutants are discriminated
+ok 29 - first-fold-candidate and ignored-explicit-zone mutants are discriminated
+  ---
+  duration_ms: 82.309541
+  type: 'test'
+  ...
+# Subtest: bypassing simulation validity is caught by the actual boot caller
+ok 30 - bypassing simulation validity is caught by the actual boot caller
+  ---
+  duration_ms: 56.439434
+  type: 'test'
+  ...
+# Subtest: local UTC boot keeps actual settings button reachable before scene validity
+ok 31 - local UTC boot keeps actual settings button reachable before scene validity
+  ---
+  duration_ms: 56.413224
+  type: 'test'
+  ...
+# Subtest: local America/New_York boot keeps actual settings button reachable before scene validity
+ok 32 - local America/New_York boot keeps actual settings button reachable before scene validity
+  ---
+  duration_ms: 56.605669
+  type: 'test'
+  ...
+# Subtest: preferLocal UTC boot keeps actual settings button reachable before scene validity
+ok 33 - preferLocal UTC boot keeps actual settings button reachable before scene validity
+  ---
+  duration_ms: 54.754841
+  type: 'test'
+  ...
+# Subtest: preferLocal America/New_York boot keeps actual settings button reachable before scene validity
+ok 34 - preferLocal America/New_York boot keeps actual settings button reachable before scene validity
+  ---
+  duration_ms: 50.130056
+  type: 'test'
+  ...
+# Subtest: initial invalid boot then valid config initializes scene builders once across further recoveries
+ok 35 - initial invalid boot then valid config initializes scene builders once across further recoveries
+  ---
+  duration_ms: 104.075946
+  type: 'test'
+  ...
+# Subtest: valid boot and subsequent config reuse builders; bare embeds keep existing settings behavior
+ok 36 - valid boot and subsequent config reuse builders; bare embeds keep existing settings behavior
+  ---
+  duration_ms: 64.146538
+  type: 'test'
+  ...
+# Subtest: actual failed save discloses session-only state before acquisition and a successful retry clears it
+ok 37 - actual failed save discloses session-only state before acquisition and a successful retry clears it
+  ---
+  duration_ms: 62.039689
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1766.502969

@@ -1,0 +1,2069 @@
+{
+  "schema": "r002f-complete-index-structural-part/1",
+  "sourceRawSha256": "c6127b34011df1967599b8ea8e9d99d95153cfe292348b6f8fa518bc5f67d85b",
+  "sourceRawBytes": 3547831,
+  "topLevelKey": "proofIndex",
+  "containerKind": "dict",
+  "start": 40,
+  "end": 50,
+  "total": 91,
+  "value": {
+    "ELEVATION": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/site-elevation-binding.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "R32-06 control: the elevation admitted at A is read at A",
+          "R32-06 A → B with B weather failing: readers see the documented default 0 m at B, never A's value",
+          "R32-06 B admitted → B's value",
+          "R32-06 P2: a units change at unchanged coordinates keeps A's value (no reset on a broad change)",
+          "R32-06 binding rule A → B (failing) → A: A's own admitted value is read again at A",
+          "R32-06 binding rule A → B (admitted) → A (failing): 0 m until A is admitted again",
+          "R32-06 atmosphere: A → B with B served from its cache and B's refresh failing equals a cold B load",
+          "R32-06 the binding uses both coordinates: a longitude-only move with failing weather reads 0 m",
+          "R32-06 the binding uses both coordinates: a latitude-only move with failing weather reads 0 m"
+        ],
+        "definitionLines": [
+          22,
+          25,
+          30,
+          34,
+          40,
+          46,
+          52,
+          69,
+          73
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/site-elevation-binding.test.cjs",
+            "lines": [
+              14,
+              18,
+              23,
+              26,
+              27,
+              28,
+              32,
+              36,
+              38,
+              43,
+              44,
+              48,
+              50,
+              60,
+              61,
+              67,
+              70,
+              71,
+              75
+            ]
+          }
+        ],
+        "supportsOnly": "R0032 coordinate-bound site elevation, cache and units behavior remain supported by the existing current controls.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "CASES"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/site-elevation-binding.test.cjs": {
+            "bytes": 6449,
+            "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "R32-06 control: the elevation admitted at A is read at A": [
+          {
+            "id": "native-test-glob:1563",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 control: the elevation admitted at A is read at A",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 A → B with B weather failing: readers see the documented default 0 m at B, never A's value": [
+          {
+            "id": "native-test-glob:1564",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 A → B with B weather failing: readers see the documented default 0 m at B, never A's value",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 B admitted → B's value": [
+          {
+            "id": "native-test-glob:1565",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 B admitted → B's value",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 P2: a units change at unchanged coordinates keeps A's value (no reset on a broad change)": [
+          {
+            "id": "native-test-glob:1566",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 P2: a units change at unchanged coordinates keeps A's value (no reset on a broad change)",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 binding rule A → B (failing) → A: A's own admitted value is read again at A": [
+          {
+            "id": "native-test-glob:1567",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 binding rule A → B (failing) → A: A's own admitted value is read again at A",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 binding rule A → B (admitted) → A (failing): 0 m until A is admitted again": [
+          {
+            "id": "native-test-glob:1568",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 binding rule A → B (admitted) → A (failing): 0 m until A is admitted again",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 atmosphere: A → B with B served from its cache and B's refresh failing equals a cold B load": [
+          {
+            "id": "native-test-glob:1569",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 atmosphere: A → B with B served from its cache and B's refresh failing equals a cold B load",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 the binding uses both coordinates: a longitude-only move with failing weather reads 0 m": [
+          {
+            "id": "native-test-glob:1570",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 the binding uses both coordinates: a longitude-only move with failing weather reads 0 m",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-06 the binding uses both coordinates: a latitude-only move with failing weather reads 0 m": [
+          {
+            "id": "native-test-glob:1571",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-06 the binding uses both coordinates: a latitude-only move with failing weather reads 0 m",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/site-elevation-binding.test.cjs",
+          "expected": {
+            "bytes": 6449,
+            "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918"
+          },
+          "current": {
+            "available": true,
+            "bytes": 6449,
+            "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "CACHE": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/cache-retention.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "R32-08 boot cache selection reads only the selected keys and neither enumerates nor deletes",
+          "R32-08 after the first fresh cache write: only expired/unreadable non-protected entries in the two namespaces are removed",
+          "R32-08 the pass runs at most once per document; a later write does not scan again",
+          "R32-08 a prayer write alone also triggers the single pass (either fresh write is the trigger)",
+          "R32-08 concurrent writer: an entry replaced between classification and removal is kept",
+          "R32-08 interrupted pass: a throwing removal does not stop the pass or escape; a throwing enumeration is contained",
+          "R32-08 eviction never changes the current session: displayed prayer and weather state are identical with and without it",
+          "R32-09 D-32-3 A: Reset (clearLocal) removes only salah_widget:config:v1; caches and V1 keys stay",
+          "R32-08 ownership: only keys of the exact cacheKey()/wxKey() shape are evicted; foreign or malformed keys under the prefixes survive",
+          "R32-08 bound: at most 256 removals per pass, and the report says the pass was bounded",
+          "R32-08 bound: at most 1024 entry reads per pass however many own entries exist",
+          "R32-08 outer containment: a storage whose enumeration throws breaks neither the prayer write, renewal nor a settings change"
+        ],
+        "definitionLines": [
+          50,
+          56,
+          68,
+          76,
+          80,
+          88,
+          98,
+          106,
+          117,
+          125,
+          131,
+          138
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/cache-retention.test.cjs",
+            "lines": [
+              52,
+              53,
+              54,
+              59,
+              61,
+              63,
+              65,
+              66,
+              70,
+              73,
+              74,
+              78,
+              85,
+              86,
+              92,
+              93,
+              96,
+              104,
+              110,
+              111,
+              120,
+              121,
+              122,
+              123,
+              128,
+              129,
+              136,
+              144,
+              145,
+              146,
+              147,
+              151,
+              153
+            ]
+          }
+        ],
+        "supportsOnly": "R0032 cache retention, protected keys, one pass, concurrency, containment and unchanged current-session effects.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "CASES"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/cache-retention.test.cjs": {
+            "bytes": 12038,
+            "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "R32-08 boot cache selection reads only the selected keys and neither enumerates nor deletes": [
+          {
+            "id": "native-test-glob:0129",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 boot cache selection reads only the selected keys and neither enumerates nor deletes",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 after the first fresh cache write: only expired/unreadable non-protected entries in the two namespaces are removed": [
+          {
+            "id": "native-test-glob:0130",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 after the first fresh cache write: only expired/unreadable non-protected entries in the two namespaces are removed",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 the pass runs at most once per document; a later write does not scan again": [
+          {
+            "id": "native-test-glob:0131",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 the pass runs at most once per document; a later write does not scan again",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 a prayer write alone also triggers the single pass (either fresh write is the trigger)": [
+          {
+            "id": "native-test-glob:0132",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 a prayer write alone also triggers the single pass (either fresh write is the trigger)",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 concurrent writer: an entry replaced between classification and removal is kept": [
+          {
+            "id": "native-test-glob:0133",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 concurrent writer: an entry replaced between classification and removal is kept",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 interrupted pass: a throwing removal does not stop the pass or escape; a throwing enumeration is contained": [
+          {
+            "id": "native-test-glob:0134",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 interrupted pass: a throwing removal does not stop the pass or escape; a throwing enumeration is contained",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 eviction never changes the current session: displayed prayer and weather state are identical with and without it": [
+          {
+            "id": "native-test-glob:0135",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 eviction never changes the current session: displayed prayer and weather state are identical with and without it",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-09 D-32-3 A: Reset (clearLocal) removes only salah_widget:config:v1; caches and V1 keys stay": [
+          {
+            "id": "native-test-glob:0136",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-09 D-32-3 A: Reset (clearLocal) removes only salah_widget:config:v1; caches and V1 keys stay",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 ownership: only keys of the exact cacheKey()/wxKey() shape are evicted; foreign or malformed keys under the prefixes survive": [
+          {
+            "id": "native-test-glob:0137",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 ownership: only keys of the exact cacheKey()/wxKey() shape are evicted; foreign or malformed keys under the prefixes survive",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 bound: at most 256 removals per pass, and the report says the pass was bounded": [
+          {
+            "id": "native-test-glob:0138",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 bound: at most 256 removals per pass, and the report says the pass was bounded",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 bound: at most 1024 entry reads per pass however many own entries exist": [
+          {
+            "id": "native-test-glob:0139",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 bound: at most 1024 entry reads per pass however many own entries exist",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-08 outer containment: a storage whose enumeration throws breaks neither the prayer write, renewal nor a settings change": [
+          {
+            "id": "native-test-glob:0140",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-08 outer containment: a storage whose enumeration throws breaks neither the prayer write, renewal nor a settings change",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/cache-retention.test.cjs",
+          "expected": {
+            "bytes": 12038,
+            "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586"
+          },
+          "current": {
+            "available": true,
+            "bytes": 12038,
+            "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "RADAR_SCOPE": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/radar-acquisition-scope.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "R32-02 live boot plus 60 modelled minutes of loop polls and renewals: zero RainViewer manifest or tile requests",
+          "R32-02 location change, renewal and long idle: zero radar requests, weather follows the new target",
+          "R32-03 A2 source search: one predicate, a literal off, and the product entry is the gate",
+          "R32-02 postcondition: qaState reports radar as not acquired with an explicit reason, not \"unavailable / simulation\""
+        ],
+        "definitionLines": [
+          29,
+          38,
+          61,
+          55
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/radar-acquisition-scope.test.cjs",
+            "lines": [
+              32,
+              33,
+              35,
+              36,
+              43,
+              44,
+              49,
+              53,
+              57,
+              58,
+              59,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68
+            ]
+          }
+        ],
+        "supportsOnly": "Product radar acquisition remains off and diagnostic provenance stays explicit.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "CASES"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/radar-acquisition-scope.test.cjs": {
+            "bytes": 10920,
+            "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "R32-02 live boot plus 60 modelled minutes of loop polls and renewals: zero RainViewer manifest or tile requests": [
+          {
+            "id": "native-test-glob:1478",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-02 live boot plus 60 modelled minutes of loop polls and renewals: zero RainViewer manifest or tile requests",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-02 location change, renewal and long idle: zero radar requests, weather follows the new target": [
+          {
+            "id": "native-test-glob:1479",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-02 location change, renewal and long idle: zero radar requests, weather follows the new target",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-03 A2 source search: one predicate, a literal off, and the product entry is the gate": [
+          {
+            "id": "native-test-glob:1482",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-03 A2 source search: one predicate, a literal off, and the product entry is the gate",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R32-02 postcondition: qaState reports radar as not acquired with an explicit reason, not \"unavailable / simulation\"": [
+          {
+            "id": "native-test-glob:1481",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R32-02 postcondition: qaState reports radar as not acquired with an explicit reason, not \"unavailable / simulation\"",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/radar-acquisition-scope.test.cjs",
+          "expected": {
+            "bytes": 10920,
+            "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e"
+          },
+          "current": {
+            "available": true,
+            "bytes": 10920,
+            "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "ADMISSION": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/r000c-weather.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "R000C HTTP 500 healthy-shaped body cannot mutate any admitted state",
+          "R000C historical malformed 500 lookalike is rejected before mutation",
+          "R000C invalid optional fields and elevation cannot poison drivers",
+          "control: field domain boundaries and negative elevation remain valid"
+        ],
+        "definitionLines": [
+          233,
+          238,
+          279,
+          286
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/r000c-weather.test.cjs",
+            "lines": [
+              235,
+              236,
+              241,
+              242,
+              283,
+              284,
+              290
+            ]
+          }
+        ],
+        "supportsOnly": "Specific existing admission rejection and valid boundary controls; source-preservation review still required.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "CASES"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/r000c-weather.test.cjs": {
+            "bytes": 40374,
+            "sha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "R000C HTTP 500 healthy-shaped body cannot mutate any admitted state": [
+          {
+            "id": "native-test-glob:0673",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R000C HTTP 500 healthy-shaped body cannot mutate any admitted state",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R000C historical malformed 500 lookalike is rejected before mutation": [
+          {
+            "id": "native-test-glob:0674",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R000C historical malformed 500 lookalike is rejected before mutation",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R000C invalid optional fields and elevation cannot poison drivers": [
+          {
+            "id": "native-test-glob:0690",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R000C invalid optional fields and elevation cannot poison drivers",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "control: field domain boundaries and negative elevation remain valid": [
+          {
+            "id": "native-test-glob:0691",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "control: field domain boundaries and negative elevation remain valid",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r000c-weather.test.cjs",
+          "expected": {
+            "bytes": 40374,
+            "sha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923"
+          },
+          "current": {
+            "available": true,
+            "bytes": 40374,
+            "sha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "AGE_LIMITS": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/r000b-remaining.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "B13 M1 four-hour current cannot gain authority from new retrieval",
+          "B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval",
+          "B13 weather source boundary 899999",
+          "B13 weather source boundary 900000",
+          "B13 weather source boundary 900001",
+          "B13 weather receipt boundary 899999",
+          "B13 weather receipt boundary 900000",
+          "B13 weather receipt boundary 900001"
+        ],
+        "definitionLines": [
+          68,
+          74,
+          111
+        ],
+        "parameterizedDeclarations": [
+          {
+            "line": 111,
+            "name": null,
+            "literalPrefix": "B13 weather ",
+            "parameterized": true,
+            "disposition": "executable",
+            "declaration": "for(const [age,eligible] of [[899999,true],[900000,true],[900001,false]])for(const clock of ['source','receipt'])test('B13 weather '+clock+' boundary '+age,async()=>{"
+          }
+        ],
+        "assertionLocations": [
+          {
+            "file": "tests/r000b-remaining.test.cjs",
+            "lines": [
+              71,
+              72,
+              77,
+              79,
+              80,
+              81,
+              82,
+              99,
+              104,
+              108,
+              114,
+              115
+            ]
+          }
+        ],
+        "supportsOnly": "Source and receipt boundaries are independent; new retrieval cannot confer authority on an old source.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/r000b-remaining.test.cjs": {
+            "bytes": 12803,
+            "sha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "B13 M1 four-hour current cannot gain authority from new retrieval": [
+          {
+            "id": "native-test-glob:0626",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 M1 four-hour current cannot gain authority from new retrieval",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval": [
+          {
+            "id": "native-test-glob:0627",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 weather source boundary 899999": [
+          {
+            "id": "native-test-glob:0648",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 weather source boundary 899999",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 weather source boundary 900000": [
+          {
+            "id": "native-test-glob:0650",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 weather source boundary 900000",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 weather source boundary 900001": [
+          {
+            "id": "native-test-glob:0652",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 weather source boundary 900001",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 weather receipt boundary 899999": [
+          {
+            "id": "native-test-glob:0649",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 weather receipt boundary 899999",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 weather receipt boundary 900000": [
+          {
+            "id": "native-test-glob:0651",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 weather receipt boundary 900000",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "B13 weather receipt boundary 900001": [
+          {
+            "id": "native-test-glob:0653",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "B13 weather receipt boundary 900001",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r000b-remaining.test.cjs",
+          "expected": {
+            "bytes": 12803,
+            "sha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9"
+          },
+          "current": {
+            "available": true,
+            "bytes": 12803,
+            "sha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "DOCS_COMPOSED": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/rlgwo-docs-contract.cjs",
+        "commandNames": [
+          "rlgwo-docs-contract"
+        ],
+        "caseNames": [
+          "docs composed: useful model estimate without local observation or arrival",
+          "docs composed: current and forecast quantity windows retain unavailable metadata",
+          "docs composed: admitted synthetic lane and immediate withdrawal stay separate",
+          "docs composed: cloud monotonic intervals, old wind, identity and suspension",
+          "docs composed: neutral initial reveal and separate texture failure"
+        ],
+        "definitionLines": [
+          508,
+          514,
+          517,
+          533,
+          537
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/rlgwo-docs-contract.cjs",
+            "lines": [
+              511,
+              512,
+              524,
+              535
+            ]
+          }
+        ],
+        "supportsOnly": "Exact named source/text contracts are necessary supporting evidence, but do not constitute the completed R002F decision/evidence record.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "DOCS"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/rlgwo-docs-contract.cjs": {
+            "bytes": 48092,
+            "sha256": "f267999f8bbeefca0aeeef6473f223df698a67b810735d14edbcb7af415571c9"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "docs composed: useful model estimate without local observation or arrival": [
+          {
+            "id": "rlgwo-docs-contract:0060",
+            "command": "rlgwo-docs-contract",
+            "parsedCase": {
+              "name": "docs composed: useful model estimate without local observation or arrival",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "1b9cc93df465373022c8a8023e19f5c21199a238898b1f230a1cb3241557cc6c",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "docs composed: current and forecast quantity windows retain unavailable metadata": [
+          {
+            "id": "rlgwo-docs-contract:0061",
+            "command": "rlgwo-docs-contract",
+            "parsedCase": {
+              "name": "docs composed: current and forecast quantity windows retain unavailable metadata",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "1b9cc93df465373022c8a8023e19f5c21199a238898b1f230a1cb3241557cc6c",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "docs composed: admitted synthetic lane and immediate withdrawal stay separate": [
+          {
+            "id": "rlgwo-docs-contract:0062",
+            "command": "rlgwo-docs-contract",
+            "parsedCase": {
+              "name": "docs composed: admitted synthetic lane and immediate withdrawal stay separate",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "1b9cc93df465373022c8a8023e19f5c21199a238898b1f230a1cb3241557cc6c",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "docs composed: cloud monotonic intervals, old wind, identity and suspension": [
+          {
+            "id": "rlgwo-docs-contract:0066",
+            "command": "rlgwo-docs-contract",
+            "parsedCase": {
+              "name": "docs composed: cloud monotonic intervals, old wind, identity and suspension",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "1b9cc93df465373022c8a8023e19f5c21199a238898b1f230a1cb3241557cc6c",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "docs composed: neutral initial reveal and separate texture failure": [
+          {
+            "id": "rlgwo-docs-contract:0067",
+            "command": "rlgwo-docs-contract",
+            "parsedCase": {
+              "name": "docs composed: neutral initial reveal and separate texture failure",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "1b9cc93df465373022c8a8023e19f5c21199a238898b1f230a1cb3241557cc6c",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/rlgwo-docs-contract.cjs",
+          "expected": {
+            "bytes": 48092,
+            "sha256": "f267999f8bbeefca0aeeef6473f223df698a67b810735d14edbcb7af415571c9"
+          },
+          "current": {
+            "available": true,
+            "bytes": 48092,
+            "sha256": "f267999f8bbeefca0aeeef6473f223df698a67b810735d14edbcb7af415571c9"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "INHERITED_PROVENANCE": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/r0024-information.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "R0024 qualified present authority stays separate from clock-preview track provenance and its expiry"
+        ],
+        "definitionLines": [
+          65
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/r0024-information.test.cjs",
+            "lines": [
+              70,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84
+            ]
+          }
+        ],
+        "supportsOnly": "Qualified present and clock-preview track provenance remain separate after the new producer-label correction.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "PREVIEW",
+          "EFFECTS"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/r0024-information.test.cjs": {
+            "bytes": 15075,
+            "sha256": "dec2c6bf6255cdf13ac13a70bcc710a2d9afd22688cfded7bead81ff7a262a75"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "R0024 qualified present authority stays separate from clock-preview track provenance and its expiry": [
+          {
+            "id": "native-test-glob:0872",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R0024 qualified present authority stays separate from clock-preview track provenance and its expiry",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r0024-information.test.cjs",
+          "expected": {
+            "bytes": 15075,
+            "sha256": "dec2c6bf6255cdf13ac13a70bcc710a2d9afd22688cfded7bead81ff7a262a75"
+          },
+          "current": {
+            "available": true,
+            "bytes": 15075,
+            "sha256": "dec2c6bf6255cdf13ac13a70bcc710a2d9afd22688cfded7bead81ff7a262a75"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "INHERITED_PAUSED_PREVIEW": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/hotfix-prayer-weather.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "pausing an explicit forecast playback retains preview provenance instead of dropping its weather",
+          "loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record"
+        ],
+        "definitionLines": [
+          165,
+          178
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/hotfix-prayer-weather.test.cjs",
+            "lines": [
+              155,
+              161,
+              163,
+              167,
+              168,
+              169,
+              174,
+              175,
+              176,
+              180,
+              182,
+              183,
+              184
+            ]
+          }
+        ],
+        "supportsOnly": "Admitted paused forecast remains preview; lost track removes old forecast facts.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "PREVIEW"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/hotfix-prayer-weather.test.cjs": {
+            "bytes": 16237,
+            "sha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "pausing an explicit forecast playback retains preview provenance instead of dropping its weather": [
+          {
+            "id": "native-test-glob:0217",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "pausing an explicit forecast playback retains preview provenance instead of dropping its weather",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record": [
+          {
+            "id": "native-test-glob:0219",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/hotfix-prayer-weather.test.cjs",
+          "expected": {
+            "bytes": 16237,
+            "sha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2"
+          },
+          "current": {
+            "available": true,
+            "bytes": 16237,
+            "sha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "SOURCE_OWNERS": {
+      "definition": {
+        "kind": "required_source_review",
+        "supportsOnly": "Exact current diff and narrow authorized source expansion; source ownership constraints cannot be proved by a generic suite verdict.",
+        "sourceAnchors": [
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1355
+            ],
+            "anchor": "function retryGate("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1480
+            ],
+            "anchor": "function admitWeatherRecord("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1546
+            ],
+            "anchor": "function currentWeatherTarget("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              4779
+            ],
+            "anchor": "function resetForNewLocation("
+          }
+        ],
+        "commandNames": [],
+        "evidenceIds": [
+          "SOURCE"
+        ],
+        "requiredObservedRecordFields": [
+          "Exact parent/main/current source diff with independent reviewer disposition",
+          "Preserve no new provider scheduler, admission/cache/elevation/radar/identity ownership; do not claim protected Moon bytes or hold duration accepted",
+          "No reinterpretation of the original text without the existing owner authority citation"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          }
+        }
+      },
+      "namedCases": {},
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": false,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": false,
+      "remainingNonCaseRequirements": [
+        "Exact parent/main/current source diff with independent reviewer disposition",
+        "Preserve no new provider scheduler, admission/cache/elevation/radar/identity ownership; do not claim protected Moon bytes or hold duration accepted",
+        "No reinterpretation of the original text without the existing owner authority citation"
+      ],
+      "status": "NON-CASE PROOF: SEPARATE ACTUAL SOURCE/DOCUMENT/HISTORICAL/QUALIFICATION/REVIEW RECORD REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "SOURCE_RENEWAL": {
+      "definition": {
+        "kind": "required_source_review",
+        "supportsOnly": "Read the current RN derivation, one loop caller, ordinary poll, original slot/attempt gates and diagnostics per quoted atom.",
+        "sourceAnchors": [
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1397
+            ],
+            "anchor": "function weatherRenewal("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1413
+            ],
+            "anchor": "function renewWeather("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1419
+            ],
+            "anchor": "function weatherRenewalDiagnostics("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              1614
+            ],
+            "anchor": "async function fetchWeather("
+          },
+          {
+            "file": "src/native/index.html",
+            "lines": [
+              4967
+            ],
+            "anchor": "function startRenderLoop("
+          }
+        ],
+        "commandNames": [],
+        "evidenceIds": [
+          "SOURCE",
+          "RENEWAL"
+        ],
+        "requiredObservedRecordFields": [
+          "Identify exact state/guard/write relevant to the individual atom",
+          "A no-backlog renewal conclusion requires explicit source derivation; the retry-clock test alone does not call the full renewal loop"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          }
+        }
+      },
+      "namedCases": {},
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": false,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": false,
+      "remainingNonCaseRequirements": [
+        "Identify exact state/guard/write relevant to the individual atom",
+        "A no-backlog renewal conclusion requires explicit source derivation; the retry-clock test alone does not call the full renewal loop"
+      ],
+      "status": "NON-CASE PROOF: SEPARATE ACTUAL SOURCE/DOCUMENT/HISTORICAL/QUALIFICATION/REVIEW RECORD REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    }
+  }
+}

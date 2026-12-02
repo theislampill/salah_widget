@@ -1,0 +1,205 @@
+TAP version 13
+# Subtest: R002F returned diffuse: zero presentation gain excludes current diffuse from actual prepared light without rewriting its physical source
+ok 1 - R002F returned diffuse: zero presentation gain excludes current diffuse from actual prepared light without rewriting its physical source
+  ---
+  duration_ms: 290.027836
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: calendar cutout uses the same fractional presented contribution as the full sky
+ok 2 - R002F returned diffuse: calendar cutout uses the same fractional presented contribution as the full sky
+  ---
+  duration_ms: 1.121211
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: an actually committed restoring omission starts same-weather diffuse arrival at zero
+ok 3 - R002F returned diffuse: an actually committed restoring omission starts same-weather diffuse arrival at zero
+  ---
+  duration_ms: 7.132016
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: cold startup and an offered but uncommitted restoring omission keep ordinary full light
+ok 4 - R002F returned diffuse: cold startup and an offered but uncommitted restoring omission keep ordinary full light
+  ---
+  duration_ms: 2.165979
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: rejected publication latches actual encoded contribution until a successful commit
+ok 5 - R002F returned diffuse: rejected publication latches actual encoded contribution until a successful commit
+  ---
+  duration_ms: 2.976702
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: current planes progress and converge while display RPC is withheld and numerical targets change
+ok 6 - R002F returned diffuse: current planes progress and converge while display RPC is withheld and numerical targets change
+  ---
+  duration_ms: 4.519645
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: short pause preserves acknowledged progress and a second committed omission restarts from zero
+ok 7 - R002F returned diffuse: short pause preserves acknowledged progress and a second committed omission restarts from zero
+  ---
+  duration_ms: 1.531921
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: completed arrival cannot be reversed by an actual outstanding current-revision reply
+ok 8 - R002F returned diffuse: completed arrival cannot be reversed by an actual outstanding current-revision reply
+  ---
+  duration_ms: 8.108792
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: reduced motion and scene discontinuity use current full light without reviving an old intent
+ok 9 - R002F returned diffuse: reduced motion and scene discontinuity use current full light without reviving an old intent
+  ---
+  duration_ms: 1.764562
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: full and regional calendar operators agree on current fractional diffuse and opaque Moon exclusion
+ok 10 - R002F returned diffuse: full and regional calendar operators agree on current fractional diffuse and opaque Moon exclusion
+  ---
+  duration_ms: 1.15173
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: refined scintillation head and tail retain the same diffuse contribution
+ok 11 - R002F returned diffuse: refined scintillation head and tail retain the same diffuse contribution
+  ---
+  duration_ms: 10.497185
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: preview scintillation mask, head and tail retain current fractional diffuse
+ok 12 - R002F returned diffuse: preview scintillation mask, head and tail retain current fractional diffuse
+  ---
+  duration_ms: 94.29642
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: actual display client rejects a response with mismatched presentation gain
+ok 13 - R002F returned diffuse: actual display client rejects a response with mismatched presentation gain
+  ---
+  duration_ms: 181.68204
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: actual lunar detail uses fractional current diffuse and invalidates only light composition
+ok 14 - R002F returned diffuse: actual lunar detail uses fractional current diffuse and invalidates only light composition
+  ---
+  duration_ms: 274.344754
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse: actual head lunar compositor preserves ordinary gain one and honors an explicit fractional contribution
+ok 15 - R002F returned diffuse: actual head lunar compositor preserves ordinary gain one and honors an explicit fractional contribution
+  ---
+  duration_ms: 438.828833
+  type: 'test'
+  ...
+# Subtest: R002F returned diffuse defect: worker-full-diffuse is killed by actual behavior
+ok 16 - R002F returned diffuse defect: worker-full-diffuse is killed by actual behavior
+  ---
+  duration_ms: 557.940035
+  type: 'test'
+  ...
+# {"mutation":"worker-full-diffuse","file":"real-sky/native-display-engine.mjs","from":"const diffuse=(to.diffuse?.[i]??0)*diffusePresentationGain;","to":"const diffuse=to.diffuse?.[i]??0;","status":1,"signal":null,"error":null,"stdoutSha256":"2f39922267e4c448aaed07d6ea81b5430f4f961c6b8879af07cb7fa31ca45945","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: zero presentation gain excludes current diffuse from actual prepared light without rewriting its physical source\\nnot ok 1 - R002F returned diffuse: zero presentation gain excludes current diffuse from actual prepared light without rewriting its physical source\\n  ---\\n  duration_ms: 317.135887\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:38:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    current diffuse with zero displayed contribution must not pop into the actual prepared light\\n    \\n    0.007 !== 0.004\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 0.004\\n  actual: 0.007\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:46:10)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 479.662214\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: regional-full-diffuse is killed by actual behavior
+ok 17 - R002F returned diffuse defect: regional-full-diffuse is killed by actual behavior
+  ---
+  duration_ms: 152.713712
+  type: 'test'
+  ...
+# {"mutation":"regional-full-diffuse","file":"real-sky/native-composition.mjs","from":"diffuseGain*(diffuse?.[i]??0)","to":"(diffuse?.[i]??0)","status":1,"signal":null,"error":null,"stdoutSha256":"80ffb235d8ca0c73a1e51af939443be745b37fa282e71f8a58141922d26c7b5d","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: calendar cutout uses the same fractional presented contribution as the full sky\\nnot ok 1 - R002F returned diffuse: calendar cutout uses the same fractional presented contribution as the full sky\\n  ---\\n  duration_ms: 9.284685\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:54:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    calendar operator must not restore full physical diffuse over the faded presentation\\n    \\n    0.022 !== 0.016\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 0.016\\n  actual: 0.022\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:58:9)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 94.97913\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: full-calendar-diffuse is killed by actual behavior
+ok 18 - R002F returned diffuse defect: full-calendar-diffuse is killed by actual behavior
+  ---
+  duration_ms: 137.046666
+  type: 'test'
+  ...
+# {"mutation":"full-calendar-diffuse","file":"real-sky/native-contract.mjs","from":"diffuseGain*(diffuse?.[i]??0)","to":"(diffuse?.[i]??0)","status":1,"signal":null,"error":null,"stdoutSha256":"b5889cad299c1773bd91fddbd7e63dd4c9129fab1d45e4b3ad57f64f1128ee6c","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: full and regional calendar operators agree on current fractional diffuse and opaque Moon exclusion\\nnot ok 1 - R002F returned diffuse: full and regional calendar operators agree on current fractional diffuse and opaque Moon exclusion\\n  ---\\n  duration_ms: 9.053456\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:231:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    full calendar uses the displayed diffuse contribution\\n    \\n    0.015 !== 0.012\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 0.012\\n  actual: 0.015\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:236:9)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 88.899585\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: arrival-bypass is killed by actual behavior
+ok 19 - R002F returned diffuse defect: arrival-bypass is killed by actual behavior
+  ---
+  duration_ms: 169.365754
+  type: 'test'
+  ...
+# {"mutation":"arrival-bypass","file":"real-sky/native-displayed-state.mjs","from":"return this.presentDiffuse(this.presentGas(this.offerSky(lane,frame,job,state,now,{resume,stellarSample}),state,now),state,now);","to":"return this.presentGas(this.offerSky(lane,frame,job,state,now,{resume,stellarSample}),state,now);","status":1,"signal":null,"error":null,"stdoutSha256":"34e8d3c8c4da3e438a4e98fa9ce929d8af71829d881249308c68f11cd948ebb5","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: current planes progress and converge while display RPC is withheld and numerical targets change\\nnot ok 1 - R002F returned diffuse: current planes progress and converge while display RPC is withheld and numerical targets change\\n  ---\\n  duration_ms: 30.411071\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:156:1'\\n  failureType: 'testCodeFailure'\\n  error: 'every current diffuse contribution carries its issued intent to successful publication'\\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: '=='\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:164:68)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 118.372101\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: pending-latch-removed is killed by actual behavior
+ok 20 - R002F returned diffuse defect: pending-latch-removed is killed by actual behavior
+  ---
+  duration_ms: 157.783556
+  type: 'test'
+  ...
+# {"mutation":"pending-latch-removed","file":"real-sky/native-displayed-state.mjs","from":"if(active.pending&&nativeSkyEaseAllowed(state)===active.pending.easing)return active.pending;","to":"/* defect: recompute even while publication is withheld */","status":1,"signal":null,"error":null,"stdoutSha256":"3709061619cedc41cb1e0119a9c750566289b2439a65c561ef657566a47943c5","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: rejected publication latches actual encoded contribution until a successful commit\\nnot ok 1 - R002F returned diffuse: rejected publication latches actual encoded contribution until a successful commit\\n  ---\\n  duration_ms: 26.407249\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:128:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    a failed publication cannot consume the remaining arrival invisibly\\n    + actual - expected\\n    \\n    + 1\\n    - 0.003259259259259259\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 0.003259259259259259\\n  actual: 1\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:137:37)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 109.478312\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: target-restarts-arrival is killed by actual behavior
+ok 21 - R002F returned diffuse defect: target-restarts-arrival is killed by actual behavior
+  ---
+  duration_ms: 174.699658
+  type: 'test'
+  ...
+# {"mutation":"target-restarts-arrival","file":"real-sky/native-displayed-state.mjs","from":"this.waitSince=null;\\n }\\n weight(state,now){","to":"this.waitSince=null;if(this.diffuseReturn){this.diffuseReturn.elapsed=0;this.diffuseReturn.lastAt=now;this.diffuseReturn.pending=null;}\\n }\\n weight(state,now){","status":1,"signal":null,"error":null,"stdoutSha256":"1e7ec14ade321a6b0ebfdcb939ee8a85b0898918c02d59b2c84d3a87cfee6db8","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: current planes progress and converge while display RPC is withheld and numerical targets change\\nnot ok 1 - R002F returned diffuse: current planes progress and converge while display RPC is withheld and numerical targets change\\n  ---\\n  duration_ms: 32.420283\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:156:1'\\n  failureType: 'testCodeFailure'\\n  error: 'numerical retargeting does not restart arrival'\\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: '=='\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:168:3)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 116.558082\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: cold-start-fade is killed by actual behavior
+ok 22 - R002F returned diffuse defect: cold-start-fade is killed by actual behavior
+  ---
+  duration_ms: 156.010462
+  type: 'test'
+  ...
+# {"mutation":"cold-start-fade","file":"real-sky/native-displayed-state.mjs","from":"if(this.diffuseRestoring&&m.restoringOmission||this.diffuseReturn){","to":"if(true){","status":1,"signal":null,"error":null,"stdoutSha256":"1e1ad04eb0ea8cbd53238c95e6a9682885aee6dc0906d19f0ee9e3884ebbf715","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: cold startup and an offered but uncommitted restoring omission keep ordinary full light\\nnot ok 1 - R002F returned diffuse: cold startup and an offered but uncommitted restoring omission keep ordinary full light\\n  ---\\n  duration_ms: 23.369594\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:119:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    only an actually displayed restoration omission arms arrival\\n    \\n    0 !== 1\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 1\\n  actual: 0\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:122:67)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 101.497042\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: final-intent-check-removed is killed by actual behavior
+ok 23 - R002F returned diffuse defect: final-intent-check-removed is killed by actual behavior
+  ---
+  duration_ms: 151.874522
+  type: 'test'
+  ...
+# {"mutation":"final-intent-check-removed","file":"real-sky/native-displayed-state.mjs","from":"&&this.diffuseAdmissible(shown,m,state)","to":"","status":1,"signal":null,"error":null,"stdoutSha256":"1f43471fb6aed2cb95ec9f34bdb2d7ea019267fff5d13f1f4a28124382c95dac","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: rejected publication latches actual encoded contribution until a successful commit\\nnot ok 1 - R002F returned diffuse: rejected publication latches actual encoded contribution until a successful commit\\n  ---\\n  duration_ms: 28.421148\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:128:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    current gas and stars cannot legitimize a superseded fractional diffuse intent\\n    \\n    true !== false\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: false\\n  actual: true\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:152:10)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 107.486935\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: completed-intent-fence-removed is killed by actual behavior
+ok 24 - R002F returned diffuse defect: completed-intent-fence-removed is killed by actual behavior
+  ---
+  duration_ms: 171.163879
+  type: 'test'
+  ...
+# {"mutation":"completed-intent-fence-removed","file":"real-sky/native-displayed-state.mjs","from":"if(!active)return gain===1&&(!intent||intent.serial===this.diffuseSerial);","to":"if(!active)return true;","status":1,"signal":null,"error":null,"stdoutSha256":"faa2c450b44717e0fba0296e1d50f1b0388c8d217fc9755b64820b3662a2d3a5","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: completed arrival cannot be reversed by an actual outstanding current-revision reply\\nnot ok 1 - R002F returned diffuse: completed arrival cannot be reversed by an actual outstanding current-revision reply\\n  ---\\n  duration_ms: 34.727863\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:187:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    the final fence refuses an unowned fractional contribution after completion, independently of stellar currentness\\n    \\n    true !== false\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: false\\n  actual: true\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:216:11)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 123.642121\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: refined-patch-full-diffuse is killed by actual behavior
+ok 25 - R002F returned diffuse defect: refined-patch-full-diffuse is killed by actual behavior
+  ---
+  duration_ms: 180.35786
+  type: 'test'
+  ...
+# {"mutation":"refined-patch-full-diffuse","file":"real-sky/native-host.mjs","from":"stellar[i]*g+diffuseGain*(diffuse?.[i]??0)","to":"stellar[i]*g+(diffuse?.[i]??0)","status":1,"signal":null,"error":null,"stdoutSha256":"924827f10884274192eb8a9ec81017d50abb159a674a5b032337d4849ddaa64e","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: refined scintillation head and tail retain the same diffuse contribution\\nnot ok 1 - R002F returned diffuse: refined scintillation head and tail retain the same diffuse contribution\\n  ---\\n  duration_ms: 47.681886\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:240:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    actual refined patches must not reintroduce full diffuse above the split\\n    + actual - expected\\n    \\n      Uint8ClampedArray(16) [\\n        28,\\n        28,\\n        28,\\n        255,\\n    +   139,\\n    +   139,\\n    +   139,\\n    -   132,\\n    -   132,\\n    -   132,\\n        255,\\n        135,\\n        135,\\n        135,\\n        255,\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected:\\n    0: 28\\n    1: 28\\n    2: 28\\n    3: 255\\n    4: 132\\n    5: 132\\n    6: 132\\n    7: 255\\n    8: 135\\n    9: 135\\n    10: 135\\n    11: 255\\n    12: 170\\n    13: 170\\n    14: 170\\n    15: 255\\n  actual:\\n    0: 28\\n    1: 28\\n    2: 28\\n    3: 255\\n    4: 139\\n    5: 139\\n    6: 139\\n    7: 255\\n    8: 135\\n    9: 135\\n    10: 135\\n    11: 255\\n    12: 170\\n    13: 170\\n    14: 170\\n    15: 255\\n  operator: 'deepStrictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:246:9)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 130.765927\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: preview-patch-full-diffuse is killed by actual behavior
+ok 26 - R002F returned diffuse defect: preview-patch-full-diffuse is killed by actual behavior
+  ---
+  duration_ms: 197.562791
+  type: 'test'
+  ...
+# {"mutation":"preview-patch-full-diffuse","file":"real-sky/native-star-preview.mjs","from":"v*g+diffuseGain*(diffuse?.[3*p+k]??0)","to":"v*g+(diffuse?.[3*p+k]??0)","status":1,"signal":null,"error":null,"stdoutSha256":"91e61acdbab109b8123c227440f4be4a406b8cda0bb770cc743a23e908e124fd","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: preview scintillation mask, head and tail retain current fractional diffuse\\nnot ok 1 - R002F returned diffuse: preview scintillation mask, head and tail retain current fractional diffuse\\n  ---\\n  duration_ms: 69.760878\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:249:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    actual preview patches retain the presented diffuse on both sides of the foreground split\\n    + actual - expected\\n    \\n      Uint8ClampedArray(16) [\\n        28,\\n        28,\\n        28,\\n        255,\\n    +   139,\\n    +   139,\\n    +   139,\\n    -   132,\\n    -   132,\\n    -   132,\\n        255,\\n        135,\\n        135,\\n        135,\\n        255,\\n    +   178,\\n    +   178,\\n    +   178,\\n    -   170,\\n    -   170,\\n    -   170,\\n        255\\n      ]\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected:\\n    0: 28\\n    1: 28\\n    2: 28\\n    3: 255\\n    4: 132\\n    5: 132\\n    6: 132\\n    7: 255\\n    8: 135\\n    9: 135\\n    10: 135\\n    11: 255\\n    12: 170\\n    13: 170\\n    14: 170\\n    15: 255\\n  actual:\\n    0: 28\\n    1: 28\\n    2: 28\\n    3: 255\\n    4: 139\\n    5: 139\\n    6: 139\\n    7: 255\\n    8: 135\\n    9: 135\\n    10: 135\\n    11: 255\\n    12: 178\\n    13: 178\\n    14: 178\\n    15: 255\\n  operator: 'deepStrictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:257:9)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 150.547516\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: response-gain-unchecked is killed by actual behavior
+ok 27 - R002F returned diffuse defect: response-gain-unchecked is killed by actual behavior
+  ---
+  duration_ms: 553.670261
+  type: 'test'
+  ...
+# {"mutation":"response-gain-unchecked","file":"real-sky/native-display-client.mjs","from":"||\\n       (result.raster?.diffusePresentationGain??1)!==(active.request.diffusePresentationGain??1)","to":"","status":1,"signal":null,"error":null,"stdoutSha256":"151b6bac396ec5352206562bc75db39d79885caa67053ab6320a4b798eaaf5b7","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: actual display client rejects a response with mismatched presentation gain\\nnot ok 1 - R002F returned diffuse: actual display client rejects a response with mismatched presentation gain\\n  ---\\n  duration_ms: 415.480464\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:260:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    mismatched presentation gain must not be admitted by the actual response receiver\\n    \\n    'ready' !== 'error'\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 'error'\\n  actual: 'ready'\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:274:10)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 503.624953\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: lunar-detail-full-diffuse is killed by actual behavior
+ok 28 - R002F returned diffuse defect: lunar-detail-full-diffuse is killed by actual behavior
+  ---
+  duration_ms: 499.074037
+  type: 'test'
+  ...
+# {"mutation":"lunar-detail-full-diffuse","file":"moon/src/moon-detail.mjs","from":"v+diffuseGain*diffuse[k]","to":"v+diffuse[k]","status":1,"signal":null,"error":null,"stdoutSha256":"d9f2843d6c96d8380030ae9669f72b50970d1b51e0f0d002ae367e0e75d11ee1","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: actual lunar detail uses fractional current diffuse and invalidates only light composition\\nnot ok 1 - R002F returned diffuse: actual lunar detail uses fractional current diffuse and invalidates only light composition\\n  ---\\n  duration_ms: 363.736552\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:279:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    actual lunar detail pixels use the same quarter contribution as the sky\\n    \\n    false !== true\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: 'strictEqual'\\n  stack: |-\\n    sameBytes (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:20:35)\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:290:3)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 448.380541\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: lunar-detail-stale-skip is killed by actual behavior
+ok 29 - R002F returned diffuse defect: lunar-detail-stale-skip is killed by actual behavior
+  ---
+  duration_ms: 439.075679
+  type: 'test'
+  ...
+# {"mutation":"lunar-detail-stale-skip","file":"moon/src/moon-detail.mjs","from":"r.effectiveExposure,g.up,diffuseGain]);","to":"r.effectiveExposure,g.up]);","status":1,"signal":null,"error":null,"stdoutSha256":"c33360cf0eb3541be7c6910b6bee2a2a1c2f7cad42342dc8af1300180de6024a","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: actual lunar detail uses fractional current diffuse and invalidates only light composition\\nnot ok 1 - R002F returned diffuse: actual lunar detail uses fractional current diffuse and invalidates only light composition\\n  ---\\n  duration_ms: 302.882466\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:279:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    changed diffuse contribution invalidates the actual output skip\\n    \\n    1 !== 2\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 2\\n  actual: 1\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:293:10)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 387.113644\\n","stderr":""}
+# Subtest: R002F returned diffuse defect: head-lunar-full-diffuse is killed by actual behavior
+ok 30 - R002F returned diffuse defect: head-lunar-full-diffuse is killed by actual behavior
+  ---
+  duration_ms: 592.872805
+  type: 'test'
+  ...
+# {"mutation":"head-lunar-full-diffuse","file":"moon/src/moon-first-paint.mjs","from":"v+diffuseGain*d[k]","to":"v+d[k]","status":1,"signal":null,"error":null,"stdoutSha256":"d4a0bca314db0c70cd6d788849a4ee28db1f59e426f87f6afc7b82235d231273","stderrSha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","stdout":"TAP version 13\\n\# Subtest: R002F returned diffuse: actual head lunar compositor preserves ordinary gain one and honors an explicit fractional contribution\\nnot ok 1 - R002F returned diffuse: actual head lunar compositor preserves ordinary gain one and honors an explicit fractional contribution\\n  ---\\n  duration_ms: 461.093444\\n  type: 'test'\\n  location: '<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:302:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    head Moon uses only the separately presented current diffuse contribution\\n    \\n    false !== true\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: 'strictEqual'\\n  stack: |-\\n    sameBytes (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:20:35)\\n    TestContext.<anonymous> (<TMP>/native-checkout-de579e9-01/tests/r002f-closure-diffuse.cjs:315:2)\\n    async Test.run (node:internal/test_runner/test:1409:7)\\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)\\n  ...\\n1..1\\n\# tests 1\\n\# suites 0\\n\# pass 0\\n\# fail 1\\n\# cancelled 0\\n\# skipped 0\\n\# todo 0\\n\# duration_ms 537.780753\\n","stderr":""}
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5712.388025

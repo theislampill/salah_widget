@@ -6,9 +6,9 @@ Every bracketed value below is a named unresolved observation or action. No plac
 
 The strict form is taken from `docs/state-contracts/CLOSURE_INDEX.md` at parent `2794a648b9543fbc316b6d6776f287d80f4b8f01`, SHA-256 `4b2814d58bda0356cfae928b752eceb4df5f74258b4563150be7473643f3ed5c`: `FINAL-DELIVERED`, exact first-line marker, source/delivery table, exact historical-line supersession, and disclosed reuse basis. The original 396 atoms and supplemental cells are in [the matrix](R002F-closure-matrix.json); authority and changed assertions are in [the reconciliation](R002F-closure-reconciliation.md).
 
-## Current D checkpoint — outside the FINAL template
+## Historical D checkpoint — outside the FINAL template
 
-D source is committed as `ef0e859e091026e7dca1b82cf0fee0f78dca3659` (tree `9a6a6a2e67f1d492d7e1f157583c2e8624509e43`); all 16 introducing files match frozen manifest `04977a7751d75a4611b172a21c8ad74ef36d79d94b9ae934e131b130180fd383`. The author and independent reviewer each observed 27/27 controls on those exact source bytes, with genuine producer exit 0 and unchanged inputs. The unchanged original donor regression also passed independently (1/1). These are scoped offline source observations; the final generated candidate, complete registered population, native performance/appearance, owner decisions and delivery remain separate pending gates. The exact evidence custody, interrupted attempt, three retained REDs, changed assertions and native cost limits are recorded in the reconciliation. None of these observations fills a final generated-build, native, owner, merge, Pages, served-bytes or certificate/index placeholder.
+D source is committed as `ef0e859e091026e7dca1b82cf0fee0f78dca3659` (tree `9a6a6a2e67f1d492d7e1f157583c2e8624509e43`); all 16 introducing files match frozen manifest `04977a7751d75a4611b172a21c8ad74ef36d79d94b9ae934e131b130180fd383`. The author and independent reviewer each observed 27/27 controls on those exact source bytes, with genuine producer exit 0 and unchanged inputs. The unchanged original donor regression also passed independently (1/1). These were scoped offline source observations at that checkpoint; final generated/full-population qualification, native performance/appearance, owner decisions and delivery were then separate pending gates. The later T checkpoint below supplies only its exact current generated/source/offline scopes; native, owner and delivery duties remain separate. The exact evidence custody, interrupted attempt, three retained REDs, changed assertions and native cost limits are recorded in the reconciliation. None of these observations fills a final generated-build, native, owner, merge, Pages, served-bytes or certificate/index placeholder.
 
 ## Observed offline T checkpoint — not a FINAL certificate
 
@@ -23,8 +23,10 @@ Exact raw receipt and independent receiving digests are in the
 Those observations may fill only their exact tested-source fields in a later
 acceptance record. They do not fill the FINAL template's future merged/delivered
 subject, Windows/browser/owner, accepted registry or post-certificate fields.
-Actual composed-record review, public normalized evidence association and
-affected record-commit checks are still required before final offline delivery.
+Actual R record/source-anchor review and the corrected individual case/row
+associations are received. The final containing record, qualified public files
+or complete structural parts, and precisely affected record-commit checks
+require their own receiving before final offline delivery.
 All prior failed and incomplete observations remain retained.
 
 ## Publication dependency
@@ -238,3 +240,9 @@ The parent portfolio is `docs/audit/post-rlgwo/RLGWO_PORTFOLIO.md`, SHA-256 `d76
 ## Pre-publication completeness check
 
 Before a real certificate is posted, mechanically search this draft for bracketed placeholders and compare the resolved fields to the exact immutable evidence. Confirm the protected Moon approval, every applicable original atom and supplemental cell, full population/ledger, actual ≥5-judge record, owner viewing, independent candidate assessment, merge source equivalence and actual Pages/public-byte readback. Preserve any NOT RUN or failed route. After posting, verify the real comment marker and source binding before final index/readback completion. Preparation of this draft does not perform those actions.
+
+## Public copy and record boundary at this composition
+
+The exact current345 package has actual normalization, copy, union and independent receiving. The [public association inventory](evidence/R002F/current-M-01/derived/public-evidence-associations.json) names each actual copied occurrence and its distinct raw/normalized digest and manifest. The [complete normalized proof index](evidence/R002F/current-M-01/derived/registered-proof-index.json) is reconstructed from all80 qualified parts plus the complete reconstruction manifest; it is not a monolithic privacy-pass claim. Current345 uses its actual V11 helper; original794 remains its separately qualified V10 package.
+
+This is the record-composition checkpoint. The later actual containing commit establishes Git retention; its precisely affected checks, final qualification envelope and delivery/receiver/seal have their own receipts. A detached final delivery reconciliation may resolve those common gates without rewriting this checkpoint. The actual tested product subject remains T; no future containing commit, widget-browser observation, owner decision or remote acceptance is asserted here.

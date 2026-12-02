@@ -29,7 +29,7 @@ The owner reports two independent assessments of PR 182 at the exact head above,
 | Reconciled before new code, with the unsupported timer promotions corrected | 396 | 107 | 40 | 205 | 25 | 19 |
 | Provisional after preparation, before new receipts, on the corrected authority basis | 396 | 107 | 40 | 205 | 25 | 19 |
 
-There are **377 applicable original atoms; 230 remain partly or not met** at the pre-code reconciliation point. The 40 branch credits retain their historical scope. They are not 40 passing checks of the current candidate. The last row deliberately gives no credit for a test, tool, build or browser campaign that has only been planned or written. The integrator must replace it with evidence-bound counts after observing the actual results.
+There are **377 applicable original atoms; 230 remain partly or not met** at the pre-code reconciliation point. The 40 branch credits retain their historical scope. They are not 40 passing checks of the current candidate. The last row deliberately gives no credit for a test, tool, build or browser campaign that has only been planned or written. That preparation row remains historical; the evidence-bound scoped successor below supplies the later counts without rewriting it.
 
 Only two original statuses change under the supplied entitled decisions. The two prior timer promotions are withdrawn below; neither offline controls nor implementation prose supplies the missing amendment:
 
@@ -38,9 +38,38 @@ Only two original statuses change under the supplied entitled decisions. The two
 | `A-AUTHORITY.implementation` | PARTLY MET → MET | Round 8 explicitly commissions this offline execution. It supplies no merge, issue-action or final acceptance receipt. |
 | `R2F-03.clouds` | NOT MET → PARTLY MET | The November 15 amendment supersedes literal full-motion erasure at expiry. Bounded atmospheric presentation, immediate factual expiry and the unaccepted timing/visual gates remain required. |
 
-**Timer authority correction (OD-7).** The adopted audit already marked `A-NONGOALS-OWNERS.3` (“no new timer/scheduler/clock manager (R000D D3)”) and `D1-09-I3-I5.1` (“(I3) No timer, interval or clock manager is added.”) **NOT MET**, requiring an explicit owner amendment. The earlier round 8 reconciliation incorrectly changed both to PARTLY MET and removed OWNER. The supplied commission asks to reconcile these mechanisms and expressly withholds amendment authority; the named November 15 exception concerns atmospheric presentation. Both timer atoms therefore remain NOT MET with OWNER / OFFLINE / RECORD outstanding. The matrix retains the previous derived fields and counts as a superseded record; all 396 original audit fields stay unchanged. The prior before-work count 107 / 40 / 207 / 23 / 19 is corrected to 107 / 40 / 205 / 25 / 19. This is an authority correction, not a test result or a newly observed product failure.
+**Timer authority correction (OD-7).** The adopted audit already marked `A-NONGOALS-OWNERS.3` (“no new timer/scheduler/clock manager (R000D D3)”) and `D1-09-I3-I5.1` (“(I3) No timer, interval or clock manager is added.”) **NOT MET**, requiring an explicit owner amendment. The earlier round 8 reconciliation incorrectly changed both to PARTLY MET and removed OWNER. The supplied commission asks to reconcile these mechanisms and expressly withholds amendment authority; the named November 15 exception concerns atmospheric presentation. Both timer atoms therefore remain NOT MET with OWNER / conditional OFFLINE / RECORD outstanding. The actual T handoff/failure/provider controls and current source bindings are received; OFFLINE redesign/requalification is required if the owner retains the literal prohibition, not because those current controls remain unrun. The matrix retains the previous derived fields and counts as a superseded record; all 396 original audit fields stay unchanged. The prior before-work count 107 / 40 / 207 / 23 / 19 is corrected to 107 / 40 / 205 / 25 / 19. This is an authority correction, not a test result or a newly observed product failure.
 
-Changing an operative criterion under named owner authority is not a test PASS. The matrix retains both the original quotation and the replacement rule, with authority and remaining evidence. Literal no-hold and cross-time phase-equality requirements are no longer outstanding obligations. The unaccepted duration and visual criteria are outstanding. The 16 inherited supplemental audit entries, eight round 8 offline work cells and the current 90 proposed browser cells are kept separately and do not inflate or reduce the 396 denominator. Browser cells all start `NOT RUN`.
+Changing an operative criterion under named owner authority is not a test PASS. The matrix retains both the original quotation and the replacement rule, with authority and remaining evidence. Literal no-hold and cross-time phase-equality requirements are no longer outstanding obligations. The unaccepted duration and visual criteria are outstanding. The 16 inherited supplemental audit entries, the initial eight round 8 work cells and their explicit expansion to 15, and the 90 proposed browser cells are separate populations and never alter the 396 denominator. All browser cells remain `NOT RUN`.
+
+### Scoped after-work reconciliation
+
+The actual tested product/source subject is T `de579e9dcfb9f282744c0edf49c9da7fd792d7ab`;
+actual record input R is `d6eae22503ab3650d3d235935b562985f4617afc`.
+The 72 case definitions, 19 separate duties, 147 existing-credit rows and 118
+conditional nominees have received their exact scoped reviews. The 265 row
+decisions are individual associations, not automatic promotions from the full
+run. R's two timer NOT MET corrections and two complete-stage1 PARTLY corrections
+are preserved. The following counts describe this derived matrix content; its
+containing commit and later delivery identity are supplied externally by actual
+commit/readback/sealing records, never by relabeling T's execution.
+
+| Population | Total | Met | Met on an unmerged branch | Partly met | Not met | Not applicable |
+|---|---:|---:|---:|---:|---:|---:|
+| Actual R after the four required corrections | 396 | 100 | 40 | 211 | 25 | 20 |
+| Individually reconciled scoped after-work content | 396 | 101 | 154 | 103 | 18 | 20 |
+
+There are 376 applicable original atoms. Of these, 121 remain partly or not met;
+154 have only unmerged-branch credit. These status populations are disjoint; their underlying
+duties may overlap, and the counts do not represent new engineering tasks. All original 396 quotes, evidence
+objects and prior fields remain recoverable. The 85 mixed remaining-work rows
+have separately received a 26-group, status-neutral correction: current T
+no-track/age/units/offset/phase/source and independent-replay work is complete;
+conditional OD7/OD4 implementation, future integrated/hosted qualification and
+the common final clean-record affected/public gates remain explicit. All 90
+widget-browser cells stay NOT RUN. The 15 supplemental work cells are separate
+from the 396 denominator (nine listed offline scopes, six with other quoted
+duties still remaining); none supplies native or owner acceptance.
 
 ## 3. Operative requirements and precise supersessions
 
@@ -88,15 +117,23 @@ An entitled OD-7 decision must either approve that precise exception or retain t
 
 ## 4. What is genuinely outstanding
 
+Current T product/source qualification is received: no-track unavailable and
+same-call live return, informational track age, the in-flight units race, both
+directions of the missing offset set, elapsed-motion assertions and all four
+mutants, final-ease stellar control, A/B/C/D and their current host cases,
+generated rebuild/pins/parity/V1, the full93 baseline, and the separate independent
+136-case/71-case replay. Each retains its exact individual source and evidence
+scope. They are not unfinished tasks in the table below.
+
 | Kind | Required completion |
 |---|---|
-| Offline product/tests | No-track unavailable and same-call live return; track-age disclosure without a validity cutoff; units in-flight race; both-direction offset set; elapsed-phase assertion and four mutants; final-ease-frame stellar mutant. Each needs a behaviorally failing control and observed current success. |
-| Offline integration | Canonical generated rebuild twice, second run writing nothing; every invalidated pin, including both documentation-contract digests; whole registered population; exact failure ledger and source stability. The Moon material change below needs explicit owner disposition. |
-| Browser | Original pre-renewal RED continuous clips; final policy phases 1/10/25; a paired main/182/candidate return scene that cannot self-correct on main; repeat Sun masks in full/reduced motion; three residual behaviors; particle/profile/held-pair interaction; layout/accessibility and preview disclosure; actual visibility/pagehide/BFCache routes. Unobtained routes remain NOT RUN. |
-| Viewing and owner | ≥5 sequential judges on the same live preview, identified as human/model; separate physical, experiential and composed-scene verdicts; actual owner viewing of the candidate's duration/failure/recovery and residuals. Decisions are in [the one-page sheet](R002F-owner-decisions-proposed.md). |
-| Historical custody | The22-file research packet has not been inspected. For any accepting claim that actually relies on it or has separately retained authority, obtain original inspection or an explicit accepted replacement and identify the historical claims no longer relied on. Otherwise retain the custody limitation without importing the superseded proposal as a new present requirement. No historical inspection or fresh replacement is invented. |
-| Independent qualification | One clean independent assessment of the exact final candidate, required local and hosted gates, actual clip inspection. Old-head Windows/review facts do not silently transfer to changed bytes. |
-| Delivery/record | Authorized publication/merge, reviewed-source equivalence after integration, Pages build for the actual merge, public bytes/full served-file identity, actual owner acceptance, then FINAL → actual comment ID → index/registry/portfolio → independent readback. All remain future observations. |
+| Final offline record/evidence work | Receive the actual final public files or complete structural parts and containing record; run the complete71 docs, complete89 aureole under its existing600-second bound, and complete r002b payload file on the clean final record subject; complete the source/inventory relation, evidence retention and delivery/receiver/seal readbacks. These are affected record/delivery gates, not a repeat of T's product engineering. |
+| Conditional implementation | If OD-7 retains the literal timer prohibition, redesign/requalify the affected mechanisms. If OD-4 confirms/adopts a numeric C5 criterion, implement/qualify that exact comparator and missing capture inputs before the campaign. Neither conditional choice is silently taken; no new numeric metric is invented if none was adopted. |
+| Browser | Prescribed pre-renewal RED continuous61/63 wet clips and paired observations; final policy phases1/10/25; matched main/182/candidate return scenes; repeat Sun masks in full/reduced motion; residual behaviors, held-pair particle/profile alignment, layout/accessibility/preview disclosure and real visibility/pagehide/BFCache routes. All90 cells remain NOT RUN. |
+| Viewing and owner | At least five sequential judges on the same live preview, identified as human/model; separate physical, experiential and composed-scene verdicts; actual owner viewing and the applicable proposed decisions. See the concise [owner sheet](R002F-owner-decisions-proposed.md). Concrete duration, protected-Moon, OD6/OD7 and other reserved choices are not supplied by tests. |
+| Historical custody | The22-file research packet has not been inspected. Only an accepting claim that actually relies on it, or separately retained authority, requires original inspection or an explicitly accepted replacement. Otherwise preserve that limitation without importing the superseded proposal as new mandatory work. |
+| Independent native/hosted/integrated scope | The current independent offline136+71 execution and exact source/case/row/R reviews are received. Actual clip inspection, applicable hosted/Windows qualification and the exact integrated-head review/equivalence remain separate. Old-head results do not silently transfer to changed bytes. |
+| Remote delivery and accepted records | Authorized publication/merge in order, exact reviewed-source equivalence or affected qualification at each integrated head, Pages build and public served-file identity, actual owner acceptance, then FINAL -> real comment ID -> index/registry/portfolio -> independent readback. These remote/acceptance actions are not performed by this offline record. |
 
 ### Three distinct visual subjects
 
@@ -240,9 +277,16 @@ The original contract's historical `wholeContractComplete: false` lines stay int
 
 All registry changes remain **PROPOSED**. The current registry's implementation vocabulary does not allow EIV for these non-installer entries. The original body phrase “EIV on all three cells” conflicts with that vocabulary. OD-6 proposes the facet-specific correction D EIV / I EEV / V EIV for WX-001/WX-003 renewal, preserving every filed documentation, enforcement and independent-verification duty and all accepted sibling facets. Owner confirmation is pending; adopting the audit did not answer its expressly reserved terminology question. Retaining literal I=EIV instead requires a separately reviewed registry-vocabulary amendment. Neither a proposed code nor a complete-looking certificate template is a passing result.
 
-No current browser, Windows, owner-viewing, hosted, merge, Pages or final independent-review result was produced by this document work. Named placeholders in the records draft and empty candidate-evidence arrays in the matrix preserve those boundaries. The scoped Andon response is to identify the first unmet gate and its actionable cause, provide the corresponding control/campaign, and keep the gate open. No residual is accepted or criterion weakened to obtain a smaller remaining count.
+No current widget-browser, Windows, owner-viewing, hosted, merge or Pages result was produced by this document work. Current independent offline execution and exact source/case/row/R record reviews are received in their stated scopes; final native/owner/delivery receiving is separate. Named unresolved observations in the records draft and scoped remaining fields in the matrix preserve those boundaries. The scoped Andon response is to identify the first unmet gate and its actionable cause, provide the corresponding control/campaign, and keep the gate open. No residual is accepted or criterion weakened to obtain a smaller remaining count.
 
-## 9. Focused offline receipt mapping — pending final qualification
+## 9. Historical focused offline receipt mapping — before final qualification
+
+Sections 9 through the generated-source rebind below preserve their original
+pre-T preparation checkpoints. Their current/final/pending wording is historical
+to the named subject, including the old integration and then-current build
+digests. The observed T section and scoped after-work table supersede only the
+absence of later offline observations; no historical failure is erased or
+execution relabeled.
 
 The local main integration is `8ada34db4ea00cc51e52a1993c3bf5bbbf7784fc`, tree `10856f33fd37d779ba65e7abc500a9fdb96faebf`, with parents documentation commit `a5b78e577c3ad16e34c9e581a5932c111f311a15` and rechecked main `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`. Its five-file R0022 instrument union changes no product source or expected-failure ledger. The integrated registry contains main's proposed ISM-MOON-022 insertion; the round 8 addendum is byte-identical. The [documentation successor](evidence/R002F/round8-documentation-successor/README.md) retains both the preparation and integrated registry hashes, the now-observed exact renderer pin, and the original pending-render status.
 
@@ -273,7 +317,7 @@ The second whole-population attempt on `3a5a66a4ba0ed089e415267114d25ff9f1b39c6a
 
 The [separate process-guard record](R002F-offline-process-guard.md) documents the independently reviewed countermeasure: native guard 3000 seconds, initially hosted suites step 75 minutes and job 110 minutes, with arithmetic based on observed case timing and the retained non-native group duration. Before the final expanded A/B/C/D population, the additional observed scoped costs are accounted for by an 80-minute suites step and 115-minute job. It changes execution bounds only. It leaves the serial command, every test/simulated interval/frame observation, product deadline, assertion, ledger and timeout/stop semantics intact. Earlier 600/1200/1800 values and both INCOMPLETE outcomes remain historical facts. This configured successor needs its own actual complete runner and hosted receipts; neither is manufactured by this record.
 
-## Round8 presentation-repair and record currentness — preparation boundary
+## Historical round8 presentation-repair and record currentness — preparation boundary
 
 Refs #96. This append records observed source/control subjects and outstanding qualification. It does not change the historical statements above into fresh final-build evidence. The earlier capture-first recommendation and private assertion that no additional product correction was needed are superseded by the shared instruction to build the recommended option and by the observed A/B/C/D defects. The fresh readback of permitted comment6901664735 retains footer-text pixel differences, refined-sky identity changes and Firefox/WebKit transition-step excesses as genuine review matters, and forbids weakening criteria to pass the candidate. It does not itself adopt all71 PR165 proposals, require Safari, or impose inspection of every historical22-file research packet as a prerequisite to fresh current acceptance. Historical custody becomes a required acceptance dependency only for an actually relied-upon claim or separately retained authority; its missing payload remains disclosed.
 
@@ -296,7 +340,7 @@ The authored native source remains 500402 bytes, SHA-256 `67b9c001d909b9cd8fdd5f
 
 The current-main original probe ran on exact `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3` authored bytes with actual exit 0, three fetches and no fetch while selected. Its two boundary queries occur after the 31-minute replay against the final retained record; they are not direct per-boundary observations. The source crosswalk covers all 30 distinct S references above section F and the DESIGN/README/build-tool semantic owners. Upstream provider references remain immutable historical attribution, not a newly measured service. Final source anchors and retained process receipts are [FINAL_COMMITTED_SOURCE_REANCHOR_AND_PROBE_ARTIFACTS].
 
-### Final freeze still required
+### Historical checkpoint: final freeze still required
 
 At this boundary, generated bytes have not yet been rebuilt for A/B/C/D. Required final evidence is [ACTUAL_FINAL_CANDIDATE_SOURCE_TREE], [TWO_CANONICAL_BUILD_OUTPUTS_SECOND_ZERO_WRITES], [PIN_DISCOVERY_FAILURES_AND_EXACT_REBIND_RESULTS], [ACTUAL_COMPLETE_REGISTERED_POPULATION_CENSUS_VERDICT_EXITS_LEDGER_AND_INPUT_STABILITY], [PARITY_V1_PIN_PAYLOAD_RESULTS], [FINAL_INDEPENDENT_SOURCE_CASE_RECORD_ASSESSMENT]. Earlier incomplete 1800-second runs remain INCOMPLETE. Read the final command count from the actual runner; the historical 88/89 totals are not a current census.
 
@@ -342,7 +386,10 @@ receiving record is SHA-256 `3ed46292524db13f6fcea8dc885ab28e4110e8bf08d53800a3d
 This resolves the three R17/J rows' independent **offline execution** gap.
 It does not satisfy their browser inspection or final record duties. The
 source/case semantic reviews and actual registered proof index retain
-individual scopes; no matrix status is promoted by this paragraph.
+individual scopes; no matrix status is promoted by this paragraph. The separate
+265 exact row decisions and status-neutral85-row residual correction supply the
+scoped after-work table above, with final containing-record/public/affected
+receiving still separately bound.
 
 The [machine-readable offline checkpoint](R002F-offline-qualification-de579e9.json)
 records these exact observations and the remaining association steps. All 90
@@ -352,3 +399,9 @@ PARTLY MET. Nine proposed owner items remain, with OD-5 applicable only to an
 actual accepting reliance. No owner viewing, acceptance, merge, Pages build,
 served-byte verification, certificate, accepted registry code or issue closure
 has been supplied by this offline result.
+
+## Public copy and record boundary at this composition
+
+The exact current345 package has actual normalization, copy, union and independent receiving. The [public association inventory](evidence/R002F/current-M-01/derived/public-evidence-associations.json) names each actual copied occurrence and its distinct raw/normalized digest and manifest. The [complete normalized proof index](evidence/R002F/current-M-01/derived/registered-proof-index.json) is reconstructed from all80 qualified parts plus the complete reconstruction manifest; it is not a monolithic privacy-pass claim. Current345 uses its actual V11 helper; original794 remains its separately qualified V10 package.
+
+This is the record-composition checkpoint. The later actual containing commit establishes Git retention; its precisely affected checks, final qualification envelope and delivery/receiver/seal have their own receipts. A detached final delivery reconciliation may resolve those common gates without rewriting this checkpoint. The actual tested product subject remains T; no future containing commit, widget-browser observation, owner decision or remote acceptance is asserted here.

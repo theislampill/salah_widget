@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: font refits reuse one exact path sampling while fitting fresh typography
+ok 1 - font refits reuse one exact path sampling while fitting fresh typography
+  ---
+  duration_ms: 9.731208
+  type: 'test'
+  ...
+# Subtest: identical replacement paths reuse only local points and apply the current transform
+ok 2 - identical replacement paths reuse only local points and apply the current transform
+  ---
+  duration_ms: 3.83911
+  type: 'test'
+  ...
+# Subtest: changed paths replace the sole sample set and absent paths never reuse it
+ok 3 - changed paths replace the sole sample set and absent paths never reuse it
+  ---
+  duration_ms: 11.944396
+  type: 'test'
+  ...
+# Subtest: interrupted sampling never publishes a partial path entry
+ok 4 - interrupted sampling never publishes a partial path entry
+  ---
+  duration_ms: 4.306283
+  type: 'test'
+  ...
+# Subtest: fresh accepted daytime scene publishes its Sun while the timetable is absent
+ok 5 - fresh accepted daytime scene publishes its Sun while the timetable is absent
+  ---
+  duration_ms: 131.884785
+  type: 'test'
+  ...
+# Subtest: accepted night target cannot expose the previous daytime Sun without a timetable
+ok 6 - accepted night target cannot expose the previous daytime Sun without a timetable
+  ---
+  duration_ms: 143.442116
+  type: 'test'
+  ...
+# Subtest: pending and settled prayer data publish the same solar vector and horizon placement
+ok 7 - pending and settled prayer data publish the same solar vector and horizon placement
+  ---
+  duration_ms: 204.596223
+  type: 'test'
+  ...
+# Subtest: pending celestial scene withdraws old cloud-gated solar optics
+ok 8 - pending celestial scene withdraws old cloud-gated solar optics
+  ---
+  duration_ms: 128.632709
+  type: 'test'
+  ...
+# Subtest: pending celestial scene withdraws old cloud-gated lunar optics
+ok 9 - pending celestial scene withdraws old cloud-gated lunar optics
+  ---
+  duration_ms: 162.1359
+  type: 'test'
+  ...
+# Subtest: zero lunar optics stop painting only after their existing opacity fade, and reappear through inherited visibility
+ok 10 - zero lunar optics stop painting only after their existing opacity fade, and reappear through inherited visibility
+  ---
+  duration_ms: 124.063717
+  type: 'test'
+  ...
+# Subtest: startup handoff does not rebuild an already painted unchanged second
+ok 11 - startup handoff does not rebuild an already painted unchanged second
+  ---
+  duration_ms: 112.331271
+  type: 'test'
+  ...
+# Subtest: a next-day result between startup and its first frame still paints
+ok 12 - a next-day result between startup and its first frame still paints
+  ---
+  duration_ms: 128.761113
+  type: 'test'
+  ...
+# Subtest: a frozen startup still consumes later appearance or data invalidation
+ok 13 - a frozen startup still consumes later appearance or data invalidation
+  ---
+  duration_ms: 83.741554
+  type: 'test'
+  ...
+# Subtest: startup without a completed render still paints its first loop frame
+ok 14 - startup without a completed render still paints its first loop frame
+  ---
+  duration_ms: 72.890894
+  type: 'test'
+  ...
+# Subtest: an earlier painted second cannot suppress a backward clock correction
+ok 15 - an earlier painted second cannot suppress a backward clock correction
+  ---
+  duration_ms: 98.003807
+  type: 'test'
+  ...
+# Subtest: an advancing preview displays its clock even before a slow next simulated second
+ok 16 - an advancing preview displays its clock even before a slow next simulated second
+  ---
+  duration_ms: 93.534897
+  type: 'test'
+  ...
+# Subtest: a completed render from another generation cannot suppress the first frame
+ok 17 - a completed render from another generation cannot suppress the first frame
+  ---
+  duration_ms: 111.204294
+  type: 'test'
+  ...
+# Subtest: a completed render from an invalid timestamp cannot suppress the first frame
+ok 18 - a completed render from an invalid timestamp cannot suppress the first frame
+  ---
+  duration_ms: 159.304437
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2067.782878

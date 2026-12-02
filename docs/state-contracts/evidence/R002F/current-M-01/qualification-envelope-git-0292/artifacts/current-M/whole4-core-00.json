@@ -1,0 +1,365 @@
+{
+  "schema": "r002f-native-terminal-launch/1",
+  "phase": "full",
+  "state": "TERMINAL_PROCESS_OBSERVED",
+  "sourceSha256": "9c5b182571ac04dbcc55da776dd79f8093cc796edbfd7828a0319812aeda4b93",
+  "startedUtc": "2026-12-02T07:00:12Z",
+  "launcherPython": "<PYTHON_RUNTIME>/python3",
+  "launcherPlatform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "root": "<TMP>/native-checkout-de579e9-01",
+  "expectedHead": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+  "expectedTree": "9934cf34aa7bf24986cc350eb649984e821b7263",
+  "pythonExecutable": "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+  "nodeExecutable": "<PYTHON_RUNTIME>/dependencies/node/bin/node",
+  "gitExecutable": "<PYTHON_RUNTIME>/git",
+  "selectedEnvironment": {
+    "PATH": "<PYTHON_RUNTIME>/dependencies/python/bin:<PYTHON_RUNTIME>/dependencies/node/bin:<PYTHON_RUNTIME>:<PYTHON_RUNTIME>:<PYTHON_RUNTIME>:<PYTHON_RUNTIME>",
+    "TMPDIR": "<TMP>/final-whole-de579e9-native-768-02-tmp",
+    "NODE_USE_ENV_PROXY": "0"
+  },
+  "removedPythonOverrides": {},
+  "sourceEnvironmentGuard": {
+    "exactNames": [
+      "REVIEW_ROOT",
+      "VERIFY_V1_UNDER_TEST",
+      "PYTHON",
+      "NODE_TEST_CONTEXT"
+    ],
+    "patterns": [
+      "^SALAH_",
+      "^R[0-9][A-Z0-9]*_",
+      "^INSTALL_"
+    ],
+    "matchingInheritedNames": [],
+    "scope": "top-level fixed-candidate recipe only; testcase-created child environments are unchanged"
+  },
+  "calls": [
+    {
+      "name": "node-version",
+      "command": [
+        "<PYTHON_RUNTIME>/dependencies/node/bin/node",
+        "--version"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.005505908004124649,
+      "stdout": {
+        "name": "node-version.stdout.txt",
+        "bytes": 9,
+        "sha256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14"
+      },
+      "stderr": {
+        "name": "node-version.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "python-version",
+      "command": [
+        "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+        "--version"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.0020904279954265803,
+      "stdout": {
+        "name": "python-version.stdout.txt",
+        "bytes": 15,
+        "sha256": "4c3569f5da09975434dd9fd9a91fadbc4367a91d8f3c3fab59e9241ab9ee4bd8"
+      },
+      "stderr": {
+        "name": "python-version.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "scientific-imports",
+      "command": [
+        "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+        "-I",
+        "-c",
+        "import json,numpy,scipy;print(json.dumps({'numpy':numpy.__version__,'scipy':scipy.__version__}))"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.17549767599848565,
+      "stdout": {
+        "name": "scientific-imports.stdout.txt",
+        "bytes": 38,
+        "sha256": "ff6e1beb11ae7c324bf620f8ed2d0884a242ea1827443ff02bb2207c9b1709ec"
+      },
+      "stderr": {
+        "name": "scientific-imports.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "git-version",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "--version"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.0022700310000800528,
+      "stdout": {
+        "name": "git-version.stdout.txt",
+        "bytes": 19,
+        "sha256": "0eff67955296e123526d7f9b9146fff8d8dc8d6dbf4f49ba5f838923d2b4af71"
+      },
+      "stderr": {
+        "name": "git-version.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "head-before",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "rev-parse",
+        "--verify",
+        "HEAD"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.002376419994106982,
+      "stdout": {
+        "name": "head-before.stdout.txt",
+        "bytes": 41,
+        "sha256": "eee86b06563ad40070385c5e6b0b6bd17647a7df6c7813c63ebabf7e170637eb"
+      },
+      "stderr": {
+        "name": "head-before.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "tree-before",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "rev-parse",
+        "--verify",
+        "HEAD^{tree}"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.003347265999764204,
+      "stdout": {
+        "name": "tree-before.stdout.txt",
+        "bytes": 41,
+        "sha256": "75af2d77df053042ae964b9f5c9a6732dafab4d48cff3ce25b5c5757a545fd6f"
+      },
+      "stderr": {
+        "name": "tree-before.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "status-before",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.20146843299880857,
+      "stdout": {
+        "name": "status-before.stdout.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "name": "status-before.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "native-history",
+      "command": [
+        "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+        "-I",
+        "<EVIDENCE>/packaging/publication-v3-r02/verify-history-inputs.py",
+        "--repo",
+        "<TMP>/native-checkout-de579e9-01",
+        "--git",
+        "<PYTHON_RUNTIME>/git",
+        "--candidate",
+        "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+        "--manifest",
+        "<TMP>/view-provisional-de579e9-01/HISTORY_INPUTS.json",
+        "--evidence",
+        "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/history"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.23176417799550109,
+      "stdout": {
+        "name": "native-history.stdout.txt",
+        "bytes": 24506,
+        "sha256": "9f63fb46e1c1f16432a638306755bf6aa0eff3055478fb5c7e33108ce6ee893d"
+      },
+      "stderr": {
+        "name": "native-history.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "resource-observer",
+      "command": [
+        "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+        "-I",
+        "<EVIDENCE>/spectral-resource-diagnostic-v1/observe_descendants_v2.py",
+        "--root",
+        "<TMP>/native-checkout-de579e9-01",
+        "--out",
+        "<TMP>/final-whole-de579e9-native-768-02-resource",
+        "--interval-seconds",
+        "5",
+        "--node-heap",
+        "768",
+        "--input",
+        "tools/cp9/run_native_regressions.py",
+        "--input",
+        "tests/regression-population.json",
+        "--input",
+        "tests/expected-failures.json",
+        "--",
+        "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+        "-I",
+        "<EVIDENCE>/run_observed_v2.py",
+        "--root",
+        "<TMP>/native-checkout-de579e9-01",
+        "--out",
+        "<EVIDENCE>/final-whole-de579e9-native-768-02",
+        "--node-heap",
+        "768",
+        "--inputs",
+        "tools/cp9/run_native_regressions.py",
+        "tests/regression-population.json",
+        "tests/expected-failures.json",
+        "src/native/index.html",
+        "real-sky/native-displayed-state.mjs",
+        "real-sky/native-display-gas.mjs",
+        "real-sky/native-display-engine.mjs",
+        "real-sky/native-display-client.mjs",
+        "real-sky/native-host.mjs",
+        "moon/src/moon-detail.mjs",
+        "tests/native-script-contract.js",
+        "tests/r002f-closure-campaign.test.cjs",
+        "tools/qa/r002f_closure_campaign.cjs",
+        "tests/real-sky/r0035-scintillation.test.mjs",
+        "tests/real-sky/spectral-fit-cache-fixture.mjs",
+        "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+        "index.html",
+        "offline.html",
+        "GENERATED.json",
+        "--",
+        "python",
+        "tools/cp9/run_native_regressions.py",
+        "--output",
+        "<TMP>/final-whole-de579e9-native-768-02-output"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 3,
+      "elapsedSeconds": 2747.408326485005,
+      "stdout": {
+        "name": "resource-observer.stdout.txt",
+        "bytes": 33717,
+        "sha256": "cf81f7bd5469e031eb6e45fcc2c2b5285724592b7f2df333c56b62a40be05755"
+      },
+      "stderr": {
+        "name": "resource-observer.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "head-after",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "rev-parse",
+        "--verify",
+        "HEAD"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.00448022699856665,
+      "stdout": {
+        "name": "head-after.stdout.txt",
+        "bytes": 41,
+        "sha256": "eee86b06563ad40070385c5e6b0b6bd17647a7df6c7813c63ebabf7e170637eb"
+      },
+      "stderr": {
+        "name": "head-after.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "tree-after",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "rev-parse",
+        "--verify",
+        "HEAD^{tree}"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.0028914079957758076,
+      "stdout": {
+        "name": "tree-after.stdout.txt",
+        "bytes": 41,
+        "sha256": "75af2d77df053042ae964b9f5c9a6732dafab4d48cff3ce25b5c5757a545fd6f"
+      },
+      "stderr": {
+        "name": "tree-after.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "status-after",
+      "command": [
+        "<PYTHON_RUNTIME>/git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "state": "EXITED",
+      "actualExitCode": 0,
+      "elapsedSeconds": 0.04158869700040668,
+      "stdout": {
+        "name": "status-after.stdout.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "name": "status-after.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "innerReceipt": "<EVIDENCE>/final-whole-de579e9-native-768-02.json",
+  "runnerOutput": "<TMP>/final-whole-de579e9-native-768-02-output",
+  "resourceOutput": "<TMP>/final-whole-de579e9-native-768-02-resource",
+  "telemetryDisposition": "PRIVATE_SUPPORTING_RESOURCE_METADATA; actual result and full process streams remain accepting evidence",
+  "scope": "Linux process observations only; no browser, Windows, owner or delivery acceptance.",
+  "actualResourceObserverExitCode": 3,
+  "observedRunnerExitCode": 3,
+  "innerReceiptSha256": "fb2f4459e142fd3ebdae99464217944e71c94093feeab452e83b0d3e7bd4528d",
+  "resourceObservedWrapperExitCode": 3,
+  "resourceReceiptSha256": "21b5cfeaa525d3e09fcab01b3ce6a17947797e05f36aaec71d445cbab953317e",
+  "expectedWrapperRelayExitCode": 3,
+  "expectedResourceRelayExitCode": 3,
+  "finishedUtc": "2026-12-02T07:46:00Z",
+  "launcherPlannedExitCode": 3
+}

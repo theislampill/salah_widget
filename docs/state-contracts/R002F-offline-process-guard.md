@@ -2,7 +2,13 @@
 
 **Execution configuration, not acceptance. Refs #96.**
 
-## Observed abnormality
+## Historical preparation: observed abnormality
+
+The pre-success sections below preserve the original preparation and failure
+observations. Their not-yet-complete statements applied at those checkpoints.
+The observed terminal successor later in this file supplies the current T
+offline result; the unchanged assertion, process and acceptance guards continue
+to apply. No earlier failure or unknown cause is rewritten.
 
 The complete registered population has not yet produced a terminal qualification
 on this host. Two full attempts reached the inherited native-group process guard:
@@ -89,7 +95,7 @@ every assertion, the exact ledger and stop-on-timeout semantics are unchanged.
 The final whole run must supply its actual duration and census, and the hosted
 workflow still needs its own observed result.
 
-## Acceptance boundaries
+## Historical preparation: acceptance boundaries
 
 The expected-failure ledger remains exact. No assertion, freshness allowance,
 request limit, preparation deadline, motion rule or owner decision changes.
@@ -133,3 +139,9 @@ describe their historical checkpoints. Actual hosted, Windows, browser and
 owner acceptance remain separate outstanding observations. The run's source
 identity remains T when later documentation/evidence commits are assembled;
 their exact changed-input checks must be recorded separately.
+
+## Public copy and record boundary at this composition
+
+The exact current345 package has actual normalization, copy, union and independent receiving. The [public association inventory](evidence/R002F/current-M-01/derived/public-evidence-associations.json) names each actual copied occurrence and its distinct raw/normalized digest and manifest. The [complete normalized proof index](evidence/R002F/current-M-01/derived/registered-proof-index.json) is reconstructed from all80 qualified parts plus the complete reconstruction manifest; it is not a monolithic privacy-pass claim. Current345 uses its actual V11 helper; original794 remains its separately qualified V10 package.
+
+This is the record-composition checkpoint. The later actual containing commit establishes Git retention; its precisely affected checks, final qualification envelope and delivery/receiver/seal have their own receipts. A detached final delivery reconciliation may resolve those common gates without rewriting this checkpoint. The actual tested product subject remains T; no future containing commit, widget-browser observation, owner decision or remote acceptance is asserted here.

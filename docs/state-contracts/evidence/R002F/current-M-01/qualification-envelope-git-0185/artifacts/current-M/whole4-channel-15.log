@@ -1,0 +1,571 @@
+{
+  "schema": "r002f-history-guard-observation/2",
+  "status": "EXACT HISTORY_INPUTS AVAILABLE WITHOUT FALLBACK",
+  "bindingOnly": false,
+  "candidateHead": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+  "calls": [
+    {
+      "label": "git-001",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "6d03b4059d40286eb78c3849478b5b5153ddbc95de744bab3dea9f9ed2d1ce56",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-002",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--absolute-git-dir"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "f83dbb401022a3360295ef5a7048ac6e63b1d2754829f38e37c45fa61c20a9f6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-003",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--git-common-dir"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "f83dbb401022a3360295ef5a7048ac6e63b1d2754829f38e37c45fa61c20a9f6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-004",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--git-path",
+        "objects"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "1dc782c0c28be427fd5ecf993f6ea764fa16d4dbf79a696882cf793015e56988",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-005",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--is-bare-repository"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-006",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--is-inside-work-tree"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-007",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--is-shallow-repository"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-008",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "config",
+        "--get-regexp",
+        "^remote\\..*\\.(promisor|partialclonefilter)$"
+      ],
+      "actualProducerExitCode": 1,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-009",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "config",
+        "--get",
+        "extensions.partialclone"
+      ],
+      "actualProducerExitCode": 1,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-010",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "config",
+        "--get",
+        "extensions.worktreeconfig"
+      ],
+      "actualProducerExitCode": 1,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-011",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "config",
+        "--get",
+        "core.worktree"
+      ],
+      "actualProducerExitCode": 1,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-012",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "blob",
+        "de579e9dcfb9f282744c0edf49c9da7fd792d7ab:tools/cp9/run_native_regressions.py"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-013",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.033,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-014",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "b692b9aa5eee913315bf9d7959323db6780c33178c0117fb05c1e49811279676",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-015",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.008,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-016",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "c2fea2d0c4935f1d024783e8333ab71fbd3ff5171cc886242a314e6d023183b1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-017",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-018",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "56dc5dc3eaf60b8477dc291de840961f5e0d51cdf7ac13de584ff8cec3d3f5fc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-019",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "8b83df029966c203a503ab217d121c48b8ee6e8a:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-020",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "8b83df029966c203a503ab217d121c48b8ee6e8a:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "2513a581b5732909f0c25c609db701387a23d1bc8041e52af249444299a00ebe",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-021",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-022",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "c2fea2d0c4935f1d024783e8333ab71fbd3ff5171cc886242a314e6d023183b1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-023",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "f71fef6ccf7e4efcb57b5a26688d2360461a3253:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.008,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-024",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "f71fef6ccf7e4efcb57b5a26688d2360461a3253:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "df4515c7cd5df8bd7baf664682e81667193780fd7a8ce861e5ee044f9554e6e9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-025",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-026",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "56dc5dc3eaf60b8477dc291de840961f5e0d51cdf7ac13de584ff8cec3d3f5fc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-027",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "fd2972ba64225fe9d6848e92497e6d0ed20ea624:config.js"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-028",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "fd2972ba64225fe9d6848e92497e6d0ed20ea624:config.js"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "7c4eb8e31bb37811028b1b20c0d9e626472151f639e7f429b55e37c7349ccbf2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-029",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.008,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-030",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "59b4c1a5d67b3bef84e87f7b5f808060bf5af2074d7b9894893c85f2fbbd5dcb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-031",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "cat-file",
+        "-t",
+        "6f33b547fb6447434920f65ed0b6433d39ed12b2:real-sky/native-display-engine.mjs"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.004,
+      "stdoutSha256": "bc103b4a84971ef6459b294a2b98568a2bfb72cded09d4acd1e16366a401f95b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "git-032",
+      "argv": [
+        "<PYTHON_RUNTIME>/git",
+        "--git-dir=<TMP>/native-checkout-de579e9-01/.git",
+        "--work-tree=<TMP>/native-checkout-de579e9-01",
+        "rev-parse",
+        "--verify",
+        "6f33b547fb6447434920f65ed0b6433d39ed12b2:real-sky/native-display-engine.mjs"
+      ],
+      "actualProducerExitCode": 0,
+      "timedOut": false,
+      "producerCompletionClaim": true,
+      "elapsedSeconds": 0.003,
+      "stdoutSha256": "affbdf9f21de15937f1f22fee8045199efff563f67667aca4b1cd2c4b5350037",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "productAcceptanceClaim": false,
+  "networkFallbackPermitted": false,
+  "refusedEnvironmentVariableNames": [],
+  "binding": {
+    "schema": "r002f-physical-full-receiver/1",
+    "root": "<TMP>/native-checkout-de579e9-01",
+    "gitDirectory": "<TMP>/native-checkout-de579e9-01/.git",
+    "commonDirectory": "<TMP>/native-checkout-de579e9-01/.git",
+    "objectDirectory": "<TMP>/native-checkout-de579e9-01/.git/objects",
+    "ordinaryFullCheckout": true,
+    "alternateStorePermitted": false,
+    "lazyFetchPermitted": false,
+    "physicalPathsVerified": {
+      "--show-toplevel": "<TMP>/native-checkout-de579e9-01",
+      "--absolute-git-dir": "<TMP>/native-checkout-de579e9-01/.git",
+      "--git-common-dir": "<TMP>/native-checkout-de579e9-01/.git",
+      "objects": "<TMP>/native-checkout-de579e9-01/.git/objects"
+    },
+    "metadataEntriesInspected": 27,
+    "networkFallbackPermitted": false
+  },
+  "instrumentCount": 6,
+  "inputCount": 10,
+  "manifestSha256": "32b07dbeb158e17cc334d6cec3e62afd71ea80a1192ff72e050c7b7974e3c536",
+  "runnerSha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+}

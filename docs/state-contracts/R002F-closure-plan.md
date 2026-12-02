@@ -74,10 +74,12 @@ qualification, Playwright campaign prepared for another executor.
   and hosted/delivered results remain separate.
 - [x] Independent current R2F02–15 offline execution:
   136 required TAP cases plus the complete 71-case documentation command.
-- [ ] Receive the final case/row semantic associations (72 case definitions and
-  147 inherited MET/branch-credit rows), the actual composed records and per-row
-  currentness; qualify affected inputs and finish the public evidence, bundle
-  and receiving readbacks.
+- [x] Receive the corrected individual 72 case-definition / 147 existing-credit /
+  118 nominee semantic assessments, actual R record/source-anchor receiving and
+  the 265 scoped row decisions. Their exact original subjects and limits remain
+  distinct from the final containing record commit.
+- [ ] Receive the final composed/public record association, run its precisely
+  affected clean-record checks, and finish evidence, bundle and delivery readbacks.
 
 The optional tab-return listener optimization is considered separately. It is
 not required to implement the listed offline repairs and may be declined without
@@ -111,7 +113,7 @@ the source causes, chosen candidate mechanisms, alternatives and actual limits.
 - [x] Scoped source implementation: current stellar requests and admitted-producer joins during preparation,
   preserving real provenance and convergence under delayed display work.
 - [x] Scoped source implementation: current-only diffuse presentation gain across actual handovers and joins; late completed-return replies retain the final gain.
-- [x] Scoped D source implementation at `ef0e859e091026e7dca1b82cf0fee0f78dca3659`: exact shared gas interpolation, one acknowledged intent and actual stellar/cache provenance. Author and independent 27/27 observations bind the frozen source. Final generated/full-population and native/owner acceptance remain in the unchecked gates below.
+- [x] Scoped D source implementation at `ef0e859e091026e7dca1b82cf0fee0f78dca3659`: exact shared gas interpolation, one acknowledged intent and actual stellar/cache provenance. Author and independent 27/27 observations retain that historical source. The subsequent T generated/full-population observations are received separately; native/owner acceptance remains unperformed.
 - [x] Generated rebuild/pin discovery and current 93-command source qualification;
   the updated viewing campaign is prepared and remains unrun.
 - [ ] Complete actual record reconciliation/independent receiving and the final
@@ -127,10 +129,21 @@ The 0aa9c20d boundary is historical. At the later `ef0e859e091026e7dca1b82cf0fee
 The [offline checkpoint](R002F-offline-qualification-de579e9.json) binds source T,
 actual whole-run exit 3 / PASS_WITH_DECLARED_FAILURES (10), and the separate
 independent 136-case/71-case replay. These observed completions do not make
-this plan a FINAL certificate. First commit reviewed record bytes as R;
-receive those actual records and source anchors; then apply only supported
-per-row currentness and run the precisely affected checks on its clean
-record commit. The excluded evidence-envelope successor must preserve the
-tested T source identity and explicitly account for its changed inventory.
-Final public-copy, bundle/receiver and detached sealing observations remain
-required. No routine remaining offline work is transferred to the owner.
+this plan a FINAL certificate. Record commit R `d6eae22503ab3650d3d235935b562985f4617afc` and its exact
+record/source-anchor receiving are observed. The current 265 scoped decisions
+preserve all four required downgrades and every original matrix field. The
+85 mixed-row residual texts distinguish completed T work from conditional
+owner-selected changes, future hosted/integrated-head duties and native evidence.
+Run the complete 71-case docs instrument, complete 89-case aureole instrument
+under its existing 600-second bound, and complete r002b payload file on the
+actual clean final record subject. These affected results are not a fresh
+whole93 or native-test-glob verdict. Final public evidence, bundle/receiver and
+sealing receiving remain ordered gates. The later containing commit is bound
+externally; T is never relabeled. No routine offline delivery work is transferred
+to the owner.
+
+## Public copy and record boundary at this composition
+
+The exact current345 package has actual normalization, copy, union and independent receiving. The [public association inventory](evidence/R002F/current-M-01/derived/public-evidence-associations.json) names each actual copied occurrence and its distinct raw/normalized digest and manifest. The [complete normalized proof index](evidence/R002F/current-M-01/derived/registered-proof-index.json) is reconstructed from all80 qualified parts plus the complete reconstruction manifest; it is not a monolithic privacy-pass claim. Current345 uses its actual V11 helper; original794 remains its separately qualified V10 package.
+
+This is the record-composition checkpoint. The later actual containing commit establishes Git retention; its precisely affected checks, final qualification envelope and delivery/receiver/seal have their own receipts. A detached final delivery reconciliation may resolve those common gates without rewriting this checkpoint. The actual tested product subject remains T; no future containing commit, widget-browser observation, owner decision or remote acceptance is asserted here.

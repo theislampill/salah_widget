@@ -1,0 +1,68 @@
+{
+  "sourceSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+  "configSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+  "builderSha256": "8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0",
+  "limit": "Actual source/config/settings/builder consumer controls with recording DOM; no native visual/focus claim",
+  "results": [
+    {
+      "name": "High Contrast local backing removed",
+      "status": "PASS",
+      "healthyControl": "PASS",
+      "mutant": "DETECTED",
+      "failure": "High Contrast retains the strict readability contract",
+      "mutantSha256": {
+        "source": "ffcb28bbf241f40b73db3d2f58578c8668d1e521fda4d95faccae1621263e3a3"
+      }
+    },
+    {
+      "name": "card binding forces contrast when glass is selected",
+      "status": "PASS",
+      "healthyControl": "PASS",
+      "mutant": "DETECTED",
+      "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'contrast'\n- 'glass'\n",
+      "mutantSha256": {
+        "source": "89a8906e833b4142fd0c15a09db89ba4e8bb96d6277def616e97b49e7214e76e"
+      }
+    },
+    {
+      "name": "explicit hash glass omitted from detected preference overlay",
+      "status": "PASS",
+      "healthyControl": "PASS",
+      "mutant": "DETECTED",
+      "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'contrast'\n- 'glass'\n",
+      "mutantSha256": {
+        "configSource": "68bb27a745bf6d64f32cac9545ff9ce9d09be777e2fb07e5b7e6d46ed2465b7e"
+      }
+    },
+    {
+      "name": "serializer omits explicitly selected glass default",
+      "status": "PASS",
+      "healthyControl": "PASS",
+      "mutant": "DETECTED",
+      "failure": "Expected values to be strictly equal:\n\nnull !== 'glass'\n",
+      "mutantSha256": {
+        "configSource": "7bbdc129f8c161073db6332c6ad4edba9a1631d5023f32184d91bf78ff4fda91"
+      }
+    },
+    {
+      "name": "pending reset loses ownership of a newer appearance edit",
+      "status": "PASS",
+      "healthyControl": "PASS",
+      "mutant": "DETECTED",
+      "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'glass'\n- 'contrast'\n",
+      "mutantSha256": {
+        "source": "47dc8caefd452312822d6b5f7dff2fed7a2a403ffb9552aebfbc8ff6c20179e0"
+      }
+    },
+    {
+      "name": "builder appearance edits do not update the real preview/output",
+      "status": "PASS",
+      "healthyControl": "PASS",
+      "mutant": "DETECTED",
+      "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'glass'\n- 'contrast'\n",
+      "mutantSha256": {
+        "builderSource": "cff19e5193288cd6ee16a27d65583aa337b4881eb834178720e8577f142fa925"
+      }
+    }
+  ]
+}
