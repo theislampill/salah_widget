@@ -92,3 +92,62 @@ test('ES27-09/10/11/12 Python generator contract and its mutation controls pass 
  assert.equal(r.status,0,out.slice(-4000));
  assert.match(out,/Ran \d+ tests?/);assert.match(out,/\nOK\s*$/);
 });
+
+// The fixture itself must release settled RPC listeners. Observe the actual Worker;
+// no generated code, scientific output, scene, cache capacity, or existing test changes.
+async function withObservedBundle(source,body){
+ const {Worker}=await import('node:worker_threads'),descriptor=Object.getOwnPropertyDescriptor(Worker.prototype,'once'),once=Worker.prototype.once,seen=new Set();
+ Worker.prototype.once=function(event,...args){if(event==='error')seen.add(this);return Reflect.apply(once,this,[event,...args]);};
+ let realm=null;
+ try{
+  realm=bundleRealm(source,'r0027-rpc-lifetime-control.js');
+  const counts=()=>{assert.equal(seen.size,1,'the control observes exactly its actual worker');const [worker]=seen;return Object.fromEntries(['message','error','exit'].map(event=>[event,worker.listenerCount(event)]));};
+  await body(realm,counts);
+ }finally{if(descriptor)Object.defineProperty(Worker.prototype,'once',descriptor);else delete Worker.prototype.once;if(realm)await realm.close();assert.deepEqual(Object.getOwnPropertyDescriptor(Worker.prototype,'once'),descriptor,'observer restores the exact original property descriptor');}
+}
+function noRpcListeners(counts,label){assert.deepEqual(counts,{message:0,error:0,exit:0},label+': settled RPC leaves no message/error/exit listener');}
+async function boundedRpcControl(promise){
+ let timer;
+ try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('R0027 RPC lifetime control deadline exceeded')),1000);})]);}
+ finally{clearTimeout(timer);}
+}
+
+test('ES27 fixture RPC lifetime: successful payloads leave no listeners',async t=>{
+ await withObservedBundle('',async(realm,counts)=>{
+  for(let i=0;i<16;i++)assert.deepEqual(await realm.eval(`new Uint8Array([${i},23,47])`),new Uint8Array([i,23,47]),'actual successful payload '+i);
+  const observed=counts();t.diagnostic(JSON.stringify({path:'success',requests:16,listeners:observed}));
+  noRpcListeners(observed,'successful payloads');
+ });
+});
+
+test('ES27 fixture RPC lifetime: application error reply leaves no listeners',async t=>{
+ await withObservedBundle('',async(realm,counts)=>{
+  await assert.rejects(realm.eval("throw new Error('ES27 application reply failure')"),/ES27 application reply failure/);
+  const observed=counts();t.diagnostic(JSON.stringify({path:'application-error',listeners:observed}));
+  noRpcListeners(observed,'application error reply');
+ });
+});
+
+test('ES27 fixture RPC lifetime: synchronous clone refusal leaves no listeners',async t=>{
+ await withObservedBundle('',async(realm,counts)=>{
+  await assert.rejects(realm.message({uncloneable:()=>0}),error=>error.name==='DataCloneError');
+  const observed=counts();t.diagnostic(JSON.stringify({path:'clone-refusal',listeners:observed}));
+  noRpcListeners(observed,'synchronous clone refusal');
+ });
+});
+
+test('ES27 fixture RPC lifetime: actual worker error leaves no listeners',async t=>{
+ await withObservedBundle("throw new Error('ES27 actual worker error')",async(realm,counts)=>{
+  await assert.rejects(boundedRpcControl(realm.eval('1')),/ES27 actual worker error/);
+  const observed=counts();t.diagnostic(JSON.stringify({path:'worker-error',listeners:observed}));
+  noRpcListeners(observed,'actual worker error');
+ });
+});
+
+test('ES27 fixture RPC lifetime: actual worker exit rejects pending request',async t=>{
+ await withObservedBundle('process.exit(7)',async(realm,counts)=>{
+  await assert.rejects(boundedRpcControl(realm.eval('1')),/R0027 worker exited before replying \(code 7\)/);
+  const observed=counts();t.diagnostic(JSON.stringify({path:'worker-exit',code:7,listeners:observed}));
+  noRpcListeners(observed,'actual worker exit');
+ });
+});
