@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import fixtureEvaluation from '../../tools/cp9/fixture_evaluation.cjs';
 import {CAPACITY,ROOT,read,sha256,concatStrip,vendorBundle,bundleRealm,vendorSpectral,SPECTRAL_REL,sameOutput,orlando,SCENES,bvAt} from './spectral-fit-cache-fixture.mjs';
 
 const text=rel=>read(rel).toString('utf8');
@@ -130,15 +131,36 @@ test('ES27 fixture RPC lifetime: application error reply leaves no listeners',as
 
 test('ES27 fixture RPC lifetime: synchronous clone refusal leaves no listeners',async t=>{
  await withObservedBundle('',async(realm,counts)=>{
+  // The refused message never reaches the worker. Prove it started before testing teardown.
+  assert.equal(await boundedRpcControl(realm.eval('1')),1);
   await assert.rejects(realm.message({uncloneable:()=>0}),error=>error.name==='DataCloneError');
   const observed=counts();t.diagnostic(JSON.stringify({path:'clone-refusal',listeners:observed}));
   noRpcListeners(observed,'synchronous clone refusal');
  });
 });
 
-test('ES27 fixture RPC lifetime: actual worker error leaves no listeners',async t=>{
- await withObservedBundle("throw new Error('ES27 actual worker error')",async(realm,counts)=>{
-  await assert.rejects(boundedRpcControl(realm.eval('1')),/ES27 actual worker error/);
+const workerErrorCase='ES27 fixture RPC lifetime: actual worker error leaves no listeners';
+const workerErrorMessage='ES27 actual worker error';
+const workerErrorSpecimen='--r0027-worker-error-specimen';
+
+test(workerErrorCase,async t=>{
+ if(process.argv[2]!==workerErrorSpecimen){
+  const owner=fileURLToPath(import.meta.url);
+  const argv=['--test-reporter=tap',`--test-name-pattern=^${workerErrorCase}$`,owner,workerErrorSpecimen];
+  const evaluation=fixtureEvaluation.begin({owner,case:workerErrorCase,seed:sha256(Buffer.from(JSON.stringify(argv))),
+   argv,environment:{},expected:[{event:'uncaught',origin:'uncaughtException',type:'object',name:'Error',message:workerErrorMessage,count:1}]});
+  const {NODE_TEST_CONTEXT,...environment}=process.env;
+  const child=spawnSync(process.execPath,argv,{encoding:'utf8',env:{...environment,...evaluation.environment},timeout:5000});
+  assert.ifError(child.error);
+  assert.equal(child.signal,null);
+  assert.equal(child.status,0,child.stdout+child.stderr);
+  assert.match(child.stdout,/^# pass 1$/m);
+  assert.match(child.stdout,/^# fail 0$/m);
+  evaluation.consume();
+  return;
+ }
+ await withObservedBundle(`throw new Error(${JSON.stringify(workerErrorMessage)})`,async(realm,counts)=>{
+  await assert.rejects(boundedRpcControl(realm.eval('1')),error=>error.message===workerErrorMessage);
   const observed=counts();t.diagnostic(JSON.stringify({path:'worker-error',listeners:observed}));
   noRpcListeners(observed,'actual worker error');
  });

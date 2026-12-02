@@ -15,6 +15,27 @@ const api = require(driverPath);
 const run = (cells,options,implementation=api) => implementation.runQueue(cells,{inspectInputs:async()=>({source:'offline-fixture',runtime:'test-runtime-v1'}),...options});
 const diagnostics = result => result.cells.filter(c=>c.kind==='diagnostic');
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'r002f-campaign-'));
+function observeProcessLoss(caseId, t) {
+  const {SALAH_EVIDENCE_DIR, SALAH_EVIDENCE_TOKEN} = process.env;
+  if (!SALAH_EVIDENCE_DIR && !SALAH_EVIDENCE_TOKEN) return false;
+  assert.ok(SALAH_EVIDENCE_DIR && SALAH_EVIDENCE_TOKEN, 'qualification channel is incomplete');
+  if (process.argv[2] === '--r002f-adverse-child=' + caseId) return false;
+  const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+  const bridge = path.resolve(__dirname, '../tools/cp9/mutation_child_evidence.py');
+  const req = {case:caseId,node:process.execPath,ownerSha256:sha(fs.readFileSync(__filename))};
+  const child = cp.spawnSync(process.env.SALAH_PYTHON || process.env.PYTHON || 'python', [bridge,'r002f-process-loss'], {
+    encoding:'utf8',input:JSON.stringify(req),timeout:20000,maxBuffer:2*1024*1024,
+  });
+  assert.ifError(child.error);
+  assert.equal(child.signal,null);
+  assert.equal(child.status,0,child.stdout+child.stderr);
+  const result=JSON.parse(child.stdout);
+  assert.equal(result.case,caseId);
+  assert.equal(result.adverseObserved,true);
+  assert.equal(sha(fs.readFileSync(result.receipt.path)),result.receipt.sha256);
+  t.diagnostic(JSON.stringify({case:caseId,receipt:result.receipt,retainedRawIssues:result.rawRuntimeIssues.map(item=>item.code)}));
+  return true;
+}
 const get = url => new Promise((resolve, reject) => http.get(url, response => {
   const chunks = []; response.on('data', b => chunks.push(b));
   response.on('end', () => resolve({status:response.statusCode, body:Buffer.concat(chunks).toString()}));
@@ -334,7 +355,8 @@ test('a live output writer is refused while a subsequent valid resume preserves 
   }finally{release?.();fs.rmSync(out,{recursive:true,force:true});}
 });
 
-test('real process interruption leaves a recoverable dead writer and immutable NOT RUN attempt',async()=>{
+test('real process interruption leaves a recoverable dead writer and immutable NOT RUN attempt',async t=>{
+  if(observeProcessLoss('interrupted-writer',t))return;
   const out=temporary(),cell=api.makePlan()[0],started=path.join(out,'started');
   const script=`const fs=require('node:fs'),api=require(process.argv[1]);api.runQueue([api.makePlan()[0]],{out:process.argv[2],identity:'crash',inspectInputs:async()=>({source:'offline-fixture',runtime:'test-runtime-v1'}),execute:async()=>{fs.writeFileSync(process.argv[3],'started');return new Promise(()=>{});}}).catch(()=>process.exitCode=1);`;
   const child=cp.spawn(process.execPath,['-e',script,driverPath,out,started],{stdio:'ignore'});
@@ -586,17 +608,21 @@ const readJSONLocal=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 
 test('unobserved managed shutdown stops the queue and blocks resume while the recorded producer is live',async()=>{
   const out=temporary(),cells=api.makePlan().filter(c=>c.kind==='diagnostic');let child,attempt,closed,executions=0;
+  const stopFixture=()=>{if(child?.connected)child.send('stop',()=>{});};
   try{
     await assert.rejects(run(cells,{out,identity:'unverified-stop',diagnose:true,operationTimeoutMs:20,shutdownTimeoutMs:20,execute:(c,directory)=>{
-      executions++;attempt=directory;child=cp.spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});closed=new Promise(resolve=>child.once('close',resolve));
+      executions++;attempt=directory;
+      const fixture="setTimeout(()=>process.exit(98),5000);process.on('message',message=>{if(message==='stop')process.exit(0);});";
+      child=cp.spawn(process.execPath,['-e',fixture],{stdio:['ignore','ignore','ignore','ipc']});
+      closed=new Promise(resolve=>child.once('close',(code,signal)=>resolve({code,signal})));
       const pending=readJSONLocal(path.join(attempt,'pending.json'));fs.writeFileSync(path.join(attempt,'producer-start.json'),JSON.stringify({pid:child.pid,attemptId:pending.attemptId,campaignIdentity:'unverified-stop'}));
       return {kind:'managed-process',completion:closed.then(()=>({status:'NOT RUN',reason:'stopped'})),stop:()=>{}};
     }}),/shutdown was not observed/);
     assert.equal(executions,1);assert.equal(fs.existsSync(path.join(attempt,'terminal')),false);assert.equal(readJSONLocal(path.join(out,'campaign.json')).cells[0].status,'NOT RUN');
     await assert.rejects(run([cells[0]],{out,identity:'unverified-stop',resume:true,execute:async()=>({status:'PASS'})}),/live or unverified producer/);
-    child.kill('SIGKILL');await closed;
+    stopFixture();assert.deepEqual(await closed,{code:0,signal:null});
     const resumed=await run([cells[0]],{out,identity:'unverified-stop',resume:true,execute:async()=>({status:'PASS'})});assert.equal(resumed.cells[0].status,'PASS');assert.equal(resumed.cells[0].attempts,2);
-  }finally{child?.kill('SIGKILL');if(closed)await closed;fs.rmSync(out,{recursive:true,force:true});}
+  }finally{stopFixture();if(closed)await closed;fs.rmSync(out,{recursive:true,force:true});}
 });
 
 test('lifecycle acquisition requires three actual post-return seconds from the returned document and native marker',async()=>{
@@ -687,7 +713,8 @@ test('deadline cancellation, unobserved exit and process errors are distinct fro
   assert.equal(api.classifyProducerExit({...ordinary,deadlineAborted:true,stopError:'process termination failed'},null).status,'FAIL');
   const changed=mutant("FAIL:1,'NOT RUN':2","FAIL:1,'NOT RUN':1");assert.throws(()=>assert.equal(changed.producerExitCode('NOT RUN'),2),assert.AssertionError);
 });
-test('actual unplanned signal and missing payload cannot be accepted as successful producer completion',async()=>{
+test('actual unplanned signal and missing payload cannot be accepted as successful producer completion',async t=>{
+  if(observeProcessLoss('unplanned-producer-loss',t))return;
   for(const mode of ['signal','missing']){
     const out=temporary(),identity='abnormal-'+mode,cell=api.makePlan()[0];
     const producer=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),attempt=process.argv[2];api.publishHandlerOutcome(api.makePlan()[0],attempt,{status:'PASS'});if(process.argv[3]==='signal'){fs.writeFileSync(path.join(attempt,'result.json'),JSON.stringify({status:'PASS'}));process.kill(process.pid,'SIGKILL');}else process.exit(0);`;

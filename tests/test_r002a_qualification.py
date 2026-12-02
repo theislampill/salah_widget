@@ -938,9 +938,18 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         with mock.patch.object(sys, 'path', [str(ROOT / 'tools/cp9'), *sys.path]):
             runner = runpy.run_path(str(ROOT / 'tools/cp9/run_native_regressions.py'))
         names = [row[0] for row in runner['build_plan'](ROOT, manifest=manifest)]
-        self.assertEqual([row['name'] for row in expected['commands']], names)
-        self.assertEqual(len(names), 92)
-        self.assertEqual(len(set(names)), 92)
+        historical_names = [row['name'] for row in expected['commands']]
+        self.assertEqual(len(historical_names), 92)
+        r002f_extension = [
+            'r002f-closure-pair', 'r002f-closure-current-stellar', 'r002f-closure-diffuse',
+            'r002f-closure-gas', 'r002f-closure-baseline-model',
+        ]
+        # The historical owner expectation remains a 92-command identity.
+        # R002F adds five separately registered commands before the rain guard.
+        position = historical_names.index('r0040-phase1-rain')
+        self.assertEqual(names, historical_names[:position] + r002f_extension + historical_names[position:])
+        self.assertEqual(len(names), 97)
+        self.assertEqual(len(set(names)), 97)
         self.assertEqual(expected['ledgerBlob'], '1769bbf05cc2faff981d37974db6908392b33309')
         aureole = next(row for row in expected['commands'] if row['name'] == 'real-sky-r0022-aureole-diagnostic')
         self.assertEqual((aureole['status'], aureole['exitCode'], aureole['declaredIds']), ('PASS', 0, []))
