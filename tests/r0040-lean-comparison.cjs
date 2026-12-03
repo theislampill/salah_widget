@@ -1,5 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
+const vm=require('node:vm');
+const {planCells}=require('../tools/qa/r0040/campaign-plan.cjs');
+const {entryUrl,fixtureOptions}=require('../tools/qa/r0040/campaign-native.cjs');
 const file=path.join(__dirname,'../tools/qa/r0040/lean-comparison.cjs');
 function api(){assert(fs.existsSync(file),'the filed/tilted lean comparison is not implemented');return require(file);}
 const base={rateMmH:5,windMS:5,windFromDeg:270,cameraAzDeg:180,k:1,fallDistancePx:142};
@@ -19,6 +22,42 @@ test('reports all nine filed targets beside independently derived45degree projec
   assert.equal(r.filed.withinTolerance,null);assert.equal(r.observedAngleDeg,null);
   close(r.physics.diameterMm,1.2550641037535686);close(r.physics.fallSpeedMS,4.7993853300876905);
 });
+test('the filed campaign resolves the actual retained sky camera and all nine centre targets',async()=>{
+  const {leanComparison}=api();
+  const {unprojectPerspective}=await import('../real-sky/core/src/projection.mjs');
+  const host=fs.readFileSync(path.join(__dirname,'../real-sky/native-host-hooks.js'),'utf8');
+  function readCamera(url){
+    const window={};
+    vm.runInNewContext(host,{
+      window,q:new URLSearchParams(url.hash.slice(1)),document:{hidden:false},$:()=>null,
+      skySceneIdentity:()=>null,selectedWeather:()=>null,simNow:()=>0,isMotionReduced:()=>false,
+      _runtimeGeneration:0,lat:24.47,lon:39.61,tz:'Asia/Riyadh',TIMESCALE:1,units:'c',LPOLL:0,today:null,_pbrFailed:false,
+    });
+    return window.SalahNativeSkyHost.capture(false).camera;
+  }
+  const routes={origins:{url:(hostname,pathname)=>'http://'+hostname+pathname}};
+  const cells=planCells({campaign:'phase1',engines:['chromium']}).filter(cell=>cell.id.startsWith('chromium-angle-'));
+  assert.equal(cells.length,golden.length);
+  for(const [index,cell] of cells.entries()){
+    const fixture=fixtureOptions(cell);
+    const url=new URL(entryUrl(routes,cell,fixture));
+    assert.equal(new URLSearchParams(url.hash.slice(1)).has('skyAlt'),false,'use the actual host altitude, without override');
+    const camera=readCamera(url);
+    assert.equal(camera.fovYDeg,90);
+    assert.equal(camera.rollDeg,0);
+    const centre=unprojectPerspective(162.5,265,camera);
+    close(centre.altDeg,45);
+    close(centre.azDeg,180);
+    const result=leanComparison({rateMmH:fixture.amount*3600/900,windMS:fixture.wind,windFromDeg:fixture.direction,
+      cameraAzDeg:centre.azDeg,cameraAltitudeDeg:centre.altDeg,k:1});
+    const [rate,wind,filed,projected]=golden[index];
+    assert.equal(result.inputs.rateMmH,rate);
+    assert.equal(result.inputs.windMS,wind);
+    assert.equal(result.filed.targetDeg,filed);
+    close(result.projected.targetDeg,projected);
+  }
+});
+
 test('ignoring the tilt is killed by independently specified projected-angle behavior',()=>{
   api();const changed=mutant('fallSpeedMS * Math.cos(cameraAltitudeDeg * DEG)','fallSpeedMS');
   assert.throws(()=>checkProjected(changed.leanComparison),assert.AssertionError);

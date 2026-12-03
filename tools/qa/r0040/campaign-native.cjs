@@ -88,14 +88,36 @@ function startStyleObservation({fallbackAltitude=false}){
   raf(tick);window.__r40StyleObservation={rows,stop(){stopped=true;}};
 }
 function readStyleRules(){
-  const result={inspected:0,inaccessible:[],rules:[]};
-  const visit=rules=>{for(const rule of rules){if(rule.cssRules){visit(rule.cssRules);continue;}
-    // The base shorthand's default 0s is intentionally replaced per element.
-    // D8 concerns the categorical weather rules, not that base declaration.
-    if(!rule.selectorText||!rule.selectorText.includes('.drop')||!rule.selectorText.includes('[data-fx')||!rule.style?.animationDuration)continue;
-    for(const element of document.querySelectorAll('.drop'))if(element.matches(rule.selectorText))
-      result.rules.push({selector:rule.selectorText,declared:rule.style.animationDuration,computed:getComputedStyle(element).animationDuration});}};
-  for(const sheet of document.styleSheets){try{visit(sheet.cssRules);result.inspected++;}catch(e){result.inaccessible.push(String(e.name||e));}}
+  const card=document.querySelector('.c');
+  const {fx:category,precip,rainProfile, rainLight}=card?.dataset??{};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches&&!card?.classList.contains('motionfull');
+  const result={category,precip,rainProfile,rainLight,reduced,inspected:0,inaccessible:[],unobserved:[],drops:[],rules:[]};
+  const drops=Array.from(document.querySelectorAll('.wfx .drop')).map(element=>{
+    const computed=getComputedStyle(element);
+    return {element,mask:element.style.display,slot:element.matches(':nth-child(3n+1)'),
+      display:computed.display,animationDuration:computed.animationDuration,opacity:computed.opacity};
+  });
+  result.drops=drops.map(({mask,slot,display})=>({mask,slot,display}));
+  const properties=['display','animationDuration','opacity'];
+  const visit=rules=>{
+    for(const rule of rules){
+      if(rule.media?.mediaText&&!matchMedia(rule.media.mediaText).matches)continue;
+      if(rule.cssRules){visit(rule.cssRules);continue;}
+      const selector=rule.selectorText;
+      if(!selector?.includes('.drop')||!selector.includes('[data-fx'))continue;
+      const declared=properties.filter(property=>rule.style?.[property]);
+      if(!declared.length)continue;
+      const matched=drops.filter(drop=>drop.mask===''&&drop.element.matches(selector));
+      const categories=[...selector.matchAll(/\[data-fx\s*=\s*["']?([\w-]+)["']?\s*\]/g)].map(match=>match[1]);
+      if(!matched.length&&categories.includes(category))result.unobserved.push(selector);
+      for(const property of declared)for(const drop of matched)
+        result.rules.push({selector,property,declared:rule.style[property],computed:drop[property]});
+    }
+  };
+  for(const sheet of document.styleSheets){
+    if(sheet.disabled||sheet.media?.mediaText&&!matchMedia(sheet.media.mediaText).matches)continue;
+    try{visit(sheet.cssRules);result.inspected++;}catch(error){result.inaccessible.push(String(error.name||error));}
+  }
   return result;
 }
 function applyMutants(options){
@@ -159,11 +181,27 @@ function assessCell(cell,data,baseline=null){
     set('R40-D7',separations.length?separations.every(x=>x<=5):null,'native computed axis versus actual inter-sample translation; ≤5°',{samples:separations.length,maximumDifferenceDeg:separations.length?Math.max(...separations):null});
   }
   if(cell.type==='styles'){
-    const rules=data.styleRules;
-    const seconds=x=>String(x).split(',').map(v=>v.trim().endsWith('ms')?parseFloat(v)/1000:parseFloat(v));
-    const evaluated=rules?.rules?.map(r=>({...r,effective:canonical(seconds(r.declared))===canonical(seconds(r.computed))}));
-    set('R40-D8',rules?.inspected>0&&!rules.inaccessible?.length&&evaluated?evaluated.every(r=>r.effective):null,
-      'native applicable categorical duration rules must be removed or effective',{rules:evaluated||[]});
+    const probe=data.styleRules;
+    const category=f.code===51?'drizzle':f.code===95?'thunder':null;
+    const drops=probe?.drops??[];
+    const observed=category!==null&&probe?.category===category&&probe.precip==='on'&&probe.rainProfile==='ready'
+      &&probe.rainLight==='day'&&probe.reduced===false&&probe.inspected>0&&probe.inaccessible?.length===0
+      &&probe.unobserved?.length===0&&Array.isArray(probe.rules)&&drops.length>0
+      &&drops.every(d=>['','none'].includes(d.mask)&&typeof d.slot==='boolean'&&typeof d.display==='string')
+      &&drops.some(d=>d.mask==='none')&&drops.some(d=>d.mask===''&&d.slot)&&drops.some(d=>d.mask===''&&!d.slot);
+    if(!observed)set('R40-D8',null,'requires the filed day category, a ready profile, readable styles and both masked and unmasked controls',probe);
+    else{
+      const seconds=value=>String(value).split(',').map(v=>v.trim().endsWith('ms')?parseFloat(v)/1000:parseFloat(v));
+      const rules=probe.rules.map(rule=>{
+        const actual=rule.property==='animationDuration'?seconds(rule.computed):rule.computed;
+        const expected=rule.property==='animationDuration'?seconds(rule.declared):rule.declared;
+        const effective=Array.isArray(expected)?expected.every(Number.isFinite)&&canonical(actual)===canonical(expected):actual===expected;
+        return {...rule,effective};
+      });
+      const cases=drops.map(d=>({...d,expected:d.mask==='none'||category==='drizzle'&&!d.slot?'none':'block'}));
+      set('R40-D8',cases.every(d=>d.display===d.expected)&&rules.every(r=>r.effective),
+        'actual categorical display and matched declarations agree with the filed drizzle and thunder rules',{category,drops:cases,rules});
+    }
   }
   if(cell.type==='amount'){
     const amount=Object.hasOwn(f,'amount')?f.amount:conditions[f.condition].amount;
@@ -706,5 +744,5 @@ if(require.main===module)(async()=>{
     process.stdout.write(JSON.stringify({cellId:result.cellId,status:result.status,scope:result.scope,nativeQualified:false,humanQualified:false})+'\n');process.exitCode=result.status==='PASS'||result.status==='REVIEW REQUIRED'?0:2;}
   finally{process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);}
 })().catch(error=>{process.stderr.write('R0040 native worker: '+error.message+'\n');process.exitCode=2;});
-module.exports={fixtureOptions,installOriginalMarker,markerCallbacksReady,startStyleObservation,readStyleRules,applyMutants,assessCell,sourceBinding,
+module.exports={fixtureOptions,entryUrl,installOriginalMarker,markerCallbacksReady,startStyleObservation,readStyleRules,applyMutants,assessCell,sourceBinding,
   performanceSource,validateRequest,parseArgs,prepareContext,runNativeWorker};

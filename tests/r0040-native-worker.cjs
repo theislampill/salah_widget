@@ -302,17 +302,62 @@ test('closing the original window during cleanup cannot leave a success terminal
   assert.equal(result.finalOriginalClockSample.withinWindow,false);
 });
 
-test('base animation defaults are not mistaken for categorical duration rules',()=>{
-  const {readStyleRules}=api();assert.equal(typeof readStyleRules,'function');
-  const drop={matches:()=>true};
-  const sandbox={document:{styleSheets:[{cssRules:[{selectorText:'.wfx .drop',style:{animationDuration:'0s'}}]}],querySelectorAll:()=>[drop]},
-    getComputedStyle:()=>({animationDuration:'0.8s'})};
-  const result=vm.runInNewContext('('+readStyleRules.toString()+')()',sandbox);
-  assert.equal(result.inspected,1);assert.equal(result.rules.length,0);
-  sandbox.document.styleSheets[0].cssRules.push({selectorText:'.c[data-fx=drizzle] .drop',style:{animationDuration:'1.5s'}});
-  const ineffective=vm.runInNewContext('('+readStyleRules.toString()+')()',sandbox);
-  assert.equal(ineffective.rules.length,1);assert.equal(ineffective.rules[0].declared,'1.5s');
-  assert.equal(api().assessCell(cell('styles-drizzle'),observed({styleRules:ineffective})).status,'FAIL');
+function categoricalStyleObservation(category,{overrides={},extra=[],dropSpecs,options={}}={}){
+  const {readStyleRules}=api();
+  const specs=dropSpecs??[{slot:true,mask:'',display:'block'},{slot:false,mask:'',display:category==='drizzle'?'none':'block'},
+    {slot:true,mask:'none',display:'none'}];
+  const card={dataset:{fx:category,precip:'on',rainProfile:'ready',rainLight:'day',...overrides},classList:{contains:()=>false}};
+  const drops=specs.map(spec=>({...spec,style:{display:spec.mask},matches(selector){
+    return selector===':nth-child(3n+1)'?spec.slot:selector.includes('drizzle')?spec.slot:selector.includes('thunder');
+  }}));
+  const categoryRule={selectorText:category==='drizzle'?'.c[data-fx="drizzle"] .drop:nth-child(3n+1)':'.c[data-fx="thunder"] .drop',
+    style:{display:'block'}};
+  const sheet={cssRules:[{selectorText:'.wfx .drop',style:{animationDuration:'0s'}},categoryRule,...extra]};
+  const sheets=options.inaccessible?[sheet,{get cssRules(){throw new Error('inaccessible stylesheet');}}]:[sheet];
+  const sandbox={document:{styleSheets:options.noSheets?[]:sheets,querySelector:()=>card,querySelectorAll:()=>drops},
+    matchMedia:()=>({matches:!!options.reduced}),
+    getComputedStyle:drop=>({display:drop.display,animationDuration:'0.8s',opacity:'0.31'})};
+  return vm.runInNewContext('('+readStyleRules.toString()+')()',sandbox);
+}
+
+function styleOutcome(styleRules,id='styles-drizzle'){
+  return api().assessCell(cell(id),observed({styleRules})).rowResults[0].status;
+}
+
+test('categorical style checks require the filed category and an observable drop population',()=>{
+  assert.equal(styleOutcome({inspected:1,inaccessible:[],rules:[]}), 'NOT RUN',
+    'the original empty duration receipt must not earn credit');
+  for(const [category,options] of [
+    ['rain',{}],['drizzle',{dropSpecs:[]}],['drizzle',{options:{inaccessible:true}}],
+    ['drizzle',{options:{noSheets:true}}],['drizzle',{options:{reduced:true}}],
+    ['drizzle',{overrides:{rainProfile:''}}],['drizzle',{overrides:{rainLight:'none'}}],
+    ['drizzle',{dropSpecs:[{slot:true,mask:'',display:'block'}]}]
+  ]) assert.equal(styleOutcome(categoricalStyleObservation(category,options)), 'NOT RUN');
+});
+
+test('categorical display is effective in drizzle and thunder with cloud-mask controls',()=>{
+  const drizzle=categoricalStyleObservation('drizzle');
+  assert.equal(styleOutcome(drizzle), 'PASS');
+  assert.equal(drizzle.rules.filter(rule=>rule.property==='display').length,1);
+  const thunder=categoricalStyleObservation('thunder');
+  assert.equal(styleOutcome(thunder,'styles-showers'), 'PASS');
+  assert.equal(thunder.rules.filter(rule=>rule.property==='display').length,2);
+  for(const index of [0,1,2]){
+    const dropSpecs=[{slot:true,mask:'',display:'block'},{slot:false,mask:'',display:'none'},
+      {slot:true,mask:'none',display:'none'}];
+    dropSpecs[index].display=dropSpecs[index].display==='none'?'block':'none';
+    assert.equal(styleOutcome(categoricalStyleObservation('drizzle',{dropSpecs})), 'FAIL');
+  }
+});
+
+test('base defaults are ignored and reintroduced dead categorical duration or opacity fails',()=>{
+  const selectorText='.c[data-fx="drizzle"] .drop:nth-child(3n+1)';
+  const base=categoricalStyleObservation('drizzle');
+  assert.equal(base.rules.some(rule=>rule.property==='animationDuration'),false);
+  for(const style of [{animationDuration:'1.5s'},{opacity:'0.6'},{display:'none'}]){
+    const result=categoricalStyleObservation('drizzle',{extra:[{selectorText,style}]});
+    assert.equal(styleOutcome(result), 'FAIL');
+  }
 });
 
 test('late launch resolution after an interruption closes its actual returned browser',async t=>{
