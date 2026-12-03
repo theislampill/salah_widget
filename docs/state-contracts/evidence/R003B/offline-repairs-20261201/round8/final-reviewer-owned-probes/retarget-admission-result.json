@@ -1,0 +1,174 @@
+{
+  "sourceFreeze": "s2-trace-admission-final-freeze.json",
+  "cases": {
+    "smooth": {
+      "registration": {
+        "verdict": "PASS",
+        "reason": "absolute two-axis centres; no control/static subtraction",
+        "max": 0,
+        "settledMax": 0,
+        "observations": 904,
+        "limits": {
+          "dynamic": 0.5,
+          "settled": 0.25
+        },
+        "coverageProblems": [],
+        "cadence": {
+          "verdict": "PASS",
+          "fps": 59.99999999999999,
+          "maxGapMs": 16.66666666666697,
+          "p95GapMs": 16.66666666666697,
+          "frames": 226,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        }
+      },
+      "retarget": {
+        "verdict": "PASS",
+        "reason": "same-task before/after retarget centres and subsequent native frames",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "PASS",
+          "reason": "absolute two-axis centres; no control/static subtraction",
+          "max": 0,
+          "settledMax": 0,
+          "observations": 904,
+          "limits": {
+            "dynamic": 0.5,
+            "settled": 0.25
+          },
+          "coverageProblems": [],
+          "cadence": {
+            "verdict": "PASS",
+            "fps": 59.99999999999999,
+            "maxGapMs": 16.66666666666697,
+            "p95GapMs": 16.66666666666697,
+            "frames": 226,
+            "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+          }
+        },
+        "missing": []
+      }
+    },
+    "slow": {
+      "registration": {
+        "verdict": "INCONCLUSIVE",
+        "reason": "sample gap leaves rendered-frame coverage unproved",
+        "max": 0,
+        "settledMax": 0,
+        "observations": 304,
+        "limits": {
+          "dynamic": 0.5,
+          "settled": 0.25
+        },
+        "coverageProblems": [],
+        "cadence": {
+          "verdict": "INCONCLUSIVE",
+          "fps": 20,
+          "maxGapMs": 50,
+          "p95GapMs": 50,
+          "frames": 76,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        }
+      },
+      "retarget": {
+        "verdict": "INCONCLUSIVE",
+        "reason": "sample gap leaves rendered-frame coverage unproved",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "INCONCLUSIVE",
+          "reason": "sample gap leaves rendered-frame coverage unproved",
+          "max": 0,
+          "settledMax": 0,
+          "observations": 304,
+          "limits": {
+            "dynamic": 0.5,
+            "settled": 0.25
+          },
+          "coverageProblems": [],
+          "cadence": {
+            "verdict": "INCONCLUSIVE",
+            "fps": 20,
+            "maxGapMs": 50,
+            "p95GapMs": 50,
+            "frames": 76,
+            "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+          }
+        },
+        "missing": []
+      }
+    },
+    "incomplete": {
+      "registration": {
+        "verdict": "NOT RUN",
+        "reason": "incomplete capture",
+        "max": 0,
+        "settledMax": 0,
+        "observations": 904,
+        "limits": {
+          "dynamic": 0.5,
+          "settled": 0.25
+        },
+        "coverageProblems": [
+          "incomplete capture"
+        ]
+      },
+      "retarget": {
+        "verdict": "NOT RUN",
+        "reason": "incomplete capture",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "NOT RUN",
+          "reason": "incomplete capture",
+          "max": 0,
+          "settledMax": 0,
+          "observations": 904,
+          "limits": {
+            "dynamic": 0.5,
+            "settled": 0.25
+          },
+          "coverageProblems": [
+            "incomplete capture"
+          ]
+        },
+        "missing": []
+      }
+    },
+    "violated": {
+      "registration": {
+        "verdict": "FAIL",
+        "reason": "absolute two-axis bound exceeded in an independently readable observation; no control/static subtraction",
+        "max": 2,
+        "settledMax": 0,
+        "observations": 304,
+        "limits": {
+          "dynamic": 0.5,
+          "settled": 0.25
+        },
+        "coverageProblems": []
+      },
+      "retarget": {
+        "verdict": "FAIL",
+        "reason": "absolute two-axis bound exceeded in an independently readable observation; no control/static subtraction",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "FAIL",
+          "reason": "absolute two-axis bound exceeded in an independently readable observation; no control/static subtraction",
+          "max": 2,
+          "settledMax": 0,
+          "observations": 304,
+          "limits": {
+            "dynamic": 0.5,
+            "settled": 0.25
+          },
+          "coverageProblems": []
+        },
+        "missing": []
+      }
+    }
+  },
+  "scope": "Exact pure helpers with complete observed zero-discontinuity retarget; no browser or native timing claim."
+}

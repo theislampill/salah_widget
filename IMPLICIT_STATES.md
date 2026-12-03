@@ -2816,6 +2816,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 <a id="ism-sky-035"></a>
 ### ISM-SKY-035 — Discrete optic gates (halo, sundogs, pillar, crepuscular, anticrepuscular, lunar) and visible-sun registration
 
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
+
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / IMS / EEV** · Historical disposition: *new*
 
 - **Scope and decision.** When each discrete optical presentation may show, at what opacity, where it is anchored,
@@ -2850,24 +2852,29 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   | cloud withdrawal with a decision | receipt changed | `--ray`, `--anticrep`, `--sunhalo`, `--sundogs`, `--sunpillar`, lunar optics → 0 |
   | no-timetable paint | — | halo/sundogs/pillar and lunar optics → 0; `--ray`, `--anticrep` not written (main `516d8cc8`; R003A, merged as main `ebb2704e`, adds both) |
   | `beginSkyScene` | — | cloud receipt withdrawn with `decision=null`: no optic zeroed here; `sky-pending` hides `.atmo`/`.wfx` |
-- **Invariants (observed).** Halo, sundogs, pillar and godray share the visible-sun anchor `--sunvx = 20/325`,
-  `--sunvy = sunLift/530` (AGENTS gate C); corner rays and body move with the `.suncorner` transform.
+- **Invariants (source).** Halo, sundogs, pillar and godray consume the inherited `--sunvx` and `--sunvy`
+  visible-Sun targets (AGENTS gate C). Corner rays follow `.suncorner`. The sibling `.sunbody`
+  owns the visible disc and consumes the same `--sunx2` and `--sunlift` targets.
 - **Observed facts.** (1) Anticrepuscular rays are computed, forceable and documented as production in `OPTICS.md`
-  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) `--sunvx/--sunvy` are registered
-  `<length-percentage>` properties (~L46-47) that ease 1.1 s linear (`.c` transition, ~L48-50, only under
-  `prefers-reduced-motion: no-preference`), while `.suncorner`/`.sunbody` ease their `transform` 2.4 s in every motion
-  mode (~L71, ~L220); during a lift change the halo/dogs/pillar/godray anchor therefore leads the drawn body without
-  jumping, and under OS reduced motion (no `.c` transition; `motion=full` does not restore it) the anchor jumps while
-  the body still eases. (3) The corner `.rays` have no weather gate beyond
-  transmittance scaling; they show whenever the Sun is up. (4) Gates are memoryless: no hysteresis; visible changes
-  are smoothed only by CSS transitions.
+  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) At the S2 baseline, the
+  anchor uses percentages of 325 and 530. The no-preference card transition is 1.1 s linear while the body
+  transforms ease over 2.4 s. The baseline reduced-motion anchor snaps while the body eases.
+  On proposed S2-B, `paintSolarPresentation` writes the same rounded pixel strings to the card's
+  `--sunvx`/`--sunx2` and `--sunvy`/`--sunlift` pairs in each publication. The global `@property`
+  rules still declare inheriting `<length-percentage>` properties for the two anchors, with initial values
+  `24px` and `14px`. The `.c` transition for each anchor is `2.4s ease` in both motion preferences.
+  The existing `fast` and `sky-initializing` scopes disable the anchor and body transitions.
+  (3) The corner `.rays` show whenever the Sun is up and use cloud transmittance.
+  (4) Gates are memoryless; CSS alone smooths their visual transitions.
 - **Failure and recovery.** After a scene change without a timetable, `--ray`/`--anticrep` keep their previous values
   until the next per-frame `reconcileCloudPublication` (~L4022) withdraws effects with a decision (source reading;
   window believed ≤ 1 frame, not executed).
 - **Tests.** `tests/rlgwo-docs-contract.cjs` (six force branches; state only), `tests/r0022-baseline-balance.cjs`,
   `tests/weather-no-timetable-withdrawal.test.cjs`, `tests/real-sky/native-solar-startup.test.cjs`. Gaps: no pixel
   evidence that any optic rings the visible Sun; no test that the anticrepuscular element is displayed.
-- **Hypotheses.** none beyond the transient anchor lead (and the reduced-motion jump) in fact (2).
+- **Hypotheses.** The baseline timing mismatch predicts transient lead and a reduced-motion jump.
+  The S2-B declaration and writer checks establish equal targets and compatible easing in source.
+  Native frame-by-frame registration remains to be measured.
 - **Unknowns.** whether the owner intends anticrepuscular rays hidden in the physical-sky build.
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **DWE / IMS / PEX** (documentation contradicted for
   anticrepuscular; gates inline in `atmosphere()`; state-only tests).
@@ -2891,6 +2898,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 <a id="ism-sky-036"></a>
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
 
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
+
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *new*
 
 - **Scope and decision.** Colour, radial profile, size, oblateness, screen position and cloud obstruction of the
@@ -2898,10 +2907,13 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 - **Sources.** `nativeSolarPresentation` ~L2953-2993; `paintSolarPresentation` ~L2994-3035; `atmosphere` elevation
   source ~L3093-3095; CSS `.suncorner`/`.sunbody`/`.disc` ~L70-84, `.sun-cloud-mask` ~L60-62;
   `real-sky/native-host-hooks.js` `solarAnchor` ~L29-37; `real-sky/native-composition.mjs` `prepareSolarMask`.
-- **Stateless projection with eased presentation.** Pure function of solar elevation `e`, `D.haze`, `D.cloud` and the
-  weather class; time-varying only through `--sunpulse` (simTime sines, held at 1 under reduced motion) and CSS
-  transitions (opacity 1.5 s, transform 2.4 s, background 1.6 s); `--sunvx/--sunvy` themselves ease 1.1 s linear only
-  without OS reduced motion (~L48-50).
+- **Stateless projection with eased presentation.** Solar elevation, haze, cloud and weather class
+  determine the radiometric presentation. Position also uses measured arc geometry. CSS presents body
+  opacity at 1.5 s, transform at `2.4s ease` and background at 1.6 s. `--sunpulse` varies with simulated
+  time and stays at 1 when reduced motion is effective. `motion=full` retains its existing override. At the S2 baseline, the
+  card’s anchor transition is 1.1 s linear under no preference. On the proposed S2-B tree, `.c`
+  transitions both optic anchors at `2.4s ease` in both preferences, matching the body and corner
+  transforms. Existing `fast` and `sky-initializing` rules snap them. See ISM-SKY-035 fact (2).
 - **Observed facts.**
   - Elevation: physical `cloudLighting.sun.altDeg` when the hook is available, else the prayer-arc fit
     (`solarElevationDeg`).
@@ -2914,7 +2926,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   - Size `--sundisc = 1.10 − 0.24·noon`; refraction flattening `--sunflat = 1 − 0.20·clamp((4−e)/8)·clamp((e+3)/4)`
     (presentation only; astrometry is geometric, ISM-SKY-033).
   - Position: x fixed at 20 px; y = 40 + (horizon − 40)(1 − clamp(e/40)), the horizon measured from `.arc .horizon`
-    or the arc box at 104/180, else 216 px. `--sunvx/--sunvy` = that target, eased 1.1 s (ISM-SKY-035 fact 2). Presence `--sunamt = clamp((e+1.5)/7)`,
+    or the arc box at 104/180, else 216 px. On proposed S2-B, `paintSolarPresentation` writes the same
+    one-decimal pixel x/y targets to the body and optic anchor properties. Presence `--sunamt = clamp((e+1.5)/7)`,
     body `--sunbodyamt = clamp((e+1.5)/1.5)`.
   - Cloud: cloud transmittance `_Tcloud` from a per-class LUT scales only `--sunray`; the body is obstructed by the
     painted-cloud mask `--native-sun-cloud-mask` on `.sun-cloud-mask` (ISM-SKY-016, ISM-SKY-034).
@@ -2936,6 +2949,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 
 <a id="ism-sky-037"></a>
 ### ISM-SKY-037 — Presentation and compositing chain from frame to pixels (canvases, scaling, layers, glass, noise, motion)
+
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *new*
 
@@ -3887,6 +3902,8 @@ Original audit: **new (NEW-F-02)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 
 <a id="ism-bld-005"></a>
 ### ISM-BLD-005 — RLGWO delivery workflow (campaign governance)
+
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
 
 Original audit: **new (NEW-F-03)** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **EIV / PEX / EEV** · Historical disposition: *new*
 

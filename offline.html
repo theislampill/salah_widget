@@ -43,10 +43,15 @@ html.webfonts body{
 @property --horizon{syntax:"<color>";inherits:true;initial-value:rgba(40,40,90,0)}
 @property --sunx{syntax:"<length-percentage>";inherits:true;initial-value:50%}
 @property --suny{syntax:"<length-percentage>";inherits:true;initial-value:30%}
-@property --sunvx{syntax:"<length-percentage>";inherits:true;initial-value:5%}
-@property --sunvy{syntax:"<length-percentage>";inherits:true;initial-value:7%}
+@property --sunvx{syntax:"<length-percentage>";inherits:true;initial-value:24px}
+@property --sunvy{syntax:"<length-percentage>";inherits:true;initial-value:14px}
+/* R003B S2-B: the optics follow the body's rounded pixel target with its existing
+   2.4s ease, including reduced motion (prepared option i; owner selection pending).
+   Matching transitions retarget from their presented values in the same style change.
+   Keep the light groups/masks in place; no wrapper changes their blend or stacking. */
+.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease}
 @media (prefers-reduced-motion:no-preference){
-  .c{transition:--g1 1.1s linear,--g2 1.1s linear,--g3 1.1s linear,--accent 1.1s linear,--accent2 1.1s linear,--text 1.1s linear,--glow 1.1s linear,--horizon 1.1s linear,--sunx 1.1s linear,--suny 1.1s linear,--sunvx 1.1s linear,--sunvy 1.1s linear}
+  .c{transition:--g1 1.1s linear,--g2 1.1s linear,--g3 1.1s linear,--accent 1.1s linear,--accent2 1.1s linear,--text 1.1s linear,--glow 1.1s linear,--horizon 1.1s linear,--sunx 1.1s linear,--suny 1.1s linear,--sunvx 2.4s ease,--sunvy 2.4s ease}
 }
 
 /* atmosphere: additive (screen) light driven by the sun's trajectory — a Mie
@@ -93,7 +98,7 @@ html.webfonts body{
    light-pollution + clear-sky gating, very faint opacity, no foreground-crossing streak, and must never imply Fajr.
    See DESIGN.md › "False dawn vs true dawn". */
 /* ICE-CRYSTAL SOLAR OPTICS (only with thin CIRRUS / cold air — gated in atmosphere(), never random). Centre on the
-   sun's screen position (--sunx/--suny), screen-blend. 22° HALO: a discrete ring, RED inner edge → BLUE outer, with
+   visible body's screen position (--sunvx/--sunvy), screen-blend. 22° HALO: a discrete ring, RED inner edge → BLUE outer, with
    a DARK inner gap (refraction, opposite a rainbow). SUNDOGS/parhelia: two bright spots at the halo radius LEFT and
    RIGHT of the sun at the SAME elevation + a faint horizontal parhelic-circle band. SUN PILLAR: a soft VERTICAL
    column above/below a LOW sun (plate-crystal reflection, not a beam). */
@@ -7901,15 +7906,17 @@ function paintSolarPresentation(c,A,_REDUCED){
           const y=rr.top-ar.top+rr.height*104/180;
           if(rr.width>0&&rr.height>0&&Number.isFinite(y))sunHorizonPx=y; } } }
     const sunLiftPx=40+(sunHorizonPx-40)*(1-noon), sunX2Px=20;   // on-card core, low at contact → existing top-left apex
-    c.style.setProperty("--sunlift",sunLiftPx.toFixed(1)+"px");
-    c.style.setProperty("--sunx2",sunX2Px.toFixed(1)+"px");
+    const sunLift=sunLiftPx.toFixed(1)+"px",sunX2=sunX2Px.toFixed(1)+"px";
+    c.style.setProperty("--sunlift",sunLift);
+    c.style.setProperty("--sunx2",sunX2);
     // VISIBLE-SUN screen coordinate (the corner-sun disc centre). The DISCRETE solar optics (22° halo, sundogs,
     // pillar, sun bloom, crepuscular rays, cloud sun-haze) register HERE — to the body the eye actually sees —
     // NOT to the arc-sun azimuth (--sunx/--suny), which sweeps mid-card and left the halo detached center-screen
     // (an instant FAIL). The diffuse HORIZON scatter band and the anti-solar Belt/anticrepuscular rays stay on the
     // azimuth (--sunx / --antix), which is physically where they belong. See DESIGN.md › "Sun layers".
-    c.style.setProperty("--sunvx",(sunX2Px/325*100).toFixed(1)+"%");
-    c.style.setProperty("--sunvy",(sunLiftPx/530*100).toFixed(1)+"%");
+    // Same rounded targets, not percentages resolved against the smaller padding box.
+    c.style.setProperty("--sunvx",sunX2);
+    c.style.setProperty("--sunvy",sunLift);
     c.style.setProperty("--sunray",((0.10+0.30*clamp(e/30))*A.sunCloudT).toFixed(3));  // rays fade via TRANSMITTANCE (cloud transmittance from atmosphere), not a grey mix
     c.style.setProperty("--sunpulse",(_REDUCED?1:1+(0.045+0.035*A.heat)*Math.sin(simNow()/1000/23)+0.015*Math.sin(simNow()/1000/6.5)+(1-noon)*0.16).toFixed(4));  // slow coronal breathing + a faint faster ray flicker + broader corona at low sun (all simTime-driven)
     c.style.setProperty("--sunflat",(1-0.20*clamp((4-e)/8)*clamp((e+3)/4)).toFixed(3));   // presentational REFRACTION oblateness: min ≈0.923 at e=0.5°, 1 at e≤−3° and e≥4° (not a refraction model)

@@ -269,6 +269,13 @@ lighting; its former broad CSS background/veil layers are not painted twice.
   stay on `--sunx`/`--antix`: the **horizon scatter** band (`.scatter`, pools under the sun's azimuth — left at
   dawn, right at dusk) and the anti-solar **Belt of Venus** (`.belt`) / **anticrepuscular** rays. The anticrepuscular
   element is computed and published but hidden by the generated stylesheet (see "Known approximations").
+- **R003B S2 visible-position authority (candidate B):** `--sunvx` and `--sunvy` receive the exact same
+  one-decimal pixel strings as the body's `--sunx2` and `--sunlift`. The anchors use the body's existing
+  `2.4s ease` in the same style publication under the selected reduced-motion option (i). Their inherited
+  `<length-percentage>` registrations start at `24px` and `14px`, matching the unchanged body fallbacks.
+  The existing `fast` and `sky-initializing` scopes snap both. Body motion, light groups, cloud mask,
+  stacking and optical gates stay as authored. Native interpolation, retargeting and owner clip approval
+  remain pending in [R003B-S2](docs/state-contracts/R003B-S2.md).
 - **Optical phenomena are condition-gated, never random** (ice-crystal vs water-droplet, low-sun + broken-cloud,
   etc.). See "Known approximations". *Known stylization:* the corner-sun body stays top-left in all states (the
   moon owns top-right and the header owns the centre); at dusk the warm directional glow correctly pools on the
@@ -908,7 +915,7 @@ normalize/serialize/load-save-clear-local/coarse-detect. (This deliberately rela
   `real-sky/native-sky.css` and inlined in `offline.html`) hides the element in every shipped entry. The rule arrived
   with the CP9 integration (`7fe3ba1d`) under the comment "Broad sky radiance is now physical. Native discs and
   discrete optical presentations stay native."; no record says hiding this discrete optic was intended. Whether it is
-  shown is decided in R003B (issue 125); if it is enabled, this sentence and the OPTICS.md heading change with it.
+  shown is decided in R003C (issue 126), following the published order partition; if it is enabled, this sentence and the OPTICS.md heading change with it.
 - **Sky-stage approximations, classified (R003A).** Defect = demonstrated implementation defect; simplification =
   deliberate, accepted model simplification; limitation = affects a known observable; possibility = unverified,
   future improvement.

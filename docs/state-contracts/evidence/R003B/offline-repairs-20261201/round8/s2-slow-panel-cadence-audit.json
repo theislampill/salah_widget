@@ -1,0 +1,111 @@
+{
+  "scope": "Pure decoded-marker qualifier inputs; low host/native rAF rate versus a60fps video stream, not a native observation.",
+  "cases": {
+    "10": {
+      "verdict": "FAIL",
+      "reason": "video PTS and decoded native panel chronology drift by more than one30fps frame (including frozen/duplicated footage)"
+    },
+    "20": {
+      "verdict": "INCONCLUSIVE",
+      "reason": "actual decoded panel changes do not meet30fps/gap coverage",
+      "cadences": [
+        {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.666666666666742,
+          "p95GapMs": 16.666666666666742,
+          "frames": 61,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "INCONCLUSIVE",
+          "fps": 20,
+          "maxGapMs": 50,
+          "p95GapMs": 50,
+          "frames": 21,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "INCONCLUSIVE",
+          "fps": 20,
+          "maxGapMs": 50,
+          "p95GapMs": 50,
+          "frames": 21,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "INCONCLUSIVE",
+          "fps": 20,
+          "maxGapMs": 50,
+          "p95GapMs": 50,
+          "frames": 21,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "INCONCLUSIVE",
+          "fps": 20,
+          "maxGapMs": 50,
+          "p95GapMs": 50,
+          "frames": 19,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        }
+      ],
+      "changedFrames": 21,
+      "videoFrames": 61,
+      "offsetRangeMs": 33.33333333333303
+    },
+    "60": {
+      "verdict": "PASS",
+      "reason": "every decoded video marker matches this capture nonce, exact panel index and native timestamps; distinct displayed markers meet30fps",
+      "cadences": [
+        {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.666666666666742,
+          "p95GapMs": 16.666666666666742,
+          "frames": 61,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.666666666666742,
+          "p95GapMs": 16.666666666666742,
+          "frames": 61,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.66700000000037,
+          "p95GapMs": 16.66700000000037,
+          "frames": 61,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.66700000000037,
+          "p95GapMs": 16.66700000000037,
+          "frames": 61,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        {
+          "verdict": "PASS",
+          "fps": 60.00000000000001,
+          "maxGapMs": 16.66666666666697,
+          "p95GapMs": 16.66666666666697,
+          "frames": 59,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        }
+      ],
+      "changedFrames": 61,
+      "videoFrames": 61,
+      "offsetRangeMs": 0.0006666666668024845,
+      "coveredNativeMs": [
+        4000,
+        5000
+      ]
+    }
+  }
+}

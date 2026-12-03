@@ -1,0 +1,90 @@
+TAP version 13
+# Subtest: R36-01 I-D1/I-D4: 100 qaState() reads, the CP9 wrapper and the debugMotion overlay write no storage and reach no withdrawal or header paint
+ok 1 - R36-01 I-D1/I-D4: 100 qaState() reads, the CP9 wrapper and the debugMotion overlay write no storage and reach no withdrawal or header paint
+  ---
+  duration_ms: 664.023278
+  type: 'test'
+  ...
+# Subtest: R36-02 G2(a): with every write throwing QuotaExceededError, readable storage is reported readable with the last write outcome
+ok 2 - R36-02 G2(a): with every write throwing QuotaExceededError, readable storage is reported readable with the last write outcome
+  ---
+  duration_ms: 243.846799
+  type: 'test'
+  ...
+# Subtest: R36-03 I-D3: qaState leaves the weather memos untouched and polling does not change the product trace
+ok 3 - R36-03 I-D3: qaState leaves the weather memos untouched and polling does not change the product trace
+  ---
+  duration_ms: 756.84218
+  type: 'test'
+  ...
+# Subtest: R36-04 I-D2: qaState().moonTruth and the CP9 wrapper never read the adopting surface()/state/detailEnabled getters
+ok 4 - R36-04 I-D2: qaState().moonTruth and the CP9 wrapper never read the adopting surface()/state/detailEnabled getters
+  ---
+  duration_ms: 239.354093
+  type: 'test'
+  ...
+# Subtest: R36-09 I-D2: the CP9 wrapper reports no moonRenderer rather than falling back to the adopting state getter
+ok 5 - R36-09 I-D2: the CP9 wrapper reports no moonRenderer rather than falling back to the adopting state getter
+  ---
+  duration_ms: 218.994149
+  type: 'test'
+  ...
+# Subtest: R36-14 geolocationLastErrorCurrent is true only while the erroring GPS attempt still owns the location intent
+not ok 6 - R36-14 geolocationLastErrorCurrent is true only while the erroring GPS attempt still owns the location intent
+  ---
+  duration_ms: 211.988214
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/tests/r0036-diagnostic-purity.test.cjs:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-baseline/tests/r0036-diagnostic-purity.test.cjs:120:65)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R36-05 I-D2: tests/smoke.html Moon reads use observe() when the runtime has it, never the adopting getters
+ok 7 - R36-05 I-D2: tests/smoke.html Moon reads use observe() when the runtime has it, never the adopting getters
+  ---
+  duration_ms: 2.23256
+  type: 'test'
+  ...
+# Subtest: R36-06 N2: cache.simulated is true for each effective override and lists it; real-time and inert parameters are not simulated
+ok 8 - R36-06 N2: cache.simulated is true for each effective override and lists it; real-time and inert parameters are not simulated
+  ---
+  duration_ms: 2669.868241
+  type: 'test'
+  ...
+# Subtest: R36-08 moonTruth reports a recorded Moon construction failure instead of "awaiting"
+ok 9 - R36-08 moonTruth reports a recorded Moon construction failure instead of "awaiting"
+  ---
+  duration_ms: 200.705659
+  type: 'test'
+  ...
+# Subtest: R36-07 A1 pin: NativeForegroundCapture.capture() reconciles clouds exactly once, before the cloud canvas is read
+ok 10 - R36-07 A1 pin: NativeForegroundCapture.capture() reconciles clouds exactly once, before the cloud canvas is read
+  ---
+  duration_ms: 12.095599
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 9
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5543.177002

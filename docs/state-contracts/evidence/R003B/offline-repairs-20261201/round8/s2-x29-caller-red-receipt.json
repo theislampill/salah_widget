@@ -1,0 +1,27 @@
+{
+  "schema": "r003b-s2-x29-caller-red/1",
+  "createdAtUtc": "2026-12-01T19:30:25.809879+00:00",
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "--test-name-pattern=X29",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "cwd": "<WORKSPACE>/r003b-s2",
+  "exitCode": 1,
+  "sourceFilesBeforeRun": {
+    "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "tests/r003b-s2-instruments.test.cjs": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+    "tools/qa/r003b_campaign_common.cjs": "dba246584cc1defb3c6aa4e33cc5f98197e57076e78fb9e81b71a939e995e1c0",
+    "tools/qa/r003b_s1_capture.cjs": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+    "tools/qa/r003b_s1_compare.cjs": "c48f204c992815d77b87b5cde9fab700a59dbc49d7a23703ab7e41ebcb39a8b7",
+    "tools/qa/r003b_s1_analysis.cjs": "b052754fe45e16411dbfc43e95cf4f3a69befcd9e0224333d688fe5a28f3260b"
+  },
+  "stdout": "<WORKSPACE>/r003b-round8/s2-x29-caller-red.tap",
+  "stdoutSha256": "f8b0626027a859163f2a0a58d40b44ef443411895eb5772b670f5e863cdd1a7d",
+  "priorFreeze": "s2-trace-admission-final-freeze.json",
+  "scope": "Failing-before inventory and actual S2 caller qualification. Common supplemental acquisition/capture boundaries are controlled; no browser acquisition."
+}

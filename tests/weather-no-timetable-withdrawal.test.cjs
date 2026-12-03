@@ -151,7 +151,10 @@ test('R3A-01 the no-timetable reset zeroes exactly the listed optics and leaves 
   ['--anticrep','--mcorona','--mhalo','--mparhelia','--ray','--sundogs','--sunhalo','--sunpillar']);
  const last=key=>writes.filter(([k])=>k===key).at(-1)?.[1];
  for(const key of ['--sunvx','--sunvy','--sunray','--sunlift','--sundisc'])assert.equal(style.getPropertyValue(key),last(key),key+' is the solar presentation value');
- assert.match(style.getPropertyValue('--sunvx'),/^[0-9.]+%$/);assert(+style.getPropertyValue('--sunray')>0,'--sunray keeps its transmittance value');
+ // R003B S2-B: anchors share the body's rounded pixel authority; withdrawal and final-writer ownership stay exact.
+ assert.equal(style.getPropertyValue('--sunvx'),style.getPropertyValue('--sunx2'));
+ assert.equal(style.getPropertyValue('--sunvy'),style.getPropertyValue('--sunlift'));
+ assert.equal(style.getPropertyValue('--sunx2'),'20.0px');assert(+style.getPropertyValue('--sunray')>0,'--sunray keeps its transmittance value');
 });
 test('R3A-01 a rendered timetable never enters the no-timetable celestial painter',async()=>{
  const h=await fixture();h.run('globalThis.__r003aCelestial=0;const __r003aPaint=paintCelestialWithoutTimetable;paintCelestialWithoutTimetable=function(...a){__r003aCelestial++;return __r003aPaint.apply(this,a);}');

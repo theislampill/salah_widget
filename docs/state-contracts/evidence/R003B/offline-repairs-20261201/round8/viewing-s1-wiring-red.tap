@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: viewing X29 maps only to the three existing scintillation cells with an explicit 30 minute lifetime
+not ok 1 - viewing X29 maps only to the three existing scintillation cells with an explicit 30 minute lifetime
+  ---
+  duration_ms: 14.341605
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(campaign.requiredRows.includes('X29'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:6:102)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: viewing caller retains S1-10 FAIL and supplies synchronous raw adapters before supplement failure=false
+not ok 2 - viewing caller retains S1-10 FAIL and supplies synchronous raw adapters before supplement failure=false
+  ---
+  duration_ms: 764.429682
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:165:47'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'verdict')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:185:158)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: viewing caller retains S1-10 FAIL and supplies synchronous raw adapters before supplement failure=true
+not ok 3 - viewing caller retains S1-10 FAIL and supplies synchronous raw adapters before supplement failure=true
+  ---
+  duration_ms: 756.675243
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:165:47'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:184:26)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1808.175717

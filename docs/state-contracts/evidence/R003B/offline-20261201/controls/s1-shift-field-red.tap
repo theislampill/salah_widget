@@ -1,0 +1,153 @@
+TAP version 13
+# Subtest: capture custody accepts complete matching raw inputs but refuses every missing role
+ok 1 - capture custody accepts complete matching raw inputs but refuses every missing role
+  ---
+  duration_ms: 14.840944
+  type: 'test'
+  ...
+# Subtest: same-tree control really binds both commit and tree identities
+ok 2 - same-tree control really binds both commit and tree identities
+  ---
+  duration_ms: 4.803842
+  type: 'test'
+  ...
+# Subtest: stale scene, weather, engine and DPR cells cannot be used as controls
+ok 3 - stale scene, weather, engine and DPR cells cannot be used as controls
+  ---
+  duration_ms: 5.238239
+  type: 'test'
+  ...
+# Subtest: raw-pixel checksum is checked before the derived comparison
+ok 4 - raw-pixel checksum is checked before the derived comparison
+  ---
+  duration_ms: 2.000307
+  type: 'test'
+  ...
+# Subtest: missing raw canvas fails even when a composite screenshot exists
+ok 5 - missing raw canvas fails even when a composite screenshot exists
+  ---
+  duration_ms: 1.716489
+  type: 'test'
+  ...
+# Subtest: handoff race cannot become a synchronized still by setting a boolean
+ok 6 - handoff race cannot become a synchronized still by setting a boolean
+  ---
+  duration_ms: 1.323507
+  type: 'test'
+  ...
+# Subtest: expected inventory refuses omitted engine or scene captures rather than silently skipping
+ok 7 - expected inventory refuses omitted engine or scene captures rather than silently skipping
+  ---
+  duration_ms: 1.191482
+  type: 'test'
+  ...
+# Subtest: headed Firefox glass delta at or below0.03 is inconclusive, never PASS
+ok 8 - headed Firefox glass delta at or below0.03 is inconclusive, never PASS
+  ---
+  duration_ms: 0.405168
+  type: 'test'
+  ...
+# Subtest: registration join refuses a boolean-only mutant without archived observation
+ok 9 - registration join refuses a boolean-only mutant without archived observation
+  ---
+  duration_ms: 3.526303
+  type: 'test'
+  ...
+# Subtest: registration rejects a wrong subpixel field even when its displacement is below1px
+not ok 10 - registration rejects a wrong subpixel field even when its displacement is below1px
+  ---
+  duration_ms: 3.255415
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:33:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'PASS' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'PASS'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:34:88)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: registration records the rectangle-derived field and measured residual instead of a universal1px permission
+not ok 11 - registration records the rectangle-derived field and measured residual instead of a universal1px permission
+  ---
+  duration_ms: 1.802519
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:36:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'expectedPosition')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:38:25)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: combined comparison with equal observed layouts expects zero S1 shift
+not ok 12 - combined comparison with equal observed layouts expects zero S1 shift
+  ---
+  duration_ms: 1.830328
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:42:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'expectedDelta')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:43:171)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: missing positional calibration cannot earn a registration PASS
+not ok 13 - missing positional calibration cannot earn a registration PASS
+  ---
+  duration_ms: 1.573697
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:45:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be strictly unequal to:
+    
+    'PASS'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'PASS'
+  actual: 'PASS'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:46:124)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 9
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.198696

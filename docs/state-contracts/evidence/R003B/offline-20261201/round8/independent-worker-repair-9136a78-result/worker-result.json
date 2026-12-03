@@ -1,0 +1,41 @@
+{
+  "schema": "r003b-worker-result/1",
+  "token": "independent-local-probe",
+  "bindingDigest": "local-probe",
+  "cellId": "chromium-control",
+  "result": {
+    "rows": [
+      {
+        "id": "R-FAIL",
+        "verdict": "FAIL",
+        "reason": "Seeded observed failed requirement"
+      },
+      {
+        "id": "R-MISSING",
+        "verdict": "NOT RUN",
+        "reason": "missing evidence capture: missing.png"
+      }
+    ],
+    "verdict": "FAIL",
+    "completion": {
+      "status": "INCOMPLETE",
+      "stage": "collection-or-artifacts"
+    },
+    "error": {
+      "name": "Error",
+      "message": "missing evidence capture: missing.png",
+      "code": null
+    },
+    "network": [],
+    "failureObservations": {
+      "sequence": 2,
+      "failures": [
+        {
+          "id": "R-FAIL",
+          "verdict": "FAIL",
+          "reason": "Seeded observed failed requirement"
+        }
+      ]
+    }
+  }
+}

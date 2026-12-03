@@ -1,0 +1,721 @@
+TAP version 13
+# Subtest: portable asset identity agrees with independent published SHA-256 vectors
+ok 1 - portable asset identity agrees with independent published SHA-256 vectors
+  ---
+  duration_ms: 2.140975
+  type: 'test'
+  ...
+# Subtest: padding and block carry agree with OpenSSL on both sides of boundaries
+ok 2 - padding and block carry agree with OpenSSL on both sides of boundaries
+  ---
+  duration_ms: 6.627385
+  type: 'test'
+  ...
+# Subtest: digest uses only a nonzero-offset byte view and leaves caller storage intact
+ok 3 - digest uses only a nonzero-offset byte view and leaves caller storage intact
+  ---
+  duration_ms: 1.073643
+  type: 'test'
+  ...
+# Subtest: receiver and compressed terrain assets retain OpenSSL identities across many blocks
+ok 4 - receiver and compressed terrain assets retain OpenSSL identities across many blocks
+  ---
+  duration_ms: 1018.219526
+  type: 'test'
+  ...
+# Subtest: the maximum supported byte length retains its OpenSSL identity
+ok 5 - the maximum supported byte length retains its OpenSSL identity
+  ---
+  duration_ms: 907.656266
+  type: 'test'
+  ...
+# Subtest: digest rejects unsupported input types and an oversized byte payload
+ok 6 - digest rejects unsupported input types and an oversized byte payload
+  ---
+  duration_ms: 2.034351
+  type: 'test'
+  ...
+# Subtest: selected compact builder is deterministic and retains exact parent/new identities
+ok 7 - selected compact builder is deterministic and retains exact parent/new identities
+  ---
+  duration_ms: 31.173589
+  type: 'test'
+  ...
+# Subtest: decoded compact candidate retains exact coverage and admits only its new initial identity
+ok 8 - decoded compact candidate retains exact coverage and admits only its new initial identity
+  ---
+  duration_ms: 344.772447
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects wrong-parent
+ok 9 - compact decoder rejects wrong-parent
+  ---
+  duration_ms: 13.692218
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects wrong-schema
+ok 10 - compact decoder rejects wrong-schema
+  ---
+  duration_ms: 5.576975
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects wrong-shape
+ok 11 - compact decoder rejects wrong-shape
+  ---
+  duration_ms: 6.359604
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects tampered-payload
+ok 12 - compact decoder rejects tampered-payload
+  ---
+  duration_ms: 16.964304
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects invalid-codebook-depth
+ok 13 - compact decoder rejects invalid-codebook-depth
+  ---
+  duration_ms: 27.79825
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects oversubscribed-codebook
+ok 14 - compact decoder rejects oversubscribed-codebook
+  ---
+  duration_ms: 12.627035
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects trailing-data
+ok 15 - compact decoder rejects trailing-data
+  ---
+  duration_ms: 98.940435
+  type: 'test'
+  ...
+# Subtest: compact decoder rejects changed-scalar-range
+ok 16 - compact decoder rejects changed-scalar-range
+  ---
+  duration_ms: 173.511722
+  type: 'test'
+  ...
+# Subtest: selected compact builder refuses mutated parent rather than silently repinning
+ok 17 - selected compact builder refuses mutated parent rather than silently repinning
+  ---
+  duration_ms: 89.232399
+  type: 'test'
+  ...
+# Subtest: moon/tests/engine-exclusivity.test.cjs
+not ok 3 - moon/tests/engine-exclusivity.test.cjs
+  ---
+  duration_ms: 2372.378839
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/engine-exclusivity.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: moon/tests/host.test.cjs
+not ok 4 - moon/tests/host.test.cjs
+  ---
+  duration_ms: 49983.592067
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/host.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: moon/tests/initial.test.cjs
+not ok 5 - moon/tests/initial.test.cjs
+  ---
+  duration_ms: 3359.560556
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/initial.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: WASM checksum matches the bound original kernel
+ok 21 - WASM checksum matches the bound original kernel
+  ---
+  duration_ms: 4.217496
+  type: 'test'
+  ...
+# Subtest: subordinate calendar token preserves refined terrain contrast and phase without adding total light
+ok 22 - subordinate calendar token preserves refined terrain contrast and phase without adding total light
+  ---
+  duration_ms: 1.068522
+  type: 'test'
+  ...
+# Subtest: truncated material is rejected before decompression
+ok 23 - truncated material is rejected before decompression
+  ---
+  duration_ms: 92.485191
+  type: 'test'
+  ...
+# Subtest: corrupt terrain of correct length is rejected
+ok 24 - corrupt terrain of correct length is rejected
+  ---
+  duration_ms: 469.890349
+  type: 'test'
+  ...
+# Subtest: moon/tests/kernel.test.cjs
+not ok 6 - moon/tests/kernel.test.cjs
+  ---
+  duration_ms: 1650.849697
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/kernel.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: ES21-06 first boot installs one runtime with its own detail and starts one worker
+ok 26 - ES21-06 first boot installs one runtime with its own detail and starts one worker
+  ---
+  duration_ms: 12.532939
+  type: 'test'
+  ...
+# Subtest: ES21-06 worker-source refinement and bounded retry remain distinct from wrapper replay
+ok 27 - ES21-06 worker-source refinement and bounded retry remain distinct from wrapper replay
+  ---
+  duration_ms: 12.948148
+  type: 'test'
+  ...
+# Subtest: ES21-05 full-wrapper replay over a live runtime is refused before any mutation
+ok 28 - ES21-05 full-wrapper replay over a live runtime is refused before any mutation
+  ---
+  duration_ms: 9.115368
+  type: 'test'
+  ...
+# Subtest: ES21-04 retirement uses captured resources: an old runtime never disposes its successor detail
+ok 29 - ES21-04 retirement uses captured resources: an old runtime never disposes its successor detail
+  ---
+  duration_ms: 3.474183
+  type: 'test'
+  ...
+# Subtest: ES21-04 conditional registry cleanup: retiring never clears a slot another owner holds
+ok 30 - ES21-04 conditional registry cleanup: retiring never clears a slot another owner holds
+  ---
+  duration_ms: 2.424789
+  type: 'test'
+  ...
+# Subtest: ES21-07 detail disposal is idempotent and adoption after disposal is refused
+ok 31 - ES21-07 detail disposal is idempotent and adoption after disposal is refused
+  ---
+  duration_ms: 3.798495
+  type: 'test'
+  ...
+# Subtest: ES21-07 runtime disposal is idempotent and releases its timers, listener, worker and URL once
+ok 32 - ES21-07 runtime disposal is idempotent and releases its timers, listener, worker and URL once
+  ---
+  duration_ms: 4.132148
+  type: 'test'
+  ...
+# Subtest: ES21-05 generated moon-host.js: first install works and a live replay is refused before any mutation
+ok 33 - ES21-05 generated moon-host.js: first install works and a live replay is refused before any mutation
+  ---
+  duration_ms: 3606.526237
+  type: 'test'
+  ...
+# Subtest: ES21-05 replay is refused for a live runtime even when the detail slot is empty
+ok 34 - ES21-05 replay is refused for a live runtime even when the detail slot is empty
+  ---
+  duration_ms: 3.801583
+  type: 'test'
+  ...
+# Subtest: ES21-02 Moon wrapper failure at url releases its detail, slot, listener and timers
+ok 35 - ES21-02 Moon wrapper failure at url releases its detail, slot, listener and timers
+  ---
+  duration_ms: 5.349869
+  type: 'test'
+  ...
+# Subtest: ES21-02 Moon wrapper failure at interval releases its detail, slot, listener and timers
+ok 36 - ES21-02 Moon wrapper failure at interval releases its detail, slot, listener and timers
+  ---
+  duration_ms: 3.42638
+  type: 'test'
+  ...
+# Subtest: ES21-02 Moon wrapper failure at frame releases its detail, slot, listener and timers
+ok 37 - ES21-02 Moon wrapper failure at frame releases its detail, slot, listener and timers
+  ---
+  duration_ms: 1.758459
+  type: 'test'
+  ...
+# Subtest: native lunar factor retains reviewed ephemeris/constants and known-observer geometry
+ok 38 - native lunar factor retains reviewed ephemeris/constants and known-observer geometry
+  ---
+  duration_ms: 8.372959
+  type: 'test'
+  ...
+# Subtest: pure lunar presentation retains exact twilight/calendar and physical light permissions
+ok 39 - pure lunar presentation retains exact twilight/calendar and physical light permissions
+  ---
+  duration_ms: 5.726548
+  type: 'test'
+  ...
+# Subtest: calendar scene and sampled bucket-boundary values equal reviewed phase operator
+ok 40 - calendar scene and sampled bucket-boundary values equal reviewed phase operator
+  ---
+  duration_ms: 9.490173
+  type: 'test'
+  ...
+# Subtest: reviewed oracle discriminates a displaced slot and changed twilight/phase operators
+ok 41 - reviewed oracle discriminates a displaced slot and changed twilight/phase operators
+  ---
+  duration_ms: 2.272212
+  type: 'test'
+  ...
+# Subtest: actual head producer maps four forced lunar parameters to native SIM strings
+ok 42 - actual head producer maps four forced lunar parameters to native SIM strings
+  ---
+  duration_ms: 5.950289
+  type: 'test'
+  ...
+# Subtest: head producer leaves explicit temporal ownership to native without another clock read
+ok 43 - head producer leaves explicit temporal ownership to native without another clock read
+  ---
+  duration_ms: 0.547303
+  type: 'test'
+  ...
+# Subtest: raw parameter regression control fails the native SIM mapping discriminator
+ok 44 - raw parameter regression control fails the native SIM mapping discriminator
+  ---
+  duration_ms: 1.269966
+  type: 'test'
+  ...
+# Subtest: moon/tests/pool.test.cjs
+not ok 9 - moon/tests/pool.test.cjs
+  ---
+  duration_ms: 1671.363648
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/pool.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:fs:621
+#   return binding.open(
+#                  ^
+# Error: ENOENT: no such file or directory, open '<WORKSPACE>/r003b-baseline/docs/real-sky/evidence/r0021-terminal-20261018/r114/RESULT.json'
+#     at Object.openSync (node:fs:621:18)
+#     at Object.readFileSync (node:fs:487:35)
+#     at Object.<anonymous> (<WORKSPACE>/r003b-baseline/moon/tests/quality.test.cjs:6:82)
+#     at Module._compile (node:internal/modules/cjs/loader:1929:14)
+#     at Object..js (node:internal/modules/cjs/loader:2060:10)
+#     at Module.load (node:internal/modules/cjs/loader:1651:32)
+#     at Module._load (node:internal/modules/cjs/loader:1443:12)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+#     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+#     at node:internal/main/run_main_module:33:47 {
+#   errno: -2,
+#   code: 'ENOENT',
+#   syscall: 'open',
+#   path: '<WORKSPACE>/r003b-baseline/docs/real-sky/evidence/r0021-terminal-20261018/r114/RESULT.json'
+# }
+# Node.js v24.22.3
+# Subtest: moon/tests/quality.test.cjs
+not ok 10 - moon/tests/quality.test.cjs
+  ---
+  duration_ms: 130.045121
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/quality.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: R33-01 a transient worker failure recovers automatically after its backoff, without an explicit retry()
+ok 47 - R33-01 a transient worker failure recovers automatically after its backoff, without an explicit retry()
+  ---
+  duration_ms: 734.223085
+  type: 'test'
+  ...
+# Subtest: R33-02 persistent failure stops at three automatic attempts with the declared backoff, leaves no schedule, and the initial tier keeps presenting
+ok 48 - R33-02 persistent failure stops at three automatic attempts with the declared backoff, leaves no schedule, and the initial tier keeps presenting
+  ---
+  duration_ms: 1919.531306
+  type: 'test'
+  ...
+# Subtest: R33-02 the automatic budget is per page lifetime: a successful recovery neither restores it nor resets the backoff step (DG-2)
+ok 49 - R33-02 the automatic budget is per page lifetime: a successful recovery neither restores it nor resets the backoff step (DG-2)
+  ---
+  duration_ms: 2053.036699
+  type: 'test'
+  ...
+# Subtest: R33-02 after a recovery the next failure uses the NEXT backoff step, not the first
+ok 50 - R33-02 after a recovery the next failure uses the NEXT backoff step, not the first
+  ---
+  duration_ms: 629.12128
+  type: 'test'
+  ...
+# Subtest: R33-02 exhaustion leaves the initial disc presented: surface, presence and the host are untouched
+ok 51 - R33-02 exhaustion leaves the initial disc presented: surface, presence and the host are untouched
+  ---
+  duration_ms: 104.370415
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class boot-error -> boot, retried
+ok 52 - R33-03 failure class boot-error -> boot, retried
+  ---
+  duration_ms: 5.797221
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class worker crash (onerror) -> crash, retried
+ok 53 - R33-03 failure class worker crash (onerror) -> crash, retried
+  ---
+  duration_ms: 5.871616
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class message decode -> crash, retried
+ok 54 - R33-03 failure class message decode -> crash, retried
+  ---
+  duration_ms: 7.469055
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class startup deadline -> deadline, retried
+ok 55 - R33-03 failure class startup deadline -> deadline, retried
+  ---
+  duration_ms: 5.871207
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class render error -> render, retried
+ok 56 - R33-03 failure class render error -> render, retried
+  ---
+  duration_ms: 7.49149
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class render deadline -> deadline, retried
+ok 57 - R33-03 failure class render deadline -> deadline, retried
+  ---
+  duration_ms: 10.319878
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class result contract -> contract, never retried
+ok 58 - R33-03 failure class result contract -> contract, never retried
+  ---
+  duration_ms: 42.036646
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class quality criterion -> contract, never retried
+ok 59 - R33-03 failure class quality criterion -> contract, never retried
+  ---
+  duration_ms: 440.873099
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class nonfinite surface -> contract, never retried
+ok 60 - R33-03 failure class nonfinite surface -> contract, never retried
+  ---
+  duration_ms: 7.622678
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class message contract -> contract, never retried
+ok 61 - R33-03 failure class message contract -> contract, never retried
+  ---
+  duration_ms: 3.888568
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class embedded payload missing -> transport-identity, never retried
+ok 62 - R33-03 failure class embedded payload missing -> transport-identity, never retried
+  ---
+  duration_ms: 4.670569
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class offline transport identity -> transport-identity, never retried
+ok 63 - R33-03 failure class offline transport identity -> transport-identity, never retried
+  ---
+  duration_ms: 3.50204
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class offline script unavailable -> transport, retried
+ok 64 - R33-03 failure class offline script unavailable -> transport, retried
+  ---
+  duration_ms: 2.90147
+  type: 'test'
+  ...
+# Subtest: R33-03 failure class job post failure -> start, retried
+ok 65 - R33-03 failure class job post failure -> start, retried
+  ---
+  duration_ms: 2.932592
+  type: 'test'
+  ...
+# Subtest: R33-04 (VM) the first boot is cache-preferring and every recovery attempt revalidates
+ok 66 - R33-04 (VM) the first boot is cache-preferring and every recovery attempt revalidates
+  ---
+  duration_ms: 3.138255
+  type: 'test'
+  ...
+# Subtest: moon/tests/r0033-recovery.test.cjs
+not ok 11 - moon/tests/r0033-recovery.test.cjs
+  ---
+  duration_ms: 63147.441133
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/r0033-recovery.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: R36-30 observe() on a waiting preview reports it without adopting, publishing or enabling detail
+ok 68 - R36-30 observe() on a waiting preview reports it without adopting, publishing or enabling detail
+  ---
+  duration_ms: 607.255256
+  type: 'test'
+  ...
+# Subtest: R36-31 observe() reads no lunar layout without a candidate surface and reports a disposed runtime as not presentable
+ok 69 - R36-31 observe() reads no lunar layout without a candidate surface and reports a disposed runtime as not presentable
+  ---
+  duration_ms: 4.286017
+  type: 'test'
+  ...
+# Subtest: R36-32 a stale waiting preview is neither current nor would-present, and observation leaves it queued
+ok 70 - R36-32 a stale waiting preview is neither current nor would-present, and observation leaves it queued
+  ---
+  duration_ms: 789.579027
+  type: 'test'
+  ...
+# Subtest: R41-CAL-SRC: calendar bytes are set only in adopt() from an adopted message; the receiver renders in one place; no legacy producer
+ok 71 - R41-CAL-SRC: calendar bytes are set only in adopt() from an adopted message; the receiver renders in one place; no legacy producer
+  ---
+  duration_ms: 7.215412
+  type: 'test'
+  ...
+# Subtest: R41-CAL-1 (receiver available, up=1): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+ok 72 - R41-CAL-1 (receiver available, up=1): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+  ---
+  duration_ms: 829.94008
+  type: 'test'
+  ...
+# Subtest: R41-CAL-1 (receiver available, up=0): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+ok 73 - R41-CAL-1 (receiver available, up=0): expiry without a refined successor presents the V5 tier for the CURRENT phase through the one presenter
+  ---
+  duration_ms: 521.104666
+  type: 'test'
+  ...
+# Subtest: R41-CAL-2a (receiver missing at construction): the calendar presentation is NOT available; the route is not met
+ok 74 - R41-CAL-2a (receiver missing at construction): the calendar presentation is NOT available; the route is not met
+  ---
+  duration_ms: 462.38431
+  type: 'test'
+  ...
+# Subtest: R41-CAL-2b (receiver decode failure, SalahMoonInitialError): the calendar presentation is NOT available; the route is not met
+ok 75 - R41-CAL-2b (receiver decode failure, SalahMoonInitialError): the calendar presentation is NOT available; the route is not met
+  ---
+  duration_ms: 449.89496
+  type: 'test'
+  ...
+# Subtest: R41-CAL-3 (initial-tier budget exhausted): the calendar presentation is NOT available without breaking R0033 M2; the route is not met
+ok 76 - R41-CAL-3 (initial-tier budget exhausted): the calendar presentation is NOT available without breaking R0033 M2; the route is not met
+  ---
+  duration_ms: 387.02193
+  type: 'test'
+  ...
+# Subtest: R41-CAL-4 (waiting re-attempt, R0033 M2): inside the 60 s wait the receiver is not called early; not met until it is eligible
+ok 77 - R41-CAL-4 (waiting re-attempt, R0033 M2): inside the 60 s wait the receiver is not called early; not met until it is eligible
+  ---
+  duration_ms: 591.971686
+  type: 'test'
+  ...
+# Subtest: R41-CAL-LIGHT: moonlight eligibility follows the presented surface only (R0033 M4), never granted or withdrawn by the fallback itself
+ok 78 - R41-CAL-LIGHT: moonlight eligibility follows the presented surface only (R0033 M4), never granted or withdrawn by the fallback itself
+  ---
+  duration_ms: 938.716257
+  type: 'test'
+  ...
+# Subtest: R41-CAL-HANDOFF: the later refined result replaces the V5 tier without any withdrawal (blank-free swap)
+ok 79 - R41-CAL-HANDOFF: the later refined result replaces the V5 tier without any withdrawal (blank-free swap)
+  ---
+  duration_ms: 1130.321433
+  type: 'test'
+  ...
+# Subtest: R41-CAL-R33: the DG-1=B construction-failure state is exactly as R0033 certified, and it has no presenter at all
+ok 80 - R41-CAL-R33: the DG-1=B construction-failure state is exactly as R0033 certified, and it has no presenter at all
+  ---
+  duration_ms: 3621.179026
+  type: 'test'
+  ...
+# Subtest: R41-CEN: 25 intervals and 2,953 wrong-way whole-minute steps over the year from 2026-11-16
+ok 81 - R41-CEN: 25 intervals and 2,953 wrong-way whole-minute steps over the year from 2026-11-16
+  ---
+  duration_ms: 3932.064185
+  type: 'test'
+  ...
+# [["2026-11-24T15:55Z","2026-11-24T17:35Z",101],["2026-12-08T23:18Z","2026-12-08T23:57Z",40],["2026-12-24T01:17Z","2026-12-24T01:45Z",29],["2027-01-07T19:04Z","2027-01-07T20:30Z",87],["2027-01-22T10:06Z","2027-01-22T11:09Z",64],["2027-02-06T16:32Z","2027-02-06T16:32Z",1],["2027-02-20T20:32Z","2027-02-20T21:04Z",33],["2027-03-08T10:05Z","2027-03-08T13:08Z",184],["2027-03-22T06:35Z","2027-03-22T09:34Z",180],["2027-04-07T00:38Z","2027-04-07T04:51Z",254],["2027-04-20T18:06Z","2027-04-20T21:58Z",233],["2027-05-06T12:05Z","2027-05-06T14:54Z",170],["2027-05-20T07:35Z","2027-05-20T09:47Z",133],["2027-06-04T20:47Z","2027-06-04T21:19Z",33],["2027-06-18T22:22Z","2027-06-18T22:45Z",24],["2027-07-04T02:46Z","2027-07-04T03:29Z",44],["2027-07-18T13:48Z","2027-07-18T14:50Z",63],["2027-08-02T09:15Z","2027-08-02T09:23Z",9],["2027-08-17T07:15Z","2027-08-17T08:36Z",82],["2027-08-31T15:43Z","2027-08-31T17:35Z",113],["2027-09-15T23:43Z","2027-09-16T03:52Z",250],["2027-09-29T23:44Z","2027-09-30T03:25Z",222],["2027-10-15T15:36Z","2027-10-15T19:55Z",260],["2027-10-29T10:30Z","2027-10-29T14:03Z",214],["2027-11-14T05:55Z","2027-11-14T08:04Z",130]]
+# Subtest: R41-CEN discriminator: a seeded waxing-flag inversion yields 525,600 - 2,953 wrong-way steps
+ok 82 - R41-CEN discriminator: a seeded waxing-flag inversion yields 525,600 - 2,953 wrong-way steps
+  ---
+  duration_ms: 5128.586065
+  type: 'test'
+  ...
+# Subtest: R41-VM full Moon 24 Nov 2026: no wrong-way expiry and no detail withdrawal on minute steps
+ok 83 - R41-VM full Moon 24 Nov 2026: no wrong-way expiry and no detail withdrawal on minute steps
+  ---
+  duration_ms: 507.840325
+  type: 'test'
+  ...
+# Subtest: R41-STV full Moon 24 Nov 2026: 70 s jobs still reach the refined tier
+ok 84 - R41-STV full Moon 24 Nov 2026: 70 s jobs still reach the refined tier
+  ---
+  duration_ms: 579.473768
+  type: 'test'
+  ...
+# Subtest: R41-VM new Moon 7 Jan 2027: no wrong-way expiry and no detail withdrawal on minute steps
+ok 85 - R41-VM new Moon 7 Jan 2027: no wrong-way expiry and no detail withdrawal on minute steps
+  ---
+  duration_ms: 493.961323
+  type: 'test'
+  ...
+# Subtest: R41-STV new Moon 7 Jan 2027: 70 s jobs still reach the refined tier
+ok 86 - R41-STV new Moon 7 Jan 2027: 70 s jobs still reach the refined tier
+  ---
+  duration_ms: 562.340354
+  type: 'test'
+  ...
+# Subtest: R41-CRR: no back-to-back re-request (intervals and mid-phase controls)
+ok 87 - R41-CRR: no back-to-back re-request (intervals and mid-phase controls)
+  ---
+  duration_ms: 7405.380906
+  type: 'test'
+  ...
+# Subtest: R41-CTL: normal operation unchanged in a control (job count as on main)
+ok 88 - R41-CTL: normal operation unchanged in a control (job count as on main)
+  ---
+  duration_ms: 11104.098507
+  type: 'test'
+  ...
+# Subtest: R41-SWP: a same-scope expiry with an adoptable successor never hides the presented Moon first
+ok 89 - R41-SWP: a same-scope expiry with an adoptable successor never hides the presented Moon first
+  ---
+  duration_ms: 748.881725
+  type: 'test'
+  ...
+# Subtest: R41-SWP-N: with no adoptable successor the historical withdrawal still runs (named residual, owner gate G41-F1)
+ok 90 - R41-SWP-N: with no adoptable successor the historical withdrawal still runs (named residual, owner gate G41-F1)
+  ---
+  duration_ms: 650.684045
+  type: 'test'
+  ...
+# Subtest: R41-RES-1: a host composing after resume composes the current successor, never an empty slot
+ok 91 - R41-RES-1: a host composing after resume composes the current successor, never an empty slot
+  ---
+  duration_ms: 456.978481
+  type: 'test'
+  ...
+# Subtest: R41-RES-2: with no host compose, the resume frame callback presents the successor before the next paint
+ok 92 - R41-RES-2: with no host compose, the resume frame callback presents the successor before the next paint
+  ---
+  duration_ms: 526.496358
+  type: 'test'
+  ...
+# Subtest: R41-RES-3: the pre-hide surface is never retained or re-shown; the successor is the current scene
+ok 93 - R41-RES-3: the pre-hide surface is never retained or re-shown; the successor is the current scene
+  ---
+  duration_ms: 490.563892
+  type: 'test'
+  ...
+# Subtest: R41-RES-4: a steady presented state is untouched by host composes (no poll, no adoption, no request)
+ok 94 - R41-RES-4: a steady presented state is untouched by host composes (no poll, no adoption, no request)
+  ---
+  duration_ms: 614.124108
+  type: 'test'
+  ...
+# Subtest: R41-RES-5: while the preview owns the sky, an adopted successor is composed by the preview in the same task
+ok 95 - R41-RES-5: while the preview owns the sky, an adopted successor is composed by the preview in the same task
+  ---
+  duration_ms: 1020.173318
+  type: 'test'
+  ...
+# Subtest: R41-RET-1: publish keeps through decode only a re-blend of the same adopted record
+ok 96 - R41-RET-1: publish keeps through decode only a re-blend of the same adopted record
+  ---
+  duration_ms: 551.777787
+  type: 'test'
+  ...
+# Subtest: R41-RET-2: the native host defers a texture only for sameRecord, and a withdrawal drops a pending one
+ok 97 - R41-RET-2: the native host defers a texture only for sameRecord, and a withdrawal drops a pending one
+  ---
+  duration_ms: 12.545719
+  type: 'test'
+  ...
+# Subtest: moon/tests/r0041-phase-disc.test.cjs
+not ok 16 - moon/tests/r0041-phase-disc.test.cjs
+  ---
+  duration_ms: 10429.803616
+  type: 'test'
+  location: '<WORKSPACE>/r003b-baseline/moon/tests/r0041-phase-disc.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: ~
+  signal: 'SIGKILL'
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: ISM-MOON-007: newest-only pump suppresses stale preview/result and serves a job that arrives during execution
+ok 99 - ISM-MOON-007: newest-only pump suppresses stale preview/result and serves a job that arrives during execution
+  ---
+  duration_ms: 24.651581
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: cancel drops the queued job and silences the running one; a current error is reported and does not wedge the pump
+ok 100 - ISM-MOON-007: cancel drops the queued job and silences the running one; a current error is reported and does not wedge the pump
+  ---
+  duration_ms: 10.997585
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: jobs sent before the engine is ready collapse to the newest
+ok 101 - ISM-MOON-007: jobs sent before the engine is ready collapse to the newest
+  ---
+  duration_ms: 3.057808
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the publication serial check fails the discriminator
+ok 102 - ISM-MOON-007 mutant: drops the publication serial check fails the discriminator
+  ---
+  duration_ms: 12.728164
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the error serial check fails the discriminator
+ok 103 - ISM-MOON-007 mutant: drops the error serial check fails the discriminator
+  ---
+  duration_ms: 7.244635
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the running guard fails the discriminator
+ok 104 - ISM-MOON-007 mutant: drops the running guard fails the discriminator
+  ---
+  duration_ms: 5.027552
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: does not consume the latest job fails the discriminator
+ok 105 - ISM-MOON-007 mutant: does not consume the latest job fails the discriminator
+  ---
+  duration_ms: 6.045704
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: keeps the queued job on cancel fails the discriminator
+ok 106 - ISM-MOON-007 mutant: keeps the queued job on cancel fails the discriminator
+  ---
+  duration_ms: 5.066199
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: removes the drain loop and the finally re-pump together fails the discriminator
+ok 107 - ISM-MOON-007 mutant: removes the drain loop and the finally re-pump together fails the discriminator
+  ---
+  duration_ms: 4.37616
+  type: 'test'
+  ...
+1..107
+# tests 107
+# suites 0
+# pass 99
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192347.974985

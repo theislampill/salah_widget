@@ -1,0 +1,41 @@
+{
+  "schema": "r003b-worker-result/1",
+  "token": "independent-throw",
+  "bindingDigest": "independent-9136a78ad00332afc2a38d91f23aae5f877d7cbd",
+  "cellId": "chromium-control",
+  "result": {
+    "completion": {
+      "status": "INCOMPLETE",
+      "stage": "collection-or-artifacts"
+    },
+    "error": {
+      "name": "Error",
+      "message": "later collector error",
+      "code": null
+    },
+    "rows": [
+      {
+        "id": "R-FAIL",
+        "verdict": "FAIL",
+        "reason": "Observed required failure before later interruption"
+      },
+      {
+        "id": "R-PENDING",
+        "verdict": "NOT RUN",
+        "reason": "later collector error"
+      }
+    ],
+    "verdict": "FAIL",
+    "network": [],
+    "failureObservations": {
+      "sequence": 2,
+      "failures": [
+        {
+          "id": "R-FAIL",
+          "verdict": "FAIL",
+          "reason": "Observed required failure before later interruption"
+        }
+      ]
+    }
+  }
+}

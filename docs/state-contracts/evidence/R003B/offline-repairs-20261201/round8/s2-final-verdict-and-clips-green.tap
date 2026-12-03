@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: 2-D clipped-lobe calibration recovers known offsets within0.5px and rejects nonfinite input
+ok 1 - 2-D clipped-lobe calibration recovers known offsets within0.5px and rejects nonfinite input
+  ---
+  duration_ms: 42.821222
+  type: 'test'
+  ...
+# Subtest: low Sun, partial blend and inactive registration are not mislabelled offset defects
+ok 2 - low Sun, partial blend and inactive registration are not mislabelled offset defects
+  ---
+  duration_ms: 0.449221
+  type: 'test'
+  ...
+# Subtest: compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034
+ok 3 - compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034
+  ---
+  duration_ms: 0.319972
+  type: 'test'
+  ...
+# Subtest: natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass
+ok 4 - natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass
+  ---
+  duration_ms: 6.021673
+  type: 'test'
+  ...
+# Subtest: compose sampler captures changed native composes and defers all fits until after sampling
+ok 5 - compose sampler captures changed native composes and defers all fits until after sampling
+  ---
+  duration_ms: 0.773513
+  type: 'test'
+  ...
+# Subtest: canvas snapshot reads actual RGBA and freezes the contemporaneous body position even when registration is inactive
+ok 6 - canvas snapshot reads actual RGBA and freezes the contemporaneous body position even when registration is inactive
+  ---
+  duration_ms: 1.110172
+  type: 'test'
+  ...
+# Subtest: IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas
+ok 7 - IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas
+  ---
+  duration_ms: 0.220689
+  type: 'test'
+  ...
+# Subtest: IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors
+ok 8 - IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors
+  ---
+  duration_ms: 1.686168
+  type: 'test'
+  ...
+# Subtest: IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels
+ok 9 - IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels
+  ---
+  duration_ms: 351.511034
+  type: 'test'
+  ...
+# Subtest: IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound
+ok 10 - IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound
+  ---
+  duration_ms: 3.793666
+  type: 'test'
+  ...
+# Subtest: IA-02 compose admission preserves each independently published failure before incomplete siblings and series coverage
+ok 11 - IA-02 compose admission preserves each independently published failure before incomplete siblings and series coverage
+  ---
+  duration_ms: 0.667251
+  type: 'test'
+  ...
+# Subtest: IA-02 exact aureole collector publishes a received failed fit before its next browser operation or cleanup
+ok 12 - IA-02 exact aureole collector publishes a received failed fit before its next browser operation or cleanup
+  ---
+  duration_ms: 7.402304
+  type: 'test'
+  ...
+# Subtest: IA-02 a published failed calibration is conclusive before an unavailable observed fit
+ok 13 - IA-02 a published failed calibration is conclusive before an unavailable observed fit
+  ---
+  duration_ms: 0.456211
+  type: 'test'
+  ...
+# Subtest: IA-02 compose pull delivers the fit before optional pixel serialization and the next fit
+ok 14 - IA-02 compose pull delivers the fit before optional pixel serialization and the next fit
+  ---
+  duration_ms: 0.472992
+  type: 'test'
+  ...
+# Subtest: retarget control rejects a new transition starting away from the identical presented value
+ok 15 - retarget control rejects a new transition starting away from the identical presented value
+  ---
+  duration_ms: 35.777445
+  type: 'test'
+  ...
+# Subtest: IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect
+ok 16 - IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect
+  ---
+  duration_ms: 3.986231
+  type: 'test'
+  ...
+# Subtest: IA-13 conclusive retarget or registration violations survive incomplete sibling evidence
+ok 17 - IA-13 conclusive retarget or registration violations survive incomplete sibling evidence
+  ---
+  duration_ms: 5.645045
+  type: 'test'
+  ...
+# Subtest: IA-13 missing retarget coordinates are unavailable evidence while another observed violation remains FAIL
+ok 18 - IA-13 missing retarget coordinates are unavailable evidence while another observed violation remains FAIL
+  ---
+  duration_ms: 5.585087
+  type: 'test'
+  ...
+# Subtest: natural stimulus rejects a snapped nonzero target instead of passing it as an eased return
+ok 19 - natural stimulus rejects a snapped nonzero target instead of passing it as an eased return
+  ---
+  duration_ms: 1.257713
+  type: 'test'
+  ...
+# Subtest: a sample gap withholds an otherwise good bound and cannot hide an observed failure
+ok 20 - a sample gap withholds an otherwise good bound and cannot hide an observed failure
+  ---
+  duration_ms: 2.201145
+  type: 'test'
+  ...
+# Subtest: IA-13 baseline peak qualification cannot substitute a sparse sampled maximum for the unobserved continuous maximum
+ok 21 - IA-13 baseline peak qualification cannot substitute a sparse sampled maximum for the unobserved continuous maximum
+  ---
+  duration_ms: 101.686381
+  type: 'test'
+  ...
+# Subtest: IA-13 baseline measured contradictions survive sparse or incomplete coverage while missing measurements withhold a verdict
+ok 22 - IA-13 baseline measured contradictions survive sparse or incomplete coverage while missing measurements withhold a verdict
+  ---
+  duration_ms: 28.902702
+  type: 'test'
+  ...
+# Subtest: healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel
+ok 23 - healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel
+  ---
+  duration_ms: 1.438497
+  type: 'test'
+  ...
+# Subtest: Gate C detects centre-screen anchors and opacity changes, and refuses missing controls
+ok 24 - Gate C detects centre-screen anchors and opacity changes, and refuses missing controls
+  ---
+  duration_ms: 1.937224
+  type: 'test'
+  ...
+# Subtest: clip identity refuses a tree label without exact runtime bytes
+ok 25 - clip identity refuses a tree label without exact runtime bytes
+  ---
+  duration_ms: 1.622004
+  type: 'test'
+  ...
+# Subtest: clip acquisition cannot pass wrong-window, frozen, or stale decoded frames behind healthy timing logs
+ok 26 - clip acquisition cannot pass wrong-window, frozen, or stale decoded frames behind healthy timing logs
+  ---
+  duration_ms: 0.385133
+  type: 'test'
+  ...
+# Subtest: IA-13 clip acquisition retains missing evidence and any independent measured contradiction
+ok 27 - IA-13 clip acquisition retains missing evidence and any independent measured contradiction
+  ---
+  duration_ms: 0.423371
+  type: 'test'
+  ...
+# Subtest: Windows owned-title discovery tolerates a bounded native title-update delay
+ok 28 - Windows owned-title discovery tolerates a bounded native title-update delay
+  ---
+  duration_ms: 1.894234
+  type: 'test'
+  ...
+# Subtest: actual RGB marker decoding recovers nonce/index/microtimestamps across offsets and DPI, and rejects corruption or ambiguity
+ok 29 - actual RGB marker decoding recovers nonce/index/microtimestamps across offsets and DPI, and rejects corruption or ambiguity
+  ---
+  duration_ms: 41.586781
+  type: 'test'
+  ...
+# Subtest: decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail
+ok 30 - decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail
+  ---
+  duration_ms: 184.732814
+  type: 'test'
+  ...
+# Subtest: IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage
+ok 31 - IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage
+  ---
+  duration_ms: 329.521432
+  type: 'test'
+  ...
+# Subtest: IA-13 exact clip collector never checkpoints equal or slow native-clock coverage as a conclusive failure
+ok 32 - IA-13 exact clip collector never checkpoints equal or slow native-clock coverage as a conclusive failure
+  ---
+  duration_ms: 29.395774
+  type: 'test'
+  ...
+# Subtest: owned-window lookup rejects ambiguity and stops at its bounded deadline
+ok 33 - owned-window lookup rejects ambiguity and stops at its bounded deadline
+  ---
+  duration_ms: 24.776262
+  type: 'test'
+  ...
+# Subtest: marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture
+ok 34 - marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture
+  ---
+  duration_ms: 5.112123
+  type: 'test'
+  ...
+# Subtest: campaign exports executable bounded cells without browser import or implicit unsupported omissions
+ok 35 - campaign exports executable bounded cells without browser import or implicit unsupported omissions
+  ---
+  duration_ms: 3.861833
+  type: 'test'
+  ...
+# Subtest: IA-16 natural clips cover halo and sundogs in all three engines and all three motion modes
+ok 36 - IA-16 natural clips cover halo and sundogs in all three engines and all three motion modes
+  ---
+  duration_ms: 0.881832
+  type: 'test'
+  ...
+# Subtest: IA-16 a custom scene hash preserves the reduced-motion full override at every owned callsite
+ok 37 - IA-16 a custom scene hash preserves the reduced-motion full override at every owned callsite
+  ---
+  duration_ms: 1.544643
+  type: 'test'
+  ...
+# Subtest: IA-16 the common report cannot promote natural or reduced-motion rows from traces without required clips
+ok 38 - IA-16 the common report cannot promote natural or reduced-motion rows from traces without required clips
+  ---
+  duration_ms: 34.303646
+  type: 'test'
+  ...
+# Subtest: IA-16 clip cells acquire baseline, repeated baseline and candidate with identical full-motion fixture inputs
+ok 39 - IA-16 clip cells acquire baseline, repeated baseline and candidate with identical full-motion fixture inputs
+  ---
+  duration_ms: 25.882843
+  type: 'test'
+  ...
+# Subtest: IA-16 every clip dependency withholds missing capture and retains known failure before a later role fails
+ok 40 - IA-16 every clip dependency withholds missing capture and retains known failure before a later role fails
+  ---
+  duration_ms: 8.696105
+  type: 'test'
+  ...
+# Subtest: IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects
+ok 41 - IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects
+  ---
+  duration_ms: 12.81114
+  type: 'test'
+  ...
+# Subtest: IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data
+ok 42 - IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data
+  ---
+  duration_ms: 273.784205
+  type: 'test'
+  ...
+# Subtest: IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control
+ok 43 - IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control
+  ---
+  duration_ms: 64.258211
+  type: 'test'
+  ...
+# Subtest: observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures
+ok 44 - observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures
+  ---
+  duration_ms: 8.149333
+  type: 'test'
+  ...
+# Subtest: a surviving body-timing mutant fails S2-05 as well as the registration control
+ok 45 - a surviving body-timing mutant fails S2-05 as well as the registration control
+  ---
+  duration_ms: 8.348412
+  type: 'test'
+  ...
+# Subtest: native target-write observation timestamps writes without inspecting or aligning to the body response
+ok 46 - native target-write observation timestamps writes without inspecting or aligning to the body response
+  ---
+  duration_ms: 1.470449
+  type: 'test'
+  ...
+# Subtest: frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame
+ok 47 - frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame
+  ---
+  duration_ms: 11.094408
+  type: 'test'
+  ...
+# Subtest: performance admission retains FF/WK style scope and records a long-task FAIL before a later trace failure
+ok 48 - performance admission retains FF/WK style scope and records a long-task FAIL before a later trace failure
+  ---
+  duration_ms: 20.163308
+  type: 'test'
+  ...
+# Subtest: all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits
+ok 49 - all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits
+  ---
+  duration_ms: 134.230354
+  type: 'test'
+  ...
+# Subtest: IA-02 one synchronous publication protocol owns monotonic failures independently of incomplete postwork
+ok 50 - IA-02 one synchronous publication protocol owns monotonic failures independently of incomplete postwork
+  ---
+  duration_ms: 0.544319
+  type: 'test'
+  ...
+# Subtest: IA-02 exact natural collector sinks each admitted compose failure before a later sample, artifact, or cleanup
+ok 51 - IA-02 exact natural collector sinks each admitted compose failure before a later sample, artifact, or cleanup
+  ---
+  duration_ms: 17.922707
+  type: 'test'
+  ...
+# Subtest: IA-02 exact synthetic collector delivers the completed trace before restoration can fail
+ok 52 - IA-02 exact synthetic collector delivers the completed trace before restoration can fail
+  ---
+  duration_ms: 9.307768
+  type: 'test'
+  ...
+# Subtest: IA-02 exact streaming decoder publishes a wrong first-frame nonce before a later decoder failure
+ok 53 - IA-02 exact streaming decoder publishes a wrong first-frame nonce before a later decoder failure
+  ---
+  duration_ms: 433.912646
+  type: 'test'
+  ...
+# Subtest: IA-02 completed live trace reaches failure authority even when the concurrent start barrier later fails
+ok 54 - IA-02 completed live trace reaches failure authority even when the concurrent start barrier later fails
+  ---
+  duration_ms: 11.077837
+  type: 'test'
+  ...
+# Subtest: IA-02 exact natural acquisition through actual campaign failure authority survives the full post-measurement fault matrix
+ok 55 - IA-02 exact natural acquisition through actual campaign failure authority survives the full post-measurement fault matrix
+  ---
+  duration_ms: 107.481209
+  type: 'test'
+  ...
+# Subtest: IA-02 exact performance collector checkpoints frame, task, and completed-style failures before later operations
+ok 56 - IA-02 exact performance collector checkpoints frame, task, and completed-style failures before later operations
+  ---
+  duration_ms: 340.722355
+  type: 'test'
+  ...
+# Subtest: IA-02 exact before, recompose and fresh fit acquisition reaches campaign authority across browser, write, close and later-role faults
+ok 57 - IA-02 exact before, recompose and fresh fit acquisition reaches campaign authority across browser, write, close and later-role faults
+  ---
+  duration_ms: 100.190879
+  type: 'test'
+  ...
+# Subtest: IA-02 exact clip collector and streaming decoder retain a pixel-custody FAIL through decoder, artifact, hash, close and later-role faults
+ok 58 - IA-02 exact clip collector and streaming decoder retain a pixel-custody FAIL through decoder, artifact, hash, close and later-role faults
+  ---
+  duration_ms: 215.352379
+  type: 'test'
+  ...
+# Subtest: IA-02 decoded clip contradictions dominate missing later frames, trace, or panel siblings
+ok 59 - IA-02 decoded clip contradictions dominate missing later frames, trace, or panel siblings
+  ---
+  duration_ms: 266.90855
+  type: 'test'
+  ...
+# Subtest: IA-02 qualification collectors refuse a missing synchronous failure handoff before acquisition
+ok 60 - IA-02 qualification collectors refuse a missing synchronous failure handoff before acquisition
+  ---
+  duration_ms: 6.077583
+  type: 'test'
+  ...
+# Subtest: timing-only derivation stays distinct from exact rounded raw positional error
+ok 61 - timing-only derivation stays distinct from exact rounded raw positional error
+  ---
+  duration_ms: 10.657589
+  type: 'test'
+  ...
+# Subtest: absolute candidate bounds reject old timing, wrong easing, percentage and body-timing mutations
+ok 62 - absolute candidate bounds reject old timing, wrong easing, percentage and body-timing mutations
+  ---
+  duration_ms: 77.710345
+  type: 'test'
+  ...
+# Subtest: missing, hidden, interrupted and nonmonotonic native traces never pass
+ok 63 - missing, hidden, interrupted and nonmonotonic native traces never pass
+  ---
+  duration_ms: 15.916659
+  type: 'test'
+  ...
+# Subtest: frame acquisition uses actual timestamps and rejects a 25 fps recording labelled 30 fps
+ok 64 - frame acquisition uses actual timestamps and rejects a 25 fps recording labelled 30 fps
+  ---
+  duration_ms: 0.735356
+  type: 'test'
+  ...
+# Subtest: body preservation compares measured elapsed-time curves and rejects changed duration
+ok 65 - body preservation compares measured elapsed-time curves and rejects changed duration
+  ---
+  duration_ms: 14.465725
+  type: 'test'
+  ...
+# Subtest: Gate C refuses disappearance or ancestor opacity changes even while other optics remain aligned
+ok 66 - Gate C refuses disappearance or ancestor opacity changes even while other optics remain aligned
+  ---
+  duration_ms: 3.349497
+  type: 'test'
+  ...
+# Subtest: Gate C measures each opacity envelope separately and withholds unstable display controls
+ok 67 - Gate C measures each opacity envelope separately and withholds unstable display controls
+  ---
+  duration_ms: 2.693968
+  type: 'test'
+  ...
+# Subtest: Gate C requires the named physical stimulus and a visible rejected mutant of that optic
+ok 68 - Gate C requires the named physical stimulus and a visible rejected mutant of that optic
+  ---
+  duration_ms: 0.414921
+  type: 'test'
+  ...
+# Subtest: Gate C rejects unreadable or incomplete appearance observations rather than treating them as equal
+ok 69 - Gate C rejects unreadable or incomplete appearance observations rather than treating them as equal
+  ---
+  duration_ms: 0.694837
+  type: 'test'
+  ...
+# Subtest: Gate C scene requirements name the forced or natural optic, with no inferred generic substitute
+ok 70 - Gate C scene requirements name the forced or natural optic, with no inferred generic substitute
+  ---
+  duration_ms: 2.183299
+  type: 'test'
+  ...
+# Subtest: S2-06 each solar anchor equals the exact rounded body pixel authority
+ok 71 - S2-06 each solar anchor equals the exact rounded body pixel authority
+  ---
+  duration_ms: 83.609421
+  type: 'test'
+  ...
+# Subtest: S2-06 all non-anchor writes and removals stay byte-identical across the filed elevation/horizon sweep
+ok 72 - S2-06 all non-anchor writes and removals stay byte-identical across the filed elevation/horizon sweep
+  ---
+  duration_ms: 729.629997
+  type: 'test'
+  ...
+# Subtest: S2-06 literal target fixtures preserve low Sun, apex, measured line and no-timetable arc geometry
+ok 73 - S2-06 literal target fixtures preserve low Sun, apex, measured line and no-timetable arc geometry
+  ---
+  duration_ms: 0.450965
+  type: 'test'
+  ...
+# Subtest: S2-06 percentage and changed-rounding defects are rejected by semantic position assertions
+ok 74 - S2-06 percentage and changed-rounding defects are rejected by semantic position assertions
+  ---
+  duration_ms: 15.40367
+  type: 'test'
+  ...
+# Subtest: typed anchor initial values resolve to the unchanged body fallback24px/14px before first publication
+ok 75 - typed anchor initial values resolve to the unchanged body fallback24px/14px before first publication
+  ---
+  duration_ms: 0.56251
+  type: 'test'
+  ...
+# Subtest: S2 product change adds no clock or scheduling calls and leaves body declarations and markup intact
+ok 76 - S2 product change adds no clock or scheduling calls and leaves body declarations and markup intact
+  ---
+  duration_ms: 45.778707
+  type: 'test'
+  ...
+# Subtest: candidate source drives both axes with the unchanged body ease in normal and reduced modes
+ok 77 - candidate source drives both axes with the unchanged body ease in normal and reduced modes
+  ---
+  duration_ms: 933.190397
+  type: 'test'
+  ...
+# Subtest: snap scope applies to the card anchor and both body groups, and a scope removal is rejected
+ok 78 - snap scope applies to the card anchor and both body groups, and a scope removal is rejected
+  ---
+  duration_ms: 2.659036
+  type: 'test'
+  ...
+# Subtest: complete rollback includes original CSS and anchor writes, refuses wrong candidate hash and existing output
+ok 79 - complete rollback includes original CSS and anchor writes, refuses wrong candidate hash and existing output
+  ---
+  duration_ms: 56.151524
+  type: 'test'
+  ...
+1..79
+# tests 79
+# suites 0
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6743.983113

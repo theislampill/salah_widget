@@ -85,6 +85,14 @@
   "tests/r0038-f12-moon-lightkey-reset.test.cjs",
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
+  "tests/r003b-campaign-common.test.cjs",
+  "tests/r003b-s1-acquisition.test.cjs",
+  "tests/r003b-s1-custody.test.cjs",
+  "tests/r003b-s1-instruments.test.cjs",
+  "tests/r003b-s2-assay.test.cjs",
+  "tests/r003b-s2-instruments.test.cjs",
+  "tests/r003b-s2-registration.test.cjs",
+  "tests/r003b-s2-source.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/r0042-authority-withdrawal.test.cjs",
@@ -1929,6 +1937,42 @@
   {
    "path": "tools/qa/test_r0028_closure_readback.py",
    "reason": "readback controls imported by unittest discovery in tests/r0028-closure-index.test.cjs"
+  },
+  {
+   "path": "tests/r003b-campaign-fixture.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_campaign_common.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s1_analysis.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s1_capture.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s1_compare.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s2_registration.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s2_native.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s2_aureole.mjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s2_clip.cjs",
+   "reason": "Imported R003B native-clip frame-marker decoder; behavioral controls reject missing, mismatched, frozen and re-encoded capture evidence in nativeTestGlob. Not a standalone regression command."
   }
  ],
  "exclusions": [
@@ -2508,6 +2552,66 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/r003b_s2_campaign.cjs",
+   "reason": "Native R003B evidence campaign; requires installed Playwright Chromium, Firefox and WebKit and exact immutable subjects. Not executed by the offline regression runner.",
+   "owner": "R003B",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003b_s2_campaign.cjs",
+     "--baseline",
+     "<exact base commit>",
+     "--candidate",
+     "<exact candidate commit>",
+     "--out",
+     "<fresh directory>",
+     "--playwright",
+     "<approved package>",
+     "--diagnose"
+    ],
+    "protocol": "report.json maps every required row/cell: exit 0 only every row PASS; 1 retained FAIL; 2 incomplete/INCONCLUSIVE/OWNER. --list is browser-free inventory, --resume and --cell retain missing/earlier failures. See R003B-windows-campaign-runbook.md."
+   }
+  },
+  {
+   "path": "tools/qa/r003b_combined_campaign.cjs",
+   "reason": "Native R003B evidence campaign; requires installed Playwright Chromium, Firefox and WebKit and exact immutable subjects. Not executed by the offline regression runner.",
+   "owner": "R003B",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003b_combined_campaign.cjs",
+     "--baseline",
+     "<exact base commit>",
+     "--candidate",
+     "<exact candidate commit>",
+     "--out",
+     "<fresh directory>",
+     "--playwright",
+     "<approved package>",
+     "--diagnose"
+    ],
+    "protocol": "report.json maps every required row/cell: exit 0 only every row PASS; 1 retained FAIL; 2 incomplete/INCONCLUSIVE/OWNER. --list is browser-free inventory, --resume and --cell retain missing/earlier failures. See R003B-windows-campaign-runbook.md."
+   }
+  },
+  {
+   "path": "tools/qa/r003b_s2_rollback.cjs",
+   "reason": "Explicit offline rollback-source preparation recipe; does not modify product files. Behavioral positive/stale/existing-output controls run in r003b-s2-source.test.cjs.",
+   "owner": "R003B",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003b_s2_rollback.cjs",
+     "--repo",
+     "<repository>",
+     "--candidate-sha256",
+     "<exact authored-source sha256>",
+     "--out",
+     "<new file>"
+    ],
+    "protocol": "Writes the complete pinned-parent authored source to a new file only; exit 0 success, nonzero refusal. Apply/rebuild/requalify separately; no generated hand edit."
    }
   }
  ]

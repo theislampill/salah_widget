@@ -136,6 +136,12 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
 
 All discrete solar optics register to the **visible corner-sun** screen position (`--sunvx/--sunvy`), not the
 arc-sun azimuth — a halo centred mid-screen away from the sun is a bug.
+On the proposed R003B S2-B tree, `paintSolarPresentation` gives the anchors the body's exact rounded
+pixel targets in the same style publication. The card transitions those anchors with the body's
+`2.4s ease` in both motion preferences under selected option (i). The initial `24px` and `14px`
+values match the unchanged body fallbacks. Initialization and fast-forward snap both. Light groups,
+masks, opacities and condition gates retain their owners. Three-engine frame evidence and owner clip
+approval remain pending in [R003B-S2](docs/state-contracts/R003B-S2.md).
 
 ### Crepuscular rays — *production (shipped)*
 - **Family:** geometric shadowing / Mie shafts through broken-deck gaps.
@@ -151,7 +157,7 @@ arc-sun azimuth — a halo centred mid-screen away from the sun is a bug.
 - **Family:** the far end of the same shafts, converging by perspective at the antisolar point.
 - **Shipped:** computed and published; hidden by the generated stylesheet rule `.atmo .anticrep{display:none!important}`
   (`tools/build_native.py`, from the CP9 integration `7fe3ba1d`, under a comment saying discrete optical presentations
-  stay native; no record states that hiding it was intended). Display decision: R003B (issue 125). Forcing it changes
+  stay native; no record states that hiding it was intended). Display decision: R003C (issue 126), following the published order partition. Forcing it changes
   `--anticrep` only, so the AGENTS evidence crop for anticrepuscular rays cannot be produced while hidden (recorded,
   owner gate G3 a; AGENTS.md unchanged).
 - **Gate:** `antiCrep = ray·0.5` (inherits every crepuscular gate; strictly fainter), at `--antix=100−sm.x`.

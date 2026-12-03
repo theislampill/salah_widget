@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: viewing supplement lists every real-time mode, A2 role and exact simulated target
+ok 1 - viewing supplement lists every real-time mode, A2 role and exact simulated target
+  ---
+  duration_ms: 79.387454
+  type: 'test'
+  ...
+# Subtest: viewing publication requires a real write of the same accepted object at frozen UTC
+ok 2 - viewing publication requires a real write of the same accepted object at frozen UTC
+  ---
+  duration_ms: 1.015849
+  type: 'test'
+  ...
+# Subtest: viewing pixel deltas require raw dimensions and distinguish zero from a known changed pixel
+ok 3 - viewing pixel deltas require raw dimensions and distinguish zero from a known changed pixel
+  ---
+  duration_ms: 0.861349
+  type: 'test'
+  ...
+# Subtest: viewing target admission rejects metadata-only, stale, uncalibrated and changed publications
+ok 4 - viewing target admission rejects metadata-only, stale, uncalibrated and changed publications
+  ---
+  duration_ms: 0.389281
+  type: 'test'
+  ...
+# Subtest: viewing acquisition completes the exact raw packet without converting acquisition into visual PASS
+ok 5 - viewing acquisition completes the exact raw packet without converting acquisition into visual PASS
+  ---
+  duration_ms: 655.174096
+  type: 'test'
+  ...
+# Subtest: viewing acquisition refuses wrong modes, stale targets, missing raw custody and omitted acquisition callbacks
+ok 6 - viewing acquisition refuses wrong modes, stale targets, missing raw custody and omitted acquisition callbacks
+  ---
+  duration_ms: 108.573147
+  type: 'test'
+  ...
+# Subtest: viewing calibration FAIL reaches the existing row checkpoint before cleanup and remains monotonic
+ok 7 - viewing calibration FAIL reaches the existing row checkpoint before cleanup and remains monotonic
+  ---
+  duration_ms: 11.072599
+  type: 'test'
+  ...
+# Subtest: viewing missing headed acquisition and interruption retain every unrun entry
+ok 8 - viewing missing headed acquisition and interruption retain every unrun entry
+  ---
+  duration_ms: 20.902057
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1487.537773
