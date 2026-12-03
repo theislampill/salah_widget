@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 import tempfile
@@ -17,7 +18,7 @@ PLAIN='<!doctype html><html><head></head><body><div class="c sky-pending"></div>
 sha=lambda b:hashlib.sha256(b).hexdigest()
 
 def fixture():
- root=Path(tempfile.mkdtemp(prefix='salah-moon-build-guard-'))
+ root=Path(tempfile.mkdtemp(prefix='salah-moon-build-guard-',dir=os.environ.get('SALAH_REGRESSION_DIAGNOSTICS')))
  moon=root/'moon'
  for directory in [moon/'src',moon/'assets',root/'real-sky']:
   directory.mkdir(parents=True)

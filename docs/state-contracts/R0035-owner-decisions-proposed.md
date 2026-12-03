@@ -1,6 +1,6 @@
 # R0035 owner decisions — PROPOSED
 
-Refs #102. Recorded decisions are D1(i), ×4 for evaluation and inclusive 100 ms admission. The offline commission permits preparation. The owner decides the proposed terms, final visuals and closure authority.
+Refs #102. This is the historical proposal sheet. It retains the alternatives presented after D1(i), ×4 for evaluation and inclusive 100 ms admission. The [2026-12-02 decisions](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings) govern the receiving candidate. Final visual acceptance and closure still require their own decisions.
 
 | Decision | Recommendation and effect | Alternative and cost |
 |---|---|---|

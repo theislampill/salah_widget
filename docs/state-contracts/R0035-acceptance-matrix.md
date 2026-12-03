@@ -1,8 +1,8 @@
 # R0035 complete acceptance matrix — offline evidence record
 
-Refs #102. **115 total / 20 MET / 14 MET ON AN UNMERGED BRANCH / 32 PARTLY MET / 21 NOT MET / 28 NOT APPLICABLE.**
+Refs #102. **2026-12-01 offline snapshot:** 115 total / 20 MET / 14 MET ON AN UNMERGED BRANCH / 32 PARTLY MET / 21 NOT MET / 28 NOT APPLICABLE.
 
-Counts are derived mechanically from all115 preserved matrix rows. Main/recorded-authority MET credit remains20. Scoped unmerged evidence now includes the actual clean source parity/V1/Moon results and the independently assessed anchors, contract and records, with final derived byte/head readback bound externally. The complete93-command source invocation remains literal FAIL; E06 stays NOT MET and E07 PARTLY MET. The separate eight-command PASS does not replace that result. All seven owner proposals remain unadopted. Native, Windows, hosted, visual, receiving, merge, served-byte and canonical closure duties remain separate.
+The counts and the row assessments below describe the original offline subject. They retain its source parity, V1, Moon and independently assessed source and records evidence. Its complete 93-command registered Linux invocation remains FAIL, with E06 NOT MET and E07 PARTLY MET at that checkpoint. The separate eight-command PASS covers its own subset. The seven proposals were pending at that checkpoint. The [current decision and source bindings](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings) record the later owner decisions and the limited D01, D03 and B01 source disposition. Native, Windows, hosted, visual, receiving, merge, served-byte and canonical closure duties need their own exact-subject records.
 
 The 115 IDs retain 112 issue-body obligations and three repository closure duties. All filed headings, primary quotations and repeated clauses are preserved. Final candidate head/tree and retained receipt locators are bound externally; this record contains no self-referential final Git identity. The 28 NOT APPLICABLE rows keep individual reasons and active stop-rule cross-checks.
 
@@ -14,7 +14,7 @@ The 115 IDs retain 112 issue-body obligations and three repository closure dutie
 | Recorded authority |115| 37 | 0 | 38 | 12 | 28 |
 | Final unmerged offline record; complete registered Linux gate FAIL |115| 20 | 14 | 32 | 21 | 28 |
 
-Current locators: [source anchors](R0035-source-anchors.md). Complete machine record: [audit-row-status.json](evidence/R0035/closure-offline/audit-row-status.json). E17 still requires a durable R0028 receiving record. The seven proposed owner answers are unadopted. Native, hosted, Windows, visual, owner and lifecycle evidence are credited only where an actual record says so.
+The [historical source anchors](R0035-source-anchors.md#historical-offline-source-anchors) and [historical machine record](evidence/R0035/closure-offline/audit-row-status.json) preserve the original locators and counts. E17 still requires a durable R0028 receiving record.
 
 ## Detailed matrix
 
@@ -212,7 +212,9 @@ Current locators: [source anchors](R0035-source-anchors.md). Complete machine re
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** Current DESIGN and qualification notes disclose the filtered surrogate and changed scope. Literal glints, prospective owner wording and exact independent prose review remain open.
+**Offline snapshot assessment:** DESIGN and qualification notes disclosed the filtered surrogate and changed scope. The original glint wording, owner decisions and exact prose review were still open.
+
+**Receiving source disposition:** The amended gate, producer and source diagnostics are bound in the [current source evidence](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings). Final shipped claims and exact native producer-to-pixel evidence remain open.
 
 **Historical/main or authority evidence:** DESIGN.md:641–688, native telemetry:4082–4084/4124–4143 and QUALIFICATION.md:134–140 now name the real producer.
 
@@ -1879,7 +1881,9 @@ Current locators: [source anchors](R0035-source-anchors.md). Complete machine re
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** Gate I literally requires glints. Brightness changes to the existing point-spread core/halo do not render glints. Only an adopted amendment or actual qualified glints can change this result.
+**Offline snapshot assessment:** The then-current gate I required glints, while the producer scaled existing point-spread core and halo pixels.
+
+**Receiving source disposition:** The owner adopted core and halo wording on 2026-12-02. Gate I carries that wording and synthetic groups remain retired. Native and owner visual acceptance remain open. [Current gate binding](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings)
 
 **Historical/main or authority evidence:** AGENTS.md:181 requires anchors and glints; R0035.md:83–85 and DESIGN:650–652 explicitly say no glint rays exist, while D1 retains gateI.
 
@@ -1938,7 +1942,9 @@ Current locators: [source anchors](R0035-source-anchors.md). Complete machine re
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** DESIGN has a scoped description of the current filtered waveform and actual stellar term, but the adopted audit also asks for the agreed mean/glint/population and reviewed transition/telemetry truth.
+**Offline snapshot assessment:** DESIGN described the filtered waveform and stellar term. Owner decisions and exact transition and telemetry verification were still open.
+
+**Receiving source disposition:** DESIGN now states the current producer, gate I, population, mean and cadence criteria. Exact native transitions and telemetry-to-pixel evidence remain open. [Current DESIGN bindings](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings)
 
 **Historical/main or authority evidence:** DESIGN.md:641–688 replaces legacy CSS explanation with actual module/clock/gates/telemetry.
 

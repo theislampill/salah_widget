@@ -50,6 +50,7 @@ Rules:
 | R003A | #124 | FINAL-DELIVERED | 6892806875 | `<!-- R003A-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R003A.md |
 | R0038 | #105 | FINAL-DELIVERED | 7119129445 | `<!-- R0038-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0038.md |
 | R0033 | #100 | FINAL-DELIVERED | 7119252340 | `<!-- R0033-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0033.md |
+| R0028 | #89 | FINAL-DELIVERED | 7350017954 | `<!-- R0028-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0028.md |
 
 Kind `FINAL-DELIVERED` marks a final certificate whose first line carries no commit SHA (the rows
 above, work orders closed after the R0028 population was drafted). Its bound commits, pull requests and
@@ -90,6 +91,7 @@ stated tree in the repository. "Main commit" is the merge commit on `main` that 
 | R0033 | #150 `0c9cf063afbc9b1e929c8a9071c470891317e442` (test-only) | `50a46a4d2647b029e99b4f878f6cf04854d0b898` | `030af3861e8f8ad46f2f3a07451803f31877ce04` |
 | R0033 | #149 `ce3989144a14a8aa53407042858ce9f8fe676914` (evidence and QA tooling) | `1db21c5863ca59a8323935ebd475c59ec05e2656` | `96527a1b1235b40ea2fcdcf2b00474d4d1d558dd` |
 | R0033 | #151 `45789d786308edcb15c1814229f673854007839c` (documentation only) | `ff4d83d62b7077c441ee3b3e8103c27cf2647e17` | `bd697175bf4e9618492a66d825ae5cc9211189d6` |
+| R0028 | #189 reviewed and merged head `e8b20122e7dbabf91ee97e21db5ae82f87d050da` | `81ad3fbbc1e6159aaba1d581e2c7872be19c29db` | `8aaed420f9117e6a007fe8459acd78e0142b611a` |
 
 The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites are 43598595161 (`bf79d00f`) and
 43679602224 (`90cccd2f`), each `VERDICT identical`, 128 served files. Its contract text is updated in
@@ -124,3 +126,78 @@ The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites 
 
 This is a disclosure index, not a certificate defect: both the certificate and R0007.md already state the
 reuse. R0007 is not reopened by this row.
+
+## Drafts awaiting delivery
+
+| WO | Issue | Contract and disposition | Admission required |
+|---|---|---|---|
+| R0028 | #89 | [Re-anchored evidence and draft frontier](R0028.md#13-post-landing-reconciliation-and-closure-draft). The R0015 supersession and R0007 reuse entries above remain the controlling records for those subjects. | Exact-candidate G-01–G-18 evidence, independent review, owner-approved merge, Pages readback and a posted FINAL with its comment ID and bound commit. |
+| R0028 | #89 | The earlier draft is succeeded at the bounded scope by FINAL-DELIVERED 7350017954, source main `81ad3fbbc1e6159aaba1d581e2c7872be19c29db`. The line dispositions above retain the false field. | Owner acceptance and exact comment readback on the admitted certificate. GitHub issue #89 remains open. |
+
+## Proposed G-14 certificate scope witnesses
+
+These two tables implement the recommended G-14 policy pending the owner's decision. They confer no acceptance.
+They extend the historical marker-only and FINAL-only rules above. The readback checks each excerpt in its
+identified certificate. It compares each delivered PR, main commit, merged head and tree with the certificate's
+Source section and GitHub's PR and Git objects. Historical Source omissions are explicit: PRs 109 and 152 omit
+the main tree, and PR 122 omits the merged head and main tree. A short SHA is corroborated against the complete
+object identifier. A missing Source value is reported as Git corroboration only.
+
+SUPERSEDED applies to candidate-time wording only at the scope actually accepted by the cited certificate.
+RETAINED-BOUNDED keeps the false field in force. Review, merge, delivery or certificate issuance can supersede
+a dated pending statement alongside that field. In particular R0033 and R0038 expressly withhold the field, even
+in the lines describing earlier phases. R0034, R0030 and R003A say in their delivered status why the field is
+still false. Their certificate excerpts identify the limits. No disposition sets the field to true.
+
+| WO | Final comment | Disposition | Certificate excerpt |
+|---|---|---|---|
+| R0037 | 6844814360 | SUPERSEDED | `` R37-01 through R37-16 (including 03b and 11b), as amended by R0037-A1: met `` |
+| R002B | 6844979120 | SUPERSEDED | `` Stage 1 and G-01 through G-10: met `` |
+| R002D | 6845125534 | SUPERSEDED | `` Acceptance rows D-01 … D-17: met `` |
+| R002C | 6859282902 | SUPERSEDED | `` R2C-01 … R2C-12, R2C-16 and R2C-17: met `` |
+| R002A | 6860164878 | SUPERSEDED | `` post-merge delivery accepted, including the reviewer's own readback `` |
+| R0029 | 6860166513 | SUPERSEDED | `` Acceptance rows G-01 to G-12: met. `` |
+| R002E | 6861511641 | SUPERSEDED | `` E-07b: not applicable (no precedence change was made). `` |
+| R0039 | 6862449283 | SUPERSEDED | `` C1 to C6: not applicable under DG-I1 = A. `` |
+| R0034 | 6889716103 | RETAINED-BOUNDED | `` A1-07 and A1-16: partly `` |
+| R0030 | 6889975516 | RETAINED-BOUNDED | `` No pixel identity is claimed. `` |
+| R003A | 6892806875 | RETAINED-BOUNDED | `` it was not observed in a natural scene. `` |
+| R0038 | 7119129445 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
+| R0033 | 7119252340 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
+| R0028 | 7350017954 | RETAINED-BOUNDED | `` The R0028 record retains `wholeContractComplete: false`. `` |
+
+## Proposed G-14 contract line dispositions
+
+For a declaration on one physical line, record its line number and quote that entire line. If the completion field
+and its false value cross a line break, record the inclusive range `N-M` from the field to the value. In the
+double-backtick quotation, encode the complete physical lines of that range as a JSON array of strings in source
+order, preserving indentation and punctuation. LF and CRLF delimit the same source lines.
+
+| Contract | Line | Quoted line | Disposition | Final comment |
+|---|---|---|---|---|
+| docs/state-contracts/R0037.md | 5 | `` `wholeContractComplete: false`. `` | SUPERSEDED | 6844814360 |
+| docs/state-contracts/R002B.md | 6 | `` `wholeContractComplete: false`. Every acceptance row is MET (section 7) except the FINAL certificate, which `` | SUPERSEDED | 6844979120 |
+| docs/state-contracts/R002D.md | 4 | `` Status: engineering candidate. Not merged, not delivered, not independently reviewed. `wholeContractComplete: false`. `` | SUPERSEDED | 6845125534 |
+| docs/state-contracts/R002D.md | 97 | `` Totals: MET 17 of 17 on the pre-merge candidate. Remaining for whole-contract completion: independent review confirmation of the final head, owner-approved merge, Pages delivery and deployed-byte readback, and the closure evidence comment (`wholeContractComplete: false`). `` | SUPERSEDED | 6845125534 |
+| docs/state-contracts/R002C.md | 7 | `` Status: engineering candidate. Not merged, not delivered, not independently reviewed. `wholeContractComplete: false`. `` | SUPERSEDED | 6859282902 |
+| docs/state-contracts/R002A.md | 6 | `` `wholeContractComplete: false`. Pre-pull-request hosted rows are complete (section 8). The pull-request run, the independent review (G-12), an owner-approved `` | SUPERSEDED | 6860164878 |
+| docs/state-contracts/R0029.md | 11 | `` `wholeContractComplete: false` `` | SUPERSEDED | 6860166513 |
+| docs/state-contracts/R002E.md | 6 | `` Status: engineering candidate. Not merged, not delivered, not independently reviewed. `wholeContractComplete: false`. `` | SUPERSEDED | 6861511641 |
+| docs/state-contracts/R0039.md | 7 | `` `wholeContractComplete: false` (pre-merge: R39-12 delivery remains). `` | SUPERSEDED | 6862449283 |
+| docs/state-contracts/R0034.md | 14 | `` ratio 1.5, headed Firefox and the full registered runner) apply here. `wholeContractComplete: false`: the `` | RETAINED-BOUNDED | 6889716103 |
+| docs/state-contracts/R0030.md | 9 | `` `wholeContractComplete: false` — the certificate does not assert the field and declared residuals remain (§9, "Declared `` | RETAINED-BOUNDED | 6889975516 |
+| docs/state-contracts/R003A.md | 15 | `` 128 served files byte-identical to `ebb2704e`. `wholeContractComplete: false` — the certificate does not assert the `` | RETAINED-BOUNDED | 6892806875 |
+| docs/state-contracts/R0038.md | 6 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119129445 |
+| docs/state-contracts/R0038.md | 29 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119129445 |
+| docs/state-contracts/R0038.md | 413 | `` `wholeContractComplete: false` until the independent review, the owner merge and the delivered read-back hold. `` | RETAINED-BOUNDED | 7119129445 |
+| docs/state-contracts/R0038.md | 548 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119129445 |
+| docs/state-contracts/R0038.md | 700 | `` 7. "`wholeContractComplete: false` until the independent review, the owner merge and the delivered read-back hold." `` | RETAINED-BOUNDED | 7119129445 |
+| docs/state-contracts/R0033.md | 7 | `` reviewed, not merged, not delivered. `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119252340 |
+| docs/state-contracts/R0033.md | 15 | `` was started on this branch. `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119252340 |
+| docs/state-contracts/R0033.md | 30 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119252340 |
+| docs/state-contracts/R0033.md | 40 | `` (issue 100, comment 7119252340, 2026-11-24). `wholeContractComplete: false` — the certificate does not assert the `` | RETAINED-BOUNDED | 7119252340 |
+| docs/state-contracts/R0033.md | 850 | `` R0033 row; one is appended there when a certificate comment exists. `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7119252340 |
+| docs/state-contracts/R0028.md | 8 | `` `wholeContractComplete: false` — merge, delivery readback, independent review (G-18), the native G-12(b) `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0028.md | 293 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0028.md | 368 | `` `wholeContractComplete: false`. D01–D09 depend on later work orders, and delivery and the certificate are pending. `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0028.md | 453 | `` `wholeContractComplete: false`. D01–D08 depend on R002F, R002E and R0033. L13 and L12/L14/L17 are routed. Delivery and the certificate are pending. `` | RETAINED-BOUNDED | 7350017954 |

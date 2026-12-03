@@ -75,7 +75,7 @@ function verdict(ledger,nodeRefused=[]){
 const strip=raw=>{try{const u=new URL(raw);return u.protocol==='data:'?'data:':u.protocol==='blob:'?'blob:':u.protocol+'//'+u.host+u.pathname;}catch{return String(raw).slice(0,80);}};
 
 // Launch behind the refusing proxy. Returns {browser, ledger, context(options, policy), close()}.
-async function launch(PW,engine,{headless=true}={}){
+async function launch(PW,engine,{headless=true,onLaunchFailure}={}){
   guard.install();
   const ledger=newLedger();
   const proxy=http.createServer((req,res)=>{ledger.proxyRefused.push({target:strip(req.url),at:Date.now()});res.writeHead(403);res.end('r0033 isolation');});
@@ -89,7 +89,16 @@ async function launch(PW,engine,{headless=true}={}){
   // still be attempted (the media-plugin manager also polls the update host) it reaches the refusing proxy, is answered 403 without any outbound connection, and is
   // recorded as an escape (first observed 2026-11-22: two CONNECT attempts to aus5.mozilla.org:443, refused).
   const firefoxUserPrefs=engine==='firefox'?FIREFOX_PREFS:undefined;
-  const browser=await PW[engine].launch({headless,args,firefoxUserPrefs,proxy:{server:'http://127.0.0.1:'+proxy.address().port,bypass:'127.0.0.1,localhost'}});
+  let browser;
+  try {
+    browser=await PW[engine].launch({headless,args,firefoxUserPrefs,proxy:{server:'http://127.0.0.1:'+proxy.address().port,bypass:'127.0.0.1,localhost'}});
+  } catch(error) {
+    // Keep refusals observed before Playwright returned a browser. No successful
+    // launch means callers have no isolation instance from which to read them.
+    try {onLaunchFailure?.({isolation:verdict(ledger,guard.state.refused),requests:ledger.requests});}
+    finally {await new Promise(resolve=>proxy.close(resolve));}
+    throw error;
+  }
   async function context(options,policy){
     if(policy.origin&&!isLoopbackHost(new URL(policy.origin).hostname))throw new Error('r0033 isolation: fixture origin must be loopback');
     const ctx=await browser.newContext({...options,serviceWorkers:'block'}),routed=new WeakSet();

@@ -65,11 +65,12 @@ test('R2F-A2-S1 control: a resume with no clock advance changes no prayer text',
   const c=cell('08','13:01',0);
   assert.deepEqual(c.atTaskEnd,c.before);assert.deepEqual(c.reference,c.before);
 });
+const PRAYER_ORDER_ASSERTION='the Moon request observes prayer already current';
 function moonOrder(src){
   const c=cell('08','18:28',10*60000,src);
   assert.equal(c.moon.length,1,'exactly one Moon request in the restoring task');
   assert.equal(c.moon[0].frames,1,'it ran before any post-resume frame (only the pre-hide frame had run)');
-  assert.deepEqual({cn:c.moon[0].cn,ce:c.moon[0].ce,ah:c.moon[0].ah},{cn:c.reference.cn,ce:c.reference.ce,ah:c.reference.ah},'the Moon request observes prayer already current');
+  assert.deepEqual({cn:c.moon[0].cn,ce:c.moon[0].ce,ah:c.moon[0].ah},{cn:c.reference.cn,ce:c.reference.ce,ah:c.reference.ah},PRAYER_ORDER_ASSERTION);
 }
 test('R2F-A2-S1 control: the Moon request stays inside the restoring task, after the prayer publication',()=>moonOrder(SOURCE));
 test('R2F-A2-S1 scope: the resume publication paints no weather header and writes no frame receipt; qaState names the stage',()=>{
@@ -90,6 +91,7 @@ test('R2F-A2-S1 not-ready resume replaces the earlier successful record',()=>{
   const before=h.run('qaState().prayerResume');
   assert.equal(before.published,true);
   hide(h);advance(h,1000);
+  h.run('window.__preHideFrame=qaState().render;window.__moon.length=0;');
   h.run('SIM.time="18:28";FOLLOW_WALL_CLOCK=false;_simValid=false;_simInvalidTz=tz;');
   show(h);
   const attempt=h.run('qaState().prayerResume');
@@ -99,6 +101,9 @@ test('R2F-A2-S1 not-ready resume replaces the earlier successful record',()=>{
   assert.equal(attempt.acceptedUtcMs,null);
   assert.ok(attempt.atMs>before.atMs);
   assert.ok(Object.isFrozen(attempt));
+  assert.equal(h.run('!!window.__preHideFrame&&qaState().render===window.__preHideFrame'),true,
+    'the readiness return retains the last full frame receipt');
+  assert.equal(h.run('window.__moon.length'),1,'the Moon request ran in the restoring task');
 });
 
 test('R2F-A2-S1 no timetable for the new day withdraws prayer without recording publication',()=>{
@@ -132,6 +137,7 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
   test('R2F-A2-S1 '+faultSite+' throw records an error and leaves the Moon request in the same task',()=>{
     const h=resumeHarness('08','18:28');
     hide(h);
+    h.run('window.__preHideFrame=qaState().render;');
     h.run('window.__moon.length=0;'+faultSite+'=()=>{window.__attempt=qaState().prayerResume;throw new Error("injected prayer fault");};');
     show(h);
     const attempt=h.run('qaState().prayerResume');
@@ -144,6 +150,8 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
     assert.equal(h.run('Object.isFrozen(window.__attempt)'),true);
     assert.equal(h.run('qaState().renderFaults["'+faultStage+'"].count'),1);
     if(faultStage==='prayer')assert.equal(h.run('qaState().render'),null,'the prayer failure clears the full-render receipt');
+    else assert.equal(h.run('!!window.__preHideFrame&&qaState().render===window.__preHideFrame'),true,
+      'the outer resume fault retains the last full frame receipt');
     assert.equal(h.run('window.__moon.length'),1,'the Moon request ran in the restoring task');
     assert.equal(h.run('window.__moon[0].frames'),1,'no post-resume frame ran');
   });
@@ -153,9 +161,16 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
 // order control through an actual assertion failure (an unapplied anchor is a setup error, not a kill).
 const CALL='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
 const MOON='if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }';
+const isPrayerOrderFailure=e=>e instanceof assert.AssertionError&&e.message.split('\n',1)[0]===PRAYER_ORDER_ASSERTION;
 test('R2F-A2-S1 mutant: publication after the Moon request is killed',{skip:!!process.env.R2F_RESUME_SOURCE&&'mutation anchors belong to the candidate source'},()=>{
   assert.equal(SOURCE.split(CALL).length,2,'one publication anchor');assert.equal(SOURCE.split(MOON).length,2,'one Moon anchor');
   const mutant=SOURCE.replace(CALL,()=>'rebaseCloudMotion(!on);').replace(MOON,()=>'if(resumed){ try{ window.SalahMoonRuntime?.request(); runRenderStage("prayer-resume",publishResumePrayer); updateSkySurface(); }');
   moonOrder(SOURCE);
-  assert.throws(()=>moonOrder(mutant),e=>e instanceof assert.AssertionError);
+  assert.throws(()=>moonOrder(mutant),isPrayerOrderFailure);
+  const missingMoon=SOURCE.replace(MOON,()=>'if(resumed){ try{ updateSkySurface(); }');
+  assert.throws(()=>moonOrder(missingMoon),e=>{
+    assert.equal(e.message.split('\n',1)[0],'exactly one Moon request in the restoring task');
+    assert.equal(isPrayerOrderFailure(e),false,'a missing Moon request is not an ordering counterexample');
+    return true;
+  });
 });

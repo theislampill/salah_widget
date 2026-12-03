@@ -1,98 +1,146 @@
-# R0035 current source anchors — offline record
+# R0035 source anchors and recorded criteria
 
-Refs #102. The external publication manifest binds final head/tree and this record. A locator does not establish native or visual PASS.
+Refs #102. The receiving tree is identified externally by its Git head and tree. Each current binding below includes the exact authored source line and the SHA-256 of the containing file. Source bindings carry their stated scope and leave native and visual acceptance open.
 
-| Source | Function or section | Line | Audit rows |
-|---|---|---:|---|
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NATIVE_SCINTILLATION_MODEL` | 38 | P13, P14, P15, P18, P19 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `scintillationRms` | 61 | P14, P15 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `stellarScintillationFactor` | 87 | P16, P17, P18 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `scintillationFrameGate` | 102 | P11, P12, P19 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `scintillationStarGate` | 115 | P06, P07, P08, P09, P13 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `nativeScintillationGeometry` | 134 | P09, P13, P21 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `planScintillationPatches` | 151 | P03, P09, P10, P20 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationLayer.prepare` | 184 | P03, P20, P21 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationLayer.withdraw` | 204 | P22, P23, P24 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationLayer.restore` | 268 | P20, P22, P24 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationLayer.apply` | 293 | P16, P19, P20, P27, P28, P29 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationDriver.release` | 345 | P21, P22, P24 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationDriver.adopt` | 354 | P21 |
-| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NativeScintillationDriver.run` | 372 | P19, P22, P23, P24, P25, P26, P37, P38 |
-| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `startNativeSkyPreview` | 12 | P02, P03, P20, P21 |
-| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `repaintTail` | 65 | P22, P23, P24, P26 |
-| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `publishPreview` | 129 | P20, P21, P37 |
-| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `present` | 235 | P02, P12, P19, P21, P26 |
-| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `tick/finally successor scheduling` | 236 | P25, P26 |
-| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `releaseScintillation` | 242 | P21 |
-| [real-sky/native-host.mjs](../../real-sky/native-host.mjs) | `nativeRefinedScintillationPixels` | 59 | P03, P09, P10, P20 |
-| [real-sky/native-host.mjs](../../real-sky/native-host.mjs) | `startNativeSky` | 89 | P02, P03, P20, P21 |
-| [real-sky/native-host.mjs](../../real-sky/native-host.mjs) | `clear` | 112 | P12, P21, P24 |
-| [real-sky/native-host.mjs](../../real-sky/native-host.mjs) | `publishComposition` | 158 | P20, P21, P37 |
-| [real-sky/native-host.mjs](../../real-sky/native-host.mjs) | `compose` | 193 | P20, P21, P37, P39 |
-| [real-sky/native-star-preview.mjs](../../real-sky/native-star-preview.mjs) | `nativeStarPreviewSources` | 186 | P03, P06 |
-| [real-sky/native-star-preview.mjs](../../real-sky/native-star-preview.mjs) | `nativeStarPreviewScintillationPixels` | 192 | P03, P09, P10, P20 |
-| [real-sky/native-measurement.mjs](../../real-sky/native-measurement.mjs) | `createNativeMeasurement` | 12 | P37, P38, P39 |
-| [real-sky/native-measurement.mjs](../../real-sky/native-measurement.mjs) | `summarizeNativeMeasurement` | 88 | P37, P38, P39 |
-| [real-sky/native-contract.mjs](../../real-sky/native-contract.mjs) | `nativeJob/strength zero` | 23 | B07 |
-| [real-sky/native-lifecycle.mjs](../../real-sky/native-lifecycle.mjs) | `NativeSkyLifecycle constructor/4000 ms default` | 17 | P19, E03 |
-| [real-sky/native-host-hooks.js](../../real-sky/native-host-hooks.js) | `qaState wrapper/legacySyntheticStarTelemetry` | 70 | B08, P30 |
-| [src/native/index.html](../../src/native/index.html) | `_qaStateRead` | 3979 | B09, P30 |
-| [src/native/index.html](../../src/native/index.html) | `_qaStateRead.stars` | 4084 | P27, P28, P29, P30 |
-| [src/native/index.html](../../src/native/index.html) | `_starProducerNow` | 4126 | P27, P28, P29, P30 |
-| [src/native/index.html](../../src/native/index.html) | `_starSampleNow` | 4127 | P27, P28, P30, P32 |
-| [src/native/index.html](../../src/native/index.html) | `updateMotionDbg` | 4128 | P27, P28, P29, P30, P32, E02 |
-| [src/native/index.html](../../src/native/index.html) | `authored synthetic block header` | 2358 | B06, B01 |
-| [src/native/index.html](../../src/native/index.html) | `atmosphere.starTurb legacy-only assumption` | 3523 | B01, C01 |
-| [src/native/index.html](../../src/native/index.html) | `render source-owner comment` | 3875 | B01, D03 |
-| [tools/build_native.py](../../tools/build_native.py) | `refined module concatenation` | 51 | B02, P02, E04 |
-| [tools/build_native.py](../../tools/build_native.py) | `preview module concatenation` | 59 | B02, P02, E04 |
-| [tools/build_native.py](../../tools/build_native.py) | `synthetic-block replacement` | 85 | B06 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `timingArm` | 190 | P37, P38, P39 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `cloudWitness` | 316 | P10 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `installSyntheticCounter` | 346 | B06 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `observe` | 396 | P27, P28, P29, P31, P32 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `patchRecord` | 437 | P31, P32 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `patchDelta` | 471 | P31, P32 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `nightJudge` | 482 | P31, P32 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `motionJudge` | 509 | P11, P12 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `attributeTask` | 657 | P37, P38 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `attempts` | 785 | E11, E16 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `adjudicateCell` | 866 | E11, E16 |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `knownFailures` | 885 | E11, E16 |
-| [tools/qa/r0035_baseline_red.cjs](../../tools/qa/r0035_baseline_red.cjs) | `verifySources` | 29 | E03 |
-| [tools/qa/r0035_baseline_red.cjs](../../tools/qa/r0035_baseline_red.cjs) | `expectedRed` | 82 | E03 |
-| [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) | `active fixture positive witness` | 105 | P21, P22, P23, P24, P25, P26 |
-| [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) | `bootstrap continuation control` | 112 | P26 |
-| [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) | `secondary failure and tail recovery control` | 119 | P22, P23, P24, P26 |
-| [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) | `active measurement window control` | 242 | P37, P38 |
-| [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) | `retained 0.005 witness` | 10 | P17 |
-| [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) | `independent uniform grids` | 30 | P16, P17 |
-| [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) | `boundary identity` | 35 | P17 |
-| [tests/real-sky/r0035-measurement.test.mjs](../../tests/real-sky/r0035-measurement.test.mjs) | `actual scintillation span census` | 230 | P37, P38 |
-| [tests/real-sky/r0035-measurement.test.mjs](../../tests/real-sky/r0035-measurement.test.mjs) | `omitted actual span mutation` | 233 | P37, P38 |
-| [tests/real-sky/r0035-scintillation.test.mjs](../../tests/real-sky/r0035-scintillation.test.mjs) | `ES35-i-02 mean and bound` | 412 | P17, P18 |
-| [tests/r0022-lunar-consumers.cjs](../../tests/r0022-lunar-consumers.cjs) | `R17-STAR-04` | 65 | E17 |
-| [tests/r0022-lunar-consumers.cjs](../../tests/r0022-lunar-consumers.cjs) | `R17-STAR-05` | 96 | E17 |
-| [tests/r001d-mutations.cjs](../../tests/r001d-mutations.cjs) | `appearanceProbe` | 18 | E17 |
-| [tools/cp9/native_lifecycle_check.py](../../tools/cp9/native_lifecycle_check.py) | `historical synthetic selector` | 90 | B06 |
-| [real-sky/core/src/visibility.mjs](../../real-sky/core/src/visibility.mjs) | `preserved worker scintillationFactor` | 14 | B07, E03 |
-| [real-sky/core/src/physical-sky-renderer.mjs](../../real-sky/core/src/physical-sky-renderer.mjs) | `preserved physical renderer` | 39 | B03, B07 |
-| [AGENTS.md](../../AGENTS.md) | `live-motion auditor` | 135 | P31, P32 |
-| [AGENTS.md](../../AGENTS.md) | `star/night judge` | 145 | P33 |
-| [AGENTS.md](../../AGENTS.md) | `gate I/glints` | 181 | D01 |
-| [AGENTS.md](../../AGENTS.md) | `M0` | 183 | D02, P31, P32 |
-| [AGENTS.md](../../AGENTS.md) | `native cycle evidence` | 190 | E09 |
-| [AGENTS.md](../../AGENTS.md) | `no-visible-motion forbidden regression` | 201 | D02, E09 |
-| [AGENTS.md](../../AGENTS.md) | `R001C real-time recipe` | 268 | E19 |
-| [DESIGN.md](../../DESIGN.md) | `presentation producer` | 649 | B01, D03 |
-| [DESIGN.md](../../DESIGN.md) | `motion pipeline` | 671 | B01, D03 |
-| [DESIGN.md](../../DESIGN.md) | `night QA matrix` | 952 | D02, D03 |
-| [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) | `historical R0035 note` | 134 | D04 |
-| [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) | `current offline qualification note` | 142 | D04 |
-| [docs/real-sky/archive/CP9_REPORT.md](../../docs/real-sky/archive/CP9_REPORT.md) | `preserved scintillation contract` | 25 | B07, E03 |
-| [docs/real-sky/DAG_LEDGER.json](../../docs/real-sky/DAG_LEDGER.json) | `CP9-F007` | 417 | B07 |
-| [docs/real-sky/DAG_LEDGER.json](../../docs/real-sky/DAG_LEDGER.json) | `CP9-F008` | 435 | B06, B08 |
-| [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) | `preserved historical completion line` | 5 | D05, K02 |
-| [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) | `current status` | 8 | D05, E16 |
+## Receiving candidate criteria and source bindings
 
-Every file hash and exact line text is retained in [source-anchors.json](evidence/R0035/closure-offline/source-anchors.json). Confirm the final source relation and separately assessed records delta in the external manifest. No final containing Git identity is embedded.
+- The owner retained the absolute 0.005 criterion for prespecified, fixed-altitude, uniform 60-second windows. The original historical RED, vacuous constant-one results and 93-command Linux FAIL retain their own subjects and outcomes.
+- The owner adopted point-star core and halo wording for gate I and kept the synthetic groups retired. The qualifying population remains drawn stars with V ≤ 4.5, using the 11×11 patch and three blur radii of glass clearance.
+- The owner adopted ≥10 Hz during continuously admitted active presentation, with actual intervals and holds retained. The inclusive 100 ms boundary stays in force. The matched compose-p95 budget remains +2 ms per engine and scene. A product-attributable task of at least 50 ms fails. Unresolved attribution remains open.
+- For the historical PR 171 approval and R0036-before-R0035 order, recover an applicable receipt first. If unavailable, record only the authorized bounded historical exception and identify what remains unproved. Fresh exact-candidate visual approval is still required.
+
+D01 has adopted wording on this source. D03 has the receiving DESIGN producer and qualification criteria. B01 has checked source and prose anchors for the producer and its diagnostic reads. Final shipped behavior, native producer-to-pixel correspondence, lifecycle, and owner viewing remain open.
+
+### Exact file digests
+
+| Source | SHA-256 |
+|---|---|
+| [AGENTS.md](../../AGENTS.md) | `3c0905106d166046b6759a68eb0bc717c25f7990fa03d1b15bb753da44e856e1` |
+| [DESIGN.md](../../DESIGN.md) | `ff12602f391a20778b7ef2d629f44637f87af508a60cb051357bd78bbef2b3b6` |
+| [docs/real-sky/DAG_LEDGER.json](../../docs/real-sky/DAG_LEDGER.json) | `568ebf7314e9b9fed6428b3df81655c9524133b0018544c26c15146569e53649` |
+| [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) | `18689bc70810379eed398505c12309127805b3a928ae5a627d5c7b27b5a00d53` |
+| [docs/real-sky/archive/CP9_REPORT.md](../../docs/real-sky/archive/CP9_REPORT.md) | `f00639fbb40757e04a5cf3ecd8af089544e54d90ffb7ed4dfc6335bbc3f60a50` |
+| [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) | `54414e6f22276f8cfe24af2786f9947d3525ce4230bf150eb79e082cbeac3bf3` |
+| [real-sky/core/src/physical-sky-renderer.mjs](../../real-sky/core/src/physical-sky-renderer.mjs) | `dba25c04f0d1fa65d660fb12dd8d000b7822c38575d6d5efe676441c34da228a` |
+| [real-sky/core/src/visibility.mjs](../../real-sky/core/src/visibility.mjs) | `6434a518da871470e007869f64ca42283cb4f79c2816c5763569004ac9aebf61` |
+| [real-sky/native-contract.mjs](../../real-sky/native-contract.mjs) | `571d5ae80de8917cbc981b8ed0aeb1f05458a21a634b619e026799a084514092` |
+| [real-sky/native-host-hooks.js](../../real-sky/native-host-hooks.js) | `7a4e2806908b6f6cde4924e13287243d7bb048a28d21afb2570c5bc914621e3e` |
+| [real-sky/native-host.mjs](../../real-sky/native-host.mjs) | `2cbbec3025b2206ff1f34abb35ebe86b702fb9e4ff75a9fa8677c25af02526e2` |
+| [real-sky/native-lifecycle.mjs](../../real-sky/native-lifecycle.mjs) | `7807e076b1efc042fa5e531d040a29585c8fc3951c3f8532afc71870c3459466` |
+| [real-sky/native-measurement.mjs](../../real-sky/native-measurement.mjs) | `5c5a89cd00ba72f8e6ccd0b54024dc0c80b2971b30110e43dabd21dce99e63fc` |
+| [real-sky/native-preview-host.mjs](../../real-sky/native-preview-host.mjs) | `dcfa99898bf4cdfa74762007a9e79dd0f37046a657124d7c235953b42c5b3cb8` |
+| [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `a58319f11bd3cfc66b35303e73e0e141df7ba64ac7dbe102670c52d27c6345c5` |
+| [real-sky/native-star-preview.mjs](../../real-sky/native-star-preview.mjs) | `feebcd26c269a7d6e5b080c40a2db3d3475df0d8ec24483e42607ca031d306f7` |
+| [src/native/index.html](../../src/native/index.html) | `f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd` |
+| [tests/r001d-mutations.cjs](../../tests/r001d-mutations.cjs) | `5a5478e6352758dba1404b62f2db5906a975a1ebc5c9f15928a3745797e7d190` |
+| [tests/r0022-lunar-consumers.cjs](../../tests/r0022-lunar-consumers.cjs) | `095d0c1b6aa60172f085ac7c08654fed6c03fe913f5abaef09fabd7b8fa574f4` |
+| [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) | `06286757d53c21d0d88c0e26196d5058627dac68618a25a9b5db2c287df2488a` |
+| [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) | `a811f34ac71ff978c7e5e00ff814d1cd26362b6f118aa0e2c4dd09ec513434b1` |
+| [tests/real-sky/r0035-measurement.test.mjs](../../tests/real-sky/r0035-measurement.test.mjs) | `80899d2e9cc475ff819092aa5811824bb4a834a73a0f6e207e55d464ccd908b2` |
+| [tests/real-sky/r0035-scintillation.test.mjs](../../tests/real-sky/r0035-scintillation.test.mjs) | `b7a3e27afc15a1184bec8b41693578492ff81e956f069d5671c62158521e50cd` |
+| [tools/build_native.py](../../tools/build_native.py) | `0d65b52afa2f535e675e9a0d57709f5fa11ed8065f53ea1badf9cc81d438862d` |
+| [tools/cp9/native_lifecycle_check.py](../../tools/cp9/native_lifecycle_check.py) | `24941bde334b91f5d022ceafbb48cbc54f5119c79d5cb004478ca6cca314b45f` |
+| [tools/qa/r0035_baseline_red.cjs](../../tools/qa/r0035_baseline_red.cjs) | `466d0524dc351157dcb55d1394b460f06058e334870425752123cf80b4c876ce` |
+| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `3d12328c8d4ee597d51739a4b594e535248353d28211713dd0d87382feacc82c` |
+
+### Exact source lines
+
+| Source line | Claim or symbol | Filed rows | Literal excerpt |
+|---|---|---|---|
+| [real-sky/native-scintillation.mjs:38](../../real-sky/native-scintillation.mjs#L38) | NATIVE_SCINTILLATION_MODEL | P13, P14, P15, P18, P19 | <code>export const NATIVE_SCINTILLATION_MODEL=Object.freeze({</code> |
+| [real-sky/native-scintillation.mjs:61](../../real-sky/native-scintillation.mjs#L61) | scintillationRms | P14, P15 | <code>export function scintillationRms(altDeg){</code> |
+| [real-sky/native-scintillation.mjs:87](../../real-sky/native-scintillation.mjs#L87) | stellarScintillationFactor | P16, P17, P18 | <code>export function stellarScintillationFactor(id,tSeconds,altDeg){</code> |
+| [real-sky/native-scintillation.mjs:102](../../real-sky/native-scintillation.mjs#L102) | scintillationFrameGate | P11, P12, P19 | <code>export function scintillationFrameGate({reducedMotion,paused,timeScale,cadenceMs,overlay=false}={}){</code> |
+| [real-sky/native-scintillation.mjs:115](../../real-sky/native-scintillation.mjs#L115) | scintillationStarGate | P06, P07, P08, P09, P13 | <code>export function scintillationStarGate({drawn=true,altDeg,vmag,contrastCodes,moonMask=1,underGlass=false}={}){</code> |
+| [real-sky/native-scintillation.mjs:134](../../real-sky/native-scintillation.mjs#L134) | nativeScintillationGeometry | P09, P13, P21 | <code>export function nativeScintillationGeometry(canvas,doc=document,glassRects=null){</code> |
+| [real-sky/native-scintillation.mjs:151](../../real-sky/native-scintillation.mjs#L151) | planScintillationPatches | P03, P09, P10, P20 | <code>export function planScintillationPatches(sources,{mask=null,maskRows=0,radius=scintModel.radiusPx,width,height,disc=null,glass=[]}={}){</code> |
+| [real-sky/native-scintillation.mjs:184](../../real-sky/native-scintillation.mjs#L184) | NativeScintillationLayer.prepare | P03, P20, P21 | <code> prepare(context){</code> |
+| [real-sky/native-scintillation.mjs:204](../../real-sky/native-scintillation.mjs#L204) | NativeScintillationLayer.withdraw | P22, P23, P24 | <code> withdraw(reason){this.context=null;this.plan=null;this.modulated=false;this.carry=null;this.shown=null;this.refusals=0;this.state={...this.state,active:false,reason,eligible:0,brightest:null,eligibleStars:[]};}</code> |
+| [real-sky/native-scintillation.mjs:268](../../real-sky/native-scintillation.mjs#L268) | NativeScintillationLayer.restore | P20, P22, P24 | <code> restore(){</code> |
+| [real-sky/native-scintillation.mjs:293](../../real-sky/native-scintillation.mjs#L293) | NativeScintillationLayer.apply | P16, P19, P20, P27, P28, P29 | <code> apply(snapshot,now,{republish=false}={}){</code> |
+| [real-sky/native-scintillation.mjs:345](../../real-sky/native-scintillation.mjs#L345) | NativeScintillationDriver.release | P21, P22, P24 | <code> release(reason,restore=false){</code> |
+| [real-sky/native-scintillation.mjs:354](../../real-sky/native-scintillation.mjs#L354) | NativeScintillationDriver.adopt | P21 | <code> adopt(sample,snapshot,now){</code> |
+| [real-sky/native-scintillation.mjs:372](../../real-sky/native-scintillation.mjs#L372) | NativeScintillationDriver.run | P19, P22, P23, P24, P25, P26, P37, P38 | <code> run(snapshot,now,republish,refreshGeometry=false){</code> |
+| [real-sky/native-preview-host.mjs:12](../../real-sky/native-preview-host.mjs#L12) | startNativeSkyPreview | P02, P03, P20, P21 | <code>export function startNativeSkyPreview(){</code> |
+| [real-sky/native-preview-host.mjs:65](../../real-sky/native-preview-host.mjs#L65) | repaintTail | P22, P23, P24, P26 | <code> function repaintTail(base,rows){</code> |
+| [real-sky/native-preview-host.mjs:129](../../real-sky/native-preview-host.mjs#L129) | publishPreview | P20, P21, P37 | <code> function publishPreview(solarMask,prepared){</code> |
+| [real-sky/native-preview-host.mjs:235](../../real-sky/native-preview-host.mjs#L235) | present | P02, P12, P19, P21, P26 | <code> function present(now){if(disposed)return;const s=host.capture(false);if(!card.classList.contains(&#x27;real-sky-composed&#x27;)&amp;&amp;(s.paused&#124;&#124;catalogueRevision!==paintedCatalogueRevision&#124;&#124;Math.abs(s.timeScale??1)&gt;10&#124;&#124;!value&#124;&#124;!nativeResultCurrent(value.job,s)&#124;&#124;now-lastPaint&gt;100))update();if(!card.classList.contains(&#x27;real-sky-composed&#x27;)&amp;&amp;!s.paused)scintillationDriver?.tick({...s,overlay:card.classList.contains(&#x27;settings-open&#x27;)},now);else if(scintillation?.context)releaseScintillation();}</code> |
+| [real-sky/native-preview-host.mjs:236](../../real-sky/native-preview-host.mjs#L236) | tick/finally successor scheduling | P25, P26 | <code> function tick(now){</code> |
+| [real-sky/native-preview-host.mjs:242](../../real-sky/native-preview-host.mjs#L242) | releaseScintillation | P21 | <code> function releaseScintillation(){</code> |
+| [real-sky/native-host.mjs:59](../../real-sky/native-host.mjs#L59) | nativeRefinedScintillationPixels | P03, P09, P10, P20 | <code>export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.height,cloudRGBA,moonRGBA}={}){</code> |
+| [real-sky/native-host.mjs:89](../../real-sky/native-host.mjs#L89) | startNativeSky | P02, P03, P20, P21 | <code>export function startNativeSky(pack,workerSource,physical){</code> |
+| [real-sky/native-host.mjs:112](../../real-sky/native-host.mjs#L112) | clear | P12, P21, P24 | <code> function clear(reason=&#x27;invalidated&#x27;){</code> |
+| [real-sky/native-host.mjs:158](../../real-sky/native-host.mjs#L158) | publishComposition | P20, P21, P37 | <code> function publishComposition(solarMask,capture){</code> |
+| [real-sky/native-host.mjs:193](../../real-sky/native-host.mjs#L193) | compose | P20, P21, P37, P39 | <code> function compose(){</code> |
+| [real-sky/native-star-preview.mjs:186](../../real-sky/native-star-preview.mjs#L186) | nativeStarPreviewSources | P03, P06 | <code>export function nativeStarPreviewSources(preview){return preparedFields.get(preview?.raster)?.scintillationSources??[];}</code> |
+| [real-sky/native-star-preview.mjs:192](../../real-sky/native-star-preview.mjs#L192) | nativeStarPreviewScintillationPixels | P03, P09, P10, P20 | <code>export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA}={}){</code> |
+| [real-sky/native-measurement.mjs:12](../../real-sky/native-measurement.mjs#L12) | createNativeMeasurement | P37, P38, P39 | <code>export function createNativeMeasurement({now=()=&gt;performance.now(),capacity=32768}={}){</code> |
+| [real-sky/native-measurement.mjs:88](../../real-sky/native-measurement.mjs#L88) | summarizeNativeMeasurement | P37, P38, P39 | <code>export function summarizeNativeMeasurement(record,{expectedWindowId}={}){</code> |
+| [real-sky/native-contract.mjs:23](../../real-sky/native-contract.mjs#L23) | nativeJob/strength zero | B07 | <code>export function nativeJob(s,physical=false){</code> |
+| [real-sky/native-lifecycle.mjs:17](../../real-sky/native-lifecycle.mjs#L17) | NativeSkyLifecycle constructor/4000 ms default | P19, E03 | <code> constructor({capture,execute,onResult=()=&gt;{},onInvalidate=()=&gt;{},onError=()=&gt;{},onAvailability=()=&gt;{},now=()=&gt;performance.now(),physical=true,intervalMs=4000}) {</code> |
+| [real-sky/native-host-hooks.js:70](../../real-sky/native-host-hooks.js#L70) | qaState wrapper/legacySyntheticStarTelemetry | B08, P30 | <code>  return {...original,realSky,moonRenderer,legacySyntheticStarTelemetry:{active:false,replacement:&#x27;realSky; raster diagnostics, not old synthetic DOM arrays&#x27;}};</code> |
+| [src/native/index.html:3987](../../src/native/index.html#L3987) | _qaStateRead | B09, P30 | <code>function _qaStateRead(){</code> |
+| [src/native/index.html:4092](../../src/native/index.html#L4092) | _qaStateRead.stars | P27, P28, P29, P30, B01 | <code>    stars:{owner:&#x27;real-sky&#x27;, visible:null, scintillation:(()=&gt;{ try{ const c=document.querySelector(&#x27;.c&#x27;), o=c&amp;&amp;c.classList.contains(&#x27;real-sky-composed&#x27;)?window.SalahRealSky:window.SalahSkyPreview; return (o&amp;&amp;o.scintillation)&#124;&#124;null; }catch(e){ return null; } })(),   /* self-contained: qaState is read without the debugMotion helpers */ op:+(cs.getPropertyValue(&quot;--stars&quot;).trim()&#124;&#124;0), blur:cs.getPropertyValue(&quot;--starblur&quot;).trim(), mw:+(cs.getPropertyValue(&quot;--mw&quot;).trim()&#124;&#124;0)},</code> |
+| [src/native/index.html:4134](../../src/native/index.html#L4134) | _starProducerNow | P27, P28, P29, P30, B01 | <code>function _starProducerNow(){ try{ const c=document.querySelector(&#x27;.c&#x27;), o=c&amp;&amp;c.classList.contains(&#x27;real-sky-composed&#x27;)?window.SalahRealSky:window.SalahSkyPreview; return (o&amp;&amp;o.scintillation)&#124;&#124;null; }catch(e){ return null; } }</code> |
+| [src/native/index.html:4135](../../src/native/index.html#L4135) | _starSampleNow | P27, P28, P30, P32 | <code>function _starSampleNow(){ const p=_starProducerNow(); return p&amp;&amp;p.brightest?{id:p.brightest.id,v:p.sample}:null; }   // displayed RGB byte sum of the brightest modulated star&#x27;s patch (null: no producer)</code> |
+| [src/native/index.html:4136](../../src/native/index.html#L4136) | updateMotionDbg | P27, P28, P29, P30, P32, E02 | <code>function updateMotionDbg(rafPS, cloudPS, cEl){</code> |
+| [src/native/index.html:2366](../../src/native/index.html#L2366) | authored synthetic block header | B06, B01 | <code>// PROJECTED STARFIELD: a fixed synthetic CATALOG on the celestial sphere (the sky is universal), projected to</code> |
+| [src/native/index.html:3531](../../src/native/index.html#L3531) | atmosphere.starTurb legacy-only assumption | B01, C01 | <code>    starTurb: 0.62+0.62*clamp(0.5*D.humid+0.42*D.wind+0.3*D.haze),   // legacy CSS twinkle depth (authored starfield only; the generated app replaces it). Not a validated turbulence predictor; R0035 real-sky scintillation does not read it</code> |
+| [src/native/index.html:3883](../../src/native/index.html#L3883) | render source-owner comment | B01, D03 | <code>  // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky</code> |
+| [tools/build_native.py:51](../../tools/build_native.py#L51) | refined module concatenation | B02, P02, E04 | <code>extra.extend([&#x27;native-worker-policy.mjs&#x27;,&#x27;native-lifecycle.mjs&#x27;,&#x27;native-assets.mjs&#x27;,&#x27;native-scintillation.mjs&#x27;,&#x27;native-host.mjs&#x27;])</code> |
+| [tools/build_native.py:59](../../tools/build_native.py#L59) | preview module concatenation | B02, P02, E04 | <code>preview=&#x27;(function(){&quot;use strict&quot;;\n&#x27;+base+&#x27;\n&#x27;+concat([N/p for p in [&#x27;native-measurement.mjs&#x27;,&#x27;native-encoding.mjs&#x27;,&#x27;native-cloud-transfer.mjs&#x27;,&#x27;native-composition.mjs&#x27;,&#x27;native-star-preview.mjs&#x27;,&#x27;native-scintillation.mjs&#x27;,&#x27;native-preview-host.mjs&#x27;,&#x27;native-first-paint.mjs&#x27;]])+&#x27;\nwindow.SalahStarBootstrap=NativeStarPreview.fromBootstrap(&#x27;+json.dumps(bootstrap_text)+&#x27;,&#x27;+json.dumps(bootstrap_pin,separators=(&#x27;,&#x27;,&#x27;:&#x27;))+&#x27;);\nwindow.SalahNativeCloudLighting=nativeCloudSolarLighting;window.SalahStartSkyPreview=startNativeSkyPreview;window.SalahPrepareFirstPaint=prepareNativeFirstPaint;\n})();\n&#x27;</code> |
+| [tools/build_native.py:85](../../tools/build_native.py#L85) | synthetic-block replacement | B06 | <code>start=original.index(&#x27;// PROJECTED STARFIELD:&#x27;);end=original.index(&#x27;// Accepted target/explicit anchor&#x27;,start)</code> |
+| [tools/qa/r0035_closure_campaign.cjs:190](../../tools/qa/r0035_closure_campaign.cjs#L190) | timingArm | P37, P38, P39 | <code>function timingArm(d,scene) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:316](../../tools/qa/r0035_closure_campaign.cjs#L316) | cloudWitness | P10 | <code>function cloudWitness(clear,samples) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:346](../../tools/qa/r0035_closure_campaign.cjs#L346) | installSyntheticCounter | B06 | <code>function installSyntheticCounter(){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:396](../../tools/qa/r0035_closure_campaign.cjs#L396) | observe | P27, P28, P29, P31, P32 | <code>function observe() {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:437](../../tools/qa/r0035_closure_campaign.cjs#L437) | patchRecord | P31, P32 | <code>function patchRecord(s){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:471](../../tools/qa/r0035_closure_campaign.cjs#L471) | patchDelta | P31, P32 | <code>function patchDelta(a,b){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:482](../../tools/qa/r0035_closure_campaign.cjs#L482) | nightJudge | P31, P32 | <code>function nightJudge(samples) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:509](../../tools/qa/r0035_closure_campaign.cjs#L509) | motionJudge | P11, P12 | <code>function motionJudge(segments,full) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:657](../../tools/qa/r0035_closure_campaign.cjs#L657) | attributeTask | P37, P38 | <code>function attributeTask(task,events) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:785](../../tools/qa/r0035_closure_campaign.cjs#L785) | attempts | E11, E16 | <code>function attempts(out,c,identity) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:866](../../tools/qa/r0035_closure_campaign.cjs#L866) | adjudicateCell | E11, E16 | <code>function adjudicateCell(c,log) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:885](../../tools/qa/r0035_closure_campaign.cjs#L885) | knownFailures | E11, E16 | <code>function knownFailures(out,cells){</code> |
+| [tools/qa/r0035_baseline_red.cjs:29](../../tools/qa/r0035_baseline_red.cjs#L29) | verifySources | E03 | <code>function verifySources(compareGit){</code> |
+| [tools/qa/r0035_baseline_red.cjs:82](../../tools/qa/r0035_baseline_red.cjs#L82) | expectedRed | E03 | <code>function expectedRed(m){</code> |
+| [tests/real-sky/r0035-joined-host.test.mjs:105](../../tests/real-sky/r0035-joined-host.test.mjs#L105) | active fixture positive witness | P21, P22, P23, P24, P25, P26 | <code>function active(host,canvas,time){</code> |
+| [tests/real-sky/r0035-joined-host.test.mjs:112](../../tests/real-sky/r0035-joined-host.test.mjs#L112) | bootstrap continuation control | P26 | <code>test(&#x27;VM bootstrap draws a modulated preview and keeps scheduling after a failing presentation&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-joined-host.test.mjs:119](../../tests/real-sky/r0035-joined-host.test.mjs#L119) | secondary failure and tail recovery control | P22, P23, P24, P26 | <code>test(&#x27;VM preview contains partial writes and secondary recovery failure, restores the tail and bounds retries by scene&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-joined-host.test.mjs:242](../../tests/real-sky/r0035-joined-host.test.mjs#L242) | active measurement window control | P37, P38 | <code>test(&#x27;VM opt-in measurement records every joined host compose and preserves displayed bytes&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-mean.test.mjs:10](../../tests/real-sky/r0035-mean.test.mjs#L10) | retained 0.005 witness | P17 | <code>function witness(m){assert(Math.abs(mean(m,&#x27;hyg:3035&#x27;,T0,3))&lt;=cap,&#x27;hyg:3035 must meet the retained absolute 0.005 cap&#x27;);}</code> |
+| [tests/real-sky/r0035-mean.test.mjs:30](../../tests/real-sky/r0035-mean.test.mjs#L30) | independent uniform grids | P16, P17 | <code>test(&#x27;R0035-MEAN-03 independent epochs, phases, IDs and admitted 10/20/60Hz uniform grids&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-mean.test.mjs:35](../../tests/real-sky/r0035-mean.test.mjs#L35) | boundary identity | P17 | <code>test(&#x27;R0035-MEAN-04 finite-lag boundary identity gives a population-independent 60s bound&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-measurement.test.mjs:230](../../tests/real-sky/r0035-measurement.test.mjs#L230) | actual scintillation span census | P37, P38 | <code>test(&#x27;actual scintillation driver records active, gated and failed opportunities without changing outcomes&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-measurement.test.mjs:233](../../tests/real-sky/r0035-measurement.test.mjs#L233) | omitted actual span mutation | P37, P38 | <code>test(&#x27;removing the actual scintillation timing call is rejected by its call census&#x27;,()=&gt;{</code> |
+| [tests/real-sky/r0035-scintillation.test.mjs:412](../../tests/real-sky/r0035-scintillation.test.mjs#L412) | ES35-i-02 mean and bound | P17, P18 | <code>test(&#x27;ES35-i-02 zero mean over 60 s and the declared bound (&#124;f-1&#124; &lt;= 0.3)&#x27;,()=&gt;D.meanAndBound(realModule));</code> |
+| [tests/r0022-lunar-consumers.cjs:65](../../tests/r0022-lunar-consumers.cjs#L65) | R17-STAR-04 | E17 | <code>test(&#x27;glints release wash with held star projection&#x27;,()=&gt;{</code> |
+| [tests/r0022-lunar-consumers.cjs:96](../../tests/r0022-lunar-consumers.cjs#L96) | R17-STAR-05 | E17 | <code>test(&#x27;ordinary render refreshes star appearance while held projection stays fixed&#x27;,()=&gt;{</code> |
+| [tests/r001d-mutations.cjs:18](../../tests/r001d-mutations.cjs#L18) | appearanceProbe | E17 | <code>function appearanceProbe(html){const h=load({source:html,hash:&#x27;#lat=24.47&amp;lon=39.61&amp;tz=Asia%2FRiyadh&amp;units=c&amp;seed=1&amp;simMoon=.5&amp;simWax=1&amp;simMoonAlt=20&amp;simMoonH=42&#x27;});assert.equal(h.run(&#x27;FOLLOW_WALL_CLOCK&#x27;),true);h.run(&#x27;SIM.moon=&quot;1&quot;;render();&#x27;);const before=h.run(&#x27;JSON.stringify(_starEls.map(e=&gt;e.style.opacity))&#x27;),positions=h.run(&#x27;JSON.stringify(_starEls.map(e=&gt;[e.getAttribute(&quot;cx&quot;),e.getAttribute(&quot;cy&quot;)]))&#x27;);h.clock.wall+=60000;h.clock.now+=60000;h.run(&#x27;SIM.moon=&quot;0.01&quot;;render();&#x27;);assert.equal(h.run(&#x27;JSON.stringify(_starEls.map(e=&gt;[e.getAttribute(&quot;cx&quot;),e.getAttribute(&quot;cy&quot;)]))&#x27;),positions);return h.run(&#x27;JSON.stringify(_starEls.map(e=&gt;e.style.opacity))&#x27;)!==before;}</code> |
+| [tools/cp9/native_lifecycle_check.py:90](../../tools/cp9/native_lifecycle_check.py#L90) | historical synthetic selector | B06 | <code> synthetic:document.querySelectorAll(&#x27;.stars circle,.milkyway circle,.starglints line&#x27;).length,</code> |
+| [real-sky/core/src/visibility.mjs:14](../../real-sky/core/src/visibility.mjs#L14) | preserved worker scintillationFactor | B07, E03 | <code>export function scintillationFactor(id,tSeconds,altDeg,{strength=.04,exposureSec=.1,apertureMm=6,reducedMotion=false}={}){</code> |
+| [real-sky/core/src/physical-sky-renderer.mjs:39](../../real-sky/core/src/physical-sky-renderer.mjs#L39) | preserved physical renderer | B03, B07 | <code>export function renderPhysicalSky(sources,{observer,view={},atmosphere={},physicalState=null,dpr=1,nominalExposure=24,autoExposure=true,opticalPreset=&#x27;reference&#x27;,response=&#x27;CIE1931&#x27;,cloudAt=null,displayTransmissionAt=null,reducedMotion=true,scintillation={},backgroundStepCss=6,diffuse=null}={}){</code> |
+| [AGENTS.md:135](../../AGENTS.md#L135) | live-motion auditor | P31, P32 | <code>- **Live-motion auditor** — proves the default real-time widget actually animates over 15–60s (cloud drift/morph,</code> |
+| [AGENTS.md:145](../../AGENTS.md#L145) | star/night judge | P33 | <code>- **Star/night-sky judge** — variety, twinkle (visible but not cartoonish), moon wash, location/weather response.</code> |
+| [AGENTS.md:181](../../AGENTS.md#L181) | gate I/core and halo | D01 | <code>- I — Stars beautiful/alive/varied; **not** a spinning or static image; the rendered point-star core and halo **scintillate**.</code> |
+| [AGENTS.md:183](../../AGENTS.md#L183) | M0 | D02, P31, P32 | <code>- **M0 (live motion) — the default real-time widget VISIBLY animates over 15–60s where the scene allows (clouds</code> |
+| [AGENTS.md:190](../../AGENTS.md#L190) | native cycle evidence | E09 | <code>Crops/clips for: clear-day apex (**defined nucleus**), sunrise (enters low-left), sunset (warm sky), overcast</code> |
+| [AGENTS.md:201](../../AGENTS.md#L201) | no-visible-motion forbidden regression | D02, E09 | <code>- **No visible motion in normal live real-time view** (a static &quot;wallpaper&quot; sky). Verify with a real 15–60s watch</code> |
+| [AGENTS.md:268](../../AGENTS.md#L268) | R001C real-time recipe | E19 | <code>Real-time motion diagnostic:</code> |
+| [DESIGN.md:653](../../DESIGN.md#L653) | presentation producer | B01, D03 | <code>- **Scintillation (R0035, &#96;real-sky/native-scintillation.mjs&#96;).** Gate I calls for modulation of the</code> |
+| [DESIGN.md:682](../../DESIGN.md#L682) | motion pipeline | B01, D03 | <code>  each real-sky layer throttles its R0035 ticks to at least 60 ms apart. Native cadence is a separate check.</code> |
+| [DESIGN.md:964](../../DESIGN.md#L964) | night QA matrix | D02, D03 | <code>grey/purple blob**), daytime rain, thunderstorm. Night: clear (stars + scintillation), thin crescent (right limb</code> |
+| [docs/real-sky/QUALIFICATION.md:134](../../docs/real-sky/QUALIFICATION.md#L134) | historical R0035 note | D04 | <code>Note (R0035 / issue 102). Owner decision D1 (2026-11-12) chose option (i). This</code> |
+| [docs/real-sky/QUALIFICATION.md:144](../../docs/real-sky/QUALIFICATION.md#L144) | receiving qualification limits | D04 | <code>The owner adopted point-star core and halo wording for gate I and retained the 0.005 uniform-window mean limit. Any native receipt applies to its exact candidate, engine, conditions and observed claim. Qualification of the final receiving tree, native timing and continuity, and fresh owner visual approval remain open. See the [R0035 contract](../state-contracts/R0035.md).</code> |
+| [docs/real-sky/archive/CP9_REPORT.md:25](../../docs/real-sky/archive/CP9_REPORT.md#L25) | preserved scintillation contract | B07, E03 | <code>**Scintillation contract.** The prior &#96;{enabled:false}&#96; option was ignored by the actual retained scientific function, which uses &#96;strength&#96;. The intended disable is now &#96;strength:0&#96;, avoiding an unintended 0.73/1.17 Hz effect sampled at four-second physical updates. Native cloud motion is not disabled. Smooth optional stellar scintillation is not fabricated as an implemented feature or a mandatory remediation node.</code> |
+| [docs/real-sky/DAG_LEDGER.json:417](../../docs/real-sky/DAG_LEDGER.json#L417) | CP9-F007 | B07 | <code>      &quot;id&quot;: &quot;CP9-F007&quot;,</code> |
+| [docs/real-sky/DAG_LEDGER.json:435](../../docs/real-sky/DAG_LEDGER.json#L435) | CP9-F008 | B06, B08 | <code>      &quot;id&quot;: &quot;CP9-F008&quot;,</code> |
+| [docs/state-contracts/R0035.md:5](../../docs/state-contracts/R0035.md#L5) | preserved historical completion line | D05, K02 | <code>&#96;wholeContractComplete: false&#96; — candidate only. Not independently reviewed, not panel-judged, not owner-approved,</code> |
+| [docs/state-contracts/R0035.md:8](../../docs/state-contracts/R0035.md#L8) | current status | D05, E16 | <code>**2026-12-01 status.** The earlier ×4 evaluation implementation landed through PR171; its full closure was not established. The offline closure candidate remains unmerged and &#96;wholeContractComplete: false&#96;. Final native qualification, the sequential panel, owner decisions and approval, and delivery of this candidate remain outstanding. See [offline work](R0035-offline-work.md) and [reconciliation](R0035-closure-reconciliation.md).</code> |
+| [docs/state-contracts/R0035.md:26](../../docs/state-contracts/R0035.md#L26) | owner mean and cadence criteria | B01, D03, P17, P19 | <code>- **Mean and cadence (owner, 2026-12-02).** Keep the absolute 0.005 limit on &#96;abs(mean(factor − 1))&#96; for</code> |
+| [docs/state-contracts/R0035.md:31](../../docs/state-contracts/R0035.md#L31) | owner performance criteria | B01, D03, P37, P38, P39 | <code>- **Performance (owner, 2026-12-02).** Keep the +2 ms limit on the median paired compose-p95 change per</code> |
+| [DESIGN.md:747](../../DESIGN.md#L747) | hash seed scope | B01, D03 | <code>- &#96;seed&#96; — varies the cloud field identity. The real-sky star catalogue and stellar factors use catalogue IDs.</code> |
+
+## Historical offline source anchors
+
+The [original 90-anchor machine packet](evidence/R0035/closure-offline/source-anchors.json) remains byte-identical and applies to the [original draft head](https://github.com/theislampill/salah_widget/tree/8bbed65a5886d086f03a6181207bb138a327b055). Its locators, file digests and counts describe that snapshot. The current table above replaces their use as receiving-tree bindings.

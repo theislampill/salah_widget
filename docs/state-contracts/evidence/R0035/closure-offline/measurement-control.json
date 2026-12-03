@@ -1,23 +1,23 @@
 {
   "schema": "r0035-measurement-control/1",
-  "commit": "bd2e59d14679c56f5c90bdb40d17eda6594ec5e5",
-  "tree": "ed997ce89520ed41a80fbaca274fa14c1b26bc70",
-  "parent": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
-  "parentTree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+  "commit": "f73f87b0037bf2eff1cd41b432b884a0b08027ce",
+  "tree": "475f01acb0ef9df74255303879b2f2e3a9ff17b3",
+  "parent": "666f1416021fb4e8674275f49f562f12b323aeb2",
+  "parentTree": "7200568b254dcda894690e8801fada1d058ceb3f",
   "meaning": "Main plus optional source-owned measurement only; not an untouched visual baseline.",
   "instrumentationEnabledByDefault": false,
   "files": {
     "GENERATED.json": {
-      "sha256": "d0e0e8ed9c124df15594504610be3ed80dca9bd2e2467df51908c5f69b31964e",
+      "sha256": "3648df0bd05cd54700bb42aad9701e6df505fcce7667b48a0a58cc2def666792",
       "bytes": 16650
     },
     "index.html": {
-      "sha256": "c3b52db37b7f4284cd5b87b8c7c1f118caed7b9f1fff532a76eecdd0464362e4",
-      "bytes": 1742357
+      "sha256": "8f3bf8bd3d1645dc15ae657adf8225c1949c68ff94e5058d4b0136725af7b005",
+      "bytes": 1744636
     },
     "offline.html": {
-      "sha256": "bf1cd23390b97bb6ef1966c4423c16f2034468e188b7193e04ee1c1e351d1125",
-      "bytes": 81913219
+      "sha256": "e33d39f6eaf712c88b87158144a5aedbfea412211cba16f206de74990ee81cc1",
+      "bytes": 81915498
     },
     "real-sky/native-composition.mjs": {
       "sha256": "e5b2e552570cfa8d19ea08d2a293511782118489faa73ebadaf8147d0ff14d20",
@@ -44,12 +44,12 @@
       "bytes": 446301
     },
     "tests/native-script-contract.js": {
-      "sha256": "308187435de38bd203b35213bf91edf71fffefab372e1584b8ee3204ad1d87a6",
-      "bytes": 50248
+      "sha256": "58facbc97249cae57a4ab2390799e38030f6c9d11cb47e4fb0308f5bbf5884b7",
+      "bytes": 50878
     },
     "tests/r0017-transport.cjs": {
-      "sha256": "ada9eb98b24f598c09f433e481531085a099a30e4281a2462bd1edc650950c09",
-      "bytes": 23661
+      "sha256": "fc8cd3f2c74f4826022a5850893b658ac717337bb6617f10b871c5b5dcde16f7",
+      "bytes": 23765
     },
     "tests/real-sky/r0035-measurement.test.mjs": {
       "sha256": "80899d2e9cc475ff819092aa5811824bb4a834a73a0f6e207e55d464ccd908b2",
@@ -60,12 +60,12 @@
       "bytes": 49346
     },
     "tests/regression-population.json": {
-      "sha256": "e80b962d4e510207b818f81317d17221d9d209656ec7390137d5dd3bc74f81fc",
-      "bytes": 68016
+      "sha256": "edbbe89e09d90c0fc203ff84b5924e0ef2b3aea3861bea0ad67924088dae6169",
+      "bytes": 74729
     },
     "tests/rlgwo-docs-contract.cjs": {
-      "sha256": "df059fa906f68e1880469cda9ca39bbfc76d6325fd49cab99dc4a697e7aa91bd",
-      "bytes": 47585
+      "sha256": "29f87fa48a8eb1328160dc387d2dcf4e75d3bd8ef01c0aa42f75fc68108c0961",
+      "bytes": 47633
     },
     "tools/build_native.py": {
       "sha256": "0d65b52afa2f535e675e9a0d57709f5fa11ed8065f53ea1badf9cc81d438862d",
@@ -73,16 +73,29 @@
     }
   },
   "localQualification": {
-    "registeredFocused": "PASS (46 runner;32 transport;37 accepted Moon balance;71 documentation;72 scintillation;11 measurement)",
+    "focused": "PASS (83 R0035 tap/scintillation tests; wrapper transport controls)",
     "builds": "PASS; second build 0 written,117 unchanged,0 removed",
     "v1": "PASS",
-    "pins": "PASS",
-    "fullControlRun": "NOT RUN on this corrected control; full candidate population remains separate",
+    "wholeRun": "NOT RUN",
     "nativeBrowser": "NOT RUN"
   },
   "supersededControl": {
     "commit": "8323f615000c66a9be080c77e4ae7ade40afe7e6",
     "fullRun": "FAIL: stale pins, missing sparse-checkout fixtures and resource SIGKILL; no full PASS claim",
     "reason": "Missing producer timing coverage found by independent assessment; full driver-run span added symmetrically."
+  },
+  "priorControl": {
+    "commit": "bd2e59d14679c56f5c90bdb40d17eda6594ec5e5",
+    "tree": "ed997ce89520ed41a80fbaca274fa14c1b26bc70",
+    "parent": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+    "parentTree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+    "localQualification": {
+      "registeredFocused": "PASS (46 runner;32 transport;37 accepted Moon balance;71 documentation;72 scintillation;11 measurement)",
+      "builds": "PASS; second build 0 written,117 unchanged,0 removed",
+      "v1": "PASS",
+      "pins": "PASS",
+      "fullControlRun": "NOT RUN on this corrected control; full candidate population remains separate",
+      "nativeBrowser": "NOT RUN"
+    }
   }
 }

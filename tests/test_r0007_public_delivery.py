@@ -31,7 +31,9 @@ subject = importlib.util.module_from_spec(spec); spec.loader.exec_module(subject
 CASES = json.loads((PROBE.parent / "r0007_public_cases.json").read_text())
 TEMPLATE = json.loads(Path(os.environ.get("R0007_DELIVERY_TEMPLATE", REPOSITORY / "docs/state-contracts/evidence/R0007/delivery/request.template.json")).read_text())
 FONT_SOURCE = FONT_PATH.read_bytes().decode("utf-8")
-RUN = Path(tempfile.mkdtemp(prefix="r0007-public-pure-", dir=os.environ.get("R0007_TEST_OUTPUT_ROOT")))
+RUN = Path(tempfile.mkdtemp(prefix="r0007-public-pure-",
+                            dir=os.environ.get("R0007_TEST_OUTPUT_ROOT")
+                            or os.environ.get("SALAH_REGRESSION_DIAGNOSTICS")))
 BINARY = RUN / "not-a-browser"; BINARY.write_text("Synthetic file; never executed.\n")
 KEYS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]
 

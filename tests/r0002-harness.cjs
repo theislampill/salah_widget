@@ -104,7 +104,7 @@ function harness(options = {}) {
   const prefix='"use strict";\n'+sliceBetween(raw,'// ---- config:',"// ---- weather (Open-Meteo:");
   const state=sliceBetween(raw,"// ---- state ----","// ---- continuous time-of-day sky");
   const solar=sliceBetween(raw,"function solarElevationDeg(M,a){","function sunAltAt(M,a){");
-  const loader=sliceBetween(raw,"async function loadPrayerData(){","// clear per-location state");
+  const loader=sliceBetween(raw,"async function loadPrayerData(","// clear per-location state");
   // Unrelated renderer double: these fixtures consume actual model/arc separately, not star projection.
   run(prefix+"\nlet _loopStarted=false, _starsProjected=false;\n"+state+"\n"+solar+"\n"+loader);
   return {run,load:()=>{ if(loads++) elapsed+=60000; return run("loadPrayerData()"); },data,body,key,storage,writes,requests,rendered,nodes,

@@ -21,7 +21,7 @@ function py(code, ...argv) {
   if (r.status !== 0) throw new Error(r.stderr);
   return JSON.parse(r.stdout);
 }
-function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'r002b-')); }
+function tmp() { return fs.mkdtempSync(path.join(process.env.SALAH_REGRESSION_DIAGNOSTICS || os.tmpdir(), 'r002b-')); }
 function site(files) {
   const dir = tmp(), s = path.join(dir, '_site');
   for (const [name, size] of Object.entries(files)) {

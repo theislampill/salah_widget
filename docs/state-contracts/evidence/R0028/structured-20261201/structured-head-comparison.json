@@ -1,0 +1,3183 @@
+{
+  "schema": "structured-head-comparison/1",
+  "head": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+  "baselineReceiptUnion": "/workspace/scratch/a9c6cc7e774e/controls-evidence/structured-baseline-resolved.json",
+  "canonicalReceipt": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/results.json",
+  "canonicalVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "canonicalStatusCounts": {
+    "PASS": 86,
+    "PASS_WITH_DECLARED_FAILURES": 5
+  },
+  "canonicalDeclared": [
+    "R28-L01",
+    "R28-L02",
+    "R28-L03",
+    "R28-L04",
+    "R28-L08",
+    "R28-L09",
+    "R28-L10",
+    "R28-L13",
+    "R28-L15",
+    "R28-L16"
+  ],
+  "canonicalSourceUnchanged": true,
+  "directSourceUnchanged": true,
+  "pairedSourceUnchanged": true,
+  "canonicalWallSeconds": 1403.966885468999,
+  "directWallSeconds": 1411.7879145369989,
+  "wholeReplayWallDifferenceSeconds": -7.821029067999916,
+  "canonicalCommandSeconds": 1390.7297587840076,
+  "directCommandSeconds": 1410.9327107009885,
+  "outerRuntimeBoundaryDifferenceSeconds": -20.202951916980965,
+  "allCommandsComparable": true,
+  "exitDifferences": [],
+  "verdictDeltas": [],
+  "rootRuntimeSummary": [
+    {
+      "rootRuntime": "node",
+      "commands": 57,
+      "canonicalCommandSeconds": 1151.877006044997,
+      "directCommandSeconds": 1176.0751088799843,
+      "differenceSeconds": -24.198102834987367,
+      "differencePercent": -2.0575303951489996,
+      "allComparable": true
+    },
+    {
+      "rootRuntime": "python",
+      "commands": 34,
+      "canonicalCommandSeconds": 238.8527527390106,
+      "directCommandSeconds": 234.8576018210042,
+      "differenceSeconds": 3.995150918006402,
+      "differencePercent": 1.7010949984285757,
+      "allComparable": true
+    }
+  ],
+  "allPairsEligible": true,
+  "pairedSummary": [
+    {
+      "name": "r0001-date-sinks",
+      "pairedSeconds": [
+        0.050460097001632676,
+        0.0004810579994227737,
+        -0.20365551299983053
+      ],
+      "eligible": true,
+      "medianSeconds": 0.0004810579994227737,
+      "minimumSeconds": -0.20365551299983053,
+      "maximumSeconds": 0.050460097001632676
+    },
+    {
+      "name": "r0012-effects",
+      "pairedSeconds": [
+        0.00028966199897695333,
+        -0.001469935003115097,
+        0.0023182030017778743
+      ],
+      "eligible": true,
+      "medianSeconds": 0.00028966199897695333,
+      "minimumSeconds": -0.001469935003115097,
+      "maximumSeconds": 0.0023182030017778743
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "pairedSeconds": [
+        0.38305476199820987,
+        0.25319328399928054,
+        0.15660495599877322
+      ],
+      "eligible": true,
+      "medianSeconds": 0.25319328399928054,
+      "minimumSeconds": 0.15660495599877322,
+      "maximumSeconds": 0.38305476199820987
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "pairedSeconds": [
+        -0.00039204699714900926,
+        0.0003815950003627222,
+        9.442299779038876e-05
+      ],
+      "eligible": true,
+      "medianSeconds": 9.442299779038876e-05,
+      "minimumSeconds": -0.00039204699714900926,
+      "maximumSeconds": 0.0003815950003627222
+    },
+    {
+      "name": "real-sky-cjs",
+      "pairedSeconds": [
+        -0.214999337997142,
+        -0.014160602000629297,
+        0.006285120998654747
+      ],
+      "eligible": true,
+      "medianSeconds": -0.014160602000629297,
+      "minimumSeconds": -0.214999337997142,
+      "maximumSeconds": 0.006285120998654747
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "pairedSeconds": [
+        0.03298884500327404,
+        0.006258127999899443,
+        0.05492995799795608
+      ],
+      "eligible": true,
+      "medianSeconds": 0.03298884500327404,
+      "minimumSeconds": 0.006258127999899443,
+      "maximumSeconds": 0.05492995799795608
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "pairedSeconds": [
+        0.0023830190002627205,
+        0.006566331998328678,
+        -0.152263624000625
+      ],
+      "eligible": true,
+      "medianSeconds": 0.0023830190002627205,
+      "minimumSeconds": -0.152263624000625,
+      "maximumSeconds": 0.006566331998328678
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "pairedSeconds": [
+        0.10747585100034485,
+        0.005335041998478118,
+        0.00405772500380408
+      ],
+      "eligible": true,
+      "medianSeconds": 0.005335041998478118,
+      "minimumSeconds": 0.00405772500380408,
+      "maximumSeconds": 0.10747585100034485
+    }
+  ],
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 46
+      },
+      "canonicalCounts": {
+        "tests": 46,
+        "startedTests": 46,
+        "passCases": 46,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 2.675610989999768,
+      "canonicalSeconds": 2.6416745650021767,
+      "directSeconds": 2.284445992001565,
+      "canonicalMinusDirectSeconds": 0.3572285730006115,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/native-runner-contract.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/native-runner-contract.log"
+    },
+    {
+      "name": "native-test-glob",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS_WITH_DECLARED_FAILURES",
+      "canonicalStatus": "PASS_WITH_DECLARED_FAILURES",
+      "baselineCounts": {
+        "tests": 1485,
+        "pass": 1481,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "canonicalCounts": {
+        "tests": 1485,
+        "pass": 1481,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "baselineSeconds": 254.27270073199907,
+      "canonicalSeconds": 267.38179194500117,
+      "directSeconds": 275.14529895500164,
+      "canonicalMinusDirectSeconds": -7.763507010000467,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/native-test-glob.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/native-test-glob.log"
+    },
+    {
+      "name": "r0001-date-sinks",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.7665639150000061,
+      "canonicalSeconds": 0.970728133997909,
+      "directSeconds": 0.6666817309996986,
+      "canonicalMinusDirectSeconds": 0.3040464029982104,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0001-date-sinks.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0001-date-sinks.log"
+    },
+    {
+      "name": "r0007-countdown",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 1.5716201969989925,
+      "canonicalSeconds": 1.5183618660012144,
+      "directSeconds": 1.5784521929999755,
+      "canonicalMinusDirectSeconds": -0.06009032699876116,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0007-countdown.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0007-countdown.log"
+    },
+    {
+      "name": "r0008-timezone",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 1.571925303000171,
+      "canonicalSeconds": 1.823694417002116,
+      "directSeconds": 1.6303876919992035,
+      "canonicalMinusDirectSeconds": 0.19330672500291257,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0008-timezone.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0008-timezone.log"
+    },
+    {
+      "name": "r0009-date-selection",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "baselineSeconds": 1.7688901040000928,
+      "canonicalSeconds": 1.7951905739973881,
+      "directSeconds": 1.6197659669996938,
+      "canonicalMinusDirectSeconds": 0.17542460699769435,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0009-date-selection.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0009-date-selection.log"
+    },
+    {
+      "name": "r000f-intent",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.3150129960013146,
+      "canonicalSeconds": 0.3742946079983085,
+      "directSeconds": 0.5265366949970485,
+      "canonicalMinusDirectSeconds": -0.15224208699873998,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r000f-intent.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r000f-intent.log"
+    },
+    {
+      "name": "r000f-reset",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.21476558600079443,
+      "canonicalSeconds": 0.21584722099942155,
+      "directSeconds": 0.21535251699970104,
+      "canonicalMinusDirectSeconds": 0.0004947039997205138,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r000f-reset.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r000f-reset.log"
+    },
+    {
+      "name": "r0010-preferences",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "baselineSeconds": 1.0673529829982726,
+      "canonicalSeconds": 1.3393523419981648,
+      "directSeconds": 0.9665677539996977,
+      "canonicalMinusDirectSeconds": 0.37278458799846703,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0010-preferences.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0010-preferences.log"
+    },
+    {
+      "name": "r0011-storage",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.5655675340003654,
+      "canonicalSeconds": 0.5168870519992197,
+      "directSeconds": 0.5658658229986031,
+      "canonicalMinusDirectSeconds": -0.048978770999383414,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0011-storage.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0011-storage.log"
+    },
+    {
+      "name": "r0012-clipboard",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.16448795600081212,
+      "canonicalSeconds": 0.16537014600180555,
+      "directSeconds": 0.21619544600252993,
+      "canonicalMinusDirectSeconds": -0.05082530000072438,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0012-clipboard.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0012-clipboard.log"
+    },
+    {
+      "name": "r0012-effects",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.11433259499972337,
+      "canonicalSeconds": 0.11509952300184523,
+      "directSeconds": 0.3302339050023875,
+      "canonicalMinusDirectSeconds": -0.21513438200054225,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0012-effects.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0012-effects.log"
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.16442204099985247,
+      "canonicalSeconds": 0.16525186199942254,
+      "directSeconds": 0.16546559099879232,
+      "canonicalMinusDirectSeconds": -0.00021372899936977774,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0017-cloud-visibility.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0017-cloud-visibility.log"
+    },
+    {
+      "name": "r0017-contract",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.1646077770001284,
+      "canonicalSeconds": 0.11492320700199343,
+      "directSeconds": 0.11871388600047794,
+      "canonicalMinusDirectSeconds": -0.003790678998484509,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0017-contract.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0017-contract.log"
+    },
+    {
+      "name": "r0017-transport",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.5157470899994223,
+      "canonicalSeconds": 1.1935170740034664,
+      "directSeconds": 0.5664420489993063,
+      "canonicalMinusDirectSeconds": 0.6270750250041601,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0017-transport.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0017-transport.log"
+    },
+    {
+      "name": "r0017-weather",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "baselineSeconds": 5.3992364419991645,
+      "canonicalSeconds": 5.692108854000253,
+      "directSeconds": 5.979996816000494,
+      "canonicalMinusDirectSeconds": -0.2878879620002408,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0017-weather.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0017-weather.log"
+    },
+    {
+      "name": "r0018-appearance",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.5657719079990784,
+      "canonicalSeconds": 0.6306472440010111,
+      "directSeconds": 0.5181880679992901,
+      "canonicalMinusDirectSeconds": 0.11245917600172106,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0018-appearance.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0018-appearance.log"
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.11445422500037239,
+      "canonicalSeconds": 0.2150702180006192,
+      "directSeconds": 0.1141254559988738,
+      "canonicalMinusDirectSeconds": 0.1009447620017454,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0018-timetable-contrast.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0018-timetable-contrast.log"
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "baselineSeconds": 1.5292465210004593,
+      "canonicalSeconds": 1.4256838800029072,
+      "directSeconds": 1.4747981500004244,
+      "canonicalMinusDirectSeconds": -0.04911426999751711,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0019-date-disclosure.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0019-date-disclosure.log"
+    },
+    {
+      "name": "r001a-radio",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.11509776800085092,
+      "canonicalSeconds": 0.11488770199866849,
+      "directSeconds": 0.11529793299996527,
+      "canonicalMinusDirectSeconds": -0.00041023100129677914,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001a-radio.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001a-radio.log"
+    },
+    {
+      "name": "r001d-lifecycle",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "baselineSeconds": 1.120365809998475,
+      "canonicalSeconds": 1.334875540000212,
+      "directSeconds": 1.1277055800019298,
+      "canonicalMinusDirectSeconds": 0.20716995999828214,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001d-lifecycle.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001d-lifecycle.log"
+    },
+    {
+      "name": "r001f-deadline",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 13,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 13,
+        "failLines": 0
+      },
+      "baselineSeconds": 0.21496054300041578,
+      "canonicalSeconds": 0.21598692099723849,
+      "directSeconds": 0.16553685899998527,
+      "canonicalMinusDirectSeconds": 0.050450061997253215,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001f-deadline.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001f-deadline.log"
+    },
+    {
+      "name": "r0020-clock",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 0.7669344800015097,
+      "canonicalSeconds": 0.7170884539991675,
+      "directSeconds": 0.7715737289981917,
+      "canonicalMinusDirectSeconds": -0.054485274999024114,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0020-clock.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0020-clock.log"
+    },
+    {
+      "name": "r0021-reveal",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "baselineSeconds": 2.7822768340010953,
+      "canonicalSeconds": 3.288329604001774,
+      "directSeconds": 2.991350288000831,
+      "canonicalMinusDirectSeconds": 0.29697931600094307,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0021-reveal.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0021-reveal.log"
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 2.9330606809999153,
+      "canonicalSeconds": 3.4171415169985266,
+      "directSeconds": 3.129562858001009,
+      "canonicalMinusDirectSeconds": 0.2875786589975178,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0022-baseline-balance.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0022-baseline-balance.log"
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS_WITH_DECLARED_FAILURES",
+      "canonicalStatus": "PASS_WITH_DECLARED_FAILURES",
+      "baselineCounts": {
+        "passLines": 24,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 24,
+        "failLines": 0
+      },
+      "baselineSeconds": 2.6238940519997414,
+      "canonicalSeconds": 3.2665775360001135,
+      "directSeconds": 2.8421519129988155,
+      "canonicalMinusDirectSeconds": 0.42442562300129794,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0022-lunar-consumers.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0022-lunar-consumers.log"
+    },
+    {
+      "name": "r0023-metadata",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 31,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 31,
+        "failLines": 0
+      },
+      "baselineSeconds": 1.4687343030000193,
+      "canonicalSeconds": 1.2678618649988493,
+      "directSeconds": 1.420611943001859,
+      "canonicalMinusDirectSeconds": -0.15275007800300955,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0023-metadata.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0023-metadata.log"
+    },
+    {
+      "name": "r0025-continuity",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "baselineSeconds": 1.1695138409995707,
+      "canonicalSeconds": 1.5383103220010526,
+      "directSeconds": 1.335219369000697,
+      "canonicalMinusDirectSeconds": 0.2030909530003555,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0025-continuity.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0025-continuity.log"
+    },
+    {
+      "name": "r0025-lifecycle",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 16,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 16,
+        "failLines": 0
+      },
+      "baselineSeconds": 1.9228573750006035,
+      "canonicalSeconds": 2.291695271000208,
+      "directSeconds": 1.9751899520015286,
+      "canonicalMinusDirectSeconds": 0.3165053189986793,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0025-lifecycle.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0025-lifecycle.log"
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 3.685035329999664,
+      "canonicalSeconds": 3.4918519879975065,
+      "directSeconds": 3.6568726420009625,
+      "canonicalMinusDirectSeconds": -0.165020654003456,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0040-phase1-rain.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0040-phase1-rain.log"
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 0.2654422699997667,
+      "canonicalSeconds": 0.7195529579985305,
+      "directSeconds": 0.32281393700031913,
+      "canonicalMinusDirectSeconds": 0.39673902099821134,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/native-test-glob-mjs.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/native-test-glob-mjs.log"
+    },
+    {
+      "name": "r0009-date-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 10,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 10,
+        "failCases": 0
+      },
+      "baselineSeconds": 14.304981864999718,
+      "canonicalSeconds": 14.727490897999814,
+      "directSeconds": 16.871151178998844,
+      "canonicalMinusDirectSeconds": -2.143660280999029,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0009-date-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0009-date-mutations.log"
+    },
+    {
+      "name": "r000f-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 2.6241318459997274,
+      "canonicalSeconds": 2.1228089229989564,
+      "directSeconds": 2.7412576400020043,
+      "canonicalMinusDirectSeconds": -0.6184487170030479,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r000f-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r000f-mutations.log"
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.8700344819990278,
+      "canonicalSeconds": 0.6668853639966983,
+      "directSeconds": 0.7166874440008542,
+      "canonicalMinusDirectSeconds": -0.04980208000415587,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r000f-reset-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r000f-reset-mutations.log"
+    },
+    {
+      "name": "r0010-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 1.418731553998441,
+      "canonicalSeconds": 1.3180840390014055,
+      "directSeconds": 1.428877898000792,
+      "canonicalMinusDirectSeconds": -0.11079385899938643,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0010-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0010-mutations.log"
+    },
+    {
+      "name": "r0036-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 28,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 28,
+        "failCases": 0
+      },
+      "baselineSeconds": 43.37101129899929,
+      "canonicalSeconds": 44.34805635400335,
+      "directSeconds": 41.444051201997354,
+      "canonicalMinusDirectSeconds": 2.9040051520059933,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0036-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0036-mutations.log"
+    },
+    {
+      "name": "r0011-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 4.1465015719986695,
+      "canonicalSeconds": 4.6675660319997405,
+      "directSeconds": 3.9784865799992986,
+      "canonicalMinusDirectSeconds": 0.689079452000442,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0011-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0011-mutations.log"
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.214912863999416,
+      "canonicalSeconds": 0.1152181070028746,
+      "directSeconds": 0.1144783859999734,
+      "canonicalMinusDirectSeconds": 0.0007397210029012058,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0012-effects-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0012-effects-mutations.log"
+    },
+    {
+      "name": "r0012-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.4656061679997947,
+      "canonicalSeconds": 0.41568715299945325,
+      "directSeconds": 0.41536866599926725,
+      "canonicalMinusDirectSeconds": 0.0003184870001859963,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0012-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0012-mutations.log"
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "baselineSeconds": 0.5184093240004586,
+      "canonicalSeconds": 0.4178384009974252,
+      "directSeconds": 0.4664932579980814,
+      "canonicalMinusDirectSeconds": -0.04865485700065619,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0018-appearance-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0018-appearance-mutations.log"
+    },
+    {
+      "name": "r001a-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.31508930399832025,
+      "canonicalSeconds": 0.3425991709991649,
+      "directSeconds": 0.21482873399872915,
+      "canonicalMinusDirectSeconds": 0.12777043700043578,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001a-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001a-mutations.log"
+    },
+    {
+      "name": "r001d-diagnostics",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "baselineSeconds": 2.7833753020004224,
+      "canonicalSeconds": 3.1462781310001446,
+      "directSeconds": 3.2329130850012007,
+      "canonicalMinusDirectSeconds": -0.08663495400105603,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001d-diagnostics.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001d-diagnostics.log"
+    },
+    {
+      "name": "r001d-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS_WITH_DECLARED_FAILURES",
+      "canonicalStatus": "PASS_WITH_DECLARED_FAILURES",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 6,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 1.3242450509987975,
+      "canonicalSeconds": 1.4831938419993094,
+      "directSeconds": 1.3216804609983228,
+      "canonicalMinusDirectSeconds": 0.16151338100098656,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001d-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001d-mutations.log"
+    },
+    {
+      "name": "r001f-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.41546087999995507,
+      "canonicalSeconds": 0.36999442300293595,
+      "directSeconds": 0.36958381699878373,
+      "canonicalMinusDirectSeconds": 0.00041060600415221415,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r001f-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r001f-mutations.log"
+    },
+    {
+      "name": "r0022-native-navigation",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passLines": 2,
+        "failLines": 0
+      },
+      "canonicalCounts": {
+        "passLines": 2,
+        "failLines": 0
+      },
+      "baselineSeconds": 1.0200050519997603,
+      "canonicalSeconds": 1.0261679079994792,
+      "directSeconds": 1.0696666240000923,
+      "canonicalMinusDirectSeconds": -0.04349871600061306,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0022-native-navigation.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0022-native-navigation.log"
+    },
+    {
+      "name": "r0023-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 6.808622948001357,
+      "canonicalSeconds": 6.783637742999417,
+      "directSeconds": 6.4425874359985755,
+      "canonicalMinusDirectSeconds": 0.3410503070008417,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0023-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0023-mutations.log"
+    },
+    {
+      "name": "r0025-mutations",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 33.64638143299999,
+      "canonicalSeconds": 33.47440315800122,
+      "directSeconds": 32.45036317499762,
+      "canonicalMinusDirectSeconds": 1.024039983003604,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0025-mutations.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0025-mutations.log"
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.26554949499950453,
+      "canonicalSeconds": 0.21818999199967948,
+      "directSeconds": 0.37697484899763367,
+      "canonicalMinusDirectSeconds": -0.1587848569979542,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/rlgwo-docs-contract.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/rlgwo-docs-contract.log"
+    },
+    {
+      "name": "v1_storage",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 10,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 10,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.06493054299971845,
+      "canonicalSeconds": 0.0646527060016524,
+      "directSeconds": 0.06866410799921141,
+      "canonicalMinusDirectSeconds": -0.004011401997559005,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/v1_storage.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/v1_storage.log"
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS_WITH_DECLARED_FAILURES",
+      "canonicalStatus": "PASS_WITH_DECLARED_FAILURES",
+      "baselineCounts": {
+        "passLines": 24,
+        "failLines": 2
+      },
+      "canonicalCounts": {
+        "passLines": 24,
+        "failLines": 2
+      },
+      "baselineSeconds": 2.8828001659985603,
+      "canonicalSeconds": 3.4689116750014364,
+      "directSeconds": 3.0383482719989843,
+      "canonicalMinusDirectSeconds": 0.4305634030024521,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/r0022-lunar-consumers-direct.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/r0022-lunar-consumers-direct.log"
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.16478731999995944,
+      "canonicalSeconds": 0.16954010699919309,
+      "directSeconds": 0.16778055200120434,
+      "canonicalMinusDirectSeconds": 0.0017595549979887437,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/tools-qa-r0021-native-sanitize.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/tools-qa-r0021-native-sanitize.log"
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 6.357237078998878,
+      "canonicalSeconds": 6.073623565000162,
+      "directSeconds": 6.125173534001078,
+      "canonicalMinusDirectSeconds": -0.05154996900091646,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-moon-projection-cache.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-moon-projection-cache.log"
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 2.051250878999781,
+      "canonicalSeconds": 1.682640923998406,
+      "directSeconds": 1.4774514029995771,
+      "canonicalMinusDirectSeconds": 0.2051895209988288,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-native-lunar-boundaries.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-native-lunar-boundaries.log"
+    },
+    {
+      "name": "real-sky-mjs",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 380,
+        "pass": 380,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 380,
+        "pass": 380,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 310.90142893899974,
+      "canonicalSeconds": 326.5318741049996,
+      "directSeconds": 333.66503084099895,
+      "canonicalMinusDirectSeconds": -7.133156735999364,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-mjs.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-mjs.log"
+    },
+    {
+      "name": "real-sky-cjs",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 1.4201780280000094,
+      "canonicalSeconds": 1.9529571409984783,
+      "directSeconds": 1.902646921997075,
+      "canonicalMinusDirectSeconds": 0.05031021900140331,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-cjs.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-cjs.log"
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 0.11469967300035933,
+      "canonicalSeconds": 0.06471130499994615,
+      "directSeconds": 0.06448344499949599,
+      "canonicalMinusDirectSeconds": 0.00022786000045016408,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-native-head-handoff.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-native-head-handoff.log"
+    },
+    {
+      "name": "moon-tests-cjs",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 248,
+        "pass": 248,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 248,
+        "pass": 248,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 361.7381317490017,
+      "canonicalSeconds": 384.9426466799996,
+      "directSeconds": 399.8796977799975,
+      "canonicalMinusDirectSeconds": -14.937051099997916,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/moon-tests-cjs.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/moon-tests-cjs.log"
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 2,
+        "startedTests": 2,
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.06435877900003106,
+      "canonicalSeconds": 0.2537655740015907,
+      "directSeconds": 0.06567791999987094,
+      "canonicalMinusDirectSeconds": 0.18808765400171978,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-chromium_startup_defaults_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-chromium_startup_defaults_test.log"
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 5,
+        "startedTests": 5,
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11434463200021128,
+      "canonicalSeconds": 0.12004228599835187,
+      "directSeconds": 0.16469248800058267,
+      "canonicalMinusDirectSeconds": -0.0446502020022308,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-cp9_browser_runtime_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-cp9_browser_runtime_test.log"
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 13,
+        "startedTests": 13,
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.06427376099964022,
+      "canonicalSeconds": 0.06880981599897495,
+      "directSeconds": 0.06445123699813848,
+      "canonicalMinusDirectSeconds": 0.004358579000836471,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-first_complete_scene_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-first_complete_scene_test.log"
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 12,
+        "startedTests": 12,
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 46.480642395999894,
+      "canonicalSeconds": 51.37909421700169,
+      "directSeconds": 51.23775953000222,
+      "canonicalMinusDirectSeconds": 0.14133468699947116,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-generator_atomicity_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-generator_atomicity_test.log"
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 2,
+        "startedTests": 2,
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.06455134400130191,
+      "canonicalSeconds": 0.1236891039989132,
+      "directSeconds": 0.2414050129991665,
+      "canonicalMinusDirectSeconds": -0.1177159090002533,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-geography_harness_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-geography_harness_test.log"
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 7,
+        "startedTests": 7,
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11439889699977357,
+      "canonicalSeconds": 0.11915376400065725,
+      "directSeconds": 0.3615470539989474,
+      "canonicalMinusDirectSeconds": -0.24239328999829013,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-initial_source_association_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-initial_source_association_test.log"
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 8,
+        "startedTests": 8,
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.16460559900042426,
+      "canonicalSeconds": 0.16932489600003464,
+      "directSeconds": 0.2223990380007308,
+      "canonicalMinusDirectSeconds": -0.053074142000696156,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-moon_build_guard_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-moon_build_guard_test.log"
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 1,
+        "startedTests": 1,
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.06415256599939312,
+      "canonicalSeconds": 0.06889483299892163,
+      "directSeconds": 0.06598516500162077,
+      "canonicalMinusDirectSeconds": 0.0029096679973008577,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-moon_runtime_identity_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-moon_runtime_identity_test.log"
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 1,
+        "startedTests": 1,
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 1.7732375510004204,
+      "canonicalSeconds": 2.168169911001314,
+      "directSeconds": 2.3685257969991653,
+      "canonicalMinusDirectSeconds": -0.20035588599785115,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-native_entry_order_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-native_entry_order_test.log"
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 1,
+        "startedTests": 1,
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.0641814489990793,
+      "canonicalSeconds": 0.068950736997067,
+      "directSeconds": 0.06433594600093784,
+      "canonicalMinusDirectSeconds": 0.004614790996129159,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-native_horizon_build_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-native_horizon_build_test.log"
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 8,
+        "startedTests": 8,
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.5770750140000018,
+      "canonicalSeconds": 0.32200676499996916,
+      "directSeconds": 0.31488246400112985,
+      "canonicalMinusDirectSeconds": 0.007124300998839317,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-native_spectral_cache_build_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-native_spectral_cache_build_test.log"
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 11,
+        "startedTests": 11,
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11478602299939666,
+      "canonicalSeconds": 0.13995162100036396,
+      "directSeconds": 0.11459219300013501,
+      "canonicalMinusDirectSeconds": 0.025359428000228945,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-real-sky-platform_acceptance_test.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-real-sky-platform_acceptance_test.log"
+    },
+    {
+      "name": "py-moon-build",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 2,
+        "startedTests": 2,
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11433410899917362,
+      "canonicalSeconds": 0.1745770449997508,
+      "directSeconds": 0.11522259599951212,
+      "canonicalMinusDirectSeconds": 0.059354449000238674,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-moon-build.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-moon-build.log"
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 11,
+        "startedTests": 11,
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11447144799967646,
+      "canonicalSeconds": 0.11952953700165381,
+      "directSeconds": 0.11481559100138838,
+      "canonicalMinusDirectSeconds": 0.004713946000265423,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_installer_preview_normal_profile.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_installer_preview_normal_profile.log"
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11443669499931275,
+      "canonicalSeconds": 0.11946742299915059,
+      "directSeconds": 0.16469880699878559,
+      "canonicalMinusDirectSeconds": -0.045231383999635,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_install_select_asset.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_install_select_asset.log"
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 24,
+        "startedTests": 24,
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.31504429900087416,
+      "canonicalSeconds": 0.31988239000202157,
+      "directSeconds": 0.31511680200128467,
+      "canonicalMinusDirectSeconds": 0.004765588000736898,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0007_native_qualification.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0007_native_qualification.log"
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 24,
+        "startedTests": 24,
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.5162599209998007,
+      "canonicalSeconds": 0.5207709219976095,
+      "directSeconds": 0.5909488870020141,
+      "canonicalMinusDirectSeconds": -0.07017796500440454,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0007_native_request.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0007_native_request.log"
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.22184349500093958,
+      "canonicalSeconds": 0.8546802769997157,
+      "directSeconds": 0.9278088210012356,
+      "canonicalMinusDirectSeconds": -0.07312854400151991,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0007_operation_timing.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0007_operation_timing.log"
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 23,
+        "startedTests": 23,
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.3657191160000366,
+      "canonicalSeconds": 0.3705931890035572,
+      "directSeconds": 0.3667110220012546,
+      "canonicalMinusDirectSeconds": 0.0038821670023025945,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0007_public_delivery.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0007_public_delivery.log"
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 7,
+        "startedTests": 7,
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11443268799848738,
+      "canonicalSeconds": 0.11900961100036511,
+      "directSeconds": 0.11483975199735141,
+      "canonicalMinusDirectSeconds": 0.004169859003013698,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r000f_native_helpers.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r000f_native_helpers.log"
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 54,
+        "startedTests": 54,
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 2.287072105000334,
+      "canonicalSeconds": 2.582388876002369,
+      "directSeconds": 2.7226447079992795,
+      "canonicalMinusDirectSeconds": -0.14025583199691027,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r002a_qualification.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r002a_qualification.log"
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 50,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 52,
+        "startedTests": 52,
+        "passCases": 52,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 35.125216250999074,
+      "canonicalSeconds": 85.25185380999756,
+      "directSeconds": 84.1897319790005,
+      "canonicalMinusDirectSeconds": 1.0621218309970573,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_regression_ledger.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_regression_ledger.log"
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.06426775100044324,
+      "canonicalSeconds": 0.12106532200050424,
+      "directSeconds": 0.06423811499917065,
+      "canonicalMinusDirectSeconds": 0.05682720700133359,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_solar_continuity.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_solar_continuity.log"
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 21,
+        "startedTests": 21,
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.818608347000918,
+      "canonicalSeconds": 1.0896174430017709,
+      "directSeconds": 0.870487451000372,
+      "canonicalMinusDirectSeconds": 0.21912999200139893,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_verify_v1_pages.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_verify_v1_pages.log"
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 32,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 32,
+        "startedTests": 32,
+        "passCases": 32,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.1644612070012954,
+      "canonicalSeconds": 0.27033405900147045,
+      "directSeconds": 0.16454449600132648,
+      "canonicalMinusDirectSeconds": 0.10578956300014397,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-r0022-paint-cost.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-r0022-paint-cost.log"
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 9,
+        "startedTests": 9,
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.11437358500006667,
+      "canonicalSeconds": 0.12133378799990169,
+      "directSeconds": 0.11434080699837068,
+      "canonicalMinusDirectSeconds": 0.006992981001531007,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-weather-no-timetable-assembly.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-weather-no-timetable-assembly.log"
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 78,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 78,
+        "startedTests": 78,
+        "passCases": 78,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 16.573118358999636,
+      "canonicalSeconds": 22.682712349000212,
+      "directSeconds": 18.64446314900124,
+      "canonicalMinusDirectSeconds": 4.0382491999989725,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-weather-no-timetable-native-oracles.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-weather-no-timetable-native-oracles.log"
+    },
+    {
+      "name": "vendor-scientific",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS_WITH_DECLARED_FAILURES",
+      "canonicalStatus": "PASS_WITH_DECLARED_FAILURES",
+      "baselineCounts": {
+        "passCases": 422,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "passCases": 422,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "baselineSeconds": 26.479757499999323,
+      "canonicalSeconds": 27.9105917650013,
+      "directSeconds": 26.969541872000264,
+      "canonicalMinusDirectSeconds": 0.9410498930010363,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/vendor-scientific.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/vendor-scientific.log"
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 1.5685668219994113,
+      "canonicalSeconds": 1.9837668869986373,
+      "directSeconds": 1.99322298900006,
+      "canonicalMinusDirectSeconds": -0.00945610200142255,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-r0034-a1-aureole-lattice.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-r0034-a1-aureole-lattice.log"
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "rootRuntime": "node",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "tests": 72,
+        "pass": 72,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "canonicalCounts": {
+        "tests": 72,
+        "pass": 72,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "baselineSeconds": 1.731804925000688,
+      "canonicalSeconds": 2.1491415729979053,
+      "directSeconds": 1.9519834550010273,
+      "canonicalMinusDirectSeconds": 0.197158117996878,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/real-sky-r0035-scintillation.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/real-sky-r0035-scintillation.log"
+    },
+    {
+      "name": "py-test_r0028_outcome_model",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 91,
+        "startedTests": 91,
+        "passCases": 91,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 3.6439835359997232,
+      "canonicalSeconds": 26.883790551000857,
+      "directSeconds": 28.552158406997478,
+      "canonicalMinusDirectSeconds": -1.668367855996621,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_outcome_model.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0028_outcome_model.log"
+    },
+    {
+      "name": "py-test_r0028_unittest_outcomes",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 39,
+        "startedTests": 39,
+        "passCases": 39,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 0.515377346000605,
+      "canonicalSeconds": 6.307979200999398,
+      "directSeconds": 6.220186670998373,
+      "canonicalMinusDirectSeconds": 0.08779253000102472,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_unittest_outcomes.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0028_unittest_outcomes.log"
+    },
+    {
+      "name": "py-test_r0028_scientific_binding",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 2.6261274600001343,
+      "canonicalSeconds": 3.338871685002232,
+      "directSeconds": 3.8074543940019794,
+      "canonicalMinusDirectSeconds": -0.4685827089997474,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_scientific_binding.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0028_scientific_binding.log"
+    },
+    {
+      "name": "py-test_r0028_source_binding",
+      "rootRuntime": "python",
+      "baselineStatus": "PASS",
+      "canonicalStatus": "PASS",
+      "baselineCounts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "canonicalCounts": {
+        "tests": 3,
+        "startedTests": 3,
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "baselineSeconds": 1.2706564839991188,
+      "canonicalSeconds": 1.8806352999999945,
+      "directSeconds": 2.089167104997614,
+      "canonicalMinusDirectSeconds": -0.20853180499761947,
+      "canonicalExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "directExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "sameObservedExit": true,
+      "comparableCompletedExecution": true,
+      "canonicalLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_source_binding.log",
+      "directLog": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-direct/py-test_r0028_source_binding.log"
+    }
+  ],
+  "interpretation": "Only the canonical receipt grants verdicts. Full same-source timing compares the outer runtime boundary; explicit nested instrumentation is common to both modes. Whole-driver elapsed differences include parent-side work. A single chronological full pair remains sensitive to load and cache variation; three alternating selected pairs expose local variability."
+}

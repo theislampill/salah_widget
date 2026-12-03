@@ -304,15 +304,15 @@ function mentions(name, tokens) {
       // R0040 candidate rebind (issue 145): native rain-only change; the executed force branches retain their assertions.
       // R0035 candidate rebind (issue 102): 006f87fa... -> f2c38ac2... (qaState/debugMotion star rows read the real-sky producer).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
-      assert.equal(digest(body),"12e22c2057eb163e514ec2a1b391bcec205437bb3c64eccf4f4c002efd56243f",'delegated native script changed');
+      // R0042 stage 1 (issue 183): prayer and calendar withdrawal at authority boundaries.
+      assert.equal(digest(body),"0b44a9cfdc9ff0e58ad7bba2090b9379c660f9412097b8711eeaf0f192a508bd",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
-      // R0035 instrumented-main control: generated entry only; native body pin above remains unchanged.
-      // R0035 corrected candidate: native body remains pinned above; only the bundled owners change.
-      assert.equal(digest(source),"11c1e1ecd95fcad95185968a079ec374e7f0c970c5adef8a3522422e8ad2141f",'delegated current generated entry changed');
+      // R0042 stage 1 (issue 183): rebuilt delegated entry.
+      assert.equal(digest(source),"251ddf0903cf60d9522c8db5754fe5afeb9965ff1e6cbaf020909f9bcdad9b8b",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

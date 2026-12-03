@@ -101,6 +101,12 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
   (`sl·max(0,sCos)·0.85`); moon rim is **physical-only** (`moonLit`); per-class transmittance attenuates *flux*,
   not colour; bounded top brightness; coverage eases (no reseed/slideshow); advection ~25–30%/min at moderate
   wind + slow morph.
+- **Solar rim approximation (R003C V0).** The shipped formula uses `sl = facing · sunUp` and
+  `rim = sl · max(0, sCos) · 0.85` to mix the puff colour toward the Sun colour. The physical
+  path uses the positive camera-ray/Sun cosine for `facing` and a projected screen-side direction
+  for `sCos`. The fallback uses the arc-Sun screen position. The coefficient scales the display
+  rim. A calibrated cloud phase weighting would require optical depth and particle inputs absent
+  from the painter. [R003C S4 V0](docs/state-contracts/R003C-S4.md) retains the shipped formula.
 - **NOT:** a scrolled static texture; a uniform grey blanket; pop-in on refresh; lamp-bright blobs; the moon
   showing through a heavy deck.  **Verdict:** keep (advection/continuity load-bearing).
 - *Improved (2026-06-16):* overcast now reads as a leaden ceiling — the sky tint behind the deck was neutralised +

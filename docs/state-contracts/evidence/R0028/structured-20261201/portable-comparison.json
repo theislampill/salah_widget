@@ -1,0 +1,1560 @@
+{
+  "schema": "r0028-portable-final-head-comparison/1",
+  "outputDirectory": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison",
+  "finalCommit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+  "finalSourceHashes": {
+    "tools/cp9/run_native_regressions.py": "38d8aa221df275b3e3c15bba131ba1f50dcd7b96d494485932dbb051e4237ef7",
+    "tools/cp9/runtime_evidence.py": "076c74393e196c7c90babea8c186f8bf384e7c5b7f0e7e4a82b9a44cc9abbe44",
+    "tools/cp9/node_runtime_evidence.cjs": "a3c1fff19aae72c8473dfa6f4ef30b4d809cd60bf638d78b1bcb531ea286ce24",
+    "tools/cp9/python_runtime_evidence.py": "9fffbe5ebea20f67fd58c47efe6f5ce2cbdd815ce78a277cc7f4409547ef235e",
+    "tools/cp9/fixture_evaluation.cjs": "4d2fadacd894087ec27f29ee778dae56fc0e2f731c2ef449a8bdf13db5641f9e",
+    "tests/test_r0028_node_runtime.py": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+    "tests/test_r0028_python_runtime.py": "a3048a43b526ad7d71e8bf05135505f15f727ee30cf5f408d881759e7a925eed",
+    "tests/test_r0028_structured_evidence.py": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16"
+  },
+  "baselineCommit": "b4b00265fca7aaa003653f5d97cbc3ad210b6df7",
+  "baselineRunnerSha256": "c10028a970534b7b66f062b441d640eea08a17b4908e9c7d5b72bf4ecffd6800",
+  "baselineReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+  "baselineReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+  "portableFixtureCount": 9,
+  "additionalExactVariantCount": 1,
+  "freshHeadCommandCount": 10,
+  "baselineCommandsRerun": 0,
+  "originalFixturesUnmodified": true,
+  "finalSourceFilesUnmodified": true,
+  "allSourceBytesEquivalent": true,
+  "allExpectedFinalVerdictsMatched": true,
+  "allHeadSetupErrorsEmpty": true,
+  "comparisons": [
+    {
+      "fixture": "F1-bare-error",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F1-bare-error",
+      "sourceFilesSha256": {
+        "child.cjs": "ce3a5a0667dba81362ccb14fa025dd096f81c547a21cd9d859e94d4dba388af2",
+        "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+        "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_node_runtime.py",
+        "class": "NodeRuntimeRunnerTests",
+        "method": "test_message_less_and_native_crashes_cannot_share_case_credit",
+        "line": 76,
+        "fileSha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+        "methodSha256": "a32577e6c3f4c3046ce88175422dadc4dae6b4d8884da71c4c9674f63a81ff0d",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "FAIL"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-bare-error/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-bare-error/receipt",
+            "--select",
+            "case_bare_error_crash"
+          ],
+          "cliExit": 3,
+          "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 1,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [
+              {
+                "case": "beta",
+                "id": "L-case_bare_error_crash"
+              }
+            ],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-bare-error/receipt/results.json",
+          "receiptSha256": "8fef0bf9c85dca50e3bca6e79099d7a7c3d17078a28d3f571115ce08cbeb4946",
+          "sourceFilesSha256After": {
+            "child.cjs": "ce3a5a0667dba81362ccb14fa025dd096f81c547a21cd9d859e94d4dba388af2",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-bare-error/receipt/case_bare_error_crash.log",
+          "logSha256": "beb4a93973a08027f923f94fb32a217f22b8ef6d1910f4b8b3bc6ea06c8da69f",
+          "sourceFilesSha256Verified": {
+            "child.cjs": "ce3a5a0667dba81362ccb14fa025dd096f81c547a21cd9d859e94d4dba388af2",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-bare-error/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-bare-error/receipt",
+            "--select",
+            "case_bare_error_crash"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 1,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [
+              {
+                "case": "beta",
+                "message": "known failure",
+                "entryMismatch": []
+              },
+              {
+                "case": "<runtime>",
+                "message": "uncaughtException: Error",
+                "entryMismatch": []
+              }
+            ],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": [
+              "L-case_bare_error_crash"
+            ]
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-bare-error/receipt/results.json",
+          "receiptSha256": "9fd250eb6cf3799b1a1b1a2863f1b12158c95c57c0fabb425af23663162192f8",
+          "logSha256": "a2da021e70bb2b067a757a3d0e81a9ab72465dfc6de864d617b132ac57855205",
+          "sourceFilesSha256Before": {
+            "child.cjs": "ce3a5a0667dba81362ccb14fa025dd096f81c547a21cd9d859e94d4dba388af2",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          },
+          "sourceFilesSha256After": {
+            "child.cjs": "ce3a5a0667dba81362ccb14fa025dd096f81c547a21cd9d859e94d4dba388af2",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "runtime-process-failure",
+              "message": "uncaughtException: Error",
+              "kind": "failure",
+              "source": "runtime",
+              "discharge": null,
+              "eventKey": "60be10a8-7dc8-456a-8e72-295447d6d15b:1"
+            }
+          ]
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F1-domexception",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F1-domexception",
+      "sourceFilesSha256": {
+        "child.cjs": "b8c8d36705df6d6a11f5600525cd48bd522e3b00de8ef5dc4e5c71f6ebb05836",
+        "tests/expected-failures.json": "4f33728d6f737eb4ddd79b0ab852c003693219a5c4af2a90e592a280cee8d66c",
+        "tests/regression-population.json": "5e5326bf2bcb6a42cb4db189f1c3aba8d61a206357d2011ea8f0032b5557b01e"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_node_runtime.py",
+        "class": "NodeRuntimeRunnerTests",
+        "method": "test_message_less_and_native_crashes_cannot_share_case_credit",
+        "line": 76,
+        "fileSha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+        "methodSha256": "a32577e6c3f4c3046ce88175422dadc4dae6b4d8884da71c4c9674f63a81ff0d",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "FAIL"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-domexception/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-domexception/receipt",
+            "--select",
+            "case_native_dom_clone"
+          ],
+          "cliExit": 3,
+          "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 1,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [
+              {
+                "case": "beta",
+                "id": "L-case_native_dom_clone"
+              }
+            ],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-domexception/receipt/results.json",
+          "receiptSha256": "4f19843da27b3737a43b9f88735c64100006d0fc13e1880a9697426cbe84becd",
+          "sourceFilesSha256After": {
+            "child.cjs": "b8c8d36705df6d6a11f5600525cd48bd522e3b00de8ef5dc4e5c71f6ebb05836",
+            "tests/expected-failures.json": "4f33728d6f737eb4ddd79b0ab852c003693219a5c4af2a90e592a280cee8d66c",
+            "tests/regression-population.json": "5e5326bf2bcb6a42cb4db189f1c3aba8d61a206357d2011ea8f0032b5557b01e"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-domexception/receipt/case_native_dom_clone.log",
+          "logSha256": "e4f13ee55b11382b71d06e91416605b1a95e69357f0721b8ce0ca40ff1662aaf",
+          "sourceFilesSha256Verified": {
+            "child.cjs": "b8c8d36705df6d6a11f5600525cd48bd522e3b00de8ef5dc4e5c71f6ebb05836",
+            "tests/expected-failures.json": "4f33728d6f737eb4ddd79b0ab852c003693219a5c4af2a90e592a280cee8d66c",
+            "tests/regression-population.json": "5e5326bf2bcb6a42cb4db189f1c3aba8d61a206357d2011ea8f0032b5557b01e"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-domexception/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-domexception/receipt",
+            "--select",
+            "case_native_dom_clone"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 1,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [
+              {
+                "case": "beta",
+                "message": "known failure",
+                "entryMismatch": []
+              },
+              {
+                "case": "<runtime>",
+                "message": "uncaughtException: object",
+                "entryMismatch": []
+              }
+            ],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": [
+              "L-case_native_dom_clone"
+            ]
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-domexception/receipt/results.json",
+          "receiptSha256": "dec910a36de51747fd17333a2b4dc20e701828d469548ef0387ced230848ddb6",
+          "logSha256": "a3c49a0f2110f34d0d1f4a044ed420d81fdc7c32cc86fe58ce73d5bc61c709e1",
+          "sourceFilesSha256Before": {
+            "child.cjs": "b8c8d36705df6d6a11f5600525cd48bd522e3b00de8ef5dc4e5c71f6ebb05836",
+            "tests/expected-failures.json": "4f33728d6f737eb4ddd79b0ab852c003693219a5c4af2a90e592a280cee8d66c",
+            "tests/regression-population.json": "5e5326bf2bcb6a42cb4db189f1c3aba8d61a206357d2011ea8f0032b5557b01e"
+          },
+          "sourceFilesSha256After": {
+            "child.cjs": "b8c8d36705df6d6a11f5600525cd48bd522e3b00de8ef5dc4e5c71f6ebb05836",
+            "tests/expected-failures.json": "4f33728d6f737eb4ddd79b0ab852c003693219a5c4af2a90e592a280cee8d66c",
+            "tests/regression-population.json": "5e5326bf2bcb6a42cb4db189f1c3aba8d61a206357d2011ea8f0032b5557b01e"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "runtime-process-failure",
+              "message": "uncaughtException: object",
+              "kind": "failure",
+              "source": "runtime",
+              "discharge": null,
+              "eventKey": "f897552d-62c1-4e90-9016-f9e1d5890459:1"
+            }
+          ]
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F1-setup-domexception",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F1-setup-domexception",
+      "sourceFilesSha256": {
+        "child.cjs": "5f00eba20825c8e5faf8505b2be1d071387dd932585c3b9cec3d1031a79781fb",
+        "tests/expected-failures.json": "0aa1d50123cae6758f97c878512dba2d439b88583c53b1c19242cad76319acb6",
+        "tests/regression-population.json": "88dfd8761419f293fdb183db043d6b5264c012f6dadbe05f6a6d9d141d6309f0"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_node_runtime.py",
+        "class": "NodeRuntimeRunnerTests",
+        "method": "test_setup_credit_cannot_hide_newline_errors_or_native_crashes",
+        "line": 97,
+        "fileSha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+        "methodSha256": "ba88efb9eacc28a50ef0c4167214322ef8cc2a867b8ac02227baed3bd7af8296",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "FAIL"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-setup-domexception/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-setup-domexception/receipt",
+            "--select",
+            "setup_native_dom_clone"
+          ],
+          "cliExit": 3,
+          "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passLines": 0,
+            "failLines": 0,
+            "unparsedOutput": true
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [
+              "L-setup_native_dom_clone"
+            ],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-setup-domexception/receipt/results.json",
+          "receiptSha256": "097bb3c7c48903cd1d11f92b89180fe43334269d9b42f2e3c1c6a677747eda19",
+          "sourceFilesSha256After": {
+            "child.cjs": "5f00eba20825c8e5faf8505b2be1d071387dd932585c3b9cec3d1031a79781fb",
+            "tests/expected-failures.json": "0aa1d50123cae6758f97c878512dba2d439b88583c53b1c19242cad76319acb6",
+            "tests/regression-population.json": "88dfd8761419f293fdb183db043d6b5264c012f6dadbe05f6a6d9d141d6309f0"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "unparsed or incomplete output",
+              "source": "protocol",
+              "discharge": "command-incomplete"
+            },
+            {
+              "code": "setup-barrier",
+              "kind": "incomplete",
+              "message": "SETUP_INCOMPLETE: absent fixture capability",
+              "source": "setup",
+              "discharge": "command-incomplete"
+            }
+          ],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F1-setup-domexception/receipt/setup_native_dom_clone.log",
+          "logSha256": "0b818a6a7de2595ea9aa7e3fa84bdac356e6a598bcd072501109e3a3d25ca8b8",
+          "sourceFilesSha256Verified": {
+            "child.cjs": "5f00eba20825c8e5faf8505b2be1d071387dd932585c3b9cec3d1031a79781fb",
+            "tests/expected-failures.json": "0aa1d50123cae6758f97c878512dba2d439b88583c53b1c19242cad76319acb6",
+            "tests/regression-population.json": "88dfd8761419f293fdb183db043d6b5264c012f6dadbe05f6a6d9d141d6309f0"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-setup-domexception/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-setup-domexception/receipt",
+            "--select",
+            "setup_native_dom_clone"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passLines": 0,
+            "failLines": 0,
+            "unparsedOutput": true
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [
+              {
+                "case": "<runtime>",
+                "message": "uncaughtException: object",
+                "entryMismatch": []
+              }
+            ],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": [
+              "L-setup_native_dom_clone"
+            ]
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F1-setup-domexception/receipt/results.json",
+          "receiptSha256": "7926156ca199e09e4d0096aa1e4ef85b57ee95e47b28982793b7b7b1b5f42c04",
+          "logSha256": "8a40698db522700fb365aa9ef2666c4113a0684bdfb41855c876327c85b97446",
+          "sourceFilesSha256Before": {
+            "child.cjs": "5f00eba20825c8e5faf8505b2be1d071387dd932585c3b9cec3d1031a79781fb",
+            "tests/expected-failures.json": "0aa1d50123cae6758f97c878512dba2d439b88583c53b1c19242cad76319acb6",
+            "tests/regression-population.json": "88dfd8761419f293fdb183db043d6b5264c012f6dadbe05f6a6d9d141d6309f0"
+          },
+          "sourceFilesSha256After": {
+            "child.cjs": "5f00eba20825c8e5faf8505b2be1d071387dd932585c3b9cec3d1031a79781fb",
+            "tests/expected-failures.json": "0aa1d50123cae6758f97c878512dba2d439b88583c53b1c19242cad76319acb6",
+            "tests/regression-population.json": "88dfd8761419f293fdb183db043d6b5264c012f6dadbe05f6a6d9d141d6309f0"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "unparsed or incomplete output",
+              "source": "protocol",
+              "discharge": "command-incomplete"
+            },
+            {
+              "code": "setup-barrier",
+              "kind": "incomplete",
+              "message": "SETUP_INCOMPLETE: absent fixture capability",
+              "source": "setup",
+              "discharge": "command-incomplete"
+            },
+            {
+              "code": "runtime-process-failure",
+              "message": "uncaughtException: object",
+              "kind": "failure",
+              "source": "runtime",
+              "discharge": null,
+              "eventKey": "8a71964e-6f86-4f56-bc34-c0d58a62573e:1"
+            }
+          ]
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F2-logged-error",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F2-logged-error",
+      "sourceFilesSha256": {
+        "child.cjs": "010740c586b6affec648d52e9c0d89b76c18c1539fa062d9b118dfccb93ef6c2",
+        "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+        "tests/regression-population.json": "8a87c8988e72c731111ade968e05e66fa8bbc7d85e7537da33c8523d57de09f1"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_node_runtime.py",
+        "class": "NodeRuntimeRunnerTests",
+        "method": "test_logged_stacks_and_fatal_words_are_valid_tap_diagnostics",
+        "line": 116,
+        "fileSha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+        "methodSha256": "b31ae7a8acc7c1c293fdb89feb2ecc228f543659db23756d6bd29faec6f03c26",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "PASS"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F2-logged-error/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F2-logged-error/receipt",
+            "--select",
+            "tap_passing_print_error"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [
+              {
+                "case": "<process>",
+                "message": "Error: handled diagnostic",
+                "entryMismatch": []
+              }
+            ],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F2-logged-error/receipt/results.json",
+          "receiptSha256": "a53387b8e18f0b08e1eb49806deb0674809d52b4ae35257242e0ebc537a24921",
+          "sourceFilesSha256After": {
+            "child.cjs": "010740c586b6affec648d52e9c0d89b76c18c1539fa062d9b118dfccb93ef6c2",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "8a87c8988e72c731111ade968e05e66fa8bbc7d85e7537da33c8523d57de09f1"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "unowned-fatal-report",
+              "kind": "failure",
+              "message": "Error: handled diagnostic",
+              "source": "process",
+              "discharge": null,
+              "line": 1
+            }
+          ],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F2-logged-error/receipt/tap_passing_print_error.log",
+          "logSha256": "cfc869f1e03246b2c4c133765883443da408700a78f6adec3257a3a9b939c873",
+          "sourceFilesSha256Verified": {
+            "child.cjs": "010740c586b6affec648d52e9c0d89b76c18c1539fa062d9b118dfccb93ef6c2",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "8a87c8988e72c731111ade968e05e66fa8bbc7d85e7537da33c8523d57de09f1"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F2-logged-error/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F2-logged-error/receipt",
+            "--select",
+            "tap_passing_print_error"
+          ],
+          "cliExit": 0,
+          "verdict": "PASS",
+          "status": "PASS",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F2-logged-error/receipt/results.json",
+          "receiptSha256": "143a451b9b3914ce29a44c5df57c2cfd4bcd41411efe1f67f78c0212d9566265",
+          "logSha256": "ef4cf1b79aa678f46d8bb6dbc52a459622feb8d28cb5e310017b3c742a4aeb67",
+          "sourceFilesSha256Before": {
+            "child.cjs": "010740c586b6affec648d52e9c0d89b76c18c1539fa062d9b118dfccb93ef6c2",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "8a87c8988e72c731111ade968e05e66fa8bbc7d85e7537da33c8523d57de09f1"
+          },
+          "sourceFilesSha256After": {
+            "child.cjs": "010740c586b6affec648d52e9c0d89b76c18c1539fa062d9b118dfccb93ef6c2",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "8a87c8988e72c731111ade968e05e66fa8bbc7d85e7537da33c8523d57de09f1"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": []
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F3-no-newline",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F3-no-newline",
+      "sourceFilesSha256": {
+        "fixture.py": "e5d3003cab7f1fd818b86bd0e0200a7093622ac002f517467771c0987248eee4",
+        "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+        "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_python_runtime.py",
+        "class": "PythonRuntimeTests",
+        "method": "test_progress_without_newline_keeps_the_actual_reporter_success",
+        "line": 81,
+        "fileSha256": "a3048a43b526ad7d71e8bf05135505f15f727ee30cf5f408d881759e7a925eed",
+        "methodSha256": "521a4120c0f98eef1bdd98d3f7753e9c7bd10b1a5f94b4991d654604cb41eca2",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "PASS"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F3-no-newline/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F3-no-newline/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 1,
+          "verdict": "INCOMPLETE",
+          "status": "INCOMPLETE",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "passCases": 0,
+            "failCases": 0,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F3-no-newline/receipt/results.json",
+          "receiptSha256": "80a2a34585400ca4546abedfb5786633603578c2b8665756bbe9b1864064e3e5",
+          "sourceFilesSha256After": {
+            "fixture.py": "e5d3003cab7f1fd818b86bd0e0200a7093622ac002f517467771c0987248eee4",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "unittest.unfinished_observation",
+              "kind": "incomplete",
+              "message": "test_a (__main__.Probe.test_a): unittest observation started without a terminal outcome",
+              "source": "unittest",
+              "discharge": null
+            },
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "unittest completion not proved",
+              "source": "protocol",
+              "discharge": null
+            },
+            {
+              "code": "unfinished-case",
+              "kind": "incomplete",
+              "message": "a selected case has no completed outcome",
+              "source": "unittest-cases",
+              "discharge": null
+            }
+          ],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F3-no-newline/receipt/probe.log",
+          "logSha256": "876af6cd47855ffe939efc3466fab6b7c5fb8624e66d25c09f0b58dcd6bdc212",
+          "sourceFilesSha256Verified": {
+            "fixture.py": "e5d3003cab7f1fd818b86bd0e0200a7093622ac002f517467771c0987248eee4",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F3-no-newline/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F3-no-newline/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 0,
+          "verdict": "PASS",
+          "status": "PASS",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "tests": 1,
+            "startedTests": 1,
+            "passCases": 1,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F3-no-newline/receipt/results.json",
+          "receiptSha256": "c05bdfd91623d9020279427a94a6fe97719447183ceb5a72135362d4f3091fd1",
+          "logSha256": "876af6cd47855ffe939efc3466fab6b7c5fb8624e66d25c09f0b58dcd6bdc212",
+          "sourceFilesSha256Before": {
+            "fixture.py": "e5d3003cab7f1fd818b86bd0e0200a7093622ac002f517467771c0987248eee4",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "sourceFilesSha256After": {
+            "fixture.py": "e5d3003cab7f1fd818b86bd0e0200a7093622ac002f517467771c0987248eee4",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": []
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F4-subtest-parent",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F4-subtest-parent",
+      "sourceFilesSha256": {
+        "fixture.py": "dc9241c32fd80ce693731ac1ae176c5d463bde93ab12d0bc7d679ef9d2afc47e",
+        "tests/expected-failures.json": "4058d1c47323ba898a23b67333e5c66432837a78fc98084fcf603fe2ee183230",
+        "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_python_runtime.py",
+        "class": "PythonRuntimeTests",
+        "method": "test_subtest_then_parent_failure_has_one_started_test",
+        "line": 95,
+        "fileSha256": "a3048a43b526ad7d71e8bf05135505f15f727ee30cf5f408d881759e7a925eed",
+        "methodSha256": "2ee1b53f665f0383978cec66583be303c8b0a2a41e04407591dddeb09d8343aa",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "PASS_WITH_DECLARED_FAILURES (2)"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F4-subtest-parent/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F4-subtest-parent/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 0,
+            "failCases": 1,
+            "notExecutedCases": 1
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": [
+              "INDEPENDENT-1",
+              "INDEPENDENT-2"
+            ]
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F4-subtest-parent/receipt/results.json",
+          "receiptSha256": "775477b954780080381470a8021bc4bb5852321b2f358c780176177126e49b08",
+          "sourceFilesSha256After": {
+            "fixture.py": "dc9241c32fd80ce693731ac1ae176c5d463bde93ab12d0bc7d679ef9d2afc47e",
+            "tests/expected-failures.json": "4058d1c47323ba898a23b67333e5c66432837a78fc98084fcf603fe2ee183230",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "unittest.test_count_mismatch",
+              "kind": "integrity",
+              "message": "unittest Ran 1 tests but observed 2 parent starts",
+              "source": "unittest",
+              "discharge": null
+            },
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "unittest completion not proved",
+              "source": "protocol",
+              "discharge": null
+            }
+          ],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F4-subtest-parent/receipt/probe.log",
+          "logSha256": "a1d85467135aa60d70ecdf717fba66683a69e4b4aee323301deb7d85513367bb",
+          "sourceFilesSha256Verified": {
+            "fixture.py": "dc9241c32fd80ce693731ac1ae176c5d463bde93ab12d0bc7d679ef9d2afc47e",
+            "tests/expected-failures.json": "4058d1c47323ba898a23b67333e5c66432837a78fc98084fcf603fe2ee183230",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F4-subtest-parent/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F4-subtest-parent/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 3,
+          "verdict": "PASS_WITH_DECLARED_FAILURES (2)",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "tests": 1,
+            "startedTests": 1,
+            "passCases": 0,
+            "failCases": 1,
+            "notExecutedCases": 1,
+            "incompleteCases": 0
+          },
+          "ledger": {
+            "expectedFail": [
+              {
+                "case": "test_a (__main__.Probe.test_a)",
+                "id": "INDEPENDENT-2"
+              }
+            ],
+            "declaredNotExecuted": [
+              {
+                "case": "test_a (__main__.Probe.test_a) (item=1)",
+                "id": "INDEPENDENT-1"
+              }
+            ],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F4-subtest-parent/receipt/results.json",
+          "receiptSha256": "14b1dd5cedf50c17e01ba46c8bbcfda75117186b32d23f71a2bb0c464d590f7d",
+          "logSha256": "de73a6a482cac05f57ac1ea69d4d327bf31dc468337396c6a7dec89b0f673497",
+          "sourceFilesSha256Before": {
+            "fixture.py": "dc9241c32fd80ce693731ac1ae176c5d463bde93ab12d0bc7d679ef9d2afc47e",
+            "tests/expected-failures.json": "4058d1c47323ba898a23b67333e5c66432837a78fc98084fcf603fe2ee183230",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "sourceFilesSha256After": {
+            "fixture.py": "dc9241c32fd80ce693731ac1ae176c5d463bde93ab12d0bc7d679ef9d2afc47e",
+            "tests/expected-failures.json": "4058d1c47323ba898a23b67333e5c66432837a78fc98084fcf603fe2ee183230",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": []
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F5-docfile",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F5-docfile",
+      "sourceFilesSha256": {
+        "fixture.py": "0ec8463846e7988bd9b3a8f6e020dfb79c6a3537d0bf4761cc978b04c3fe127f",
+        "guide.txt": "56dfb2064b447173c950df6cca65e6d30fe43c378e7b34db6525aede6949334b",
+        "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+        "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_python_runtime.py",
+        "class": "PythonRuntimeTests",
+        "method": "test_standard_file_doctest_has_a_typed_identity",
+        "line": 111,
+        "fileSha256": "a3048a43b526ad7d71e8bf05135505f15f727ee30cf5f408d881759e7a925eed",
+        "methodSha256": "17856f90da58ee894c695799ab54c273f6a5079ea7bfeb878d7f1f3d0cec5f17",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "PASS"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F5-docfile/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F5-docfile/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 1,
+          "verdict": "INCOMPLETE",
+          "status": "INCOMPLETE",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "passCases": 0,
+            "failCases": 0,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F5-docfile/receipt/results.json",
+          "receiptSha256": "9a8cf8841cf2fe08dd2237ae8e44f026318937fae30a9e4a8e72a40857570e75",
+          "sourceFilesSha256After": {
+            "fixture.py": "0ec8463846e7988bd9b3a8f6e020dfb79c6a3537d0bf4761cc978b04c3fe127f",
+            "guide.txt": "56dfb2064b447173c950df6cca65e6d30fe43c378e7b34db6525aede6949334b",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "unittest.test_count_mismatch",
+              "kind": "integrity",
+              "message": "unittest Ran 1 tests but observed 0 parent starts",
+              "source": "unittest",
+              "discharge": null
+            },
+            {
+              "code": "unittest.empty_population",
+              "kind": "incomplete",
+              "message": "no named unittest observations were emitted",
+              "source": "unittest",
+              "discharge": null
+            },
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "unittest completion not proved",
+              "source": "protocol",
+              "discharge": null
+            }
+          ],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F5-docfile/receipt/probe.log",
+          "logSha256": "ec13b15316c75e6fa16224e30824a1b502808d44d360cc69d32cbeedc604bf04",
+          "sourceFilesSha256Verified": {
+            "fixture.py": "0ec8463846e7988bd9b3a8f6e020dfb79c6a3537d0bf4761cc978b04c3fe127f",
+            "guide.txt": "56dfb2064b447173c950df6cca65e6d30fe43c378e7b34db6525aede6949334b",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F5-docfile/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F5-docfile/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 0,
+          "verdict": "PASS",
+          "status": "PASS",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "tests": 1,
+            "startedTests": 1,
+            "passCases": 1,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F5-docfile/receipt/results.json",
+          "receiptSha256": "5213cc44077ff4f14f1bee98601d0bb4a59947b62920ada83a6a5a05d52d34ea",
+          "logSha256": "2de643b6f474030fe4d3a162374fa681ac670252f4b62dde8e19405c345c7c2c",
+          "sourceFilesSha256Before": {
+            "fixture.py": "0ec8463846e7988bd9b3a8f6e020dfb79c6a3537d0bf4761cc978b04c3fe127f",
+            "guide.txt": "56dfb2064b447173c950df6cca65e6d30fe43c378e7b34db6525aede6949334b",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "sourceFilesSha256After": {
+            "fixture.py": "0ec8463846e7988bd9b3a8f6e020dfb79c6a3537d0bf4761cc978b04c3fe127f",
+            "guide.txt": "56dfb2064b447173c950df6cca65e6d30fe43c378e7b34db6525aede6949334b",
+            "tests/expected-failures.json": "c072902ce90ce13f164647b98b3d01787da83808d764441f7b276992c2635f14",
+            "tests/regression-population.json": "08f25392b7e06c137aae6d27321703782f48884354e96e329bde33cf274c1232"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": []
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F6-contradictory-passed",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F6-contradictory-passed",
+      "sourceFilesSha256": {
+        "probe.cjs": "850cfa36459590522c91131280235a497f24ea4a2c797f85a189cb039792af79",
+        "tests/expected-failures.json": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+        "tests/regression-population.json": "fb40e8a7e06bd8840c1e1b27a85affec192b488fe9e7feaf107926791077aaa7"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_structured_evidence.py",
+        "class": "StructuredEvidenceTests",
+        "method": "test_every_summary_count_corroborates_cases",
+        "line": 76,
+        "fileSha256": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16",
+        "methodSha256": "b81c39e9b2cc88a50e39decd0e48fe94bcd801796453618b7c227279cb59243d",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "INCOMPLETE"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-contradictory-passed/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-contradictory-passed/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 0,
+          "verdict": "PASS",
+          "status": "PASS",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "passCases": 1,
+            "failCases": 0,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-contradictory-passed/receipt/results.json",
+          "receiptSha256": "3f3d9a337e46a97562fb0fce59973bf233e8ed34833986a142019348123d51f6",
+          "sourceFilesSha256After": {
+            "probe.cjs": "850cfa36459590522c91131280235a497f24ea4a2c797f85a189cb039792af79",
+            "tests/expected-failures.json": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+            "tests/regression-population.json": "fb40e8a7e06bd8840c1e1b27a85affec192b488fe9e7feaf107926791077aaa7"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-contradictory-passed/receipt/probe.log",
+          "logSha256": "57a5d032385b46ab28b9534db528af889c95361bee3890adb0e0d781842b8bb4",
+          "sourceFilesSha256Verified": {
+            "probe.cjs": "850cfa36459590522c91131280235a497f24ea4a2c797f85a189cb039792af79",
+            "tests/expected-failures.json": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+            "tests/regression-population.json": "fb40e8a7e06bd8840c1e1b27a85affec192b488fe9e7feaf107926791077aaa7"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F6-contradictory-passed/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F6-contradictory-passed/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 1,
+          "verdict": "INCOMPLETE",
+          "status": "INCOMPLETE",
+          "setupErrors": [],
+          "childExit": 0,
+          "counts": {
+            "passCases": 1,
+            "failCases": 0,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F6-contradictory-passed/receipt/results.json",
+          "receiptSha256": "0d6aab5956c08e7d2e90edc8b9827834121556d35f2cdcda23024c7db5bde36c",
+          "logSha256": "57a5d032385b46ab28b9534db528af889c95361bee3890adb0e0d781842b8bb4",
+          "sourceFilesSha256Before": {
+            "probe.cjs": "850cfa36459590522c91131280235a497f24ea4a2c797f85a189cb039792af79",
+            "tests/expected-failures.json": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+            "tests/regression-population.json": "fb40e8a7e06bd8840c1e1b27a85affec192b488fe9e7feaf107926791077aaa7"
+          },
+          "sourceFilesSha256After": {
+            "probe.cjs": "850cfa36459590522c91131280235a497f24ea4a2c797f85a189cb039792af79",
+            "tests/expected-failures.json": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+            "tests/regression-population.json": "fb40e8a7e06bd8840c1e1b27a85affec192b488fe9e7feaf107926791077aaa7"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "JSON case lines disagree with summary",
+              "source": "protocol",
+              "discharge": null
+            }
+          ]
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "F6-publication-failure",
+      "portableOriginal": true,
+      "source": "/workspace/scratch/a9c6cc7e774e/delivery/R0028-b4b00265-assessment/fixtures/F6-publication-failure",
+      "sourceFilesSha256": {
+        "probe.cjs": "513059382b2d17b2009b47cf68c6868e90eabde0324a3bad8e100a28962b2391",
+        "tests/expected-failures.json": "ae4411cd2cbc7efb1a3b2c9e5321ede7be5fddb4d1e83bdf3e948b94504f698d",
+        "tests/regression-population.json": "92128ee2975e7e857cc0d8e4c767001772e52922eb19652d97f27025376b8183"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_structured_evidence.py",
+        "class": "StructuredEvidenceTests",
+        "method": "test_mixed_summary_keeps_real_publication_failure",
+        "line": 59,
+        "fileSha256": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16",
+        "methodSha256": "5011770c6846b75a795964b2598d97346f95cd5c749ad2b541398b7577272339",
+        "coverageRelation": "same outcome mechanism; full committed control source need not equal portable source",
+        "expectedVerdict": "FAIL"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-publication-failure/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-publication-failure/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 3,
+          "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 0,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [
+              {
+                "case": "beta",
+                "id": "old-beta"
+              }
+            ],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-publication-failure/receipt/results.json",
+          "receiptSha256": "d74fe31509ff39bf093756b1fc97e11a15240b834396f9a2742fb36a7ee873e0",
+          "sourceFilesSha256After": {
+            "probe.cjs": "513059382b2d17b2009b47cf68c6868e90eabde0324a3bad8e100a28962b2391",
+            "tests/expected-failures.json": "ae4411cd2cbc7efb1a3b2c9e5321ede7be5fddb4d1e83bdf3e948b94504f698d",
+            "tests/regression-population.json": "92128ee2975e7e857cc0d8e4c767001772e52922eb19652d97f27025376b8183"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/F6-publication-failure/receipt/probe.log",
+          "logSha256": "f4cfa90ebfca713a605070db1ae60c1aa7ea8a230a465e6b7ada270fd06d8ba1",
+          "sourceFilesSha256Verified": {
+            "probe.cjs": "513059382b2d17b2009b47cf68c6868e90eabde0324a3bad8e100a28962b2391",
+            "tests/expected-failures.json": "ae4411cd2cbc7efb1a3b2c9e5321ede7be5fddb4d1e83bdf3e948b94504f698d",
+            "tests/regression-population.json": "92128ee2975e7e857cc0d8e4c767001772e52922eb19652d97f27025376b8183"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F6-publication-failure/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F6-publication-failure/receipt",
+            "--select",
+            "probe"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 0,
+            "failCases": 2,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [
+              {
+                "case": "beta",
+                "message": "old failure",
+                "entryMismatch": []
+              },
+              {
+                "case": "publish-receipt",
+                "message": "ENOENT: no such file or directory, open 'missing-receipt-parent/results.json'",
+                "entryMismatch": []
+              }
+            ],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": [
+              "old-beta"
+            ]
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/F6-publication-failure/receipt/results.json",
+          "receiptSha256": "cc9b997a50b87be7718b8854c64ae8e087e1b401145239077d92b06128b3823c",
+          "logSha256": "f4cfa90ebfca713a605070db1ae60c1aa7ea8a230a465e6b7ada270fd06d8ba1",
+          "sourceFilesSha256Before": {
+            "probe.cjs": "513059382b2d17b2009b47cf68c6868e90eabde0324a3bad8e100a28962b2391",
+            "tests/expected-failures.json": "ae4411cd2cbc7efb1a3b2c9e5321ede7be5fddb4d1e83bdf3e948b94504f698d",
+            "tests/regression-population.json": "92128ee2975e7e857cc0d8e4c767001772e52922eb19652d97f27025376b8183"
+          },
+          "sourceFilesSha256After": {
+            "probe.cjs": "513059382b2d17b2009b47cf68c6868e90eabde0324a3bad8e100a28962b2391",
+            "tests/expected-failures.json": "ae4411cd2cbc7efb1a3b2c9e5321ede7be5fddb4d1e83bdf3e948b94504f698d",
+            "tests/regression-population.json": "92128ee2975e7e857cc0d8e4c767001772e52922eb19652d97f27025376b8183"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "population-incomplete",
+              "kind": "incomplete",
+              "message": "JSON record does not have exactly one role",
+              "source": "protocol",
+              "discharge": null
+            }
+          ]
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    },
+    {
+      "fixture": "additional-throw-code-1",
+      "portableOriginal": false,
+      "source": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/additional-fixture",
+      "sourceFilesSha256": {
+        "child.cjs": "5861f8c50158735c3781189fc355e872c8b206e3b3a98cd9bf8ca78a20189f77",
+        "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+        "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+      },
+      "committedControl": {
+        "path": "/workspace/scratch/a9c6cc7e774e/structured/tests/test_r0028_node_runtime.py",
+        "class": "NodeRuntimeRunnerTests",
+        "method": "test_thrown_objects_and_null_are_independent_failures",
+        "line": 109,
+        "fileSha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+        "methodSha256": "0a8797421bcca22a3ee0b639088c4262692bae83dc6fe165bf41776ca002f780",
+        "coverageRelation": "exact throw {code:1}; variant is present in the final committed method",
+        "expectedVerdict": "FAIL"
+      },
+      "runs": {
+        "b4": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/control-source/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/additional-throw-code-1/source",
+            "--output",
+            "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/additional-throw-code-1/receipt",
+            "--select",
+            "case_bare_error_crash"
+          ],
+          "cliExit": 3,
+          "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 1,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [
+              {
+                "case": "beta",
+                "id": "L-case_bare_error_crash"
+              }
+            ],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": []
+          },
+          "receipt": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/additional-throw-code-1/receipt/results.json",
+          "receiptSha256": "2a66cba1e1ed765c16a3b41d247a605b95b694b6873933e15f30727256c06f1b",
+          "sourceFilesSha256After": {
+            "child.cjs": "5861f8c50158735c3781189fc355e872c8b206e3b3a98cd9bf8ca78a20189f77",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [],
+          "failures": [],
+          "reused": true,
+          "originalReport": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/comparison.json",
+          "originalReportSha256": "1f867c634da50247a78c141445b71b0a22b7b4058294cb412cdc61ede9a56c4a",
+          "logPath": "/workspace/scratch/a9c6cc7e774e/node-evidence/portable-structured-comparison/b4/additional-throw-code-1/receipt/case_bare_error_crash.log",
+          "logSha256": "adf8cbe936812c4fc66944e12465ba375b560f055b2a37ab345c39aa27549664",
+          "sourceFilesSha256Verified": {
+            "child.cjs": "5861f8c50158735c3781189fc355e872c8b206e3b3a98cd9bf8ca78a20189f77",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          }
+        },
+        "finalHead": {
+          "commit": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "/workspace/scratch/a9c6cc7e774e/structured/tools/cp9/run_native_regressions.py",
+            "--root",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/additional-throw-code-1/source",
+            "--output",
+            "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/additional-throw-code-1/receipt",
+            "--select",
+            "case_bare_error_crash"
+          ],
+          "cliExit": 1,
+          "verdict": "FAIL",
+          "status": "FAIL",
+          "setupErrors": [],
+          "childExit": 1,
+          "counts": {
+            "passCases": 1,
+            "failCases": 1,
+            "notExecutedCases": 0
+          },
+          "ledger": {
+            "expectedFail": [],
+            "declaredNotExecuted": [],
+            "declaredIncomplete": [],
+            "unexpectedFail": [
+              {
+                "case": "beta",
+                "message": "known failure",
+                "entryMismatch": []
+              },
+              {
+                "case": "<runtime>",
+                "message": "uncaughtException: { code: 1 }",
+                "entryMismatch": []
+              }
+            ],
+            "unexpectedNotExecuted": [],
+            "unexpectedPass": [],
+            "notExecuted": [],
+            "notAdjudicated": [
+              "L-case_bare_error_crash"
+            ]
+          },
+          "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/portable-final-head-comparison/head/additional-throw-code-1/receipt/results.json",
+          "receiptSha256": "c16723302b08362f0a184a9d5399000dc020a2e40225fd6516a7b45465de00bd",
+          "logSha256": "a9e361ff37dae7abe8af3bd8ef396ca3ce24242e4f444a6781c1ea0d4ae3a09d",
+          "sourceFilesSha256Before": {
+            "child.cjs": "5861f8c50158735c3781189fc355e872c8b206e3b3a98cd9bf8ca78a20189f77",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          },
+          "sourceFilesSha256After": {
+            "child.cjs": "5861f8c50158735c3781189fc355e872c8b206e3b3a98cd9bf8ca78a20189f77",
+            "tests/expected-failures.json": "831ebae8100e5f5a57ff25d108b5cac7b828a59bf7b0b8081ea48cd8b8afd956",
+            "tests/regression-population.json": "888d5bffc87ce58e7f485b5209a2733104b4cf1365abfa5dfc63a36bfe3074f9"
+          },
+          "originalSourceBytesUnchanged": true,
+          "issues": [
+            {
+              "code": "runtime-process-failure",
+              "message": "uncaughtException: { code: 1 }",
+              "kind": "failure",
+              "source": "runtime",
+              "discharge": null,
+              "eventKey": "b2211b19-084e-4a94-af2d-4b2b7b8427ac:1"
+            }
+          ]
+        }
+      },
+      "exactSourceEquivalence": true,
+      "expectedFinalVerdictMatched": true
+    }
+  ]
+}

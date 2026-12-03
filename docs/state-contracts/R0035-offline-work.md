@@ -12,11 +12,11 @@ permission or closure authority.
 |---|---|---|---|
 | Secondary failure and bootstrap continuation | Presentation driver and preview host | Actual joined host fault; original and recovery errors; successor callback; tail restoration; bounded retry | Native engine observation |
 | Producer-active join | Both hosts and presentation driver | Startup, first-visible handoff in both directions, full target identity, geometry renewal, pending decode, hidden/offscreen return, repeated publications | Native continuity and visual judgement |
-| Mean definition | Pure factor in `native-scintillation.mjs` | Retained 0.005 counterexample and uniform-window bound; four new seeded defects | Owner definition, fresh visibility/rhythm and performance |
+| Mean definition | Pure factor in `native-scintillation.mjs` | Retained 0.005 counterexample and uniform-window bound; four new seeded defects | Fresh visibility, rhythm and performance evidence under the adopted mean criterion |
 | Zero synthetic nodes | Registered campaign driver | All descendants of each retired group; insertion/removal negative controls | Fresh Chromium, Firefox and WebKit runs |
 | Historical RED | Registered `r0035_baseline_red.cjs` | Exact historical blobs, positive-amplitude and cadence RED, vacuous negatives labelled | No invented historical native observation |
 | Complete performance accounting | Optional `native-measurement.mjs` and source spans | Completed call identities, nesting, loss/clock checks, actual source-call controls | Matched native trials and attribution |
-| Records | Reconciliation, owner sheet, handoff, viewing pack and inert final-record drafts | 115 stable row IDs; seven unadopted proposals; repository-form draft checks | Owner, receiving work order and delivered source |
+| Records | Reconciliation, historical owner sheet, handoff, viewing pack and inert final-record drafts | 115 stable row IDs and repository-form draft checks | Receiving work order, approved delivery and issued records |
 
 Qualification of the integrated source requires the full registered Linux
 population, two native builds with an unchanged second run, V1 and pin gates.
@@ -163,19 +163,17 @@ acceptance status. See [the proposed handoff](R0035-r0028-handoff-proposed.md).
 ## Remaining work
 
 Use the [single Windows campaign](R0035-browser-campaign.md) and
-[viewing pack](R0035-viewing-pack.md). Seven owner topics remain on the
-[proposed decision sheet](R0035-owner-decisions-proposed.md). Baseline product
+[viewing pack](R0035-viewing-pack.md) under the [recorded owner criteria](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings).
+The [proposal sheet](R0035-owner-decisions-proposed.md) preserves the earlier alternatives. Baseline product
 failures remain visible in the comparison record; they are not candidate
 failures, and missing baseline captures still block comparison evidence.
 Candidate failure, missing observation and unapproved proposal never become
 PASS merely because a command finished. Final certificate, closure-index and
 registry drafts are inert [proposals](R0035-final-records-proposed.md).
 
-AGENTS gate I still literally requires glints. This implementation supplies
-point-source core/halo modulation. It cannot satisfy that wording until the
-owner adopts the proposed amendment or commissions and accepts literal glints.
-The R0036 sequence and historical pre-merge approval questions likewise remain
-owner decisions. Fresh hosted qualification, approved merge, Pages build,
+The owner adopted point-star core and halo wording for AGENTS gate I. The R0036 order and historical PR 171
+approval use a receipt-first route with bounded exceptions where the receipts are unavailable. Fresh exact-candidate
+visual approval remains required. Fresh hosted qualification, approved merge, Pages build,
 served-byte readback, final records and authorized issue action remain after
 offline preparation.
 
@@ -232,9 +230,8 @@ and `FINAL_COMMIT_INPUT_RELATION`; V3 retains its original source scope. No nati
 The [complete acceptance matrix](R0035-acceptance-matrix.md) preserves all 115
 matrix rows (112 issue-body obligations plus three repository closure duties).
 Its final counts must be derived from the observed per-row evidence,
-with `115 total / 20 MET / 14 MET ON AN UNMERGED BRANCH / 32 PARTLY MET / 21 NOT MET / 28 NOT APPLICABLE; audit-row-status.json SHA-256 371d6652e01a4db3941fd171103fec6e9e91fbee9a43e6d8a2fa060b051f9dff` identifying the final binding. [Current source anchors](R0035-source-anchors.md)
-identify the observed source bytes without guessing the final commit. The
-external publication manifest binds the final head/tree and record hashes.
+with `115 total / 20 MET / 14 MET ON AN UNMERGED BRANCH / 32 PARTLY MET / 21 NOT MET / 28 NOT APPLICABLE; audit-row-status.json SHA-256 371d6652e01a4db3941fd171103fec6e9e91fbee9a43e6d8a2fa060b051f9dff` identifying the original offline snapshot. Its [historical source anchors](R0035-source-anchors.md#historical-offline-source-anchors)
+identify observed source bytes from that time. The [receiving source bindings](R0035-source-anchors.md#receiving-candidate-criteria-and-source-bindings) cover the adopted prose and affected source anchors.
 
 ## Registered-population integration findings
 
