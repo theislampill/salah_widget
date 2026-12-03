@@ -2801,6 +2801,10 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   lighting hook is unavailable; not observed.
 - **Unknowns.** browser resampling kernel for the ×2.26 painter up-scale (implementation-defined).
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **PEX / PEX / PEX**.
+- **R003C S4 V0 (2026-12-02).** The owner retained the display rim after the independent physical
+  review found the proposed phase weighting unjustified for this puff painter. The rim changes
+  puff RGB. The existing alpha and obstruction owners retain their separate roles. See
+  [R003C S4](docs/state-contracts/R003C-S4.md) for the source, numerical checks and citation limit.
 - **Risks routed.** capture write effect → R0036 (per R0034 contract); compose allocation/data-URL rate → R0034 (G3
   measurement recorded, PRA-F-34, no budget adopted; attribution open).
 - **R003A (issue 124), branch `claude/r003a-sky-stage-hardening-20261114` (merged as pull request 135, main `ebb2704e`; accepted, issue 124, [R003A final certificate](https://github.com/theislampill/salah_widget/issues/124#issuecomment-6892806875)).**
