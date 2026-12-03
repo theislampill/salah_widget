@@ -90,6 +90,79 @@ test('point lease release requires bound zero-process custody after the worker c
   assert.equal(fs.existsSync(lock),false);
 });
 
+test('Windows console samples detach on refusal and stopped Job identities refuse PID reuse',
+  {skip:process.platform!=='win32'},t=>{
+    const script=[
+      'import hashlib, importlib.util, json, sys',
+      'from pathlib import Path',
+      'def load(name):',
+      '    spec = importlib.util.spec_from_file_location(name, Path(sys.argv[1]) / (name + ".py"))',
+      '    module = importlib.util.module_from_spec(spec)',
+      '    spec.loader.exec_module(module)',
+      '    return module',
+      'observer = load("observe-owned-console")',
+      'class Console:',
+      '    attached = False',
+      '    window = 100',
+      '    def AttachConsole(self, pid):',
+      '        assert not self.attached and pid == 4',
+      '        self.attached = True',
+      '        return True',
+      '    def FreeConsole(self):',
+      '        assert self.attached',
+      '        self.attached = False',
+      '        return True',
+      '    def GetConsoleWindow(self): return self.window',
+      '    def GetConsoleProcessList(self, pids, cap):',
+      '        pids[0], pids[1] = 4, 5',
+      '        return 2',
+      '    def EnumWindows(self, callback, value): return True',
+      '    def IsWindowVisible(self, window): return False',
+      'observer.kernel = observer.user = console = Console()',
+      'observer.image = lambda pid: "browser.exe" if pid == 5 else "node.exe"',
+      'assert observer.sample_console(4, "browser.exe") == (100, False, {5}, [])',
+      'assert not console.attached',
+      'directory = Path(sys.argv[2])',
+      'request = json.dumps({"observationLease": {"pid": 21}}).encode()',
+      'digest = hashlib.sha256(request).hexdigest()',
+      'launch = {"schema": "r0040-point-job-v1", "requestSha256": digest, "controllerPid": 21, "supervisorPid": 22, "workerPid": 23, "workerCreationFiletime": "13456789", "assignedBeforeResume": True}',
+      '(directory / "request.json").write_bytes(request)',
+      '(directory / "job-launch.json").write_text(json.dumps(launch))',
+      'end = directory / "job-teardown.json"',
+      'end.write_text("{")',
+      'assert observer.read_teardown(end, launch) is None',
+      'terminal = dict(launch, activeProcesses=0, closed=True, workerExit=0, forced=False, cancelled=False, error=None)',
+      'end.write_text(json.dumps(dict(terminal, workerCreationFiletime="987654")))',
+      'try: observer.read_teardown(end, launch)',
+      'except RuntimeError: pass',
+      'else: raise AssertionError("foreign terminal accepted")',
+      'end.write_text(json.dumps(terminal))',
+      'assert observer.read_teardown(end, launch)[0] == terminal',
+      'end.unlink()',
+      'observer.cancel(directory, None, None)',
+      'observer.cancel(directory, dict(launch, workerCreationFiletime="987654"), 71)',
+      'assert not (directory / "job-cancel").exists()',
+      'observer.kernel.WaitForSingleObject = lambda handle, timeout: 258',
+      'observer.cancel(directory, launch, 71)',
+      'assert (directory / "job-cancel").is_file()',
+      'console.window = 0',
+      'try: observer.sample_console(4, "browser.exe")',
+      'except RuntimeError as error: assert "lacks a console" in str(error)',
+      'else: raise AssertionError("missing console was accepted")',
+      'assert not console.attached',
+      'job = load("observation-job")',
+      'job.job_pids = lambda handle: [11, 12, 13]',
+      'job._winapi.WaitForSingleObject = lambda handle, timeout: 258 if handle == 101 else 0',
+      'old = {11: (101, {"pid": 11, "executable": "live.exe"}), 12: (102, {"pid": 12, "executable": "old.exe"})}',
+      'stops = []',
+      'job.record_stop(99, 125, "post-worker-drain", {"members": old, "errors": []}, stops)',
+      'assert stops[0]["members"] == [{"pid": 11, "executable": "live.exe"}, {"pid": 12, "identity": "unverified"}, {"pid": 13, "identity": "unverified"}]',
+      'assert not stops[0]["identityComplete"]',
+    ].join('\n');
+    const run=spawnSync('python',['-I','-B','-c',script,path.dirname(modulePath),temp(t)],{encoding:'utf8',windowsHide:true,timeout:5000});
+    assert.equal(run.status,0,run.stderr);
+  });
+
 test('Windows point job proves normal exit and drains an inert surviving descendant',
   {skip:process.platform!=='win32'},async t=>{
     const {executeCell,planCells}=api(),root=temp(t);
@@ -138,6 +211,24 @@ fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',sc
         fs.readFileSync(path.join(directory,'worker.log'),'utf8'));
       assert.equal(result.observationTeardown.activeProcesses,0);
       assert.equal(result.observationTeardown.forced,mode==='orphan'||mode==='cancel');
+      assert.match(result.observationTeardown.workerCreationFiletime,/^[1-9][0-9]+$/);
+      const censusFile=path.join(directory,'job-before-containment.json');
+      if(result.observationTeardown.forced){
+        const bytes=fs.readFileSync(censusFile);
+        const packet=JSON.parse(bytes);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'),result.observationTeardown.containmentSha256);
+        assert.equal(packet.requestSha256,result.observationTeardown.requestSha256);
+        assert.equal(packet.workerPid,result.observationTeardown.workerPid);
+        assert.equal(packet.workerCreationFiletime,result.observationTeardown.workerCreationFiletime);
+        assert.equal(packet.stops[0].reason,mode==='orphan'?'post-worker-drain':'cancelled');
+        const expectedPid=mode==='orphan'?Number(fs.readFileSync(path.join(directory,'inert-ready'),'utf8')):packet.workerPid;
+        const member=packet.stops[0].members.find(row=>row.pid===expectedPid);
+        assert.ok(member,`missing owned process ${expectedPid}`);
+        assert.match(member.creationFiletime,/^[1-9][0-9]+$/);
+        assert.equal(path.normalize(member.executable).toLowerCase(),path.normalize(process.execPath).toLowerCase());
+      }else{
+        assert.equal(fs.existsSync(censusFile),false);
+      }
       assert.equal(observationCustody.size,0);
     }
   });
