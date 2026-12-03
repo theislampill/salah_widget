@@ -188,3 +188,84 @@ test('malformed endpoint replacement leaves the preceding client epoch usable',a
   assert.equal(result.status,'ready','A failed endpoint preparation must not partially change request admission');
  }finally{client.dispose();}
 });
+
+async function ownershipTimeoutFixture(t){
+ t.mock.timers.enable({apis:['setTimeout']});
+ const {NativeDisplayClient}=await clientModule();
+ const workers=[],errors=[];
+ const client=new NativeDisplayClient({catalogueText:'controlled catalogue'},{
+  workerFactory(){
+   const worker={messages:[],terminations:0,
+    postMessage(message){this.messages.push(message);},
+    terminate(){this.terminations++;},
+    receive(data){this.onmessage({data});}};
+   workers.push(worker);return worker;
+  },
+  onError:error=>errors.push(error.message)
+ });
+ t.after(()=>client.dispose());
+ workers[0].receive({kind:'ready'});
+ const set=(epoch,revision)=>client.setEndpoints({epoch,revision,from:{},to:{}});
+ const request=(epoch,revision)=>client.request({epoch,revision});
+ function complete(worker,epoch,revision){
+  const {id}=worker.messages.at(-1);
+  worker.receive({kind:'result',id,stellarChanged:true,result:{epoch,revision,stellarSampleId:1,
+   stellarIdentity:'current',stellarUtcMs:baseUtc,sources:[],
+   raster:{width:1,height:1,stellarLinear:new Float64Array(3)}}});
+ }
+ return {client,workers,errors,set,request,complete,tick:()=>t.mock.timers.tick(15000)};
+}
+
+for(const invalidate of [true,false])test('OD-7 obsolete preparation timeout preserves the pending current '+(invalidate?'epoch':'revision'),async t=>{
+ const s=await ownershipTimeoutFixture(t);
+ s.set(1,1);const stale=s.request(1,1),old=s.workers[0];
+ if(invalidate)s.client.invalidate(2);
+ const epoch=invalidate?2:1;
+ s.set(epoch,2);const current=s.request(epoch,2);
+ s.tick();
+ assert.equal((await stale).status,invalidate?'invalidated':'superseded');
+ assert.equal(old.terminations,1);
+ assert.equal(s.workers.length,2);
+ const replacement=s.workers[1];
+ assert.deepEqual(replacement.messages,[{kind:'boot',pack:{catalogueText:'controlled catalogue',manifestText:undefined}}]);
+ old.receive({kind:'fatal',error:'obsolete worker'});
+ replacement.receive({kind:'ready'});
+ assert.equal(replacement.messages.at(-1).kind,'prepare');
+ s.complete(replacement,epoch,2);
+ assert.equal((await current).status,'ready');
+ assert.deepEqual(s.errors,[]);
+});
+
+test('OD-7 obsolete preparation timeout restarts only on current demand',async t=>{
+ const s=await ownershipTimeoutFixture(t);
+ s.set(1,1);const stale=s.request(1,1);s.client.invalidate(2);
+ s.tick();assert.equal((await stale).status,'invalidated');
+ s.tick();assert.equal(s.workers.length,1);
+ s.set(2,1);const current=s.request(2,1);
+ assert.equal(s.workers.length,2);
+ s.workers[1].receive({kind:'ready'});s.complete(s.workers[1],2,1);
+ assert.equal((await current).status,'ready');
+});
+
+test('OD-7 current preparation timeout continues to fail closed without retry',async t=>{
+ const s=await ownershipTimeoutFixture(t);
+ s.set(1,1);const current=s.request(1,1);
+ t.mock.timers.tick(14999);
+ assert.equal(s.client.state.mode,'worker');
+ t.mock.timers.tick(1);
+ assert.equal((await current).status,'unavailable');
+ s.tick();assert.equal(s.workers.length,1);
+ assert.equal(s.workers[0].terminations,1);
+ assert.deepEqual(s.errors,['Native display worker preparation timeout']);
+});
+
+test('OD-7 a failed replacement boot settles the current request without another worker',async t=>{
+ const s=await ownershipTimeoutFixture(t);
+ s.set(1,1);const stale=s.request(1,1);s.client.invalidate(2);
+ s.set(2,1);const current=s.request(2,1);
+ s.tick();assert.equal((await stale).status,'invalidated');
+ assert.equal(s.workers.length,2);
+ s.tick();assert.equal((await current).status,'unavailable');
+ s.tick();assert.equal(s.workers.length,2);
+ assert.deepEqual(s.errors,['Native display worker startup timeout']);
+});

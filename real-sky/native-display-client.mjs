@@ -48,7 +48,7 @@ function nativeDisplayReceiveSample(result,changed,cached){
  * request, never once per presentation tick. Old responses cannot reach the
  * publication hook after an epoch/revision change, upgrade or disposal. */
 export class NativeDisplayClient{
- #factory;#timeout;#onResult;#onError;#worker=null;#workerEpoch=0;#mode='starting';#bootTimer=null;#active=null;#pending=null;#endpoints=null;#sentEndpoints=null;#sample=null;#epoch=null;#serial=0;#disposed=false;
+ #factory;#timeout;#bootSource;#onResult;#onError;#worker=null;#workerEpoch=0;#mode='starting';#bootTimer=null;#active=null;#pending=null;#endpoints=null;#sentEndpoints=null;#sample=null;#epoch=null;#serial=0;#disposed=false;
  #counts={requests:0,completed:0,superseded:0,invalidated:0,errors:0};
  constructor(pack,{workerFactory,timeoutMs=15000,onResult=()=>{},onError=()=>{}}={}){
   if(!Number.isFinite(timeoutMs)||timeoutMs<1||timeoutMs>600000)throw new RangeError('Bounded native display worker timeout required');
@@ -66,6 +66,7 @@ export class NativeDisplayClient{
    // Diffuse assets are already rendered by the physical producer. This worker
    // needs only the admitted catalogue, so do not clone the large map pack.
    const source=pack?.bootstrapText!=null?{bootstrapText:pack.bootstrapText,bootstrapPin:pack.bootstrapPin}:{catalogueText:pack?.catalogueText,manifestText:pack?.manifestText};
+   this.#bootSource=source;
    worker.postMessage({kind:'boot',pack:source});
   }catch(error){this.#fail(error);}
  }
@@ -82,7 +83,7 @@ export class NativeDisplayClient{
   if(message?.kind==='fatal'||message?.kind==='error'&&message.id==null){this.#fail(new Error(message.error??'Native display worker failed'));return;}
   const active=this.#active;if(!active||active.id!==message?.id)return;
   clearTimeout(active.timer);this.#active=null;
-  const current=active.request.epoch===this.#epoch&&active.endpoints===this.#endpoints&&!active.settled;
+  const current=this.#current(active);
   if(message.kind==='result'){
    const result=message.result;
    // A superseded reply can supply a later cached plane, so its provenance is
@@ -109,11 +110,21 @@ export class NativeDisplayClient{
   }
   this.#dispatch();
  }
+ #current(entry){return entry.request.epoch===this.#epoch&&entry.endpoints===this.#endpoints&&!entry.settled;}
+ #preparationTimedOut(entry){
+  if(this.#current(entry)){this.#fail(new Error('Native display worker preparation timeout'));return;}
+  // The obsolete job occupies a synchronous worker. Retire that worker, but
+  // leave the pending current endpoint and its own failure budget intact.
+  this.#settle(entry,'superseded');this.#active=null;
+  this.#workerEpoch++;this.#worker?.terminate();this.#worker=null;
+  this.#mode='retired';this.#sentEndpoints=null;this.#sample=null;
+  if(this.#pending)this.#start(this.#bootSource);
+ }
  #dispatch(){
   if(this.#disposed||this.#mode!=='worker'||this.#active||!this.#pending)return;
   const next=this.#pending;this.#pending=null;
   if(next.request.epoch!==this.#epoch||next.endpoints!==this.#endpoints){this.#settle(next,'superseded');this.#dispatch();return;}
-  this.#active=next;const epoch=this.#workerEpoch;next.timer=setTimeout(()=>{if(epoch===this.#workerEpoch&&this.#active===next)this.#fail(new Error('Native display worker preparation timeout'));},this.#timeout);
+  this.#active=next;const epoch=this.#workerEpoch;next.timer=setTimeout(()=>{if(epoch===this.#workerEpoch&&this.#active===next)this.#preparationTimedOut(next);},this.#timeout);
   const endpoints=this.#sentEndpoints===next.endpoints?null:next.endpoints;
   try{this.#worker.postMessage({kind:'prepare',id:next.id,request:next.request,...(endpoints?{endpoints}:{})});this.#sentEndpoints=next.endpoints;}
   catch(error){this.#fail(error);}
@@ -135,7 +146,8 @@ export class NativeDisplayClient{
   this.#counts.requests++;
   return new Promise(resolve=>{
    if(this.#pending){this.#counts.superseded++;this.#settle(this.#pending,'superseded');}
-   this.#pending={id:++this.#serial,request:{...request},endpoints:this.#endpoints,resolve,settled:false};this.#dispatch();
+   this.#pending={id:++this.#serial,request:{...request},endpoints:this.#endpoints,resolve,settled:false};
+   if(this.#mode==='retired')this.#start(this.#bootSource);else this.#dispatch();
   });
  }
  invalidate(epoch){
@@ -153,6 +165,6 @@ export class NativeDisplayClient{
  dispose(){
   if(this.#disposed)return;this.#disposed=true;this.#mode='disposed';this.#workerEpoch++;
   clearTimeout(this.#bootTimer);clearTimeout(this.#active?.timer);this.#worker?.terminate();this.#worker=null;
-  this.#settle(this.#active,'disposed');this.#settle(this.#pending,'disposed');this.#active=null;this.#pending=null;this.#endpoints=null;this.#sentEndpoints=null;this.#sample=null;
+  this.#settle(this.#active,'disposed');this.#settle(this.#pending,'disposed');this.#active=null;this.#pending=null;this.#endpoints=null;this.#sentEndpoints=null;this.#sample=null;this.#bootSource=null;
  }
 }
