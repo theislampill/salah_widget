@@ -401,13 +401,18 @@ function categoricalStyleObservation(category,{overrides={},extra=[],dropSpecs,o
   const methods={getPropertyValue(key){return this[key];},getPropertyPriority(){return '';},
     removeProperty(key){delete this[key];},setProperty(key,value){this[key]=value;}};
   const style={display:'block',...methods};
-  const categoryRule={selectorText:category==='drizzle'?'.c[data-fx="drizzle"] .drop:nth-child(3n+1)':'.c[data-fx="thunder"] .drop',
-    style};
-  const sheet={cssRules:[{selectorText:'.wfx .drop',style:{animationDuration:'0s'}},categoryRule,
-    ...extra.map(rule=>({...rule,style:{...rule.style,...methods}}))]};
-  const sheets=options.inaccessible?[sheet,{get cssRules(){throw new Error('inaccessible stylesheet');}}]:[sheet];
+  const leaf=rule=>({cssRules:[],...rule});
+  const categoryRule=leaf({selectorText:category==='drizzle'?'.c[data-precip="on"][data-fx="drizzle"] .drop:nth-child(3n+1)':
+    '.c[data-precip="on"][data-fx="rain"] .drop, .c[data-precip="on"][data-fx="thunder"] .drop',style});
+  const categoryEntry=options.groupCategory?{media:{mediaText:'(min-width: 390px)'},cssRules:[categoryRule]}:categoryRule;
+  const sheet={cssRules:[leaf({selectorText:'.wfx .drop',style:{animationDuration:'0s'}}),categoryEntry,
+    ...extra.map(rule=>leaf({...rule,style:{...rule.style,...methods}}))]};
+  const sheets=[sheet];
+  if(options.inaccessible)sheets.push({get cssRules(){throw new Error('inaccessible stylesheet');}});
+  if(options.ineffectiveSeed)sheets.push({ownerNode:{id:'r0040-ineffective-duration-control'},
+    cssRules:[leaf({selectorText:'.c[data-fx="'+category+'"] .wfx .drop',style:{animationDuration:'1ms'}})]});
   const sandbox={document:{styleSheets:options.noSheets?[]:sheets,querySelector:()=>card,querySelectorAll:()=>drops},
-    matchMedia:()=>({matches:!!options.reduced}),
+    matchMedia:query=>({matches:query==='(min-width: 390px)'||!!options.reduced}),
     getComputedStyle:drop=>({display:style.display||options.redundant?drop.display:'none',animationDuration:'0.8s',opacity:'0.31'})};
   return vm.runInNewContext('('+readStyleRules.toString()+')({point:true,verifyDisplay:true})',sandbox);
 }
@@ -522,6 +527,22 @@ test('categorical display is effective in drizzle and thunder with cloud-mask co
     dropSpecs[index].display=dropSpecs[index].display==='none'?'block':'none';
     assert.equal(styleOutcome(categoricalStyleObservation('drizzle',{dropSpecs})), 'FAIL');
   }
+});
+
+test('Chromium CSSOM leaf declarations survive empty child lists in the point style witness',()=>{
+  const {assessPointObservation}=api();
+  const dropSpecs=Array.from({length:32},(_,i)=>({slot:i%3===0,mask:i===0?'none':'',display:i>0&&i%3===0?'block':'none'}));
+  const healthy=categoricalStyleObservation('drizzle',{dropSpecs});
+  assert.equal(healthy.rules.filter(rule=>rule.property==='display').length,10);
+  assert.equal(healthy.withdrawnDisplay.filter(value=>value!=='none').length,0);
+  assert.deepEqual(Array.from(healthy.restoredDisplay),dropSpecs.map(drop=>drop.display));
+  const styleNegative=categoricalStyleObservation('drizzle',{dropSpecs,options:{ineffectiveSeed:true}});
+  const drizzle=assessPointObservation(cell('styles-drizzle','observation'),{styleRules:healthy,styleNegative});
+  assert.equal(drizzle.status,'PASS');
+  assert(drizzle.rowResults[0].observations.ineffective.length>0);
+  const thunder=categoricalStyleObservation('thunder',{options:{groupCategory:true}});
+  assert.equal(thunder.rules.filter(rule=>rule.property==='display').length,2);
+  assert.equal(styleOutcome(thunder,'styles-showers'),'PASS');
 });
 
 test('base defaults are ignored and reintroduced dead categorical duration or opacity fails',()=>{

@@ -104,7 +104,8 @@ function readStyleRules({point=false,verifyDisplay=false}={}){
   const visit=(rules,sheetId)=>{
     for(const rule of rules){
       if(rule.media?.mediaText&&!matchMedia(rule.media.mediaText).matches)continue;
-      if(rule.cssRules){visit(rule.cssRules,sheetId);continue;}
+      // CSSStyleRule can have child rules as well as its own declarations.
+      if(rule.cssRules?.length)visit(rule.cssRules,sheetId);
       const selector=rule.selectorText;
       if(!selector?.includes('.drop')||!selector.includes('[data-fx'))continue;
       const declared=properties.filter(property=>rule.style?.[property]);
