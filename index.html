@@ -7526,7 +7526,9 @@ function rainDisplacement(record,rate,code){
   const wind=wxNumber(record?.wind,0), direction=wxNumber(record?.windDir);
   if(rate==null||!wind||direction==null) return 0;
   const azimuth=q.has("skyAz")?Number(q.get("skyAz").trim()||NaN):180;
-  if(!Number.isFinite(azimuth)) return 0;
+  const altitude=q.has("skyAlt")?Number(q.get("skyAlt").trim()||NaN):45;
+  const roll=q.has("skyRoll")?Number(q.get("skyRoll").trim()||NaN):0;
+  if(![azimuth,altitude,roll].every(Number.isFinite)||Math.abs(altitude)>=90) return 0;
   const transverse=wind*Math.sin((azimuth-direction)*Math.PI/180);
   // Stratiform rate gives the Marshall–Palmer characteristic diameter. The
   // drizzle and convective form are distinct empirical distributions. The
@@ -7540,7 +7542,11 @@ function rainDisplacement(record,rate,code){
   const fallSpeed=diameter<0.5?small[i]+(small[i+1]-small[i])*(diameter*10-i):9.65-10.3*Math.exp(-0.6*diameter);
   if(!Number.isFinite(fallSpeed)||fallSpeed<=0) return 0;
   const fallDistance=142; // the existing keyframe moves from -10px to +132px
-  const displacement=fallDistance*transverse/fallSpeed;
+  // G-11a keeps the admitted crosswind at k=1. The zero-roll centre camera
+  // projects the downward velocity by cos(altitude); along-view wind is not
+  // represented by this retained animation. Rolled views keep the flat basis.
+  const verticalSpeed=roll===0?fallSpeed*Math.cos(altitude*Math.PI/180):fallSpeed;
+  const displacement=fallDistance*transverse/verticalSpeed;
   return Number.isFinite(displacement)?displacement:0;
 }
 function atmosphere(M){

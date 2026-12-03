@@ -46,12 +46,14 @@ function observeFrames({expiry=false,afterExpiryMutant=false}) {
     snapshot(){return {clock:'original-page-performance',pageTimeOriginMs:performance.timeOrigin,claimFrame,frames:rows,claims,pairs,
       mediaVerified:false,pixelReviewComplete:false,fixtureClock:window.__r40FixtureClock};}};
 }
-function snapshot() {
+function snapshot(options) {
   const q=window.qaState(),c=document.querySelector('.c');
   const measure=selector=>{const e=document.querySelector(selector);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {selector,box:[r.x,r.y,r.width,r.height],glass:s.backdropFilter||s.webkitBackdropFilter||'none'};};
   const drops=Array.from(document.querySelectorAll('.drop')).map((e,i)=>{const s=getComputedStyle(e),m=new DOMMatrix(s.transform==='none'?undefined:s.transform),r=e.getBoundingClientRect();return {i,display:s.display,visibility:s.visibility,opacity:+s.opacity,animation:s.animationName,duration:s.animationDuration,
     width:s.width,height:s.height,x:m.e,y:m.f,axisDeg:Math.atan2(m.c,m.d)*180/Math.PI,box:[r.x,r.y,r.width,r.height]};});
+  const camera=options?.includeCamera?window.SalahNativeSkyHost?.capture?.(false)?.camera??null:undefined;
   return {t:performance.now(),fixtureWallMs:Date.now(),sunEl:q.sunEl,moon:q.moonTruth,weather:q.wxTruth,cache:q.cache,
+    ...(options?.includeCamera?{camera}:{}),
     geometry:['.c','.h','.buckle','.panel','.times','.arc','.d'].map(measure),
     precip:c.dataset.precip,light:c.dataset.rainLight,slant:parseFloat(getComputedStyle(c).getPropertyValue('--rain-slant')),
     drops,visible:drops.filter(d=>d.display!=='none'&&d.visibility!=='hidden'&&d.opacity>0).length};

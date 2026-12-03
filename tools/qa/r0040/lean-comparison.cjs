@@ -32,7 +32,9 @@ function leanComparison(input){
   const ri=[1.2,5,12].findIndex(v=>near(rateMmH,v)),wi=[2,5,10].findIndex(v=>near(windMS,v));
   const table=TABLES[k];
   const filedTarget=crosswindOnly&&ri>=0&&wi>=0&&table?table[ri][wi]:null;
+  const toleranceDeg=3;
   const delta=observedAngleDeg!==null&&filedTarget!==null?observedAngleDeg-filedTarget:null;
+  const projectedDelta=observedAngleDeg!==null&&projectedTarget!==null?observedAngleDeg-projectedTarget:null;
   return {schema:'r0040-lean-comparison-v1',qualified:false,criterionSubstituted:false,
     inputs:{rateMmH,windMS,windFromDeg,cameraAzDeg,cameraAltitudeDeg,k,fallDistancePx},observedSlantPx,observedAngleDeg,
     units:{rateMmH:'mm/h',windMS:'m/s',windFromDeg:'deg meteorological from',cameraAzDeg:'deg',cameraAltitudeDeg:'deg',k:'dimensionless',fallDistancePx:'px',observedSlantPx:'px'},
@@ -41,10 +43,11 @@ function leanComparison(input){
       speed:'Atlas fit for D>=0.5mm; no unverified small-drop extrapolation',projection:'crosswind-only centre; vertical v_t*cos(camera altitude), horizontal k*u_perp',
       defaultK:1,defaultFallDistancePx:142},
     physics:{diameterMm,fallSpeedMS,crosswindMS,alongViewFromComponentMS,projectedVerticalSpeedMS},
-    filed:{applicable:filedTarget!==null,targetDeg:filedTarget,toleranceDeg:3,deltaDeg:delta,withinTolerance:delta===null?null:Math.abs(delta)<=3,
+    filed:{applicable:filedTarget!==null,targetDeg:filedTarget,toleranceDeg,deltaDeg:delta,withinTolerance:delta===null?null:Math.abs(delta)<=toleranceDeg,
       scope:'Filed numeric table comparison only; correct ordering or another target cannot replace this criterion.'},
-    projected:{applicable:projectedApplicable,targetDeg:projectedTarget,deltaDeg:projectedTarget!==null&&observedAngleDeg!==null?observedAngleDeg-projectedTarget:null,
-      reason:!supported?'outside verified Atlas diameter range':!crosswindOnly?'along-view wind is outside this explicitly crosswind-only projection':'declared projection comparison; owner target decision still required'},
+    projected:{applicable:projectedApplicable,targetDeg:projectedTarget,toleranceDeg,deltaDeg:projectedDelta,
+      withinTolerance:projectedDelta===null?null:Math.abs(projectedDelta)<=toleranceDeg,
+      reason:!supported?'outside verified Atlas diameter range':!crosswindOnly?'along-view wind is outside this explicitly crosswind-only projection':'declared centre-camera projection comparison'},
     scope:'Arithmetic comparison of caller-supplied observations and explicit assumptions; no browser, physical, human or owner acceptance.'};
 }
 module.exports={leanComparison};

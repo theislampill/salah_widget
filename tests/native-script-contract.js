@@ -67,6 +67,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0040 G03 authored and generated legacy-Moon rebind.
+    'f5753d665bcd0b25180d1100d43969b592db1d37cfa4143d5e758b0b5679a43b':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'2cf425440ad528a511d9e5fa631d15959e24cdf4760529df7f5acac6d1b71d65',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    '73088c41d2ed17159c16581fde19d0c7fdccb71b91ff84e4f8d96a605f65a88f':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
     // R0040 issue 145 receiving head 91d6d92b: authored input and exact legacy Moon transform.
     'a1e7290bea9a9d92fb865761fe879127b86b6427bca33b57bf528639d71f22fe':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

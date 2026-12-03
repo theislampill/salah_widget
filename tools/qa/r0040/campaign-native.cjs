@@ -126,7 +126,7 @@ function applyMutants(options){
   if(options.leanSignFlip){if(!Number.isFinite(before)||before===0)throw Error('sign mutant requires a nonzero positive control');
     declarations.set('--rain-slant',String(-before)+'px');
     declarations.set('--rain-angle',String(-Math.atan2(-before,142)*180/Math.PI)+'deg');applied.push('leanSignFlip');}
-  if(options.ordinalOnly){if(!Number.isFinite(options.ordinalTargetDeg)||!Number.isFinite(before)||before===0)throw Error('ordinal mutant requires a filed target and nonzero control');
+  if(options.ordinalOnly){if(!Number.isFinite(options.ordinalTargetDeg)||!Number.isFinite(before)||before===0)throw Error('ordinal mutant requires a projected target and nonzero control');
     const displacement=Math.sign(before)*142*Math.tan((options.ordinalTargetDeg-7)*Math.PI/180);
     declarations.set('--rain-slant',displacement+'px');
     declarations.set('--rain-angle',String(-Math.atan2(displacement,142)*180/Math.PI)+'deg');applied.push('ordinalOnly');}
@@ -159,6 +159,14 @@ async function isolationProbe(){
     image.onerror=()=>{clearTimeout(timer);resolve({refused:true});};image.src='https://r0040-isolation.invalid/control.png';});
 }
 
+function magnitudeComparison(f,initial){
+  const rate=initial.weather?.rainPresentation?.rateMmH,camera=initial.camera;
+  if(!Number.isFinite(rate)||rate<=0||!Number.isFinite(initial.slant)||!Number.isFinite(camera?.altDeg)
+      ||Math.abs(camera.altDeg)>=90||camera.rollDeg!==0||!Number.isFinite(camera.azDeg)||(camera.azDeg-f.az)%360!==0)return null;
+  return leanComparison({rateMmH:rate,windMS:f.wind,windFromDeg:f.direction,cameraAzDeg:camera.azDeg,
+    cameraAltitudeDeg:camera.altDeg,k:1,observedSlantPx:initial.slant});
+}
+
 function assessCell(cell,data,baseline=null){
   const initial=data.initial||{},final=data.final||initial,styles=data.styleSamples||[],f=cell.fixture;
   const rows=new Map(cell.acceptanceRows.map(row=>[row,{row,status:'REVIEW REQUIRED',reason:'actual media retained; complete acceptance evidence not yet adjudicated'}]));
@@ -168,10 +176,11 @@ function assessCell(cell,data,baseline=null){
     if(rows.has('R40-D4')){const expected=Math.sin((f.az-f.direction)*Math.PI/180)*f.wind;
       const sign=x=>Math.abs(x)<0.001?0:Math.sign(x);
       set('R40-D4',Number.isFinite(initial.slant)&&sign(initial.slant)===sign(expected),'observed native CSS displacement vs filed camera sign',{observed:initial.slant,expectedSign:sign(expected)});}
-    if(rows.has('R40-D5')){const rate=initial.weather?.rainPresentation?.rateMmH;
-      if(Number.isFinite(rate)&&Number.isFinite(initial.slant)){const comparison=leanComparison({rateMmH:rate,windMS:f.wind,windFromDeg:f.direction,cameraAzDeg:f.az,k:1,observedSlantPx:initial.slant});
-        set('R40-D5',comparison.filed.withinTolerance,'filed ±3° target; projected alternative is reported separately',comparison);}
-      else set('R40-D5',null,'actual admitted rate and CSS displacement are required');}
+    if(rows.has('R40-D5')){
+      const comparison=magnitudeComparison(f,initial);
+      set('R40-D5',comparison?.projected.withinTolerance??null,
+        'selected projected ±3° target requires the actual zero-roll camera, admitted rate and CSS displacement; historical filed comparator is separate',comparison);
+    }
   }
   if(cell.type==='orientation'){
     const separations=[];
@@ -606,14 +615,15 @@ async function runNativeWorker(request,options={}){
     if(binding.api){const receipt=await bounded(()=>page.evaluate(configureCandidate,{api:binding.api,values:binding.values}),'candidate configuration');
       need(receipt&&canonical(receipt.values)===canonical(binding.values),'candidate API did not report the exact applied parameter values');report.candidateReceipt=receipt;}
     await bounded(()=>page.waitForFunction(readyPredicate,{code:fixture.code,amount:fixture.amount},{timeout:Math.min(20000,remaining()),polling:100}),'actual QA fixture precondition');
-    let initial=await bounded(()=>page.evaluate(snapshot),'initial native snapshot');
+    const snapshotOptions={includeCamera:cell.acceptanceRows.includes('R40-D5')};
+    let initial=await bounded(()=>page.evaluate(snapshot,snapshotOptions),'initial native snapshot');
     need(initial.cache?.prayerLoaded===true&&initial.weather&&initial.geometry?.some(g=>g?.selector==='.c'&&g.box[2]===325&&g.box[3]===530),'actual native QA/card precondition absent');
     need(initial.weather.rawCode===fixture.code&&initial.weather.modelPrecipMm===fixture.amount,'actual admitted provider fixture differs from declared input');
     if(cell.type==='expiry')need(initial.weather.visualPermissions?.rain===true&&initial.visible>0&&initial.cache.weatherSourceAgeSec>=850&&initial.cache.weatherSourceAgeSec<900,'expiry positive source-age/authority/visible control missing before the original boundary');
     if(cell.fixture.leanSignFlip||cell.fixture.ordinalOnly||cell.fixture.rotationOff){
-      const comparison=cell.fixture.ordinalOnly?leanComparison({rateMmH:initial.weather.rainPresentation.rateMmH,windMS:cell.fixture.wind,windFromDeg:cell.fixture.direction,cameraAzDeg:cell.fixture.az,observedSlantPx:initial.slant}):null;
-      report.control=await bounded(()=>page.evaluate(applyMutants,{...cell.fixture,ordinalTargetDeg:comparison?.filed.targetDeg}),'explicit mutant');
-      initial=await bounded(()=>page.evaluate(snapshot),'mutated native snapshot');
+      const comparison=cell.fixture.ordinalOnly?magnitudeComparison(cell.fixture,initial):null;
+      report.control=await bounded(()=>page.evaluate(applyMutants,{...cell.fixture,ordinalTargetDeg:comparison?.projected.targetDeg}),'explicit mutant');
+      initial=await bounded(()=>page.evaluate(snapshot,snapshotOptions),'mutated native snapshot');
     }
     if(cell.type==='isolation')await bounded(()=>page.evaluate(isolationProbe),'foreign-destination refusal control');
     const durationMs=cell.durationSeconds*1000;need(remaining()>durationMs+2000,'insufficient original budget for this complete capture; no restart');

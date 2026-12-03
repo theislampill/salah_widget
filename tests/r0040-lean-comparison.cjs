@@ -68,10 +68,12 @@ test('observed slant is compared to the filed criterion without substituting the
   const r=leanComparison({...base,observedSlantPx:-projectedSlant});
   assert.equal(r.filed.targetDeg,46);assert.equal(r.filed.toleranceDeg,3);
   assert.equal(r.filed.withinTolerance,false);assert.equal(r.qualified,false);
+  assert.equal(r.projected.toleranceDeg,3);assert.equal(r.projected.withinTolerance,true);
   assert.equal(r.observedSlantPx,-projectedSlant);assert.equal(r.inputs.fallDistancePx,142);
   assert.equal(r.units.rateMmH,'mm/h');assert.equal(r.units.windMS,'m/s');assert.equal(r.units.observedSlantPx,'px');
   const good=leanComparison({...base,observedSlantPx:-142*Math.tan(46*Math.PI/180)});
-  assert.equal(good.filed.withinTolerance,true);assert.equal(good.qualified,false);
+  assert.equal(good.filed.withinTolerance,true);assert.equal(good.projected.withinTolerance,false);
+  assert.equal(good.qualified,false);
 });
 test('ordinal-only wrong observations fail the absolute filed tolerance at all nine cells',()=>{
   const {leanComparison}=api();

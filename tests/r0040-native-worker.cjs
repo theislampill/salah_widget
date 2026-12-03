@@ -62,10 +62,15 @@ test('filed lean sign and magnitude controls kill real wrong numerical observati
   const wrong=observed({initial:sample({slant:142})});
   assert.equal(assessCell(cell('sign-180-270'),wrong).status,'FAIL');
   const magnitude=cell('angle-heavy-10');
-  const angle=deg=>sample({slant:-142*Math.tan(deg*Math.PI/180),weather:{...sample().weather,rainPresentation:{amountState:'positive',rateMmH:12}}});
-  assert.equal(assessCell(magnitude,observed({initial:angle(61)})).rowResults[0].status,'PASS');
-  assert.equal(assessCell(magnitude,observed({initial:angle(54)})).status,'FAIL');
-  const mutant=assessCell(cell('ordinal-only-mutant'),observed({initial:angle(54)}));
+  const angle=(deg,camera={altDeg:45,azDeg:180,rollDeg:0})=>sample({camera,
+    slant:-142*Math.tan(deg*Math.PI/180),weather:{...sample().weather,rainPresentation:{amountState:'positive',rateMmH:12}}});
+  const projected=assessCell(magnitude,observed({initial:angle(68.807)})).rowResults[0];
+  assert.equal(projected.status,'PASS');
+  assert.equal(projected.observations.filed.withinTolerance,false);
+  assert.equal(assessCell(magnitude,observed({initial:angle(61)})).status,'FAIL');
+  assert.equal(assessCell(magnitude,observed({initial:angle(68.807,null)})).status,'NOT RUN');
+  assert.equal(assessCell(magnitude,observed({initial:angle(68.807,{altDeg:90,azDeg:180,rollDeg:0})})).status,'NOT RUN');
+  const mutant=assessCell(cell('ordinal-only-mutant'),observed({initial:angle(61.807)}));
   assert.equal(mutant.mutation.killed,true);assert.equal(mutant.rowResults[0].status,'NOT RUN');
 });
 

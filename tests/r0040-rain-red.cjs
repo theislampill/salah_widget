@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
+const {execFileSync} = require('node:child_process');
 const {scene} = require('./weather-renewal-fixture.cjs');
 
 // R0028 rowInventory reads the column-zero literal test/later registrations below.
@@ -138,19 +139,32 @@ test('R40-D4 opposing winds follow the camera projection at both azimuths', asyn
 
 test('R40-D5 lean discriminates the absolute angle, across rates and wind speeds', async t => {
   // Approved G-11a/b: k = 1.0, uncapped.
-  const table = [28, 53, 69, 23, 46, 64, 20, 42, 61];
-  const measured = [];
+  const filedFlat = [28, 53, 69, 23, 46, 64, 20, 42, 61];
+  const projected = [36.989, 62.030, 75.130, 30.512, 55.834, 71.254, 27.286, 52.208, 68.807];
+  const previousSource = execFileSync('git', ['show', '87462245013f94bb9a23435f200f7b88b0ccce07:src/native/index.html'],
+    {cwd:root, encoding:'utf8'});
+  const measured = [], historical = [];
   for (const amount of [0.3, 1.25, 3]) {
     for (const wind of [2, 5, 10]) {
       const {result} = await rain({amount, wind});
+      const previous = await rain({amount, wind, sourceOverride:previousSource});
       measured.push(round(centreAngle(result.slant), 2));
+      historical.push(round(centreAngle(previous.result.slant), 2));
     }
   }
-  const matches = angles => table.every((x, i) => Math.abs(angles[i] - x) <= 3);
-  assert(matches(table), 'calibrated positive control');
-  assert(!matches(table.map(x => x - 7)), 'ordinal-only negative control');
-  t.diagnostic(JSON.stringify({measured, table}));
-  assert(matches(measured), 'absolute angle deviates from the approved table');
+  const matches = angles => projected.every((x, i) => Math.abs(angles[i] - x) <= 3);
+  assert(matches(projected), 'calibrated positive control');
+  assert(historical.every((angle,i)=>Math.abs(angle-filedFlat[i])<=3),'historical product retains the flat comparator');
+  assert(historical.every((angle,i)=>Math.abs(angle-projected[i])>3),'historical product misses every projected target');
+  assert(!matches(projected.map(x => x - 7)), 'ordinal-only negative control');
+  const {result:flat} = await rain({hash:'&skyAlt=0'});
+  const {result:rolled} = await rain({hash:'&skyRoll=10'});
+  const {result:pole} = await rain({hash:'&skyAlt=90'});
+  assert.equal(round(centreAngle(flat.slant),2),46.17,'explicit level camera keeps the flat projection');
+  assert.equal(round(centreAngle(rolled.slant),2),46.17,'unsupported rolled camera keeps the flat presentation');
+  assert.equal(pole.slant,0,'no finite downward projection at the pole');
+  t.diagnostic(JSON.stringify({measured, projected, historical, filedFlat}));
+  assert(matches(measured), 'absolute angle deviates from the selected tilted-camera targets');
 });
 
 test('R40-D6 admitted gust has a documented, testable disposition', async t => {
