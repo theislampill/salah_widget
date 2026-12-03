@@ -32,7 +32,7 @@ if(!childObserver){
 function run(name,suite,file){
   const result=cp.spawnSync(process.execPath,[path.join(root,'tests',suite+'.cjs'),file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024});
   fs.writeFileSync(path.join(outputDir,name+'.log'),(result.stdout||'')+(result.stderr||''));
-  const request={...childObserver.completed(result.pid),receiptPath:path.join(outputDir,name+'.runtime.json')};
+  const request={...childObserver.completed(result),receiptPath:path.join(outputDir,name+'.runtime.json')};
   const capture=cp.spawnSync(python,[bridge,'capture'],{cwd:root,encoding:'utf8',input:JSON.stringify(request),maxBuffer:16*1024*1024});
   assert.equal(capture.error,undefined,'runtime collector completed');
   assert.equal(capture.status,0,'runtime collector refused: '+capture.stderr);
