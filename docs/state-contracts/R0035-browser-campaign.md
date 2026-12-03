@@ -2,6 +2,10 @@
 
 Refs #102. The subject is the generated standalone widget. Each visual or timing page receives its checkout's original `offline.html` from a streamed loopback HTTP response. The driver never transfers the entry as a DevTools string. The untouched integration parent, the candidate and the instrumented timing control have separate identities. Playwright WebKit establishes evidence for the tested WebKit build. Safari remains unmeasured.
 
+The public draft driver runs the original v1 protocol. It loads its original measurement-control record from the pinned draft ancestor `8bbed65a5886d086f03a6181207bb138a327b055`, including for its registered offline self-test. The tracked manifest in the receiving tree records the separate rebased v2 control. The procedure below requires an independently admitted v2 driver and its exact control. Its presence here supplies no acquisition or acceptance authority. [Original v1 runbook](https://github.com/theislampill/salah_widget/blob/8bbed65a5886d086f03a6181207bb138a327b055/docs/state-contracts/R0035-browser-campaign.md)
+
+The v1 offline self-test's deliberate worker timeout keeps a separate typed receipt in the runner's diagnostic evidence directory. The receipt retains the unavailable JavaScript exit and verifies the same worker's PID, forced stop and observed close. This control launches no browser.
+
 ## Prepare candidate and visual baseline checkouts
 
 Use the exact delivery commits and a clean checkout with Git byte conversion disabled. Keep the output and tool installation outside the source trees. The driver streams the visual parent from `666f1416021fb4e8674275f49f562f12b323aeb2`. For timing, it reads immutable Git objects from candidate ancestor `f73f87b0037bf2eff1cd41b432b884a0b08027ce`, tree `475f01acb0ef9df74255303879b2f2e3a9ff17b3`. It checks the parent and tree, SHA-256 of the manifest, and byte lengths and SHA-256 of all 16 changed files. The fixed identity is the same with or without a separate timing checkout. If using an existing checkout of that exact control, add `--perf-base <control-checkout>` to the shared arguments. The matched control's focused, V1 and double-build checks passed. Its full registered population is NOT RUN. The superseded control `8323f615000c66a9be080c77e4ae7ade40afe7e6` lacked full producer-span coverage and recorded a full-run FAIL with stale pins, missing retained fixtures and SIGKILLs. The control manifest retains both dispositions. Native observations are pending. [Measurement control](evidence/R0035/closure-offline/measurement-control.json)
@@ -19,7 +23,7 @@ After independent assessment of the exact launcher, run `--diagnose` for that im
 ```powershell
 $Root = (Resolve-Path .\candidate).Path
 $Base = (Resolve-Path .\main-baseline).Path
-$Driver = Join-Path $Root tools\qa\r0035_closure_campaign.cjs
+$Driver = (Resolve-Path .\admitted-v2-instrument\tools\qa\r0035_closure_campaign.cjs).Path
 $Out = Join-Path $PWD r0035-results-01
 # For a fresh installation, outside the product checkouts
 npm install --prefix .\qa-deps --save-exact playwright@1.62.0

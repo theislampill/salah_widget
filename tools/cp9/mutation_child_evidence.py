@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 
@@ -132,6 +133,100 @@ def isolated_control(request):
                        stdout=stdout.decode('utf-8', errors='replace'), stderr=stderr.decode('utf-8', errors='replace'))
 
 
+def windows_taskkill():
+    from ctypes import WinDLL, create_unicode_buffer, wintypes
+
+    system_directory = WinDLL('kernel32', use_last_error=True).GetSystemDirectoryW
+    system_directory.argtypes = (wintypes.LPWSTR, wintypes.UINT)
+    system_directory.restype = wintypes.UINT
+    buffer = create_unicode_buffer(32768)
+    if not 0 < system_directory(buffer, len(buffer)) < len(buffer):
+        raise OSError('Windows system directory is unavailable')
+    return (Path(buffer.value) / 'taskkill.exe').resolve(strict=True)
+
+
+def r0035_timeout_inputs(owner, stopper):
+    paths = [owner, Path(__file__).resolve()]
+    if stopper is not None:
+        paths.append(stopper)
+    return {str(path): runtime_evidence.sha256(path.read_bytes()) for path in paths}
+
+
+def r0035_timeout_matches(runtime, execution, issues, witness, ready, node, owner, stopper):
+    expected_issues = ['runtime-exit-missing'] if stopper else ['runtime-child-killed', 'runtime-exit-missing']
+    if (execution != {'state': 'exited', 'returnCode': 0} or runtime is None or runtime.get('rootExit') != 0
+            or sorted(issue['code'] for issue in issues) != expected_issues
+            or runtime.get('boundInputs') != r0035_timeout_inputs(owner, stopper)):
+        return False
+    root = runtime['rootStream']
+    records = runtime['records']
+    starts = [event for event in records if event['event'] == 'start']
+    events = [event for event in records if event['event'] in ('child-launch', 'child-end')]
+    if len(starts) != 2 or len(events) != (4 if stopper else 2):
+        return False
+    if any(event['stream'] != root for event in events) or any(
+            a['seq'] >= b['seq'] for a, b in zip(events, events[1:])):
+        return False
+    parent = next((event for event in starts if event['stream'] == root), None)
+    child = next((event for event in starts if event['stream'] != root), None)
+    if parent is None or child is None:
+        return False
+    pid = child['pid']
+    if (type(pid) is not int or pid <= 0 or pid == parent['pid'] or ready != {'pid': pid}
+            or witness != {'case': 'r0035-managed-timeout', 'pid': pid, 'status': 'NOT RUN', 'reason': 'cell timeout'}):
+        return False
+    launch, ended = events[0]['data'], events[-1]['data']
+    if (events[0]['event'] != 'child-launch' or events[-1]['event'] != 'child-end'
+            or launch['kind'] != 'process' or launch['mode'] != 'spawn' or launch['expectedRuntime'] != 'node'
+            or Path(launch['executable']) != node or launch['argv'] != [str(owner), '--internal-timeout-worker']
+            or ended['launch'] != launch['launch'] or ended['kind'] != 'process' or ended['mode'] != 'spawn'
+            or ended['launched'] is not True or ended['pid'] != pid or ended['errorCode'] is not None
+            or ended['error'] is not None or ended['code'] != (1 if stopper else None)
+            or ended['signal'] != (None if stopper else 'SIGKILL')):
+        return False
+    if (child['ppid'] != parent['pid'] or child['data']['parentStream'] != root
+            or child['data']['launch'] != launch['launch']
+            or [event['event'] for event in records if event['stream'] == child['stream']] != ['start']):
+        return False
+    if stopper is None:
+        return True
+    stop, stop_end = events[1]['data'], events[2]['data']
+    return (events[1]['event'] == 'child-launch' and events[2]['event'] == 'child-end'
+            and stop['kind'] == 'process' and stop['mode'] == 'spawnSync' and stop['expectedRuntime'] is None
+            and Path(stop['executable']) == stopper and stop['argv'] == ['/PID', str(pid), '/T', '/F']
+            and stop_end['launch'] == stop['launch'] and stop_end['kind'] == 'process' and stop_end['mode'] == 'spawnSync'
+            and stop_end['launched'] is True and stop_end['code'] == 0
+            and type(stop_end['pid']) is int and stop_end['pid'] > 0 and stop_end['pid'] not in (pid, parent['pid'])
+            and all(stop_end[field] is None for field in ('signal', 'errorCode', 'error')))
+
+
+def r0035_timeout(request):
+    root = HERE.parents[1]
+    owner = root / 'tools/qa/r0035_closure_campaign.cjs'
+    node = Path(request['node']).resolve(strict=True)
+    stopper = windows_taskkill() if os.name == 'nt' else None
+    inputs = r0035_timeout_inputs(owner, stopper)
+    if request['ownerSha256'] != inputs[str(owner)] or node.name.lower() not in ('node', 'node.exe'):
+        raise ValueError('invalid fixed R0035 timeout-control owner or Node executable')
+    directory = Path(tempfile.mkdtemp(prefix='r0035-managed-timeout-',
+                                     dir=os.environ.get('SALAH_REGRESSION_DIAGNOSTICS') or request['standaloneRoot'])).resolve()
+    argv = [str(node), str(owner), '--internal-timeout-control', str(directory)]
+    if stopper is not None:
+        argv.append(str(stopper))
+    scoped = {'argv': argv, 'cwd': str(root), 'directory': str(directory / 'runtime'), 'boundInputs': inputs,
+              'receiptPath': str(directory / 'runtime.json')}
+    execution, runtime, stdout, stderr, facts = execute_child(scoped, timeout=12)
+    try:
+        witness = runtime_evidence.strict_json(stdout.decode('utf-8'))
+        ready = runtime_evidence.strict_json((directory / 'timeout-worker-ready.json').read_text(encoding='utf-8'))
+        matched = r0035_timeout_matches(runtime, execution, required_runtime_issues(runtime), witness, ready,
+                                        node, owner, stopper)
+    except (OSError, ValueError, TypeError, KeyError):
+        witness, ready, matched = None, None, False
+    return observation(dict(scoped, execution=execution), runtime, **facts, managedStopVerified=matched,
+                       stopWitness=witness, workerReady=ready)
+
+
 def bootstrap(request):
     execution, runtime, stdout, stderr, facts = execute_child(request)
     issues = required_runtime_issues(runtime)
@@ -159,6 +254,13 @@ def main():
         print(json.dumps(observed, ensure_ascii=True))
         if observed['execution']['state'] == 'launch-failed':
             sys.stderr.write('Mutation bridge launch-failed: ' + observed['launchError']['message'] + '\n')
+            return 1
+        return 0
+    if sys.argv[1] == 'r0035-timeout':
+        observed = r0035_timeout(request)
+        print(json.dumps(observed, ensure_ascii=True))
+        if not observed['managedStopVerified']:
+            sys.stderr.write('The exact R0035 managed stop was not observed: ' + observed['receipt']['path'] + '\n')
             return 1
         return 0
     raise ValueError('unsupported mutation evidence mode')

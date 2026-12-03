@@ -41,7 +41,7 @@ D01 has adopted wording on this source. D03 has the receiving DESIGN producer an
 | [tools/build_native.py](../../tools/build_native.py) | `0d65b52afa2f535e675e9a0d57709f5fa11ed8065f53ea1badf9cc81d438862d` |
 | [tools/cp9/native_lifecycle_check.py](../../tools/cp9/native_lifecycle_check.py) | `24941bde334b91f5d022ceafbb48cbc54f5119c79d5cb004478ca6cca314b45f` |
 | [tools/qa/r0035_baseline_red.cjs](../../tools/qa/r0035_baseline_red.cjs) | `466d0524dc351157dcb55d1394b460f06058e334870425752123cf80b4c876ce` |
-| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `3d12328c8d4ee597d51739a4b594e535248353d28211713dd0d87382feacc82c` |
+| [tools/qa/r0035_closure_campaign.cjs](../../tools/qa/r0035_closure_campaign.cjs) | `bea98eee3b31729f3b4314d1e3aef3eac847ae512ec2ea72717bb82d5532a0f3` |
 
 ### Exact source lines
 
@@ -90,18 +90,18 @@ D01 has adopted wording on this source. D03 has the receiving DESIGN producer an
 | [tools/build_native.py:51](../../tools/build_native.py#L51) | refined module concatenation | B02, P02, E04 | <code>extra.extend([&#x27;native-worker-policy.mjs&#x27;,&#x27;native-lifecycle.mjs&#x27;,&#x27;native-assets.mjs&#x27;,&#x27;native-scintillation.mjs&#x27;,&#x27;native-host.mjs&#x27;])</code> |
 | [tools/build_native.py:59](../../tools/build_native.py#L59) | preview module concatenation | B02, P02, E04 | <code>preview=&#x27;(function(){&quot;use strict&quot;;\n&#x27;+base+&#x27;\n&#x27;+concat([N/p for p in [&#x27;native-measurement.mjs&#x27;,&#x27;native-encoding.mjs&#x27;,&#x27;native-cloud-transfer.mjs&#x27;,&#x27;native-composition.mjs&#x27;,&#x27;native-star-preview.mjs&#x27;,&#x27;native-scintillation.mjs&#x27;,&#x27;native-preview-host.mjs&#x27;,&#x27;native-first-paint.mjs&#x27;]])+&#x27;\nwindow.SalahStarBootstrap=NativeStarPreview.fromBootstrap(&#x27;+json.dumps(bootstrap_text)+&#x27;,&#x27;+json.dumps(bootstrap_pin,separators=(&#x27;,&#x27;,&#x27;:&#x27;))+&#x27;);\nwindow.SalahNativeCloudLighting=nativeCloudSolarLighting;window.SalahStartSkyPreview=startNativeSkyPreview;window.SalahPrepareFirstPaint=prepareNativeFirstPaint;\n})();\n&#x27;</code> |
 | [tools/build_native.py:85](../../tools/build_native.py#L85) | synthetic-block replacement | B06 | <code>start=original.index(&#x27;// PROJECTED STARFIELD:&#x27;);end=original.index(&#x27;// Accepted target/explicit anchor&#x27;,start)</code> |
-| [tools/qa/r0035_closure_campaign.cjs:190](../../tools/qa/r0035_closure_campaign.cjs#L190) | timingArm | P37, P38, P39 | <code>function timingArm(d,scene) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:316](../../tools/qa/r0035_closure_campaign.cjs#L316) | cloudWitness | P10 | <code>function cloudWitness(clear,samples) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:346](../../tools/qa/r0035_closure_campaign.cjs#L346) | installSyntheticCounter | B06 | <code>function installSyntheticCounter(){</code> |
-| [tools/qa/r0035_closure_campaign.cjs:396](../../tools/qa/r0035_closure_campaign.cjs#L396) | observe | P27, P28, P29, P31, P32 | <code>function observe() {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:437](../../tools/qa/r0035_closure_campaign.cjs#L437) | patchRecord | P31, P32 | <code>function patchRecord(s){</code> |
-| [tools/qa/r0035_closure_campaign.cjs:471](../../tools/qa/r0035_closure_campaign.cjs#L471) | patchDelta | P31, P32 | <code>function patchDelta(a,b){</code> |
-| [tools/qa/r0035_closure_campaign.cjs:482](../../tools/qa/r0035_closure_campaign.cjs#L482) | nightJudge | P31, P32 | <code>function nightJudge(samples) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:509](../../tools/qa/r0035_closure_campaign.cjs#L509) | motionJudge | P11, P12 | <code>function motionJudge(segments,full) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:657](../../tools/qa/r0035_closure_campaign.cjs#L657) | attributeTask | P37, P38 | <code>function attributeTask(task,events) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:785](../../tools/qa/r0035_closure_campaign.cjs#L785) | attempts | E11, E16 | <code>function attempts(out,c,identity) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:866](../../tools/qa/r0035_closure_campaign.cjs#L866) | adjudicateCell | E11, E16 | <code>function adjudicateCell(c,log) {</code> |
-| [tools/qa/r0035_closure_campaign.cjs:885](../../tools/qa/r0035_closure_campaign.cjs#L885) | knownFailures | E11, E16 | <code>function knownFailures(out,cells){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:195](../../tools/qa/r0035_closure_campaign.cjs#L195) | timingArm | P37, P38, P39 | <code>function timingArm(d,scene) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:321](../../tools/qa/r0035_closure_campaign.cjs#L321) | cloudWitness | P10 | <code>function cloudWitness(clear,samples) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:351](../../tools/qa/r0035_closure_campaign.cjs#L351) | installSyntheticCounter | B06 | <code>function installSyntheticCounter(){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:401](../../tools/qa/r0035_closure_campaign.cjs#L401) | observe | P27, P28, P29, P31, P32 | <code>function observe() {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:442](../../tools/qa/r0035_closure_campaign.cjs#L442) | patchRecord | P31, P32 | <code>function patchRecord(s){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:476](../../tools/qa/r0035_closure_campaign.cjs#L476) | patchDelta | P31, P32 | <code>function patchDelta(a,b){</code> |
+| [tools/qa/r0035_closure_campaign.cjs:487](../../tools/qa/r0035_closure_campaign.cjs#L487) | nightJudge | P31, P32 | <code>function nightJudge(samples) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:514](../../tools/qa/r0035_closure_campaign.cjs#L514) | motionJudge | P11, P12 | <code>function motionJudge(segments,full) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:662](../../tools/qa/r0035_closure_campaign.cjs#L662) | attributeTask | P37, P38 | <code>function attributeTask(task,events) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:790](../../tools/qa/r0035_closure_campaign.cjs#L790) | attempts | E11, E16 | <code>function attempts(out,c,identity) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:871](../../tools/qa/r0035_closure_campaign.cjs#L871) | adjudicateCell | E11, E16 | <code>function adjudicateCell(c,log) {</code> |
+| [tools/qa/r0035_closure_campaign.cjs:890](../../tools/qa/r0035_closure_campaign.cjs#L890) | knownFailures | E11, E16 | <code>function knownFailures(out,cells){</code> |
 | [tools/qa/r0035_baseline_red.cjs:29](../../tools/qa/r0035_baseline_red.cjs#L29) | verifySources | E03 | <code>function verifySources(compareGit){</code> |
 | [tools/qa/r0035_baseline_red.cjs:82](../../tools/qa/r0035_baseline_red.cjs#L82) | expectedRed | E03 | <code>function expectedRed(m){</code> |
 | [tests/real-sky/r0035-joined-host.test.mjs:105](../../tests/real-sky/r0035-joined-host.test.mjs#L105) | active fixture positive witness | P21, P22, P23, P24, P25, P26 | <code>function active(host,canvas,time){</code> |

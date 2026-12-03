@@ -850,6 +850,53 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         self.assertEqual(result['subjectVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
         self.assertEqual(result['comparisonProcessExitCode'], 0)
 
+    @staticmethod
+    def r0035_order(integrated):
+        return integrated + ['real-sky-r0035-measurement', 'real-sky-r0035-joined-host',
+                             'real-sky-r0035-mean', 'r0035-baseline-red', 'r0035-closure-campaign-controller']
+
+    def use_r0035_population(self):
+        expected = json.loads((ROOT / 'docs/state-contracts/R0028-windows-integrated-expected.json').read_bytes())
+        integrated = [row['name'] for row in expected['commands']]
+        names = self.r0035_order(integrated)
+        existing = {row['name']: row for row in self.receipt['commands']}
+        ordinary = existing['synthetic-command-0']
+        self.context.update(expectedCommands=names, populationBlob='4364cdf85844f9f7c10ccc6925025083036c9c49',
+                            populationSha256='a306d167be0d3c0d6296021f9979c2ed802c099f85a7406a00ade8df5bba2a99')
+        self.receipt['population']['sha256'] = self.context['populationSha256']
+        self.receipt['plannedCommands'] = [{'name': name} for name in names]
+        self.receipt['commands'] = [existing[name] if name in existing else
+                                    {**copy.deepcopy(ordinary), 'name': name} for name in names]
+
+    def test_r0035_exact_order_and_manifest_are_admitted(self):
+        self.use_r0035_population()
+        result = self.compare()
+        self.assertTrue(result['expectationMatched'], result)
+        self.assertEqual(result['expectedCommandCount'], 97)
+
+    def test_r0035_changed_order_or_manifest_is_refused(self):
+        self.use_r0035_population()
+        original_context, original_receipt = copy.deepcopy(self.context), copy.deepcopy(self.receipt)
+        for change in ('substitution', 'reorder', 'truncation', 'other blob', 'other SHA-256'):
+            with self.subTest(change=change):
+                self.context, self.receipt = copy.deepcopy(original_context), copy.deepcopy(original_receipt)
+                plan = self.context['expectedCommands']
+                names = self.receipt['plannedCommands']
+                rows = self.receipt['commands']
+                if change == 'substitution':
+                    plan[-1] = names[-1]['name'] = rows[-1]['name'] = 'unregistered-command'
+                elif change == 'reorder':
+                    for sequence in (plan, names, rows):
+                        sequence[-2], sequence[-1] = sequence[-1], sequence[-2]
+                elif change == 'truncation':
+                    for sequence in (plan, names, rows):
+                        sequence.pop()
+                elif change == 'other blob':
+                    self.context['populationBlob'] = '0' * 40
+                else:
+                    self.context['populationSha256'] = self.receipt['population']['sha256'] = '0' * 64
+                self.assertFalse(self.compare()['expectationMatched'])
+
     def test_substituted_scientific_journal_is_refused(self):
         self.scientific['invocation'] = 'a34e7f5e-6788-4656-aa40-188a5a05e2d8'
         self.assertFalse(self.compare()['expectationMatched'])
@@ -938,9 +985,12 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         with mock.patch.object(sys, 'path', [str(ROOT / 'tools/cp9'), *sys.path]):
             runner = runpy.run_path(str(ROOT / 'tools/cp9/run_native_regressions.py'))
         names = [row[0] for row in runner['build_plan'](ROOT, manifest=manifest)]
-        self.assertEqual([row['name'] for row in expected['commands']], names)
-        self.assertEqual(len(names), 92)
-        self.assertEqual(len(set(names)), 92)
+        integrated = [row['name'] for row in expected['commands']]
+        self.assertEqual(len(integrated), expected['commandCount'])
+        self.assertEqual(expected['commandCount'], 92)
+        self.assertEqual(self.r0035_order(integrated), names)
+        self.assertEqual(len(names), 97)
+        self.assertEqual(len(set(names)), 97)
         self.assertEqual(expected['ledgerBlob'], '1769bbf05cc2faff981d37974db6908392b33309')
         aureole = next(row for row in expected['commands'] if row['name'] == 'real-sky-r0022-aureole-diagnostic')
         self.assertEqual((aureole['status'], aureole['exitCode'], aureole['declaredIds']), ('PASS', 0, []))

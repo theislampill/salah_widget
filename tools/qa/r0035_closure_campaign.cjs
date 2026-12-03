@@ -92,7 +92,12 @@ function subject(root) {
 const CONTROL='bd2e59d14679c56f5c90bdb40d17eda6594ec5e5';
 const CONTROL_TREE='ed997ce89520ed41a80fbaca274fa14c1b26bc70';
 const CONTROL_FILE='docs/state-contracts/evidence/R0035/closure-offline/measurement-control.json';
+const CONTROL_RECORD_REVISION='8bbed65a5886d086f03a6181207bb138a327b055';
 const CONTROL_MANIFEST_SHA='7f7c63db92776bb13597bb907cd8fad0d49d045c96e465de4ff873b238f9d17f';
+function controlRecordBytes(root) {
+  // The public v1 driver keeps its original control even when the receiving tree records a v2 control.
+  return cp.execFileSync('git',['-C',root,'show',CONTROL_RECORD_REVISION+':'+CONTROL_FILE]);
+}
 function controlRecord(bytes){
   assert.equal(hash(bytes),CONTROL_MANIFEST_SHA,'wrong measurement-control manifest digest');
   const r=JSON.parse(bytes);
@@ -111,7 +116,7 @@ function matchControlFiles(record,actual){
 }
 async function measurementControl(root,repo,provided){
   const git=(...args)=>cp.execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
-  const manifest=controlRecord(fs.readFileSync(path.join(root,CONTROL_FILE)));
+  const manifest=controlRecord(controlRecordBytes(root));
   if(provided)assert.equal(git('rev-parse','HEAD'),CONTROL,'wrong --perf-base checkout');
   assert.equal(git('rev-parse',CONTROL+'^{tree}'),manifest.tree,'wrong measurement-control tree');
   assert.equal(git('rev-parse',CONTROL+'^'),manifest.parent,'wrong measurement-control parent');
@@ -832,16 +837,16 @@ async function runAttempt(out,c,identity,acquire) {
   atomic(path.join(journal,n+'.json'),{sha256:digestFile(path.join(dir,'finished.json')),status:body.status,reason:body.reason??null});
   return body;
 }
-function runChild(job,timeout) {
+function runChild(job,timeout,{worker='--internal-job',windowsStop='taskkill'}={}) {
   return new Promise(resolve=>{
     const log=fs.openSync(path.join(job.dir,'worker.log'),'wx');
-    let child;try{child=cp.spawn(process.execPath,[__filename,'--internal-job'],{stdio:['pipe',log,log],detached:process.platform!=='win32'});
+    let child;try{child=cp.spawn(process.execPath,[__filename,worker],{stdio:['pipe',log,log],detached:process.platform!=='win32'});
       child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(job));}
     finally{fs.closeSync(log);}
     let expired=false;
     const timer=setTimeout(()=>{
       expired=true;
-      if(process.platform==='win32')cp.spawnSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore'});
+      if(process.platform==='win32')cp.spawnSync(windowsStop,['/PID',String(child.pid),'/T','/F'],{stdio:'ignore'});
       else try{process.kill(-child.pid,'SIGKILL');}catch{}
     },timeout);
     child.once('error',err=>{clearTimeout(timer);resolve({status:'INCOMPLETE',reason:err.message});});
@@ -927,6 +932,21 @@ async function collectCells(cells,{out,identity,selected,resume,diagnoseMode},ac
   return bad?2:0;
 }
 async function main(argv) {
+  if(argv[0]==='--internal-timeout-worker'){
+    const job=JSON.parse(fs.readFileSync(0,'utf8'));
+    fs.writeFileSync(path.join(job.dir,'timeout-worker-ready.json'),JSON.stringify({pid:process.pid}),{flag:'wx'});
+    return new Promise(resolve=>setTimeout(()=>resolve(98),5000));
+  }
+  if(argv[0]==='--internal-timeout-control'){
+    const [,dir,windowsStop]=argv;
+    assert(path.isAbsolute(dir));
+    if(process.platform==='win32')assert(path.isAbsolute(windowsStop));
+    const outcome=await runChild({dir},1200,{worker:'--internal-timeout-worker',windowsStop});
+    assert.deepEqual(outcome,{status:'NOT RUN',reason:'cell timeout'});
+    const ready=read(path.join(dir,'timeout-worker-ready.json'));
+    console.log(JSON.stringify({case:'r0035-managed-timeout',pid:ready.pid,...outcome}));
+    return 0;
+  }
   if(argv[0]==='--internal-job'){
     const job=JSON.parse(fs.readFileSync(0,'utf8'));const r=await nativeJob(job);atomic(path.join(job.dir,'worker-result.json'),r);return 0;
   }
@@ -962,7 +982,7 @@ async function selfTest() {
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'r0035-test-'));
   const rejected=(fn,pattern)=>assert.throws(fn,pattern);
   try{
-    const root=path.resolve(__dirname,'../..'),manifestBytes=fs.readFileSync(path.join(root,CONTROL_FILE)),manifest=controlRecord(manifestBytes);
+    const root=path.resolve(__dirname,'../..'),manifestBytes=controlRecordBytes(root),manifest=controlRecord(manifestBytes);
     rejected(()=>controlRecord(Buffer.from(manifestBytes.toString().replace(CONTROL_TREE,BASE))),/manifest digest/);
     matchControlFiles(manifest,structuredClone(manifest.files));
     const missingFile=structuredClone(manifest.files);delete missingFile['offline.html'];rejected(()=>matchControlFiles(manifest,missingFile),/inventory/);
@@ -1165,7 +1185,16 @@ async function selfTest() {
     }finally{fs.renameSync=rename;}
     assert.match(attempts(tmp,cells[0],identity).at(-1).reason,/interrupted/);
     const job={dir:path.join(tmp,'crash')};fs.mkdirSync(job.dir);assert.equal((await runChild(job,5000)).status,'NOT RUN');
-    const timedDir=path.join(tmp,'timeout');fs.mkdirSync(timedDir);assert.match((await runChild({dir:timedDir},1)).reason,/timeout/);
+    const bridge=path.join(root,'tools/cp9/mutation_child_evidence.py');
+    const timeoutControl=cp.spawnSync(process.env.SALAH_REGRESSION_PYTHON||'python',[bridge,'r0035-timeout'],{
+      input:JSON.stringify({node:process.execPath,ownerSha256:digestFile(__filename),standaloneRoot:tmp}),
+      encoding:'utf8',timeout:20000,maxBuffer:1024*1024
+    });
+    assert.equal(timeoutControl.error,undefined,'start the scoped timeout observer');
+    assert.equal(timeoutControl.status,0,'scoped timeout observer refused: '+timeoutControl.stderr);
+    const timeoutEvidence=JSON.parse(timeoutControl.stdout);
+    assert.equal(timeoutEvidence.managedStopVerified,true);
+    assert.equal(digestFile(timeoutEvidence.receipt.path),timeoutEvidence.receipt.sha256,'scoped timeout receipt changed');
     const repo=path.join(tmp,'transport');fs.mkdirSync(repo);
     const git=(args,input)=>cp.execFileSync('git',['-C',repo,...args],{input,encoding:'utf8'}).trim();
     git(['init','-q']);const bytes='<html>pinned loopback bytes</html>';
