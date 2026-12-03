@@ -1,4 +1,5 @@
 'use strict';
+const {stopOwnedProcess}=require('./owned-process-stop.cjs');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {spawn,spawnSync}=require('node:child_process');
 const {engines,planCells}=require('./campaign-plan.cjs');
@@ -60,7 +61,7 @@ async function executeCell(cell,attemptDir,options,identity,dependencies={}) {
     const child=spawn(process.execPath,[dependencies.workerPath||path.join(__dirname,'campaign-native.cjs'),'--request',path.join(attemptDir,'request.json')],
       {cwd:ROOT,stdio:['ignore',output,output],detached:process.platform!=='win32',env:{...process.env,NODE_TEST_CONTEXT:''}});
     let interruption=null,finished=false;
-    const kill=reason=>{if(finished)return;interruption=reason;if(process.platform==='win32')spawnSync('taskkill',['/PID',String(child.pid),'/T','/F'],{timeout:10000,windowsHide:true});else try{process.kill(-child.pid,'SIGKILL');}catch{}};
+    const kill=reason=>{if(finished)return;interruption=reason;stopOwnedProcess(child,reason,{tree:true});};
     const abort=()=>kill('operator interruption');
     const timer=setTimeout(()=>kill('owned cell timeout'),cell.budgetSeconds*1000+15000);
     options.signal?.addEventListener('abort',abort,{once:true});if(options.signal?.aborted)abort();

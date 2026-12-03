@@ -1,4 +1,5 @@
 'use strict';
+const {stopTest}=require('./r0040-stop-fixture.cjs');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const {spawnSync}=require('node:child_process');
@@ -78,7 +79,7 @@ test('cell census carries numeric mutants, both horizon paths and every declared
   }
 });
 
-test('a real interrupted child leaves NOT RUN and the campaign cannot dispatch its next cell',async t=>{
+stopTest(test,()=>__filename,'campaign-interrupt','a real interrupted child leaves NOT RUN and the campaign cannot dispatch its next cell',async t=>{
   const {executeCell,runCampaign,parseArgs}=api();assert.equal(typeof executeCell,'function');
   const dir=temp(t),script=path.join(dir,'owned-sleep.cjs');fs.writeFileSync(script,'setInterval(()=>{},1000);\n');
   const controller=new AbortController();const attempt=path.join(dir,'attempt');fs.mkdirSync(attempt);
@@ -163,7 +164,7 @@ function sourceChild(dir,mode){
   fs.writeFileSync(script,body);return script;
 }
 
-test('controller recovers the bound observed failure after real child kill, crash or downgraded terminal',async t=>{
+stopTest(test,()=>__filename,'campaign-journal','controller recovers the bound observed failure after real child kill, crash or downgraded terminal',async t=>{
   const {executeCell,parseArgs,planCells}=api();
   for(const mode of ['interrupt','crash','downgrade']){
     const dir=temp(t),attempt=path.join(dir,'attempt');fs.mkdirSync(attempt);

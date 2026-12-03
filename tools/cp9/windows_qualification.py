@@ -28,7 +28,7 @@ BASELINE = 'f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5'
 # bytes without changing its 13 active debt predicates.
 SUBJECT_PROFILES = {
     'baseline': {'commandCount': 91, 'ledgerBlob': '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'},
-    'candidate': {'commandCount': 92, 'ledgerBlob': '1769bbf05cc2faff981d37974db6908392b33309'},
+    'candidate': {'commandCount': 99, 'ledgerBlob': '1769bbf05cc2faff981d37974db6908392b33309'},
 }
 BASELINE_FAILURES = frozenset({
     'r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
@@ -67,6 +67,22 @@ def qualification_profile(mode, head):
     if (mode == 'baseline') != (head == BASELINE):
         raise ValueError('historical baseline head and qualification role disagree')
     return dict(SUBJECT_PROFILES[mode])
+
+
+def candidate_command_names():
+    path = Path(__file__).resolve().parents[2] / 'docs/state-contracts/R0028-windows-integrated-expected.json'
+    expected = json.loads(path.read_bytes())
+    integrated = [row['name'] for row in expected['commands']]
+    extension = expected['r0040Extension']
+    names = integrated + extension['commands']
+    profile = SUBJECT_PROFILES['candidate']
+    if (expected['schema'] != 'salah-windows-owner-expectations/1'
+            or len(integrated) != expected['commandCount'] or expected['commandCount'] != 92
+            or extension['commandCount'] != profile['commandCount']
+            or len(names) != profile['commandCount'] or len(set(names)) != len(names)
+            or expected['ledgerBlob'] != profile['ledgerBlob']):
+        raise ValueError('invalid fixed Windows candidate census')
+    return names
 
 
 def digest(path):
@@ -283,6 +299,8 @@ def compare_receipt(receipt, context, mode, exit_code, *, scientific_bytes=None,
     expected_names = context['expectedCommands']
     require(len(expected_names) == expected_count and len(set(expected_names)) == expected_count,
             'subject plan differs from its exact role population')
+    if mode == 'candidate':
+        require(expected_names == candidate_command_names(), 'subject plan differs from the fixed candidate census')
     require(names == expected_names and planned == expected_names, 'executed/planned population differs from the full source plan')
     require(len(rows) == expected_count and len(set(names)) == expected_count,
             'receipt is partial or repeats command identities')
@@ -548,7 +566,8 @@ def inspect_subject(control, subject, expected_head, *, mode='candidate', byte_a
                "print(json.dumps({'errors':errors,'names':[s[0] for s in m['build_plan'](root,manifest=manifest)]}))")
     plan = json.loads(capture([sys.executable, '-B', '-c', program, str(subject)], cwd=subject))
     expected_count = profile['commandCount']
-    if plan['errors'] or len(plan['names']) != expected_count or len(set(plan['names'])) != expected_count:
+    if (plan['errors'] or len(plan['names']) != expected_count or len(set(plan['names'])) != expected_count
+            or mode == 'candidate' and plan['names'] != candidate_command_names()):
         raise RuntimeError('subject does not have its exact error-free role population: ' + json.dumps(plan))
     return {'subjectHead': head, 'subjectTree': tree, 'gitFile': str(subject / '.git'),
             'gitDirectory': git(subject, 'rev-parse', '--absolute-git-dir'), 'gitCommonDirectory': common,

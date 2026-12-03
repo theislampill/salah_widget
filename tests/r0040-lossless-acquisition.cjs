@@ -1,4 +1,5 @@
 'use strict';
+const {stopTest}=require('./r0040-stop-fixture.cjs');
 // Real child processes and FFV1 bytes. No browser or physical display is used.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -64,7 +65,7 @@ test('a real child failure and stderr are retained; zero exit is required', asyn
   assert.match(fs.readFileSync(file,'utf8'),/independent failure/);
 });
 
-test('a real hung process is killed at its fixed deadline', async () => {
+stopTest(test,()=>__filename,'process-deadline','a real hung process is killed at its fixed deadline', async () => {
   const {runBoundedProcess} = instrument();
   const begin = performance.now();
   await assert.rejects(runBoundedProcess({command:process.execPath,
@@ -83,7 +84,7 @@ test('spawn failure is a structured refusal', async t => {
   assert(!fs.existsSync(path.join(output,'manifest.json')));
 });
 
-test('cancellation retains partial original bytes and cannot mint a manifest', async t => {
+stopTest(test,()=>__filename,'capture-cancel','cancellation retains partial original bytes and cannot mint a manifest', async t => {
   const {startSyntheticProcessControl} = instrument();
   const output = path.join(temporary(t),'cancelled');
   const script = 'require("fs").writeFileSync(process.argv[1],"partial-original");process.stdout.write("frame=1\\n");setInterval(()=>{},1000)';
@@ -97,7 +98,7 @@ test('cancellation retains partial original bytes and cannot mint a manifest', a
   await assert.rejects(session.stop({}),{code:'CANCELLED'});
 });
 
-test('startup timeout persists an attempted capture rather than a resumable pass', async t => {
+stopTest(test,()=>__filename,'capture-startup','startup timeout persists an attempted capture rather than a resumable pass', async t => {
   const {startSyntheticProcessControl} = instrument();
   const output = path.join(temporary(t),'startup-timeout');
   const session = await startSyntheticProcessControl({output,command:process.execPath,

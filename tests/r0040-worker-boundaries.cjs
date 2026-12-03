@@ -1,4 +1,5 @@
 'use strict';
+const {stopTest}=require('./r0040-stop-fixture.cjs');
 // Source-only repair controls. Literal timing/browser fixtures, actual Python
 // clock validation and actual loopback sockets/processes; no browser or FFmpeg.
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
@@ -145,7 +146,7 @@ if(process.argv[2]==='--request'){
       assert(retained,'late detected failure must be durable before the held connection closes');assert.equal(retained.status,'FAIL');assert.equal(retained.scope,'source-control');
     }finally{await loop.release();}
   });
-  test('B3 real parent kill while CONNECT remains held recovers the exact observed journal',{timeout:15000},async t=>{
+  stopTest(test,()=>__filename,'worker-connect','B3 real parent kill while CONNECT remains held recovers the exact observed journal',{timeout:15000},async t=>{
     const h=harness(t,cell('dry-day')),controller=new AbortController(),marker=path.join(h.attemptDir,'isolation-observed.json');
     let receipt;const poll=setInterval(()=>{if(fs.existsSync(marker)){receipt=JSON.parse(fs.readFileSync(marker));clearInterval(poll);controller.abort();}},5);
     const emergency=setTimeout(()=>controller.abort(),10000);t.after(()=>{clearInterval(poll);clearTimeout(emergency);if(receipt?.fixtureRoot)fs.rmSync(receipt.fixtureRoot,{recursive:true,force:true});});

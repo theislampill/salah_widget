@@ -1,4 +1,5 @@
 'use strict';
+const {stopOwnedProcess}=require('./owned-process-stop.cjs');
 // External recorder only. This module never obtains product pixels through CDP.
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -89,7 +90,7 @@ function runBoundedProcess({command,args=[],timeoutMs=30000,stderrPath,maxOutput
     try { if(stderrPath) descriptor=fs.openSync(stderrPath,'wx'); }
     catch(error) { reject(new CaptureError('OUTPUT_EXISTS',error.message)); return; }
     const child=spawn(command,args,{stdio:['ignore','pipe','pipe'],windowsHide:true,shell:false});
-    const stop=(error)=>{ if(!failure) failure=error; child.kill('SIGKILL'); };
+    const stop=(error)=>{ if(!failure) failure=error; stopOwnedProcess(child,error.code); };
     const timer=setTimeout(()=>stop(new CaptureError('PROCESS_TIMEOUT','process exceeded its fixed deadline')),timeoutMs);
     child.on('error',error=>{ failure??=new CaptureError('PROCESS_START',error.message); });
     child.stdout.on('data',chunk=>{
@@ -211,7 +212,7 @@ async function launchCapture(options,command,scope,method) {
     readyReject(failure);
     return failure;
   };
-  const abort=(code,message)=>{ fail(new CaptureError(code,message)); child.kill('SIGKILL'); };
+  const abort=(code,message)=>{ fail(new CaptureError(code,message)); stopOwnedProcess(child,code); };
   const startupTimer=setTimeout(()=>abort('STARTUP_TIMEOUT','recorder did not deliver its first frame before the fixed startup deadline'),options.startupTimeoutMs);
   const captureTimer=setTimeout(()=>abort('PROCESS_TIMEOUT','recorder exceeded the original capture deadline'),options.timeoutMs);
   child.on('error',error=>fail(new CaptureError('PROCESS_START',error.message)));
@@ -299,7 +300,7 @@ async function launchCapture(options,command,scope,method) {
         return {verdict:'SEALED_UNVERIFIED',manifestSha256,rawSealSha256,cardCrop:crop.cardCrop,
           evidenceScope:scope,nativeQualified:false,humanQualified:false};
       } catch(error) {
-        clearTimeout(stopTimer); clearTimeout(logTimer); fail(error); child.kill('SIGKILL'); await closed; throw failure;
+        clearTimeout(stopTimer); clearTimeout(logTimer); fail(error); stopOwnedProcess(child,error.code); await closed; throw failure;
       }
     })();
     return stopPromise;
@@ -307,7 +308,7 @@ async function launchCapture(options,command,scope,method) {
   async function cancel(reason='operator cancellation') {
     demand(!sealed,'STATE','a completed sealed capture cannot be cancelled');
     if(!failure) abort('CANCELLED',String(reason));
-    else child.kill('SIGKILL');
+    else stopOwnedProcess(child,'RECORDER_STOP_TIMEOUT');
     return closed;
   }
   event('recorder-started');

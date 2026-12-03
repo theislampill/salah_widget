@@ -1,4 +1,5 @@
 'use strict';
+const {stopTest}=require('./r0040-stop-fixture.cjs');
 // Source-only composition controls: real worker/controller/children and real
 // journal bytes, with explicit native-interface fixtures. No browser or media.
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
@@ -117,7 +118,7 @@ else{
     assert.equal(result.finalOriginalClockSample.withinWindow,false);assert.match(result.cleanup.context,/cleanup interruption/);
     assert.equal(journal.readFailureJournal(h.attemptDir,h.request).status,'FAIL');
   });
-  test('F1 killed control isolation survives actual child kill, absent terminal and later resume',{timeout:15000},async t=>{
+  stopTest(test,()=>__filename,'failure-journal','F1 killed control isolation survives actual child kill, absent terminal and later resume',{timeout:15000},async t=>{
     const h=harness(t,cell('sign-flip-mutant')),out=path.join(h.root,'campaign'),controller=new AbortController();
     const options={campaign:'phase1',engines:['chromium'],config:h.request.configSource.path,out,cell:h.request.cell.id,diagnose:false};
     let oldFolder,oldBytes;

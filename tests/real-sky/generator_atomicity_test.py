@@ -8,6 +8,7 @@ to the committed outputs; a rebuild removes stale owned files only; an injected 
 during publish reports the replaced paths and a re-run restores parity.
 Run: python -m unittest tests/real-sky/generator_atomicity_test.py -v
 """
+from contextlib import ExitStack
 from pathlib import Path
 import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile, unittest
 
@@ -405,22 +406,16 @@ class FixtureOwnership(unittest.TestCase):
         self.unrelated.mkdir()
         (self.unrelated / 'keep.txt').write_bytes(b'outside owner\n')
 
-    def owner(self, body, helper=None):
-        class Owner(unittest.TestCase):
+    def run_owner(self, body, helper=None):
+        class Owner:
             fresh = helper or GeneratorAtomicity.fresh
 
-            def runTest(case):
-                body(case)
-
-        case = Owner()
-        case.scratch = self.scratch
-        case.pristine = Tree(self.pristine, self.scratch)
-        return case
-
-    def run_owner(self, body, helper=None):
-        result = unittest.TestResult()
-        self.owner(body, helper).run(result)
-        return result
+        with ExitStack() as cleanups:
+            case = Owner()
+            case.addCleanup = cleanups.callback
+            case.scratch = self.scratch
+            case.pristine = Tree(self.pristine, self.scratch)
+            body(case)
 
     def assert_released(self, *paths):
         for path in paths:
@@ -438,8 +433,7 @@ class FixtureOwnership(unittest.TestCase):
             self.assertEqual(tree.path, path)
             self.assertEqual((tree.path / 'payload.bin').read_bytes(), b'pristine fixture\n')
 
-        result = self.run_owner(body)
-        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.run_owner(body)
         self.assert_released(path)
         self.assert_protected()
 
@@ -451,8 +445,7 @@ class FixtureOwnership(unittest.TestCase):
             self.assertEqual(tree.path, path)
             self.assertEqual((tree.path / 'payload.bin').read_bytes(), b'pristine fixture\n')
 
-        result = self.run_owner(body)
-        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.run_owner(body)
         self.assert_protected()
 
     def test_failed_case_still_releases_its_clone(self):
@@ -460,12 +453,10 @@ class FixtureOwnership(unittest.TestCase):
 
         def body(case):
             case.fresh('failed')
-            case.fail('literal failure after fixture creation')
+            raise AssertionError('literal failure after fixture creation')
 
-        result = self.run_owner(body)
-        self.assertEqual(len(result.failures), 1)
-        self.assertEqual(result.errors, [])
-        self.assertIn('literal failure after fixture creation', result.failures[0][1])
+        with self.assertRaisesRegex(AssertionError, 'literal failure after fixture creation'):
+            self.run_owner(body)
         self.assert_released(path)
         self.assert_protected()
 
@@ -480,22 +471,20 @@ class FixtureOwnership(unittest.TestCase):
             self.assertEqual((second.path / 'payload.bin').read_bytes(), b'pristine fixture\n')
             self.assert_protected()
 
-        result = self.run_owner(body)
-        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.run_owner(body)
         self.assert_released(fault, control)
         self.assert_protected()
 
     def test_existing_destination_refusal_never_adopts_or_deletes_it(self):
         collision = self.scratch / 'existing-file'
         collision.write_bytes(b'existing destination\n')
-        case = self.owner(lambda owner: None)
-        for name in ['pristine', 'unrelated', 'existing-file']:
-            with self.subTest(name=name):
-                with self.assertRaises(FileExistsError):
-                    case.fresh(name)
-        result = unittest.TestResult()
-        case.run(result)
-        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        def body(case):
+            for name in ['pristine', 'unrelated', 'existing-file']:
+                with self.subTest(name=name):
+                    with self.assertRaises(FileExistsError):
+                        case.fresh(name)
+
+        self.run_owner(body)
         self.assert_protected()
         self.assertEqual(collision.read_bytes(), b'existing destination\n')
 
@@ -512,11 +501,9 @@ class FixtureOwnership(unittest.TestCase):
             raise OSError('literal interrupted fixture copy')
 
         with mock.patch.object(shutil, 'copytree', side_effect=interrupted_copy):
-            result = self.run_owner(lambda case: case.fresh('partial'))
+            with self.assertRaisesRegex(OSError, 'literal interrupted fixture copy'):
+                self.run_owner(lambda case: case.fresh('partial'))
         self.assertEqual(observed, [True])
-        self.assertEqual(result.failures, [])
-        self.assertEqual(len(result.errors), 1)
-        self.assertIn('literal interrupted fixture copy', result.errors[0][1])
         self.assert_released(path)
         self.assert_protected()
 
@@ -527,8 +514,7 @@ class FixtureOwnership(unittest.TestCase):
             case.fresh('already-removed')
             shutil.rmtree(path)
 
-        result = self.run_owner(body)
-        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.run_owner(body)
         self.assert_released(path)
         self.assert_protected()
 
@@ -543,18 +529,15 @@ class FixtureOwnership(unittest.TestCase):
             return real_remove(target, *args, **kwargs)
 
         with mock.patch.object(shutil, 'rmtree', side_effect=denied_remove):
-            result = self.run_owner(lambda case: case.fresh('cleanup-error'))
-        self.assertEqual(result.failures, [])
-        self.assertEqual(len(result.errors), 1)
-        self.assertIn('literal denied fixture cleanup', result.errors[0][1])
+            with self.assertRaisesRegex(PermissionError, 'literal denied fixture cleanup'):
+                self.run_owner(lambda case: case.fresh('cleanup-error'))
         self.assertTrue(path.exists(), 'failed cleanup must not be silently claimed as complete')
         self.assert_protected()
 
     def test_completed_owners_do_not_accumulate_clones(self):
         for index in range(6):
             name = 'owner-' + str(index)
-            result = self.run_owner(lambda case: case.fresh(name))
-            self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+            self.run_owner(lambda case: case.fresh(name))
             self.assertEqual(sorted(p.name for p in self.scratch.iterdir()), ['pristine', 'unrelated'],
                              'completed owner retained a clone into the next case')
         self.assert_protected()
@@ -570,8 +553,7 @@ class FixtureOwnership(unittest.TestCase):
         tree.body[0].body = [node for node in body if node not in sites]
         scope = {'shutil': shutil, 'Tree': Tree}
         exec(compile(ast.fix_missing_locations(tree), '<cleanup-removal-mutant>', 'exec'), scope)
-        result = self.run_owner(lambda case: case.fresh('mutant'), scope['fresh'])
-        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.run_owner(lambda case: case.fresh('mutant'), scope['fresh'])
         with self.assertRaisesRegex(AssertionError, 'owned clone survived case cleanup'):
             self.assert_released(self.scratch / 'mutant')
         self.assert_protected()

@@ -1,4 +1,5 @@
 'use strict';
+const {stopTest}=require('./r0040-stop-fixture.cjs');
 // Dependency-injected source controls; these never launch a browser or claim native evidence.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -432,7 +433,7 @@ test('horizon review requires actual in-window quantitative permission and a sun
   }
 });
 
-test('actual worker failure survives parent kill during actual child cleanup',{timeout:15000},async t=>{
+stopTest(test,()=>__filename,'worker-journal','actual worker failure survives parent kill during actual child cleanup',{timeout:15000},async t=>{
   const h=harness(t,cell('sign-180-270')),script=path.join(h.root,'owned-failure-child.cjs');
   // Same independent-review topology: real worker, injected source observations,
   // stalled context cleanup, then the real controller kills its actual child.
