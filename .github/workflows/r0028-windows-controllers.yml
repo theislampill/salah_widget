@@ -90,6 +90,7 @@ jobs:
         run: |
           ./tools/cp9/r0040_windows_media.ps1 -RunnerTemp $env:RUNNER_TEMP -PathFile $env:GITHUB_PATH
       - name: Retain the Windows media prerequisite receipt
+        timeout-minutes: 5
         if: always() && matrix.subject == 'candidate'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

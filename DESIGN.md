@@ -374,6 +374,10 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   the wind-vector research).
 - **Lighting**: warm sun rim / silver lining on the sun-facing side, cool moonlit edges at night, leaden
   undersides in storm, lit tops / shaded bases for volume; rain/fog diffuse.
+  The solar rim is a broad sunward colour adjustment to painted puffs. In the physical lighting path
+  it scales with the positive camera-ray/Sun cosine through a screen-side selector. The painter has
+  no thin cloud-edge optical depth or particle scattering calculation. [R003C S4 V0](docs/state-contracts/R003C-S4.md)
+  records the decision to retain the existing rim.
 - **Continuity**: the cloud field is keyed by `_cloudFieldSeed` (location + the optional fragment `seed`); a
   scene's population adds the civil day on which that scene identity began. Neither is reseeded by a weather refresh, a renewal, a withdrawal or a render.
   Motion integrates **monotonic** elapsed frame time (`performance.now`): a **signed** frame interval moves the
