@@ -51,6 +51,7 @@ Rules:
 | R0038 | #105 | FINAL-DELIVERED | 7119129445 | `<!-- R0038-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0038.md |
 | R0033 | #100 | FINAL-DELIVERED | 7119252340 | `<!-- R0033-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0033.md |
 | R0028 | #89 | FINAL-DELIVERED | 7350017954 | `<!-- R0028-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0028.md |
+| R003C | #126 | FINAL-DELIVERED | 7380629435 | `<!-- R003C-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R003C.md |
 
 Kind `FINAL-DELIVERED` marks a final certificate whose first line carries no commit SHA (the rows
 above, work orders closed after the R0028 population was drafted). Its bound commits, pull requests and
@@ -92,6 +93,8 @@ stated tree in the repository. "Main commit" is the merge commit on `main` that 
 | R0033 | #149 `ce3989144a14a8aa53407042858ce9f8fe676914` (evidence and QA tooling) | `1db21c5863ca59a8323935ebd475c59ec05e2656` | `96527a1b1235b40ea2fcdcf2b00474d4d1d558dd` |
 | R0033 | #151 `45789d786308edcb15c1814229f673854007839c` (documentation only) | `ff4d83d62b7077c441ee3b3e8103c27cf2647e17` | `bd697175bf4e9618492a66d825ae5cc9211189d6` |
 | R0028 | #189 reviewed and merged head `e8b20122e7dbabf91ee97e21db5ae82f87d050da` | `81ad3fbbc1e6159aaba1d581e2c7872be19c29db` | `8aaed420f9117e6a007fe8459acd78e0142b611a` |
+| R003C | #203 `8c4f077b7f9f5d41281faa661ce2ab26f1698c6b` | `f85bfa29363b7a2f24fe77323b199cbe937b2a18` | `395741dd1a881366108480828144cb34c4f58892` |
+| R003C | #204 `5201da13ac6daeb9738f7c945b085ac485cc01a9` | `0ec8bc56f32975a35ad8f8a5a95d81e2928cdcc4` | `69a216e221c1e07c1f75dad43b007648a3880f30` |
 
 The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites are 43598595161 (`bf79d00f`) and
 43679602224 (`90cccd2f`), each `VERDICT identical`, 128 served files. Its contract text is updated in
@@ -123,6 +126,7 @@ The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites 
 | WO | Rows | Basis | Authority | Locator |
 |---|---|---|---|---|
 | R0007 | `recovery12`, `wall-ordinary-control` and the mutants `mut-wall-spring`, `mut-wall-fall`, `mut-remove-next-dirty` (hosted Firefox run 42953929662, which stays FAILURE/PARTIAL) | owner-approved bounded cross-run evidence reuse of earlier accepted runs of the unchanged selector code; not a fresh observation | owner, at the reviewed scope | FINAL 6787290418; docs/state-contracts/R0007.md line 240 ("a stated judgment, not a fresh observation") |
+| R003C | S3-07 and S3-10 | B-only decision on the independently reproduced source failure. The literal withdrawal row remains NOT MET and viewing was not obtained. | Dec 3 direct owner amendment | [FINAL-DELIVERED](https://github.com/theislampill/salah_widget/issues/126#issuecomment-7380629435) |
 
 This is a disclosure index, not a certificate defect: both the certificate and R0007.md already state the
 reuse. R0007 is not reopened by this row.
@@ -165,6 +169,7 @@ still false. Their certificate excerpts identify the limits. No disposition sets
 | R0038 | 7119129445 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
 | R0033 | 7119252340 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
 | R0028 | 7350017954 | RETAINED-BOUNDED | `` The R0028 record retains `wholeContractComplete: false`. `` |
+| R003C | 7380629435 | RETAINED-BOUNDED | `` The original S3-07 one-frame criterion remains NOT MET. Native first-frame timing and the CSS transition were not observed. `` |
 
 ## Proposed G-14 contract line dispositions
 
