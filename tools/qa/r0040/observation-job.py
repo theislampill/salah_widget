@@ -12,6 +12,9 @@ import time
 import _winapi
 
 
+CREATE_SUSPENDED = 0x00000004
+
+
 class BasicLimits(c.Structure):
     _fields_ = [('process_time', c.c_longlong), ('job_time', c.c_longlong), ('flags', w.DWORD),
                 ('min_working', c.c_size_t), ('max_working', c.c_size_t), ('active_limit', w.DWORD),
@@ -74,13 +77,16 @@ def supervise(node, worker, request_path, budget):
             handles = [msvcrt.get_osfhandle(stream.fileno()) for stream in (stdin, sys.stdout, sys.stderr)]
             for handle in set(handles):
                 os.set_handle_inheritable(handle, True)
-            startup = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESTDHANDLES,
+            # Give console children (Chromium headless shell and Windows cleanup)
+            # an owned hidden console to inherit. A consoleless worker cannot do this.
+            startup = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESTDHANDLES | subprocess.STARTF_USESHOWWINDOW,
+                                             wShowWindow=subprocess.SW_HIDE,
                                              hStdInput=handles[0], hStdOutput=handles[1], hStdError=handles[2],
                                              lpAttributeList={'handle_list': list(set(handles))})
             command = subprocess.list2cmdline([node, worker, '--request', str(request_path)])
             try:
                 process, thread, pid, _ = _winapi.CreateProcess(node, command, None, None, True,
-                    0x4 | 0x08000000, None, None, startup)  # Suspended, no window.
+                    CREATE_SUSPENDED | subprocess.CREATE_NEW_CONSOLE, None, None, startup)
             finally:
                 for handle in set(handles):
                     os.set_handle_inheritable(handle, False)

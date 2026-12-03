@@ -95,12 +95,33 @@ test('Windows point job proves normal exit and drains an inert surviving descend
     const {executeCell,planCells}=api(),root=temp(t);
     const cell=planCells({campaign:'observation',engines:['chromium']})[0];
     const observationCustody=new Set();
+    const consoleProbe=[
+      'import ctypes as c, sys',
+      'from ctypes import wintypes as w',
+      'kernel, user = c.WinDLL("kernel32"), c.WinDLL("user32")',
+      'kernel.GetConsoleWindow.restype = w.HWND',
+      'user.IsWindowVisible.argtypes = [w.HWND]',
+      'if len(sys.argv) == 2:',
+      '    kernel.FreeConsole()',
+      '    assert kernel.AttachConsole(int(sys.argv[1])), "worker has no attachable console"',
+      'window = kernel.GetConsoleWindow()',
+      'assert window and not user.IsWindowVisible(window), "expected an owned hidden console"',
+      'print(window)',
+    ].join('\n');
     for(const mode of ['healthy','orphan','crash','cancel']){
       const directory=path.join(root,mode);
       fs.mkdirSync(directory);
       const workerPath=path.join(directory,'inert-worker.cjs');
-      fs.writeFileSync(workerPath,`const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+      fs.writeFileSync(workerPath,`const fs=require('node:fs'),path=require('node:path'),{spawn,spawnSync}=require('node:child_process');
 const dir=path.dirname(process.argv[3]);
+if(${JSON.stringify(mode)}==='healthy'){
+  const args=['-I','-B','-c',${JSON.stringify(consoleProbe)}];
+  const attached=spawnSync('python',[...args,String(process.pid)],{windowsHide:true,encoding:'utf8',timeout:4000});
+  if(attached.status!==0)throw Error('hidden worker console: '+attached.stderr);
+  // An implicit console child is safe to start only once the parent console is proven hidden.
+  const inherited=spawnSync('python',args,{encoding:'utf8',timeout:4000});
+  if(inherited.status!==0||inherited.stdout.trim()!==attached.stdout.trim())throw Error('hidden console inheritance: '+inherited.stderr);
+}
 if(${JSON.stringify(mode)}==='crash')process.exit(4);
 if(${JSON.stringify(mode)}==='orphan'){
   const child=spawn(process.execPath,['-e',"require('node:fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000)",path.join(dir,'inert-ready')],{stdio:'ignore',windowsHide:true,detached:true});
@@ -113,7 +134,8 @@ fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',sc
       const active=executeCell(cell,directory,{campaign:'observation',engines:['chromium'],observationCustody,signal:controller.signal},identity,{workerPath});
       if(mode==='cancel')controller.abort();
       const result=await active;
-      assert.equal(result.status,mode==='healthy'?'PASS':'NOT RUN',mode+' '+JSON.stringify(result));
+      assert.equal(result.status,mode==='healthy'?'PASS':'NOT RUN',mode+' '+JSON.stringify(result)+'\n'+
+        fs.readFileSync(path.join(directory,'worker.log'),'utf8'));
       assert.equal(result.observationTeardown.activeProcesses,0);
       assert.equal(result.observationTeardown.forced,mode==='orphan'||mode==='cancel');
       assert.equal(observationCustody.size,0);

@@ -30,7 +30,7 @@ function parseArgs(argv) {
 }
 function observationLock(config,root=ROOT){
   validateObservationConfig(config);
-  const git=spawnSync('git',['rev-parse','--path-format=absolute','--git-common-dir'],{cwd:root,encoding:'utf8',timeout:15000});
+  const git=spawnSync('git',['rev-parse','--path-format=absolute','--git-common-dir'],{cwd:root,encoding:'utf8',timeout:15000,windowsHide:true});
   if(git.status!==0||!path.isAbsolute(git.stdout.trim()))throw Error('cannot bind programme lease to the source repository');
   const lock=path.join(path.dirname(git.stdout.trim()),'plans','codex-20261202','BROWSER.lock');
   if(path.relative(lock,config.reservationFile)!==''||!fs.statSync(path.dirname(lock)).isDirectory())
@@ -77,7 +77,7 @@ function verifyObservationLease(request,root=ROOT,directory){
     throw Error('bound observation lease is absent or no longer owned by the campaign controller');
 }
 function sourceIdentity(config,root=ROOT) {
-  const git=args=>{const p=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000});if(p.status!==0)throw Error('cannot bind Git source: '+p.stderr);return p.stdout.trim();};
+  const git=args=>{const p=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000,windowsHide:true});if(p.status!==0)throw Error('cannot bind Git source: '+p.stderr);return p.stdout.trim();};
   const commit=git(['rev-parse','HEAD']),tree=git(['rev-parse','HEAD^{tree}']);
   if(git(['diff','--name-only','HEAD']))throw Error('candidate sources are dirty; commit before native acquisition');
   if(git(['ls-files','--others','--exclude-standard','--','tools/qa/r0040','tests/r0040*']))throw Error('untracked instruments cannot enter a committed candidate');
