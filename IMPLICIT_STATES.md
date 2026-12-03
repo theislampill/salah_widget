@@ -2852,8 +2852,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   | `beginSkyScene` | — | cloud receipt withdrawn with `decision=null`: no optic zeroed here; `sky-pending` hides `.atmo`/`.wfx` |
 - **Invariants (observed).** Halo, sundogs, pillar and godray share the visible-sun anchor `--sunvx = 20/325`,
   `--sunvy = sunLift/530` (AGENTS gate C); corner rays and body move with the `.suncorner` transform.
-- **Observed facts.** (1) Anticrepuscular rays are computed, forceable and documented as production in `OPTICS.md`
-  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) `--sunvx/--sunvy` are registered
+- **Observed facts at the R0034 baseline.** (1) OPTICS described anticrepuscular rays as production while both
+  generated entries hid the computed, forceable fan (DWE). (2) `--sunvx/--sunvy` are registered
   `<length-percentage>` properties (~L46-47) that ease 1.1 s linear (`.c` transition, ~L48-50, only under
   `prefers-reduced-motion: no-preference`), while `.suncorner`/`.sunbody` ease their `transform` 2.4 s in every motion
   mode (~L71, ~L220); during a lift change the halo/dogs/pillar/godray anchor therefore leads the drawn body without
@@ -2868,7 +2868,7 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   `tests/weather-no-timetable-withdrawal.test.cjs`, `tests/real-sky/native-solar-startup.test.cjs`. Gaps: no pixel
   evidence that any optic rings the visible Sun; no test that the anticrepuscular element is displayed.
 - **Hypotheses.** none beyond the transient anchor lead (and the reduced-motion jump) in fact (2).
-- **Unknowns.** whether the owner intends anticrepuscular rays hidden in the physical-sky build.
+- **Unknowns at the R0034 baseline.** The display decision went to R003C. See the dated S3 decision below.
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **DWE / IMS / PEX** (documentation contradicted for
   anticrepuscular; gates inline in `atmosphere()`; state-only tests).
 - **Risks routed.** anticrepuscular visibility discrepancy → R003C (issue 126, disposition) with its documentation half in R003A (issue 124); anchor lead → R003B (issue 125).
@@ -2886,7 +2886,13 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   G4 test per optic and guard, RED on main) and mutants (per-optic drops, M1-M13) all killed; native fault witness
   and healthy-scene pixel control in [R003A](docs/state-contracts/R003A.md). Documented: OPTICS.md crepuscular gate
   (`directional = 1 − cloud²`, `humid` from dew point), corner-ray gate, anticrepuscular "computed, hidden".
-  Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. Whether anticrepuscular rays are shown is undecided and belongs to R003C (issue 126); they are documented as computed, published and hidden.
+  Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. R003A routed the remaining display decision to R003C (issue 126).
+- **R003C S3 decision (2026-12-02).** The owner selected B and G-C option 3. Both generated entries hide the
+  computed, forceable fan. The mirrored timetable coordinate conflicts with Gate C's visible-corner-Sun
+  requirement for an exposed fan. Gate C stays in force. Scalar publication and presentation are separate.
+  A scene entering pending can retain the previous scalar, and a forced paint can write 0.64 after
+  weather withdrawal. This source finding leaves the S3-07 one-frame criterion **NOT MET**.
+  [S3 decision, sources and evidence limits](docs/state-contracts/R003C-S3.md)
 
 <a id="ism-sky-036"></a>
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
