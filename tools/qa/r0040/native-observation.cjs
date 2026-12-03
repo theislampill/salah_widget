@@ -52,10 +52,64 @@ function snapshot(options) {
   const drops=Array.from(document.querySelectorAll('.drop')).map((e,i)=>{const s=getComputedStyle(e),m=new DOMMatrix(s.transform==='none'?undefined:s.transform),r=e.getBoundingClientRect();return {i,display:s.display,visibility:s.visibility,opacity:+s.opacity,animation:s.animationName,duration:s.animationDuration,
     width:s.width,height:s.height,x:m.e,y:m.f,axisDeg:Math.atan2(m.c,m.d)*180/Math.PI,box:[r.x,r.y,r.width,r.height]};});
   const camera=options?.includeCamera?window.SalahNativeSkyHost?.capture?.(false)?.camera??null:undefined;
+  const inputs=options?.includePointInputs?weatherDecision().record:null;
   return {t:performance.now(),fixtureWallMs:Date.now(),sunEl:q.sunEl,moon:q.moonTruth,weather:q.wxTruth,cache:q.cache,
     ...(options?.includeCamera?{camera}:{}),
+    ...(options?.includePointInputs?{pointInputs:{wind:inputs?.wind??null,direction:inputs?.windDir??null}}:{}),
     geometry:['.c','.h','.buckle','.panel','.times','.arc','.d'].map(measure),
     precip:c.dataset.precip,light:c.dataset.rainLight,slant:parseFloat(getComputedStyle(c).getPropertyValue('--rain-slant')),
     drops,visible:drops.filter(d=>d.display!=='none'&&d.visibility!=='hidden'&&d.opacity>0).length};
 }
-module.exports={observeFrames,snapshot};
+
+function pointSceneReady(){
+  const card=document.querySelector('.c');
+  return innerWidth===392&&innerHeight===610&&devicePixelRatio===1&&
+    card?.dataset.precip==='on'&&card.dataset.rainLight==='day'&&card.dataset.rainProfile==='ready';
+}
+
+async function readFallGeometry(preferredDropIndex=null){
+  const drops=[...document.querySelectorAll('.wfx .drop')];
+  if(preferredDropIndex!==null&&(!globalThis.__r40PointDrop||drops[preferredDropIndex]!==globalThis.__r40PointDrop))
+    throw Error('ordinal observation no longer owns the original drop element');
+  const candidates=preferredDropIndex===null?drops.map((_drop,index)=>index):[preferredDropIndex];
+  for(const dropIndex of candidates){
+    const drop=drops[dropIndex];
+    if(!drop)continue;
+    const style=getComputedStyle(drop);
+    if(drop.style.display!==''||style.display!=='block'||style.visibility!=='visible'||style.animationName!=='fall')continue;
+    const matches=drop.getAnimations().filter(a=>a.animationName==='fall'&&a.effect?.target===drop);
+    if(matches.length!==1)throw Error('one owned fall animation is required');
+    const animation=matches[0],{delay,duration}=animation.effect.getTiming();
+    if(!Number.isFinite(delay)||!Number.isFinite(duration)||duration<=0||animation.playState!=='running')
+      throw Error('invalid or inactive fall animation timing');
+    const originalTime=animation.currentTime;
+    const iteration=Math.max(0,Math.ceil(-delay/duration));
+    const clip=drop.closest('.wfx').getBoundingClientRect();
+    try{
+      animation.pause();
+      await animation.ready;
+      const samples=[0.25,0.55].map(phase=>{
+        animation.currentTime=delay+(iteration+phase)*duration;
+        if(!drop.isConnected||drop!==animation.effect.target||drop.style.display!=='')
+          throw Error('owned drop changed while sampling its positions');
+        const timing=animation.effect.getComputedTiming(),style=getComputedStyle(drop),rect=drop.getBoundingClientRect();
+        if(style.display!=='block'||style.visibility!=='visible'||!(Number(style.opacity)>0)||style.transform==='none')
+          throw Error('fall pose is not visible');
+        const matrix=new DOMMatrix(style.transform);
+        if(!matrix.is2D||rect.width<=0||rect.height<=0)throw Error('visible two-dimensional drop geometry required');
+        const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+        if(cx<=clip.left||cx>=clip.right||cy<=clip.top||cy>=clip.bottom)return null;
+        return {progress:timing.progress,iteration:timing.currentIteration,x:matrix.e,y:matrix.f,cx,cy};
+      });
+      if(samples.every(Boolean)){
+        globalThis.__r40PointDrop=drop;
+        return {dropIndex,samples};
+      }
+    }finally{
+      animation.currentTime=originalTime;
+      animation.play();
+    }
+  }
+  throw Error('no unmasked drop with both observed positions inside the rain layer');
+}
+module.exports={observeFrames,snapshot,pointSceneReady,readFallGeometry};

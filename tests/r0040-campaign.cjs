@@ -3,10 +3,122 @@ const {stopTest}=require('./r0040-stop-fixture.cjs');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const {spawnSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
 const modulePath = path.join(__dirname, '../tools/qa/r0040/campaign.cjs');
 function api() { assert(fs.existsSync(modulePath), 'registered campaign driver must exist'); return require(modulePath); }
 function temp(t) { const dir=fs.mkdtempSync(path.join(os.tmpdir(),'r40-campaign-')); t.after(()=>fs.rmSync(dir,{recursive:true,force:true})); return dir; }
 const identity={commit:'a'.repeat(40),tree:'b'.repeat(40),productSha256:'c'.repeat(64),authoredSha256:'e'.repeat(64),instrumentSha256:'d'.repeat(64),configSha256:null};
+
+function pointPins(root){
+  const sha='a'.repeat(64);
+  return {packageRoot:root,browsersRoot:root,packageSha256:sha,executableSha256:{chromium:sha,firefox:sha,webkit:sha}};
+}
+
+test('point observation selects only the unchanged G03 and G06 fixtures',()=>{
+  const {parseArgs,planCells}=api();
+  const options=parseArgs(['--campaign=observation','--engines=chromium','--list']);
+  const rows=planCells(options);
+  const phase1=planCells({campaign:'phase1',engines:['chromium']});
+  assert.equal(rows.length,11);
+  assert.equal(rows.filter(r=>r.acceptanceRows[0]==='R40-D5').length,9);
+  assert.equal(rows.filter(r=>r.acceptanceRows[0]==='R40-D8').length,2);
+  for(const {observationMethod,...row} of rows){
+    assert.equal(observationMethod,'bounded-dom-cssom-v1');
+    assert.deepEqual(row,phase1.find(original=>original.id===row.id));
+  }
+  assert.throws(()=>parseArgs(['--campaign=observation','--list','--diagnose']),/observation/i);
+  assert.throws(()=>planCells({...options,cell:'chromium-ordinal-only-mutant'}),/unknown cell/);
+});
+
+test('point observation refuses a foreign or replaced programme lease',t=>{
+  const {verifyObservationLease}=api(),root=temp(t);
+  assert.equal(spawnSync('git',['init','-q'],{cwd:root}).status,0);
+  const lock=path.join(root,'plans','codex-20261202','BROWSER.lock');
+  fs.mkdirSync(path.dirname(lock),{recursive:true});
+  const lease={owner:'R0040',pid:process.ppid,method:'bounded-dom-cssom-v1',nonce:'6a14ad8b-31d4-4e31-afc2-038073e7f310'};
+  const config={schema:'r0040-native-observation-config-v1',reservationFile:lock,toolchain:pointPins(root)};
+  const request={config,observationLease:lease};
+  const writeRequest=packet=>{
+    const raw=JSON.stringify(packet);
+    fs.writeFileSync(path.join(root,'request.json'),raw);
+    fs.writeFileSync(path.join(root,'job-launch.json'),JSON.stringify({schema:'r0040-point-job-v1',
+      requestSha256:createHash('sha256').update(raw).digest('hex'), controllerPid:lease.pid,
+      supervisorPid:process.ppid,workerPid:process.pid,assignedBeforeResume:true}));
+  };
+  // The real controller, supervisor and worker must be distinct; only PIDs
+  // corresponding to this test process and its parent can attest the worker.
+  lease.pid=process.ppid+1000000;
+  writeRequest(request);
+  fs.writeFileSync(lock,JSON.stringify(lease),{flag:'wx'});
+  assert.doesNotThrow(()=>verifyObservationLease(request,root,root));
+  assert.throws(()=>verifyObservationLease({config:{...config,reservationFile:path.join(root,'foreign.lock')},observationLease:lease},root,root),/programme BROWSER.lock/);
+  assert.throws(()=>verifyObservationLease({config,observationLease:{...lease,pid:process.pid}},root,root),/lease/);
+  fs.writeFileSync(lock,'replacement');
+  assert.throws(()=>verifyObservationLease(request,root,root),/lease/);
+  fs.writeFileSync(lock,JSON.stringify(lease));
+  fs.writeFileSync(path.join(path.dirname(lock),'POPULATION.lock'),'other owner',{flag:'wx'});
+  assert.throws(()=>verifyObservationLease(request,root,root),/competing.*lease/);
+});
+
+test('point lease release requires bound zero-process custody after the worker closes',t=>{
+  const {readObservationTeardown,releaseObservationLock}=api(),dir=temp(t);
+  const lock=path.join(dir,'BROWSER.lock'),leaseText='owned lease';
+  fs.writeFileSync(lock,leaseText);
+  const custody=new Set(['attempt']);
+  assert.throws(()=>releaseObservationLock(lock,leaseText,custody),/unproved/);
+  assert.equal(fs.readFileSync(lock,'utf8'),leaseText);
+  const request=Buffer.from('{"attemptId":"attempt"}');
+  const sha=createHash('sha256').update(request).digest('hex');
+  fs.writeFileSync(path.join(dir,'request.json'),request);
+  const common={schema:'r0040-point-job-v1',requestSha256:sha,controllerPid:process.pid,supervisorPid:123,workerPid:456,
+    assignedBeforeResume:true};
+  fs.writeFileSync(path.join(dir,'job-launch.json'),JSON.stringify(common));
+  const file=path.join(dir,'job-teardown.json');
+  const proven={...common,activeProcesses:0,workerExit:0,forced:false,cancelled:false,closed:true,error:null};
+  for(const defect of [{activeProcesses:1},{requestSha256:'x'},{assignedBeforeResume:false},
+    {supervisorPid:222},{workerPid:321},{workerExit:null},{closed:false},{error:'missing accounting'}]){
+    fs.writeFileSync(file,JSON.stringify({...proven,...defect}));
+    assert.throws(()=>readObservationTeardown(dir,sha,123),/custody|teardown/);
+  }
+  fs.writeFileSync(file,JSON.stringify(proven));
+  assert.equal(readObservationTeardown(dir,sha,123).activeProcesses,0);
+  custody.delete('attempt');
+  fs.writeFileSync(lock,'foreign');
+  assert.throws(()=>releaseObservationLock(lock,leaseText,custody),/changed/);
+  fs.writeFileSync(lock,leaseText);
+  releaseObservationLock(lock,leaseText,custody);
+  assert.equal(fs.existsSync(lock),false);
+});
+
+test('Windows point job proves normal exit and drains an inert surviving descendant',
+  {skip:process.platform!=='win32'},async t=>{
+    const {executeCell,planCells}=api(),root=temp(t);
+    const cell=planCells({campaign:'observation',engines:['chromium']})[0];
+    const observationCustody=new Set();
+    for(const mode of ['healthy','orphan','crash','cancel']){
+      const directory=path.join(root,mode);
+      fs.mkdirSync(directory);
+      const workerPath=path.join(directory,'inert-worker.cjs');
+      fs.writeFileSync(workerPath,`const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+const dir=path.dirname(process.argv[3]);
+if(${JSON.stringify(mode)}==='crash')process.exit(4);
+if(${JSON.stringify(mode)}==='orphan'){
+  const child=spawn(process.execPath,['-e',"require('node:fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000)",path.join(dir,'inert-ready')],{stdio:'ignore',windowsHide:true,detached:true});
+  const timer=setInterval(()=>{if(fs.existsSync(path.join(dir,'inert-ready'))){clearInterval(timer);child.unref();}},10);
+  setTimeout(()=>{if(!fs.existsSync(path.join(dir,'inert-ready')))process.exit(6);},500).unref();
+}
+if(${JSON.stringify(mode)}==='cancel')setInterval(()=>{},1000);
+fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',scope:'source-control',rowResults:[]}));`);
+      const controller=new AbortController();
+      const active=executeCell(cell,directory,{campaign:'observation',engines:['chromium'],observationCustody,signal:controller.signal},identity,{workerPath});
+      if(mode==='cancel')controller.abort();
+      const result=await active;
+      assert.equal(result.status,mode==='healthy'?'PASS':'NOT RUN',mode+' '+JSON.stringify(result));
+      assert.equal(result.observationTeardown.activeProcesses,0);
+      assert.equal(result.observationTeardown.forced,mode==='orphan'||mode==='cancel');
+      assert.equal(observationCustody.size,0);
+    }
+  });
 
 test('campaign accepts separated and equals CLI values, rejects unknown or stale selectors', () => {
   const {parseArgs,planCells}=api();
@@ -120,7 +232,7 @@ test('worker request binds the complete plan in the selected engine order',async
   fs.writeFileSync(script,"const fs=require('node:fs'),path=require('node:path');const p=process.argv[3],r=JSON.parse(fs.readFileSync(p));fs.writeFileSync(path.join(path.dirname(p),'terminal.json'),JSON.stringify({status:'PASS',scope:'source-control',rowResults:[],planSha256:r.planSha256}));\n");
   const options=parseArgs(['--campaign=instrument','--out=unused','--engines=webkit,chromium']);
   const cells=planCells(options),result=await executeCell(cells[0],attempt,options,identity,{workerPath:script});
-  assert.equal(result.planSha256,require('node:crypto').createHash('sha256').update(JSON.stringify(cells)).digest('hex'));
+  assert.equal(result.planSha256,createHash('sha256').update(JSON.stringify(cells)).digest('hex'));
 });
 
 test('resume refuses a stale current status and recovers a failure written before controller interruption',async t=>{

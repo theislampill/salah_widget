@@ -1787,18 +1787,20 @@ Original audit: **N16** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 - **PROPOSED (R0040).** separate authority, rain light {day, none}, reduced motion, actual display and policy at expiry. Remaining, owner R0040 phase 3: the day/none switch is a one-frame particle on/off at solar altitude 0° (decided by the arc-fit altitude while the refined sky is unavailable), and the fixed 32-drop population. Expiry action stays with [R002F](docs/state-contracts/R002F.md); R0040 only consumes it. Existing threshold, cloud-column and expiry paths are described in [R0040](docs/state-contracts/R0040.md#state-and-authority).
 - **Scope and decision.** Which particles show and when lightning may flash.
 - **Sources.** `src/native/index.html` `buildWeather` ~L2255-2268, `tieRainToClouds` ~L2882-2894, `genLightning` ~L3460-3475, `paint` ~L3302-3305, `withdrawWeatherEffects` L2722-2729
-- **State dimensions.** particle pool; `_rainTiedFx`; per-particle `display`; `data-precip`, `data-lightning`; `_lastBolt`
+- **State dimensions.** particle pool, `_rainTiedFx`, `data-rain-profile` {absent, ready}, per-particle `display`, `data-precip`, `data-lightning`, `_lastBolt`
 - **Transitions.**
 
   | Event | Guard | Effect |
   |---|---|---|
-  | precipitation on | column max ≥ 2 | each particle shown only where density > 0.16 × max |
-  | precipitation off | — | inline display cleared once |
+  | rain, drizzle or thunder | finite nonnegative profile, max ≥ 2 | apply the per-column mask, then set rain profile ready |
+  | invalid or missing profile, cloud withdrawal or paint failure | — | clear rain readiness and hide drops through CSS |
+  | next category is outside rain, drizzle and thunder | — | clear rain readiness. Clear inline masks if the next category is also outside snow |
+  | snow with a qualifying column profile | column max ≥ 2 | apply the existing per-column mask |
   | lightning | `visualPermissions.lightning` and timetable branch | bucket = floor(simNow/2600) |
   | decision unavailable | — | `data-precip`/`data-lightning` off (L2722-2729) |
 
-- **Guards.** column density > 0.16 × max and max ≥ 2; lightning only with `visualPermissions.lightning`
-- **Actors and ownership.** `paint`
+- **Guards.** Column density > 0.16 × max and max ≥ 2 for an unmasked column. Categorical display, light and motion gates still apply. Lightning requires `visualPermissions.lightning`.
+- **Actors and ownership.** The cloud painter owns the profile and `tieRainToClouds` owns rain readiness. [ISM-SKY-032](#ism-sky-032) owns parameter mapping and links the filed parameter table.
 - **Effects.** particles, flash
 - **Invariants.** model thunder never authorises lightning
 - **Invalid, duplicate, stale or concurrent risks.** per-particle `style.left` parse each paint (bounded, 72 nodes)

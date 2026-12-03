@@ -2,8 +2,9 @@
 const {stopOwnedProcess}=require('./owned-process-stop.cjs');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {spawn,spawnSync}=require('node:child_process');
-const {engines,planCells}=require('./campaign-plan.cjs');
+const {engines,planCells,OBSERVATION_METHOD}=require('./campaign-plan.cjs');
 const {readFailureJournal,readBoundRequest}=require('./failure-journal.cjs');
+const {validateObservationConfig}=require('./observation-playwright.cjs');
 const ROOT=path.resolve(__dirname,'../../..');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const atomic=(file,value)=>{const tmp=file+'.tmp-'+process.pid;fs.writeFileSync(tmp,JSON.stringify(value,null,2)+'\n');fs.renameSync(tmp,file);};
@@ -21,10 +22,59 @@ function parseArgs(argv) {
     if(!value||value.startsWith('--'))throw Error('missing value '+key);
     result[key]=key==='engines'?value.split(','):value;
   }
-  if(!['instrument','phase1','research','performance'].includes(result.campaign))throw Error('campaign must be instrument, phase1, research or performance');
+  if(!['instrument','phase1','research','performance','observation'].includes(result.campaign))throw Error('campaign must be instrument, phase1, research, performance or observation');
+  if(result.campaign==='observation'&&result.diagnose)throw Error('observation cannot use the instrument diagnosis route');
   if(!result.out&&!result.list)throw Error('--out is required');
   if(!result.engines.length||new Set(result.engines).size!==result.engines.length||result.engines.some(e=>!engines.includes(e)))throw Error('engines must name Playwright chromium, firefox, webkit once each');
   return result;
+}
+function observationLock(config,root=ROOT){
+  validateObservationConfig(config);
+  const git=spawnSync('git',['rev-parse','--path-format=absolute','--git-common-dir'],{cwd:root,encoding:'utf8',timeout:15000});
+  if(git.status!==0||!path.isAbsolute(git.stdout.trim()))throw Error('cannot bind programme lease to the source repository');
+  const lock=path.join(path.dirname(git.stdout.trim()),'plans','codex-20261202','BROWSER.lock');
+  if(path.relative(lock,config.reservationFile)!==''||!fs.statSync(path.dirname(lock)).isDirectory())
+    throw Error('observation requires the existing programme BROWSER.lock');
+  if(fs.existsSync(path.join(path.dirname(lock),'POPULATION.lock')))throw Error('competing programme population lease');
+  return lock;
+}
+function readJobRecord(directory,name){
+  const file=path.join(directory,name),stat=fs.lstatSync(file);
+  if(!stat.isFile()||stat.size>4096)throw Error('invalid point job custody record');
+  return JSON.parse(fs.readFileSync(file,'utf8'));
+}
+function readObservationLaunch(directory,digest){
+  const launch=readJobRecord(directory,'job-launch.json');
+  if(launch.schema!=='r0040-point-job-v1'||launch.requestSha256!==digest||launch.assignedBeforeResume!==true||
+    ![launch.controllerPid,launch.supervisorPid,launch.workerPid].every(pid=>Number.isSafeInteger(pid)&&pid>0)||
+    new Set([launch.controllerPid,launch.supervisorPid,launch.workerPid]).size!==3)
+    throw Error('point job launch custody does not match the request');
+  return launch;
+}
+function readObservationTeardown(directory,digest,supervisorPid){
+  const launch=readObservationLaunch(directory,digest),end=readJobRecord(directory,'job-teardown.json');
+  if(launch.controllerPid!==process.pid||launch.supervisorPid!==supervisorPid||
+    Object.keys(launch).some(key=>end[key]!==launch[key])||end.activeProcesses!==0||end.closed!==true||end.error!==null||
+    !Number.isSafeInteger(end.workerExit)||typeof end.forced!=='boolean'||typeof end.cancelled!=='boolean')
+    throw Error('point job teardown custody was not proved');
+  return end;
+}
+function releaseObservationLock(lock,leaseText,custody){
+  if(custody.size)throw Error('observation lease retained for unproved teardown: '+[...custody].join(', '));
+  if(fs.readFileSync(lock,'utf8')!==leaseText)throw Error('observation lease changed before release');
+  fs.unlinkSync(lock);
+}
+function verifyObservationLease(request,root=ROOT,directory){
+  const lock=observationLock(request.config,root),expected=request.observationLease;
+  const requestFile=path.join(directory,'request.json');
+  const raw=fs.readFileSync(requestFile);
+  const launch=readObservationLaunch(directory,hash(raw));
+  const stat=fs.lstatSync(lock);
+  if(launch.workerPid!==process.pid||launch.supervisorPid!==process.ppid||JSON.stringify(JSON.parse(raw))!==JSON.stringify(request)||
+      expected?.owner!=='R0040'||expected.method!==OBSERVATION_METHOD||expected.pid!==launch.controllerPid||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(expected.nonce)||
+      !stat.isFile()||stat.size>512||fs.readFileSync(lock,'utf8')!==JSON.stringify(expected))
+    throw Error('bound observation lease is absent or no longer owned by the campaign controller');
 }
 function sourceIdentity(config,root=ROOT) {
   const git=args=>{const p=spawnSync('git',args,{cwd:root,encoding:'utf8',timeout:15000});if(p.status!==0)throw Error('cannot bind Git source: '+p.stderr);return p.stdout.trim();};
@@ -54,34 +104,57 @@ function adjudicateExpiry(packet) {
 }
 async function executeCell(cell,attemptDir,options,identity,dependencies={}) {
   const request={schema:'r0040-worker-request-v1',attemptId:options.attemptId||crypto.randomUUID(),cell,identity,planSha256:hash(JSON.stringify(planCells({...options,cell:null}))),config:options.config?JSON.parse(fs.readFileSync(options.config,'utf8')):null,
-    configSource:options.config?{path:path.resolve(options.config),sha256:identity.configSha256}:null};
+    configSource:options.config?{path:path.resolve(options.config),sha256:identity.configSha256}:null,
+    ...(cell.observationMethod?{observationLease:options.observationLease}:{})};
   atomic(path.join(attemptDir,'request.json'),request);
+  const point=!!cell.observationMethod;
+  const worker=dependencies.workerPath||path.join(__dirname,'campaign-native.cjs');
+  const requestFile=path.join(attemptDir,'request.json');
+  const requestDigest=point?hash(fs.readFileSync(requestFile)):null;
+  if(point){
+    if(!(options.observationCustody instanceof Set)||options.observationCustody.size)throw Error('point launch requires clear observation custody');
+    options.observationCustody.add(request.attemptId);
+  }
   const output=fs.openSync(path.join(attemptDir,'worker.log'),'wx');
   return await new Promise(resolve=>{
-    const child=spawn(process.execPath,[dependencies.workerPath||path.join(__dirname,'campaign-native.cjs'),'--request',path.join(attemptDir,'request.json')],
-      {cwd:ROOT,stdio:['ignore',output,output],detached:process.platform!=='win32',env:{...process.env,NODE_TEST_CONTEXT:''}});
+    const args=point?['-I','-B',path.join(__dirname,'observation-job.py'),process.execPath,worker,requestFile,String(cell.budgetSeconds)]:[worker,'--request',requestFile];
+    const child=spawn(point?'python':process.execPath,args,
+      {cwd:ROOT,stdio:['ignore',output,output],windowsHide:point,detached:process.platform!=='win32',env:{...process.env,NODE_TEST_CONTEXT:''}});
     let interruption=null,finished=false;
-    const kill=reason=>{if(finished)return;interruption=reason;stopOwnedProcess(child,reason,{tree:true});};
-    const abort=()=>kill('operator interruption');
+    const kill=reason=>{if(finished)return;interruption=reason;stopOwnedProcess(child,reason,{tree:!point});};
+    const abort=()=>{
+      if(!point){kill('operator interruption');return;}
+      interruption='operator interruption';
+      try{fs.closeSync(fs.openSync(path.join(attemptDir,'job-cancel'),'wx'));}
+      catch(error){if(error.code!=='EEXIST')kill('point cancellation could not be signalled');}
+    };
     const timer=setTimeout(()=>kill('owned cell timeout'),cell.budgetSeconds*1000+15000);
     options.signal?.addEventListener('abort',abort,{once:true});if(options.signal?.aborted)abort();
     const finish=(error,code)=>{if(finished)return;finished=true;clearTimeout(timer);options.signal?.removeEventListener('abort',abort);fs.closeSync(output);
+      let teardown=null,teardownError=null;
+      if(point&&!error)try{
+        teardown=readObservationTeardown(attemptDir,requestDigest,child.pid);
+        options.observationCustody.delete(request.attemptId);
+      }catch(refusal){teardownError=refusal.message;}
+      const complete=result=>resolve(point?{...result,observationTeardown:teardown??{error:teardownError??error?.message??'unproved'}}:result);
       // A bound first failure is authoritative across every process-ending
       // route. No success is reconstructed from a journal or a stranded file.
       try{
         const failure=readFailureJournal(attemptDir,request);
-        if(failure)return resolve({...failure,...(interruption?{interruption}:{}),workerExitCode:code??null,recoveredFrom:'failure-journal'});
-      }catch(refusal){return resolve({status:'NOT RUN',reason:'failure journal refused: '+refusal.message,rowResults:[],scope:'instrument-refusal',
+        if(failure)return complete({...failure,...(interruption?{interruption}:{}),workerExitCode:teardown?.workerExit??code??null,recoveredFrom:'failure-journal'});
+      }catch(refusal){return complete({status:'NOT RUN',reason:'failure journal refused: '+refusal.message,rowResults:[],scope:'instrument-refusal',
         nativeQualified:false,humanQualified:false,ownerAccepted:false});}
-      if(error)return resolve({status:'NOT RUN',reason:'worker launch failed: '+error.message,rowResults:[],scope:'native-not-obtained'});
+      if(error)return complete({status:'NOT RUN',reason:'worker launch failed: '+error.message,rowResults:[],scope:'native-not-obtained'});
+      if(point&&(!teardown||teardown.forced||teardown.cancelled))return complete({status:'NOT RUN',
+        reason:!teardown?'point job teardown unproved: '+teardownError:'point job required forced containment or cancellation',rowResults:[],scope:'native-not-obtained'});
       const file=path.join(attemptDir,'terminal.json');
       if(interruption){
-        return resolve({status:'NOT RUN',reason:interruption+'; required native observations were not completed',rowResults:[],scope:'native-not-obtained'});
+        return complete({status:'NOT RUN',reason:interruption+'; required native observations were not completed',rowResults:[],scope:'native-not-obtained'});
       }
-      if(!fs.existsSync(file))return resolve({status:'NOT RUN',reason:'worker crashed or interrupted without terminal result; exit '+code,rowResults:[],scope:'native-not-obtained'});
-      try{const result=JSON.parse(fs.readFileSync(file));if(result.status==='FAIL')return resolve({status:'NOT RUN',reason:'terminal FAIL has no valid bound failure journal',rowResults:[],scope:'instrument-refusal'});
-        if(code!==0&&result.status==='PASS')throw Error('nonzero worker exit conflicts with PASS');resolve(result);}
-      catch(e){resolve({status:'FAIL',reason:'invalid terminal: '+e.message,rowResults:[],scope:'instrument'});}
+      if(!fs.existsSync(file))return complete({status:'NOT RUN',reason:'worker crashed or interrupted without terminal result; exit '+code,rowResults:[],scope:'native-not-obtained'});
+      try{const result=JSON.parse(fs.readFileSync(file));if(result.status==='FAIL')return complete({status:'NOT RUN',reason:'terminal FAIL has no valid bound failure journal',rowResults:[],scope:'instrument-refusal'});
+        if((code!==0||point&&teardown.workerExit!==0)&&result.status==='PASS')throw Error('nonzero worker exit conflicts with PASS');complete(result);}
+      catch(e){complete({status:'FAIL',reason:'invalid terminal: '+e.message,rowResults:[],scope:'instrument'});}
     };
     child.once('error',e=>finish(e));child.once('close',code=>finish(null,code));
   });
@@ -149,10 +222,21 @@ if(require.main===module)(async()=>{
   if(options.list){process.stdout.write(JSON.stringify({schema:'r0040-cells-v1',cells:planCells(options)},null,2)+'\n');return;}
   const config=options.config?JSON.parse(fs.readFileSync(options.config,'utf8')):null;
   if(!config?.reservationFile)throw Error('config.reservationFile must name the shared native-campaign reservation');
-  const lock=path.resolve(config.reservationFile);fs.mkdirSync(path.dirname(lock),{recursive:true});
-  const fd=fs.openSync(lock,'wx');fs.writeFileSync(fd,JSON.stringify({owner:'R0040',pid:process.pid,startedUtc:new Date().toISOString()})+'\n');fs.closeSync(fd);
+  const observation=options.campaign==='observation';
+  if(observation&&process.platform!=='win32')throw Error('point observation requires Windows job custody');
+  const lock=observation?observationLock(config):path.resolve(config.reservationFile);
+  if(!observation)fs.mkdirSync(path.dirname(lock),{recursive:true});
+  const lease={owner:'R0040',pid:process.pid,startedUtc:new Date().toISOString(),
+    ...(observation?{method:OBSERVATION_METHOD,nonce:crypto.randomUUID()}:{})};
+  const leaseText=JSON.stringify(lease)+(observation?'':'\n');
+  const observationCustody=new Set();
+  fs.writeFileSync(lock,leaseText,{flag:'wx'});
   const abort=new AbortController(),interrupt=()=>abort.abort();process.on('SIGINT',interrupt);process.on('SIGTERM',interrupt);
-  try{const report=await runCampaign({...options,signal:abort.signal});process.stdout.write(JSON.stringify({campaign:report.campaign,status:report.status,interrupted:report.interrupted,historicalFailures:report.historicalFailures,cells:report.cells.map(c=>({id:c.id,status:c.status})),nativeQualified:false,humanQualified:false},null,2)+'\n');process.exitCode=report.status==='PASS'?0:2;}
-  finally{process.removeListener('SIGINT',interrupt);process.removeListener('SIGTERM',interrupt);fs.unlinkSync(lock);}
+  try{const report=await runCampaign({...options,signal:abort.signal,observationCustody,observationLease:observation?lease:null});process.stdout.write(JSON.stringify({campaign:report.campaign,status:report.status,interrupted:report.interrupted,historicalFailures:report.historicalFailures,cells:report.cells.map(c=>({id:c.id,status:c.status})),nativeQualified:false,humanQualified:false},null,2)+'\n');process.exitCode=report.status==='PASS'?0:2;}
+  finally{
+    process.removeListener('SIGINT',interrupt);process.removeListener('SIGTERM',interrupt);
+    if(observation)releaseObservationLock(lock,leaseText,observationCustody);
+    else fs.unlinkSync(lock);
+  }
 })().catch(e=>{process.stderr.write('R0040 campaign: '+e.message+'\n');process.exitCode=2;});
-module.exports={parseArgs,planCells,sourceIdentity,adjudicateExpiry,runCampaign,executeCell};
+module.exports={parseArgs,planCells,sourceIdentity,adjudicateExpiry,runCampaign,executeCell,verifyObservationLease,readObservationTeardown,releaseObservationLock};

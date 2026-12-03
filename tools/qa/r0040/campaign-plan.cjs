@@ -1,6 +1,7 @@
 'use strict';
 // Exact, versioned cells. Gated research is acquired only with a bound design.
 const engines = Object.freeze(['chromium', 'firefox', 'webkit']);
+const OBSERVATION_METHOD = 'bounded-dom-cssom-v1';
 const conditions = Object.freeze({dry:{code:3,amount:0,rate:0},drizzle:{code:51,amount:0.3,rate:1.2},
   light:{code:61,amount:0.5,rate:2},moderate:{code:63,amount:1.25,rate:5},heavy:{code:65,amount:3,rate:12},showers:{code:81,amount:0.75,rate:3}});
 // Astronomical input is an advancing 1x fixture Date. Measurement uses original
@@ -8,7 +9,20 @@ const conditions = Object.freeze({dry:{code:3,amount:0,rate:0},drizzle:{code:51,
 const blocks = Object.freeze({day:{utc:'2026-11-15T09:00:00Z',light:'day'},
   twilight:{utc:'2026-11-15T14:57:00Z',light:'twilight'},moonlit:{utc:'2026-11-24T19:00:00Z',light:'moonlit'},
   moonless:{utc:'2026-11-09T19:00:00Z',light:'moonless'}});
+function selectCells(cells,id){
+  if(!id)return cells;
+  const found=cells.filter(c=>c.id===id);
+  if(found.length!==1)throw Error('unknown cell '+id+' for selected stage/engines');
+  return found;
+}
 function planCells(options) {
+  if(options.campaign==='observation'){
+    if(options.diagnose)throw Error('observation cannot use the instrument diagnosis route');
+    const planned=planCells({...options,campaign:'phase1',cell:null});
+    const cells=planned.filter(c=>!c.fixture.ordinalOnly&&c.acceptanceRows.some(row=>row==='R40-D5'||row==='R40-D8'))
+      .map(c=>({...c,observationMethod:OBSERVATION_METHOD}));
+    return selectCells(cells,options.cell);
+  }
   const cells=[]; const add=(engine,key,type,rows,fixture={},seconds=15)=>cells.push({id:engine+'-'+key,engine,dpr:1,
     type,acceptanceRows:rows,fixture:{block:'day',condition:'moderate',wind:5,direction:270,az:180,...fixture},
     durationSeconds:seconds,budgetSeconds:['research','expiry','horizon'].includes(type)?390:90});
@@ -69,11 +83,6 @@ function planCells(options) {
     for(const presentation of ['physical','layered'])for(const projection of ['parallel','fanning'])for(const exposure of [1/60,1/15])
       add(engine,`a2-${projection}-${exposure===1/60?'60':'15'}--${presentation}`,'research',['R40-A2'],{ablation:'A2',projection,exposure,presentation},15);
   }
-  if(options.cell) {
-    const found=cells.filter(c=>c.id===options.cell);
-    if(found.length!==1)throw Error('unknown cell '+options.cell+' for selected stage/engines');
-    return found;
-  }
-  return cells;
+  return selectCells(cells,options.cell);
 }
-module.exports={engines,conditions,blocks,planCells};
+module.exports={engines,conditions,blocks,planCells,OBSERVATION_METHOD};

@@ -114,12 +114,15 @@ test('horizon crossing must be observed on actual unrounded values and retains c
 function harness(t,selected=cell('lossless','instrument')){
   const root=temp(t),attemptDir=path.join(root,'attempt');fs.mkdirSync(attemptDir);
   fs.writeFileSync(path.join(root,'offline.html'),'<!doctype html><title>literal source fixture</title>');
-  const config={schema:'r0040-native-config-v1',capture:{fps:60},engines:{chromium:{desktopRect:{x:0,y:0,width:392,height:610},
+  const point=!!selected.observationMethod;
+  const config=point?{schema:'r0040-native-observation-config-v1',reservationFile:path.join(root,'BROWSER.lock'),toolchain:{packageRoot:root,browsersRoot:root,packageSha256:'a'.repeat(64),
+    executableSha256:{chromium:'b'.repeat(64),firefox:'c'.repeat(64),webkit:'d'.repeat(64)}}}:
+    {schema:'r0040-native-config-v1',capture:{fps:60},engines:{chromium:{desktopRect:{x:0,y:0,width:392,height:610},
     calibration:{kind:'operator-measured',coordinateSpace:'physical-desktop',dpr:1}}}};
   const configFile=path.join(root,'config.json');fs.writeFileSync(configFile,JSON.stringify(config));
   const identity={commit:'a'.repeat(40),tree:'b'.repeat(40),productSha256:hash(fs.readFileSync(path.join(root,'offline.html'))),
     authoredSha256:'c'.repeat(64),instrumentSha256:'d'.repeat(64),configSha256:hash(fs.readFileSync(configFile))};
-  const campaign=['isolation','marker','lossless'].includes(selected.type)?'instrument':selected.type==='research'?'research':'phase1';
+  const campaign=point?'observation':['isolation','marker','lossless'].includes(selected.type)?'instrument':selected.type==='research'?'research':'phase1';
   const request={schema:'r0040-worker-request-v1',attemptId:crypto.randomUUID(),cell:selected,identity,config,
     planSha256:hash(JSON.stringify(planCells({campaign,engines:['chromium']}))),
     configSource:{path:configFile,sha256:identity.configSha256}};
@@ -130,6 +133,7 @@ function harness(t,selected=cell('lossless','instrument')){
     evaluate:async(fn,arg)=>{
       events.push(['evaluate',fn.name]);
       if(fn.name==='snapshot')return terminal.initial;
+      if(fn.name==='readStyleRules')return events.some(e=>e[0]==='evaluate'&&e[1]==='seedIneffectiveDuration')?terminal.styleNegative:terminal.styleRules;
       if(fn.name==='readFrameLog')return {geometry:{card:[0,0,325,530],marker:[5,538,80,8],viewport:[392,610],dpr:1},markerHistory:[[0,0,1000],[1,16,1016]],pageClock:{}};
       if(fn.name==='readWorkerObservation')return terminal;
       if(fn.name==='readCandidateReceipt')return null;
@@ -151,8 +155,87 @@ function harness(t,selected=cell('lossless','instrument')){
     verifyLosslessCapture:async()=>({verdict:'PASS_SYNTHETIC_CONTROL',evidenceScope:'synthetic-control',nativeQualified:false,
       humanQualified:false,frameCount:182,cadence:{eligible:true},timing:{timeSeries:[]}}),
     compareVerifiedPixelPairs:async()=>({pixelAssertionsPass:true,pairs:[]})};
+  if(point)dependencies.bindPointPlaywright=async()=>({playwright:dependencies.loadPlaywright(),verifyExecutable(){},
+    receipt:{browserVersion:'source-control-browser',executable:'C:/source-control/chrome.exe',packageSha256:'a'.repeat(64)}});
   return {root,attemptDir,request,dependencies,events,setTerminal:v=>{terminal=v;},page};
 }
+
+test('point worker binds the source receipt and route and cannot launch a recorder',async t=>{
+  const h=harness(t,cell('styles-drizzle','observation')),healthy=categoricalStyleObservation('drizzle');
+  const negative={...healthy,rules:[...healthy.rules,{selector:'.c[data-fx="drizzle"] .wfx .drop',
+    sheetId:'r0040-ineffective-duration-control',property:'animationDuration',declared:'1ms',computed:'0.8s'}]};
+  const weather={...sample().weather,rawCode:51,modelPrecipMm:0.3};
+  h.setTerminal(observed({initial:sample({weather,pointInputs:{wind:5,direction:270}}),styleRules:healthy,styleNegative:negative}));
+  h.dependencies.verifyObservationLease=()=>{h.events.push('lease-verified');};
+  const result=await api().runNativeWorker(h.request,h);
+  assert.equal(result.status,'PASS',JSON.stringify(result));
+  assert.equal(result.scope,'source-control');
+  assert.equal(result.nativeQualified,false);
+  assert.equal(h.events.find(e=>Array.isArray(e)&&e[0]==='launch')[1].headless,true);
+  assert.equal(h.events.filter(e=>e==='lease-verified').length,3);
+  assert(!h.events.includes('capture-start'));
+  const file=fs.readFileSync(path.join(h.attemptDir,'point-observation.json')),receipt=JSON.parse(file);
+  assert.equal(hash(file),result.pointObservation.sha256);
+  assert.equal(receipt.binding.identity.productSha256,h.request.identity.productSha256);
+  assert.equal(receipt.method,'bounded-dom-cssom-v1');
+  assert.equal(receipt.toolchain.executable,'C:/source-control/chrome.exe');
+  assert.equal(receipt.recordedMedia,false);
+  assert.equal(receipt.playbackQualified,false);
+  assert.equal(receipt.isolation.allowedExternal,0);
+});
+
+test('point worker refuses before browser launch if the programme lease fails',async t=>{
+  const h=harness(t,cell('styles-drizzle','observation'));
+  h.dependencies.verifyObservationLease=()=>{throw Error('test refused lease');};
+  assert.equal((await api().runNativeWorker(h.request,h)).status,'NOT RUN');
+  assert(!h.events.some(e=>e[0]==='launch'));
+});
+
+test('point worker requires the bound Playwright executable and reported version before observation',async t=>{
+  const first=harness(t,cell('styles-drizzle','observation'));
+  first.dependencies.verifyObservationLease=()=>{};
+  first.dependencies.bindPointPlaywright=async()=>{throw Error('pinned browser executable digest mismatch');};
+  const refused=await api().runNativeWorker(first.request,first);
+  assert.match(refused.reason,/pinned browser executable digest mismatch/);
+  assert(!first.events.some(e=>e[0]==='launch'));
+  const second=harness(t,cell('styles-drizzle','observation'));
+  second.dependencies.verifyObservationLease=()=>{};
+  second.dependencies.bindPointPlaywright=async()=>({playwright:second.dependencies.loadPlaywright(),verifyExecutable(){},
+    receipt:{executable:'C:/pinned/firefox.exe',browserVersion:'expected-version'}});
+  const mismatch=await api().runNativeWorker(second.request,second);
+  assert.match(mismatch.reason,/reported browser version differs/);
+  assert.equal(second.events.find(e=>e[0]==='launch')[1].executablePath,'C:/pinned/firefox.exe');
+  assert(!second.events.some(e=>e[0]==='goto'));
+  assert(second.events.includes('browser-close'));
+});
+
+test('point Playwright binding refuses changed package bytes, executable bytes and identity',async t=>{
+  const {bindPointPlaywright,packageDigest}=require('../tools/qa/r0040/observation-playwright.cjs');
+  const h=harness(t,cell('styles-drizzle','observation')),config=h.request.config;
+  const root=path.join(h.root,'fixture-playwright'),browsers=path.join(h.root,'fixture-browsers');
+  const core=path.join(root,'node_modules','playwright-core');
+  const executable=path.join(browsers,'chromium_headless_shell-1223','chrome-headless-shell-win64','chrome-headless-shell.exe');
+  fs.mkdirSync(core,{recursive:true});
+  fs.mkdirSync(path.dirname(executable),{recursive:true});
+  fs.writeFileSync(path.join(root,'package.json'),JSON.stringify({version:'1.60.0',main:'index.js'}));
+  fs.writeFileSync(path.join(core,'package.json'),JSON.stringify({version:'1.60.0'}));
+  fs.writeFileSync(path.join(core,'browsers.json'),JSON.stringify({browsers:[{name:'chromium-headless-shell',revision:'1223',browserVersion:'148.0.7778.96'}]}));
+  fs.writeFileSync(path.join(root,'index.js'),'module.exports={localFixture:true};');
+  fs.writeFileSync(executable,'inert fixture bytes');
+  Object.assign(config.toolchain,{packageRoot:root,browsersRoot:browsers,packageSha256:await packageDigest(root)});
+  config.toolchain.executableSha256.chromium=hash(fs.readFileSync(executable));
+  const previous=process.env.PLAYWRIGHT_BROWSERS_PATH;
+  t.after(()=>{if(previous===undefined)delete process.env.PLAYWRIGHT_BROWSERS_PATH;else process.env.PLAYWRIGHT_BROWSERS_PATH=previous;});
+  const pinned=await bindPointPlaywright(config,'chromium');
+  assert.equal(pinned.playwright.localFixture,true);
+  assert.equal(pinned.receipt.executable,fs.realpathSync(executable));
+  assert.doesNotThrow(pinned.verifyExecutable);
+  fs.appendFileSync(executable,'changed');
+  assert.throws(pinned.verifyExecutable,/changed after binding/);
+  await assert.rejects(bindPointPlaywright(config,'chromium'),/executable digest mismatch/);
+  fs.appendFileSync(path.join(root,'index.js'),'// unrelated package byte');
+  await assert.rejects(bindPointPlaywright(config,'chromium'),/package digest mismatch/);
+});
 
 test('worker orders isolation and one fixture before page/navigation and emits source-only evidence under injection',async t=>{
   const h=harness(t);const result=await api().runNativeWorker(h.request,h);
@@ -315,19 +398,105 @@ function categoricalStyleObservation(category,{overrides={},extra=[],dropSpecs,o
   const drops=specs.map(spec=>({...spec,style:{display:spec.mask},matches(selector){
     return selector===':nth-child(3n+1)'?spec.slot:selector.includes('drizzle')?spec.slot:selector.includes('thunder');
   }}));
+  const methods={getPropertyValue(key){return this[key];},getPropertyPriority(){return '';},
+    removeProperty(key){delete this[key];},setProperty(key,value){this[key]=value;}};
+  const style={display:'block',...methods};
   const categoryRule={selectorText:category==='drizzle'?'.c[data-fx="drizzle"] .drop:nth-child(3n+1)':'.c[data-fx="thunder"] .drop',
-    style:{display:'block'}};
-  const sheet={cssRules:[{selectorText:'.wfx .drop',style:{animationDuration:'0s'}},categoryRule,...extra]};
+    style};
+  const sheet={cssRules:[{selectorText:'.wfx .drop',style:{animationDuration:'0s'}},categoryRule,
+    ...extra.map(rule=>({...rule,style:{...rule.style,...methods}}))]};
   const sheets=options.inaccessible?[sheet,{get cssRules(){throw new Error('inaccessible stylesheet');}}]:[sheet];
   const sandbox={document:{styleSheets:options.noSheets?[]:sheets,querySelector:()=>card,querySelectorAll:()=>drops},
     matchMedia:()=>({matches:!!options.reduced}),
-    getComputedStyle:drop=>({display:drop.display,animationDuration:'0.8s',opacity:'0.31'})};
-  return vm.runInNewContext('('+readStyleRules.toString()+')()',sandbox);
+    getComputedStyle:drop=>({display:style.display||options.redundant?drop.display:'none',animationDuration:'0.8s',opacity:'0.31'})};
+  return vm.runInNewContext('('+readStyleRules.toString()+')({point:true,verifyDisplay:true})',sandbox);
 }
 
 function styleOutcome(styleRules,id='styles-drizzle'){
   return api().assessCell(cell(id),observed({styleRules})).rowResults[0].status;
 }
+
+test('point G03 requires same-drop browser coordinates and a discriminating ordinal control',()=>{
+  const {assessPointObservation}=api();
+  const target=68.807, initial=sample({slant:-142*Math.tan(target*Math.PI/180),
+    camera:{altDeg:45,azDeg:180,rollDeg:0,fovYDeg:90},
+    weather:{...sample().weather,rawCode:63,modelPrecipMm:3,rainPresentation:{amountState:'positive',rateMmH:12}}});
+  const positions=angle=>{
+    const dx=-42.6*Math.tan(angle*Math.PI/180);
+    return {dropIndex:3,samples:[{progress:0.25,iteration:2,x:0,y:10,cx:40,cy:50},
+      {progress:0.55,iteration:2,x:dx,y:52.6,cx:40+dx,cy:92.6}]};
+  };
+  const selected=cell('angle-heavy-10','observation');
+  const packet={initial,geometry:positions(target),negative:positions(target-7)};
+  assert.equal(assessPointObservation(selected,packet).status,'PASS');
+  assert.equal(assessPointObservation(selected,{...packet,geometry:positions(target-7)}).status,'FAIL');
+  const stationary={...packet.geometry,samples:[packet.geometry.samples[0],{...packet.geometry.samples[0],
+    progress:0.55,cx:40-0.01*Math.tan(target*Math.PI/180),cy:50.01}]};
+  assert.equal(assessPointObservation(cell('angle-heavy-5','observation'),{initial:{
+    ...initial,slant:-142*Math.tan(52.208*Math.PI/180)},geometry:{...stationary,samples:[stationary.samples[0],
+    {...stationary.samples[1],cx:40-0.01*Math.tan(52.208*Math.PI/180)}]}}).status,'NOT RUN');
+  assert.equal(assessPointObservation(selected,{...packet,negative:positions(target)}).status,'FAIL');
+  assert.equal(assessPointObservation(selected,{...packet,negative:null}).status,'NOT RUN');
+  assert.equal(assessPointObservation(selected,{...packet,geometry:{dropIndex:3,samples:[packet.geometry.samples[0],{...packet.geometry.samples[0],progress:0.55}]}}).status,'NOT RUN');
+  assert.equal(assessPointObservation(selected,{...packet,geometry:{dropIndex:3,samples:[packet.geometry.samples[0],{...packet.geometry.samples[1],cx:40}]}}).status,'NOT RUN');
+});
+
+test('point geometry samples and restores one browser animation and refuses clipped poses',async()=>{
+  const {readFallGeometry}=require('../tools/qa/r0040/native-observation.cjs');
+  function fixture(originX){
+    const progress=()=>((animation.currentTime+200)%1000)/1000;
+    const drop={style:{display:''},isConnected:true,closest:()=>({getBoundingClientRect:()=>({left:0,right:325,top:0,bottom:530})}),
+      getAnimations:()=>[animation],getBoundingClientRect:()=>({left:originX-140*progress(),top:120+100*progress(),width:4,height:15})};
+    const animation={animationName:'fall',currentTime:780,playState:'running',ready:Promise.resolve(),
+      pause(){this.playState='paused';},play(){this.playState='running';},effect:{target:drop,
+        getTiming:()=>({delay:-200,duration:1000}),
+        getComputedTiming:()=>({currentIteration:Math.floor((animation.currentTime+200)/1000),progress:progress()})}};
+    return {drop,animation,style:()=>({display:'block',visibility:'visible',animationName:'fall',opacity:'0.5',transform:[-140*progress(),100*progress()]})};
+  }
+  const clipped=fixture(1),visible=fixture(180);
+  let drops=[clipped.drop,visible.drop];
+  const sample=vm.runInNewContext('('+readFallGeometry.toString()+')',{
+    document:{querySelectorAll:()=>drops},
+    getComputedStyle:drop=>drop===clipped.drop?clipped.style():visible.style(),
+    DOMMatrix:class{constructor([e,f]){Object.assign(this,{e,f,is2D:true});}}
+  });
+  const result=await sample();
+  assert.equal(result.dropIndex,1);
+  assert(result.samples[1].cx<result.samples[0].cx&&result.samples[1].cy>result.samples[0].cy);
+  assert.equal(visible.animation.currentTime,780);
+  assert.equal(visible.animation.playState,'running');
+  assert.equal((await sample(1)).dropIndex,1);
+  drops=[clipped.drop,fixture(180).drop];
+  await assert.rejects(sample(1),/original drop element/);
+  drops=[clipped.drop];
+  await assert.rejects(sample(),/inside the rain layer/);
+  assert.equal(clipped.animation.currentTime,780);
+  assert.equal(clipped.animation.playState,'running');
+});
+
+test('point G06 requires the healthy category, masked peers and an observed ineffective declaration',()=>{
+  const {assessPointObservation}=api();
+  const selected=cell('styles-drizzle','observation');
+  const healthy=categoricalStyleObservation('drizzle');
+  const ineffective={selector:'.c[data-fx="drizzle"] .wfx .drop',sheetId:'r0040-ineffective-duration-control',property:'animationDuration',declared:'1ms',computed:'0.8s'};
+  const negative={...healthy,rules:[...healthy.rules,ineffective]};
+  assert.equal(assessPointObservation(selected,{styleRules:healthy,styleNegative:negative}).status,'PASS');
+  assert.equal(assessPointObservation(selected,{styleRules:{...healthy,rules:[]},styleNegative:negative}).status,'NOT RUN');
+  assert.equal(assessPointObservation(selected,{styleRules:categoricalStyleObservation('drizzle',{options:{redundant:true}}),
+    styleNegative:negative}).status,'FAIL');
+  assert.equal(assessPointObservation(selected,{styleRules:healthy,styleNegative:{...healthy,rules:[...healthy.rules,
+    {...ineffective,sheetId:null}]}}).status,'FAIL');
+  assert.equal(assessPointObservation(selected,{styleRules:healthy,styleNegative:{...negative,
+    rules:[...negative.rules,{...ineffective,sheetId:null,declared:'2s'}]}}).status,'FAIL');
+  const thunder=categoricalStyleObservation('thunder'),thunderCase=cell('styles-showers','observation');
+  const thunderNegative={...thunder,rules:[...thunder.rules,{...ineffective,selector:ineffective.selector.replace('drizzle','thunder')}]};
+  assert.equal(assessPointObservation(thunderCase,{styleRules:thunder,styleNegative:thunderNegative}).status,'PASS');
+  assert.equal(assessPointObservation(thunderCase,{styleRules:{...thunder,rules:thunder.rules.slice(0,1)},
+    styleNegative:thunderNegative}).status,'NOT RUN');
+  assert.equal(assessPointObservation(selected,{styleRules:healthy,styleNegative:healthy}).status,'FAIL');
+  assert.equal(assessPointObservation(selected,{styleRules:{...healthy,drops:[]},styleNegative:negative}).status,'NOT RUN');
+  assert.equal(assessPointObservation(selected,{styleRules:{...healthy,rules:negative.rules},styleNegative:negative}).status,'FAIL');
+});
 
 test('categorical style checks require the filed category and an observable drop population',()=>{
   assert.equal(styleOutcome({inspected:1,inaccessible:[],rules:[]}), 'NOT RUN',

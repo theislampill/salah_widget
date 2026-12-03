@@ -165,6 +165,50 @@ node tools/qa/r0040/campaign.cjs --campaign performance --config $Config --out $
 # Diagnose visits all arms; Firefox/WebKit 4x are explicitly NOT RUN.
 ```
 
+### G03/G06 point observations
+
+`--campaign observation --list` lists the separate headless observation plan.
+It selects nine D5 angle fixtures and the two D8 style fixtures per bundled
+engine from the exact Phase 1 plan. It uses the same loopback product and
+provider fixture, with a 392×610 viewport at DPR 1. The heavy/10 m/s fixture
+also receives the ordinal-only intervention after the healthy measurement.
+
+After review and an authorized quiet Windows slot, use a config with schema
+`r0040-native-observation-config-v1`, an absolute `reservationFile` for the
+programme's shared `BROWSER.lock`, and `toolchain`. The toolchain contains
+absolute `packageRoot` and `browsersRoot`, a reviewed `packageSha256` from
+`packageDigest(packageRoot)` in `tools/qa/r0040/observation-playwright.cjs`,
+and `executableSha256` with a reviewed digest for each of `chromium`,
+`firefox` and `webkit`. Chromium uses the bundled headless shell. The worker
+requires Playwright and nested core 1.60.0, the shipped browser revisions,
+the exact launched executable and its reported version. Run with Windows
+Python and Node from the clean reviewed checkout into a fresh private directory on A:.
+
+```powershell
+node tools/qa/r0040/campaign.cjs --campaign observation --config $ObservationConfig --out $ObservationOutput
+```
+
+The point receipt binds the method, request, fixture, exact product and
+instrument, toolchain and isolation. D5 compares two measured centre positions
+on one visible unmasked drop in the same animation iteration. It requires
+actual transform movement consistent with the 142 CSS px keyframe span.
+D8 checks both slot classes and their cloud mask. Withdrawing the matched
+categorical display declarations must hide the previously displayed drops,
+and restoring them must restore the original display. The seeded ineffective
+duration must produce the expected failure. Physical presentation, full motion,
+L1 media and scored playback keep their separate gates.
+
+The controller holds the programme lease from reservation through teardown.
+The Python supervisor assigns the suspended worker to an exclusive Windows
+job before resuming it. The worker verifies the request, process lineage and
+lease before launch and around observation. Retain `job-launch.json` and
+`job-teardown.json` alongside the raw point and terminal records. The
+controller requires verified worker exit and zero remaining job processes
+before release. Forced containment or interruption cannot produce a pass.
+If the proof is missing or invalid, the lease remains held for the programme
+owner to verify teardown before clearing it. A stopped controller PID alone
+cannot clear this hold.
+
 Options accept `--key value` and `--key=value`. Unknown, duplicated or incomplete
 options refuse. `--engines chromium,firefox,webkit` is the default; a subset is
 a diagnostic slice, never a three-engine result.

@@ -2,9 +2,9 @@
 // Executable owner-side worker. Importing this module never starts a browser.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const iso=require('../r0041/iso.cjs');
-const {planCells,engines,conditions,blocks}=require('./campaign-plan.cjs');
+const {planCells,engines,conditions,blocks,OBSERVATION_METHOD}=require('./campaign-plan.cjs');
 const {installFixture}=require('./native-fixtures.cjs');
-const {observeFrames,snapshot}=require('./native-observation.cjs');
+const {observeFrames,snapshot,pointSceneReady,readFallGeometry}=require('./native-observation.cjs');
 const {installMarker}=require('./marker.cjs');
 const media=require('./display-acquisition.cjs');
 const {createNodeAttemptClock}=require('./original-clock.cjs');
@@ -12,6 +12,7 @@ const {leanComparison}=require('./lean-comparison.cjs');
 const {bindingFor,createMonotoneOutcome}=require('./failure-journal.cjs');
 const performanceInstrument=require('./performance.cjs');
 const {expectedResearchCensus,selectHeaviest,verifyPredeclaredDeclaration}=require('./performance-selection.cjs');
+const {bindPointPlaywright,validateObservationConfig}=require('./observation-playwright.cjs');
 const ROOT=path.resolve(__dirname,'../../..');
 const MAIN='2b5c7dd8c2610744680f4dbc80b6ed794641faa1';
 // Exact 2026-12-02 receiving baseline, verified by the Pages readback for 2b5c7dd8.
@@ -87,22 +88,23 @@ function startStyleObservation({fallbackAltitude=false}){
   function tick(t){if(stopped)return;if(t-last>=100){read(t);last=t;}if(rows.length>=10000)throw Error('style sample bound exceeded');raf(tick);}
   raf(tick);window.__r40StyleObservation={rows,stop(){stopped=true;}};
 }
-function readStyleRules(){
+function readStyleRules({point=false,verifyDisplay=false}={}){
   const card=document.querySelector('.c');
   const {fx:category,precip,rainProfile, rainLight}=card?.dataset??{};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches&&!card?.classList.contains('motionfull');
   const result={category,precip,rainProfile,rainLight,reduced,inspected:0,inaccessible:[],unobserved:[],drops:[],rules:[]};
-  const drops=Array.from(document.querySelectorAll('.wfx .drop')).map(element=>{
+  const drops=Array.from(document.querySelectorAll('.wfx .drop')).map((element,index)=>{
     const computed=getComputedStyle(element);
-    return {element,mask:element.style.display,slot:element.matches(':nth-child(3n+1)'),
+    return {element,index,mask:element.style.display,slot:element.matches(':nth-child(3n+1)'),
       display:computed.display,animationDuration:computed.animationDuration,opacity:computed.opacity};
   });
   result.drops=drops.map(({mask,slot,display})=>({mask,slot,display}));
   const properties=['display','animationDuration','opacity'];
-  const visit=rules=>{
+  const withdraw=[];
+  const visit=(rules,sheetId)=>{
     for(const rule of rules){
       if(rule.media?.mediaText&&!matchMedia(rule.media.mediaText).matches)continue;
-      if(rule.cssRules){visit(rule.cssRules);continue;}
+      if(rule.cssRules){visit(rule.cssRules,sheetId);continue;}
       const selector=rule.selectorText;
       if(!selector?.includes('.drop')||!selector.includes('[data-fx'))continue;
       const declared=properties.filter(property=>rule.style?.[property]);
@@ -110,13 +112,25 @@ function readStyleRules(){
       const matched=drops.filter(drop=>drop.mask===''&&drop.element.matches(selector));
       const categories=[...selector.matchAll(/\[data-fx\s*=\s*["']?([\w-]+)["']?\s*\]/g)].map(match=>match[1]);
       if(!matched.length&&categories.includes(category))result.unobserved.push(selector);
+      if(verifyDisplay&&categories.includes(category)&&matched.length&&declared.includes('display'))withdraw.push(rule.style);
       for(const property of declared)for(const drop of matched)
-        result.rules.push({selector,property,declared:rule.style[property],computed:drop[property]});
+        result.rules.push({selector,property,declared:rule.style[property],computed:drop[property],
+          ...(point?{dropIndex:drop.index,sheetId}:{})});
     }
   };
   for(const sheet of document.styleSheets){
     if(sheet.disabled||sheet.media?.mediaText&&!matchMedia(sheet.media.mediaText).matches)continue;
-    try{visit(sheet.cssRules);result.inspected++;}catch(error){result.inaccessible.push(String(error.name||error));}
+    try{visit(sheet.cssRules,sheet.ownerNode?.id??null);result.inspected++;}catch(error){result.inaccessible.push(String(error.name||error));}
+  }
+  if(verifyDisplay&&withdraw.length){
+    const declarations=withdraw.map(style=>({style,value:style.getPropertyValue('display'),priority:style.getPropertyPriority('display')}));
+    try{
+      for(const {style} of declarations)style.removeProperty('display');
+      result.withdrawnDisplay=drops.map(({element})=>getComputedStyle(element).display);
+    }finally{
+      for(const {style,value,priority} of declarations)style.setProperty('display',value,priority);
+    }
+    result.restoredDisplay=drops.map(({element})=>getComputedStyle(element).display);
   }
   return result;
 }
@@ -135,6 +149,13 @@ function applyMutants(options){
   style.textContent='.c{'+Array.from(declarations,([key,value])=>key+':'+value+'!important').join(';')+'}';
   document.head.append(style);
   return {applied,originalSlant:before,kind:'explicit-native-control-intervention'};
+}
+function seedIneffectiveDuration(category){
+  if(!['drizzle','thunder'].includes(category))throw Error('unexpected categorical control');
+  const style=document.createElement('style');
+  style.id='r0040-ineffective-duration-control';
+  style.textContent='.c[data-fx="'+category+'"] .wfx .drop{animation-duration:1ms}';
+  document.head.append(style);
 }
 function configureCandidate({api,values}){
   const owner=window[api.global];if(!owner||typeof owner[api.configure]!=='function'||typeof owner[api.inspect]!=='function')throw Error('declared candidate API unavailable');
@@ -165,6 +186,94 @@ function magnitudeComparison(f,initial){
       ||Math.abs(camera.altDeg)>=90||camera.rollDeg!==0||!Number.isFinite(camera.azDeg)||(camera.azDeg-f.az)%360!==0)return null;
   return leanComparison({rateMmH:rate,windMS:f.wind,windFromDeg:f.direction,cameraAzDeg:camera.azDeg,
     cameraAltitudeDeg:camera.altDeg,k:1,observedSlantPx:initial.slant});
+}
+
+function measuredPointAngle(geometry){
+  if(!Number.isSafeInteger(geometry?.dropIndex)||geometry.dropIndex<0||
+     !Array.isArray(geometry.samples)||geometry.samples.length!==2)return null;
+  const [a,b]=geometry.samples;
+  if(!geometry.samples.every(p=>p&&[p.x,p.y,p.cx,p.cy,p.progress].every(Number.isFinite))||
+    !Number.isSafeInteger(a.iteration)||a.iteration<0||a.iteration!==b.iteration||
+    Math.abs(a.progress-0.25)>0.001||Math.abs(b.progress-0.55)>0.001)return null;
+  const dx=b.cx-a.cx,dy=b.cy-a.cy,transformDx=b.x-a.x,transformDy=b.y-a.y;
+  // The pinned fall keyframes span -10 to 132 CSS px with linear easing.
+  const expectedDy=142*(b.progress-a.progress);
+  if(Math.abs(transformDy-expectedDy)>0.05||Math.abs(dx-transformDx)>0.05||Math.abs(dy-transformDy)>0.05)return null;
+  return {dropIndex:geometry.dropIndex,dx,dy,signedAngleDeg:Math.atan2(dx,dy)*180/Math.PI};
+}
+
+function pointOrdinalControl(cell){
+  return cell.type==='lean'&&cell.fixture.condition==='heavy'&&cell.fixture.wind===10;
+}
+
+function assessPointObservation(cell,packet){
+  const row=cell.acceptanceRows[0];
+  const result=(status,reason,observations)=>({status,reason,rowResults:[{row,status,reason,observations}]});
+  if(cell.type==='styles'){
+    const healthy=assessCell(cell,{styleRules:packet.styleRules}).rowResults[0];
+    if(healthy.status!=='PASS')return result(healthy.status,healthy.reason,healthy.observations);
+    const {drops,rules}=healthy.observations,{withdrawnDisplay,restoredDisplay}=packet.styleRules;
+    const witnessed=drops.every((drop,index)=>drop.expected!=='block'||rules.some(rule=>rule.dropIndex===index&&
+      rule.property==='display'&&rule.declared==='block'&&rule.effective));
+    if(!witnessed||withdrawnDisplay?.length!==drops.length||restoredDisplay?.length!==drops.length)
+      return result('NOT RUN','requires observed categorical display declarations and their withdrawal/restoration',healthy.observations);
+    if(!drops.every((drop,index)=>withdrawnDisplay[index]==='none'&&restoredDisplay[index]===drop.display))
+      return result('FAIL','categorical display withdrawal or restoration did not change the required slots',healthy.observations);
+    if(!packet.styleNegative)return result('NOT RUN','ineffective declaration was not sampled',healthy.observations);
+    const negative=assessCell(cell,{styleRules:packet.styleNegative}).rowResults[0];
+    if(negative.status==='NOT RUN')return result('NOT RUN',negative.reason,negative.observations);
+    const seeded=r=>r.sheetId==='r0040-ineffective-duration-control';
+    const ineffective=negative.observations?.rules?.filter(r=>seeded(r)&&r.property==='animationDuration'&&
+      (r.declared==='1ms'||r.declared==='0.001s')&&r.effective===false)??[];
+    const withoutSeed=assessCell(cell,{styleRules:{...packet.styleNegative,rules:packet.styleNegative.rules.filter(r=>!seeded(r))}});
+    const observed={healthy:healthy.observations,withdrawnDisplay,restoredDisplay,negative:negative.observations,ineffective};
+    if(negative.status!=='FAIL'||!ineffective.length||withoutSeed.status!=='PASS')
+      return result('FAIL','the seeded ineffective duration did not cause the required computed-style failure',observed);
+    return result('PASS','categorical display and declarations agree; ineffective duration control fails',observed);
+  }
+  const comparison=packet.initial&&magnitudeComparison(cell.fixture,packet.initial);
+  const geometry=measuredPointAngle(packet.geometry);
+  const expectedRate=conditions[cell.fixture.condition].rate;
+  if(!comparison?.projected.applicable||!Number.isFinite(comparison.projected.targetDeg)||
+     packet.initial.camera.altDeg!==45||packet.initial.camera.fovYDeg!==90||
+     !geometry||packet.initial.weather?.visualPermissions?.rain!==true||
+     packet.initial.weather.rainPresentation.rateMmH!==expectedRate)
+    return result('NOT RUN','requires an admitted rate, actual camera and two agreeing positions on the same visible drop');
+  const target=comparison.projected.targetDeg;
+  const observed={geometry,projectedTargetDeg:target,historicalFlatTargetDeg:comparison.filed.targetDeg};
+  const within=(angle,value)=>Math.abs(Math.abs(angle)-value)<=3;
+  if(!within(geometry.signedAngleDeg,target))
+    return result('FAIL','measured browser geometry misses the selected projection by more than 3 degrees',observed);
+  if(pointOrdinalControl(cell)){
+    const negative=measuredPointAngle(packet.negative);
+    if(!negative)return result('NOT RUN','ordinal control requires two observed browser positions',observed);
+    observed.ordinal={geometry:negative,targetDeg:target-7};
+    if(negative.dropIndex!==geometry.dropIndex||within(negative.signedAngleDeg,target)||
+       !within(negative.signedAngleDeg,target-7))
+      return result('FAIL','ordinal control did not produce and discriminate the seeded lower angle on the same drop',observed);
+  }
+  return result('PASS','measured browser geometry agrees with the selected projection within 3 degrees',observed);
+}
+
+async function collectPointObservation(cell,initial,page,bounded){
+  if(cell.type==='styles'){
+    const styleRules=await bounded(()=>page.evaluate(readStyleRules,{point:true,verifyDisplay:true}),'measured categorical CSS');
+    let styleNegative;
+    if(assessCell(cell,{styleRules}).status==='PASS'){
+      await bounded(()=>page.evaluate(seedIneffectiveDuration,styleRules.category),'seed ineffective categorical duration');
+      styleNegative=await bounded(()=>page.evaluate(readStyleRules,{point:true}),'measure ineffective categorical duration');
+    }
+    return {initial,styleRules,styleNegative};
+  }
+  const geometry=await bounded(()=>page.evaluate(readFallGeometry,null),'measure two fall positions');
+  const target=magnitudeComparison(cell.fixture,initial)?.projected.targetDeg;
+  let negative,control;
+  const measured=measuredPointAngle(geometry);
+  if(pointOrdinalControl(cell)&&measured&&Number.isFinite(target)&&Math.abs(Math.abs(measured.signedAngleDeg)-target)<=3){
+    control=await bounded(()=>page.evaluate(applyMutants,{ordinalOnly:true,ordinalTargetDeg:target}),'seed ordinal-only angle');
+    negative=await bounded(()=>page.evaluate(readFallGeometry,geometry.dropIndex),'measure ordinal-only fall positions');
+  }
+  return {initial,geometry,negative,control};
 }
 
 function assessCell(cell,data,baseline=null){
@@ -375,17 +484,23 @@ function validateRequest(request,root,platform){
   need(request?.schema==='r0040-worker-request-v1'&&request.cell&&request.identity,'worker request identity required');
   bindingFor(request);
   const cell=request.cell;need(engines.includes(cell.engine),'bundled Playwright engine must be explicit');
-  const campaign=['isolation','marker','lossless'].includes(cell.type)?'instrument':['research','performance'].includes(cell.type)?cell.type:'phase1';
+  const point=cell.observationMethod===OBSERVATION_METHOD;
+  const campaign=point?'observation':['isolation','marker','lossless'].includes(cell.type)?'instrument':['research','performance'].includes(cell.type)?cell.type:'phase1';
   const expected=planCells({campaign,engines:[cell.engine],cell:cell.id})[0];
   need(canonical(expected)===canonical(cell),'requested cell differs from the current exact plan');
-  const config=request.config;need(config?.schema==='r0040-native-config-v1','r0040-native-config-v1 is required');
-  need(config.capture&&typeof config.capture==='object'&&!Array.isArray(config.capture)&&
+  const config=request.config,expectedSchema=point?'r0040-native-observation-config-v1':'r0040-native-config-v1';
+  need(config?.schema===expectedSchema,expectedSchema+' is required');
+  if(!point)need(config.capture&&typeof config.capture==='object'&&!Array.isArray(config.capture)&&
     Object.keys(config.capture).every(key=>['fps','ffmpeg','ffprobe','python','toolTimeoutMs'].includes(key)),
     'capture config contains an unsupported option or output redirection');
   const raw=config&&request.configSource;need(raw&&raw.sha256===request.identity.configSha256,'raw config source pin required');
   const value=JSON.parse(pinned(raw.path,raw.sha256,root).bytes);
   need(canonical(value)===canonical(config),'parsed config differs from its pinned original bytes');
   need(platform==='win32','native owner campaign requires Windows; source controls do not qualify another venue');
+  if(point){
+    validateObservationConfig(config);
+    return {cell,config,campaign};
+  }
   const calibration=config.engines?.[cell.engine];need(calibration?.desktopRect&&calibration?.calibration,'actual measured per-engine desktop calibration required');
   need(calibration.desktopRect.width===392&&calibration.desktopRect.height===610,'measure the actual 392 x 610 physical viewport rectangle');
   media.buildDisplayCommand({output:path.resolve(root,'unused-capture-validation'),...config.capture,...calibration},'win32');
@@ -494,9 +609,11 @@ async function runNativeWorker(request,options={}){
   const root=options.root||ROOT,attemptDir=options.attemptDir,overrides=options.dependencies||{};
   need(typeof attemptDir==='string'&&fs.statSync(attemptDir).isDirectory(),'existing owned attempt directory required');
   const sourceOnly=Object.keys(overrides).length>0||root!==ROOT;
+  const campaignDriver=require('./campaign.cjs');
   const deps={platform:process.platform,createEnv:iso.createEnv,loadPlaywright:iso.loadPlaywright,createNodeAttemptClock,
     startDisplayCapture:media.startDisplayCapture,verifyLosslessCapture:media.verifyLosslessCapture,
-    compareVerifiedPixelPairs:media.compareVerifiedPixelPairs,sourceIdentity:require('./campaign.cjs').sourceIdentity,...overrides};
+    compareVerifiedPixelPairs:media.compareVerifiedPixelPairs,sourceIdentity:campaignDriver.sourceIdentity,
+    verifyObservationLease:campaignDriver.verifyObservationLease,bindPointPlaywright,...overrides};
   const report={schema:'r0040-native-worker-v1',status:'NOT RUN',scope:sourceOnly?'source-control':'native-not-obtained',
     nativeQualified:false,humanQualified:false,ownerAccepted:false,acquisitionStatus:'not-started',
     cellId:request?.cell?.id||null,engine:request?.cell?.engine||null,rowResults:(request?.cell?.acceptanceRows||[]).map(row=>({row,status:'NOT RUN',reason:'no native observation yet'}))};
@@ -545,11 +662,13 @@ async function runNativeWorker(request,options={}){
   try{
     validated=validateRequest(request,root,deps.platform);
     const {cell,config,calibration}=validated;
+    const point=validated.campaign==='observation';
     clock=deps.createNodeAttemptClock({runId:cell.id+':'+path.basename(attemptDir),budgetSeconds:cell.budgetSeconds});
     report.originalClock=clock.original;remaining();
     const current=deps.sourceIdentity(request.configSource.path);
     for(const key of ['commit','tree','productSha256','authoredSha256','instrumentSha256','configSha256'])
       need(current[key]===request.identity[key],'candidate source identity changed: '+key);
+    if(point)deps.verifyObservationLease(request,root,attemptDir);
     if(cell.type==='performance'){
       report.cpuThrottle=performanceInstrument.cpuCapability(cell.engine,cell.fixture.cpuRate);
       need(report.cpuThrottle.supported,report.cpuThrottle.reason);
@@ -592,16 +711,26 @@ async function runNativeWorker(request,options={}){
       return summary;
     };
     report.clockDomains={budget:'original-node-attempt',measurement:'original-page-performance',numericalEpochsJoined:false};
+    const pointToolchain=point?await bounded(()=>deps.bindPointPlaywright(config,cell.engine),'exact Playwright toolchain binding'):null;
+    if(point)report.pointToolchain=pointToolchain.receipt;
     env=await acquire('loopback setup',()=>deps.createEnv({root,extra:{'/__r0040_entry.html':()=>({type:'text/html; charset=utf-8',body:binding.source.bytes})}}),disposeEnvironment);
     const proxy={server:'http://127.0.0.1:'+env.proxy.port,bypass:'<-loopback>'};
-    const pw=deps.loadPlaywright();need(pw[cell.engine]?.launch,'bundled requested browser unavailable');
-    browser=await acquire('headed bundled browser launch',()=>pw[cell.engine].launch({...nativeLaunchOptions(cell.engine,proxy),timeout:Math.min(30000,remaining())}),value=>value.close());
+    const pw=pointToolchain?.playwright??deps.loadPlaywright();need(pw[cell.engine]?.launch,'bundled requested browser unavailable');
+    if(point)pointToolchain.verifyExecutable();
+    browser=await acquire(point?'headless bundled browser launch':'headed bundled browser launch',
+      ()=>pw[cell.engine].launch({...nativeLaunchOptions(cell.engine,proxy),headless:point,timeout:Math.min(30000,remaining()),
+        ...(point?{executablePath:pointToolchain.receipt.executable}:{})}),value=>value.close());
+    const browserInfo=()=>({engine:cell.engine,version:browser.version(),headed:!point,viewport:{width:392,height:610},dpr:1});
+    if(point){
+      report.browser=browserInfo();
+      need(report.browser.version===pointToolchain.receipt.browserVersion,'reported browser version differs from the pinned executable');
+    }
     context=await acquire('owned context',()=>browser.newContext({viewport:{width:392,height:610},deviceScaleFactor:1,timezoneId:'Asia/Riyadh',
       locale:'en-US',reducedMotion:executionCell.fixture.reduced?'reduce':'no-preference',serviceWorkers:'block',proxy}),value=>value.close());
     await bounded(()=>prepareContext(context,env,fixture,measurement?.binding,observeIsolation),'routes and single fixture installation');
     page=await bounded(()=>context.newPage(),'first page');page.on('pageerror',error=>errors.push(String(error.message||error)));
     performanceInstalled=!!measurement;
-    report.browser={engine:cell.engine,version:browser.version(),headed:true,viewport:{width:392,height:610},dpr:1};
+    if(!point)report.browser=browserInfo();
     if(cell.type==='performance'){
       cpuThrottle=performanceInstrument.createCpuThrottle({engine:cell.engine,rate:cell.fixture.cpuRate,context,page,onFailure:cpuFailure});
       cpuThrottle.receipt.binding=measurement.binding;cpuThrottle.receipt.browser=report.browser;
@@ -615,7 +744,7 @@ async function runNativeWorker(request,options={}){
     if(binding.api){const receipt=await bounded(()=>page.evaluate(configureCandidate,{api:binding.api,values:binding.values}),'candidate configuration');
       need(receipt&&canonical(receipt.values)===canonical(binding.values),'candidate API did not report the exact applied parameter values');report.candidateReceipt=receipt;}
     await bounded(()=>page.waitForFunction(readyPredicate,{code:fixture.code,amount:fixture.amount},{timeout:Math.min(20000,remaining()),polling:100}),'actual QA fixture precondition');
-    const snapshotOptions={includeCamera:cell.acceptanceRows.includes('R40-D5')};
+    const snapshotOptions={includeCamera:cell.acceptanceRows.includes('R40-D5'),...(point?{includePointInputs:true}:{})};
     let initial=await bounded(()=>page.evaluate(snapshot,snapshotOptions),'initial native snapshot');
     need(initial.cache?.prayerLoaded===true&&initial.weather&&initial.geometry?.some(g=>g?.selector==='.c'&&g.box[2]===325&&g.box[3]===530),'actual native QA/card precondition absent');
     need(initial.weather.rawCode===fixture.code&&initial.weather.modelPrecipMm===fixture.amount,'actual admitted provider fixture differs from declared input');
@@ -626,8 +755,34 @@ async function runNativeWorker(request,options={}){
       initial=await bounded(()=>page.evaluate(snapshot,snapshotOptions),'mutated native snapshot');
     }
     if(cell.type==='isolation')await bounded(()=>page.evaluate(isolationProbe),'foreign-destination refusal control');
-    const durationMs=cell.durationSeconds*1000;need(remaining()>durationMs+2000,'insufficient original budget for this complete capture; no restart');
-    if(cell.type==='performance'){
+    const durationMs=cell.durationSeconds*1000;
+    if(!point)need(remaining()>durationMs+2000,'insufficient original budget for this complete capture; no restart');
+    if(point){
+      await bounded(()=>page.evaluate(isolationProbe),'point-observation foreign-destination refusal control');
+      const isolated=env.summary();
+      observeIsolation({stage:'instrument-assessment',summary:isolated});
+      need(isolated.allowedExternal===0&&isolated.externalAttempts>0,'point observation lacks a verified blocked route');
+      await bounded(()=>page.waitForFunction(pointSceneReady,null,{timeout:Math.min(10000,remaining()),polling:100}),
+        'visible DPR-1 wet daylight fixture with cloud profile');
+      deps.verifyObservationLease(request,root,attemptDir);
+      initial=await bounded(()=>page.evaluate(snapshot,snapshotOptions),'point observation fixture snapshot');
+      need(initial.weather?.lane==='live'&&initial.weather.rawCode===fixture.code&&initial.weather.modelPrecipMm===fixture.amount&&
+        initial.pointInputs?.wind===fixture.wind&&initial.pointInputs?.direction===fixture.direction,
+        'point observation requires the exact live-lane provider fixture');
+      const data=await collectPointObservation(cell,initial,page,bounded);
+      need(errors.length===0,'native runtime errors: '+errors.join('; '));
+      pointToolchain.verifyExecutable();
+      deps.verifyObservationLease(request,root,attemptDir);
+      report.scope=sourceOnly?'source-control':'native-dom-point-observation';
+      report.acquisitionStatus='point-observation-complete';
+      const raw={method:OBSERVATION_METHOD,binding:bindingFor(request),source:report.source,browser:report.browser,toolchain:pointToolchain.receipt,
+        fixture,isolation:env.summary(),evidenceScope:report.scope,recordedMedia:false,physicalDisplayQualified:false,playbackQualified:false,
+        humanQualified:false,motionQualified:false,data};
+      writeOnce(attemptDir,'point-observation.json',raw);
+      report.pointObservation={method:OBSERVATION_METHOD,path:relative(path.join(attemptDir,'point-observation.json')),
+        sha256:hash(json(raw)),bytes:Buffer.byteLength(json(raw))};
+      outcome.recordAssessment(assessPointObservation(cell,data));
+    }else if(cell.type==='performance'){
       await bounded(()=>page.evaluate(armPerformanceProbe,{durationMs,preRollMs:1000}),'original-rAF performance window arm');
       await bounded(()=>page.waitForFunction(performanceEnded,null,{timeout:remaining(),polling:100}),'complete original performance interval');
       await collectPerformance(null);
@@ -754,5 +909,5 @@ if(require.main===module)(async()=>{
     process.stdout.write(JSON.stringify({cellId:result.cellId,status:result.status,scope:result.scope,nativeQualified:false,humanQualified:false})+'\n');process.exitCode=result.status==='PASS'||result.status==='REVIEW REQUIRED'?0:2;}
   finally{process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);}
 })().catch(error=>{process.stderr.write('R0040 native worker: '+error.message+'\n');process.exitCode=2;});
-module.exports={fixtureOptions,entryUrl,installOriginalMarker,markerCallbacksReady,startStyleObservation,readStyleRules,applyMutants,assessCell,sourceBinding,
+module.exports={fixtureOptions,entryUrl,installOriginalMarker,markerCallbacksReady,startStyleObservation,readStyleRules,applyMutants,assessCell,assessPointObservation,sourceBinding,
   performanceSource,validateRequest,parseArgs,prepareContext,runNativeWorker};
