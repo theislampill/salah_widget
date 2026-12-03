@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: IA-02 qualification collectors refuse a missing synchronous failure handoff before acquisition
+not ok 1 - IA-02 qualification collectors refuse a missing synchronous failure handoff before acquisition
+  ---
+  duration_ms: 2.957031
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:322:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /synchronous.*sink|synchronous.*handoff/. Input:
+    
+    'Error: must not acquire without failure handoff'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'must not acquire without failure handoff'
+  stack: |-
+    Object.waitForFunction (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:323:74)
+    ready (<WORKSPACE>/r003b-s2/tools/qa/r003b_s2_native.cjs:43:22)
+    sampleSynthetic (<WORKSPACE>/r003b-s2/tools/qa/r003b_s2_native.cjs:57:8)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:324:112)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:324:91)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142.378171

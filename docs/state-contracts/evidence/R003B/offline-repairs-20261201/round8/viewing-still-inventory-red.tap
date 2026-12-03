@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: viewing S1 scope lists exactly nine applicable still scenes without expanding the independent S2 scope
+not ok 1 - viewing S1 scope lists exactly nine applicable still scenes without expanding the independent S2 scope
+  ---
+  duration_ms: 175.152508
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:676:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'shared-watch-delta'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'shared-watch-delta'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:678:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: viewing still recipes use source-derived real low-Sun and bright low-Moon instants
+not ok 2 - viewing still recipes use source-derived real low-Sun and bright low-Moon instants
+  ---
+  duration_ms: 7.183461
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:685:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 9
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 9
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:686:192)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: viewing still native adapter reads the actual stimulus through the registered collector
+not ok 3 - viewing still native adapter reads the actual stimulus through the registered collector
+  ---
+  duration_ms: 0.96078
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:690:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    readViewingStillState must implement the campaign boundary
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    required (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:16:34)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:691:50)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: viewing X29 maps only to the three existing scintillation cells with the scoped 45 minute lifetime
+not ok 4 - viewing X29 maps only to the three existing scintillation cells with the scoped 45 minute lifetime
+  ---
+  duration_ms: 4.453437
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 1800000
+    - 2700000
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2700000
+  actual: 1800000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:8:114)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 569.219895

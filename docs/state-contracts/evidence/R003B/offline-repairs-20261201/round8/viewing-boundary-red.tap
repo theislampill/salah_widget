@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: viewing plan exposes exact fixture inputs and its clock proof uses native read brackets
+not ok 1 - viewing plan exposes exact fixture inputs and its clock proof uses native read brackets
+  ---
+  duration_ms: 5.637057
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:693:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    validateViewingClock must implement the campaign boundary
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    required (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:16:34)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:694:49)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: viewing native bootstrap calibrates actual write/readback and restores its canvas hooks
+ok 2 - viewing native bootstrap calibrates actual write/readback and restores its canvas hooks
+  ---
+  duration_ms: 14.666072
+  type: 'test'
+  ...
+# Subtest: viewing acquisition refuses mismatched A2 archives and cross-role browser versions
+not ok 3 - viewing acquisition refuses mismatched A2 archives and cross-role browser versions
+  ---
+  duration_ms: 1031.231522
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:716:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    control-archive
+    
+    'OWNER' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'OWNER'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:720:80)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: viewing acquisition records actual raw-capture time and refuses unready fixture data
+not ok 4 - viewing acquisition records actual raw-capture time and refuses unready fixture data
+  ---
+  duration_ms: 722.845594
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:724:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   0,
+    +   10000,
+    +   20000
+    -   125,
+    -   10125,
+    -   20125
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 125
+    1: 10125
+    2: 20125
+  actual:
+    0: 0
+    1: 10000
+    2: 20000
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:726:68)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1948.008488

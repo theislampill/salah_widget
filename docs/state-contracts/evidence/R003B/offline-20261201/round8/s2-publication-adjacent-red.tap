@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: IA-02 exact synthetic collector delivers the completed trace before restoration can fail
+not ok 1 - IA-02 exact synthetic collector delivers the completed trace before restoration can fail
+  ---
+  duration_ms: 25.600398
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:222:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(observed.some(r=>r.verdict==='FAIL'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:226:147)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: IA-02 exact streaming decoder publishes a wrong first-frame nonce before a later decoder failure
+not ok 2 - IA-02 exact streaming decoder publishes a wrong first-frame nonce before a later decoder failure
+  ---
+  duration_ms: 373.357485
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:228:1'
+  failureType: 'testCodeFailure'
+  error: 'decoder completion is not required to publish an admitted wrong-window frame'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:234:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 773.440285

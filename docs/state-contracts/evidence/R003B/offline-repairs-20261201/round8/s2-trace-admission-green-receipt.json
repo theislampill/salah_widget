@@ -1,0 +1,39 @@
+{
+  "schema": "r003b-s2-trace-admission-green/1",
+  "createdAtUtc": "2026-12-01T19:26:15.184913+00:00",
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "tests/r003b-s2-source.test.cjs",
+    "tests/r003b-s2-registration.test.cjs",
+    "tests/r003b-s2-assay.test.cjs",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "cwd": "<WORKSPACE>/r003b-s2",
+  "exitCode": 0,
+  "observedSummary": {
+    "tests": 94,
+    "pass": 94,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "stdout": "<WORKSPACE>/r003b-round8/s2-trace-admission-full-focused-check.tap",
+  "stdoutSha256": "d33a8b07847d7dfc489f0e4ed597eae33322d7faa8c212df56320cec4f8d791a",
+  "testedOwnedSourceAndTestFiles": {
+    "tools/qa/r003b_s2_registration.cjs": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+    "tools/qa/r003b_s2_native.cjs": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+    "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "tools/qa/r003b_s2_clip.cjs": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+    "tools/qa/r003b_s2_aureole.mjs": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+    "tests/r003b-s2-registration.test.cjs": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+    "tests/r003b-s2-instruments.test.cjs": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+    "tests/r003b-s2-source.test.cjs": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+    "tests/r003b-s2-assay.test.cjs": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494"
+  },
+  "bindingNote": "Post-command source snapshot; no instrument or test edits occurred after the retained 94-test command. Contract wording changed separately and is frozen in the final manifest.",
+  "scope": "Bounded Node source and instrument qualification only; no native acquisition, full suite, build, browser or owner verdict."
+}

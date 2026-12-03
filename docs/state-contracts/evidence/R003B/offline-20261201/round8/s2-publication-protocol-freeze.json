@@ -1,0 +1,72 @@
+{
+  "schema": "r003b-s2-publication-protocol-freeze/1",
+  "reviewed_base": "55167b90f0b2c3d4b358383225b73e4663de687d",
+  "head": "55167b90f0b2c3d4b358383225b73e4663de687d",
+  "files": {
+    "tools/qa/r003b_s2_native.cjs": "0ae828358060b0ac10aebff4d7910d0e0a274b701ea0bdeb11674ec90e61518d",
+    "tools/qa/r003b_s2_campaign.cjs": "09bd40cd9364caa379a05c2b5e3e589018cae0767ae6336e5d07eb43adf3af75",
+    "tools/qa/r003b_s2_aureole.mjs": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+    "tools/qa/r003b_s2_clip.cjs": "35eac9c13506b28cdc1e92a458bf4136a9e8f6a5b016a5265ee49ea05b072578",
+    "tests/r003b-s2-assay.test.cjs": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+    "tests/r003b-s2-instruments.test.cjs": "862c570b3ddbf366ef8501dda61fa539e6a16426c158147a393b31d141d2b2d5",
+    "docs/state-contracts/R003B-S2.md": "660869bea366aa02e7259f693b822dece69bb1eea9f2c2d01efe03946b7602cb",
+    "tools/qa/r003b_s2_registration.cjs": "e7fa96d48ac79640e2b18fcdd3cc7e13f921121cd002272d8055ef0339c6460b",
+    "tests/r003b-s2-registration.test.cjs": "ea9a430b5ab9191a1eb59db67076cf88cd76756bc0cff1b2cbbf43bcf00d7a94"
+  },
+  "red": {
+    "s2-publication-protocol-red.tap": {
+      "sha256": "bd2e2886b00c0c3f39d68b21949ca5eb4d2f3503f6414dabe93a88e125f45104",
+      "tests": 36,
+      "pass": 32,
+      "fail": 4
+    },
+    "s2-publication-adjacent-red.tap": {
+      "sha256": "9a23bfc18c3f077f58d20d526f8aa4d3862d2c68c096c273a8f48bfe507da684",
+      "tests": 2,
+      "pass": 0,
+      "fail": 2
+    },
+    "s2-publication-measurement-red.tap": {
+      "sha256": "5f9a7bbb6a4fb4d52ba51398b22d0f966d6e6e46610be169c6eddffd0c43608f",
+      "tests": 2,
+      "pass": 0,
+      "fail": 2
+    },
+    "s2-publication-live-red.tap": {
+      "sha256": "e0214b136e8357fbd8d5dea8551079b1f9c08c651ed0cabe212ea3b5d9b2b906",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    "s2-publication-clip-aggregate-red.tap": {
+      "sha256": "9e16e4a4fc55d0c9d9151231cf8c0077a2ebba9e980f947fb88576411a8eef0d",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1
+    },
+    "s2-publication-required-sink-red.tap": {
+      "sha256": "c46c0acfcddd5304fe79809f514a594be87ebd36ac2415864efe00ad6a6a997d",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1
+    }
+  },
+  "green": {
+    "file": "s2-publication-protocol-green.tap",
+    "sha256": "8b62c8b27fed7c5963afe02d56229eb243093d76b28dc71c485f9ba44c691f71",
+    "tests": 66,
+    "pass": 66,
+    "fail": 0,
+    "command": "node --max-old-space-size=256 --test --test-reporter=tap tests/r003b-s2-source.test.cjs tests/r003b-s2-registration.test.cjs tests/r003b-s2-assay.test.cjs tests/r003b-s2-instruments.test.cjs"
+  },
+  "cells_receipt": {
+    "file": "s2-publication-cells.json",
+    "sha256": "7a6f7082c0e6ab2ceebea8163425a487c88c17453501a702fa3aced19c25da10",
+    "cell_count": 129
+  },
+  "qualified_publication_prefix_unchanged": true,
+  "qualified_publication_prefix_sha256": "d9de5f972893f396cb0439100ae675fb2b08929d2d4f8c2a3c814e3b2eac6cb0",
+  "frozen_product_source_unchanged": true,
+  "product_source_sha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+  "execution_scope": "bounded Linux Node tests and browser-free listing only; no browser/Windows/build/full population/commit"
+}

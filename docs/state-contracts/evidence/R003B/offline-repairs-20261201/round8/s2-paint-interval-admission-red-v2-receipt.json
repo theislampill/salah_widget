@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=IA-13 decoded",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "exitCode": 1,
+  "sourceFiles": {
+    "tools/qa/r003b_s2_clip.cjs": "9d9b1d82069525c9305faf4f4f08186cb74a783162d8c8ab5b00d00592cfa4dc",
+    "tests/r003b-s2-instruments.test.cjs": "020976317fdf85dc2eccdf989505cd33785ef8249e746444942467a1b021dc7f"
+  },
+  "stdout": "<WORKSPACE>/r003b-round8/s2-paint-interval-admission-red-v2.tap",
+  "stdoutSha256": "55f49f8e9995e0a364a38ae07b9a3319c12deeca1e2edd0d62d1e1db8abdb7ec",
+  "scope": "Required actual paint-interval admission. The preceding red attempt also exposed an incomplete slow-case unit fixture after adding paintHostTime; that fixture now carries its matching slow paint timestamps. Only this v2 RED asserts the missing-paint bug."
+}

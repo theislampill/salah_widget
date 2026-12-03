@@ -1,0 +1,117 @@
+✔ timing-only derivation stays distinct from exact rounded raw positional error (2.603514ms)
+✔ absolute candidate bounds reject old timing, wrong easing, percentage and body-timing mutations (23.247299ms)
+✔ missing, hidden, interrupted and nonmonotonic native traces never pass (12.459562ms)
+✔ frame acquisition uses actual timestamps and rejects a 25 fps recording labelled 30 fps (0.666604ms)
+✔ body preservation compares measured elapsed-time curves and rejects changed duration (23.837393ms)
+✖ Gate C refuses disappearance or ancestor opacity changes even while other optics remain aligned (1.737203ms)
+✖ Gate C measures each opacity envelope separately and withholds unstable display controls (0.415206ms)
+✖ Gate C requires the named physical stimulus and a visible rejected mutant of that optic (0.420311ms)
+✖ Gate C rejects unreadable or incomplete appearance observations rather than treating them as equal (0.547544ms)
+✖ Gate C scene requirements name the forced or natural optic, with no inferred generic substitute (0.418095ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 5
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.463527
+
+✖ failing tests:
+
+test at tests/r003b-s2-registration.test.cjs:39:1
+✖ Gate C refuses disappearance or ancestor opacity changes even while other optics remain aligned (1.737203ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PASS' !== 'FAIL'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:42:66)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'FAIL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-registration.test.cjs:45:1
+✖ Gate C measures each opacity envelope separately and withholds unstable display controls (0.415206ms)
+  AssertionError [ERR_ASSERTION]: noise in a different optic is not this optic's allowance
+  
+  'PASS' !== 'FAIL'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:47:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'FAIL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-registration.test.cjs:52:1
+✖ Gate C requires the named physical stimulus and a visible rejected mutant of that optic (0.420311ms)
+  AssertionError [ERR_ASSERTION]: some other visible optic cannot qualify the halo fixture
+  + actual - expected
+  
+  + 'PASS'
+  - 'INCONCLUSIVE'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:54:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'INCONCLUSIVE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-registration.test.cjs:59:1
+✖ Gate C rejects unreadable or incomplete appearance observations rather than treating them as equal (0.547544ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PASS' !== 'NOT RUN'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:61:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'NOT RUN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-registration.test.cjs:64:1
+✖ Gate C scene requirements name the forced or natural optic, with no inferred generic substitute (0.418095ms)
+  TypeError [Error]: q.requiredOpticsForScene is not a function
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:65:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

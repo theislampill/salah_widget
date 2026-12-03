@@ -1,0 +1,26 @@
+{
+  "schema": "r003b-s2-trace-admission-red/1",
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "--test-name-pattern=trace admission|body trajectory|snap admission|frozen-target admission|partial trace",
+    "tests/r003b-s2-registration.test.cjs",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "cwd": "<WORKSPACE>/r003b-s2",
+  "exitCode": 1,
+  "sourceFiles": {
+    "tools/qa/r003b_s2_registration.cjs": "e7fa96d48ac79640e2b18fcdd3cc7e13f921121cd002272d8055ef0339c6460b",
+    "tools/qa/r003b_s2_native.cjs": "4006165ec552aed18643daf4c6ba47b3407971a62a8bb05a2ac35bb6bfdd976f",
+    "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "tests/r003b-s2-registration.test.cjs": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+    "tests/r003b-s2-instruments.test.cjs": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416"
+  },
+  "stdout": "<WORKSPACE>/r003b-round8/s2-trace-admission-red.tap",
+  "stdoutSha256": "0ee3904b03c87c9b1291dcf58a9935935d8cfbfc0612270d6e2b23aaec30ecec",
+  "priorFreeze": "s2-final-verdict-and-clips-freeze.json",
+  "scope": "Before shared per-unit trace admission redesign. Real pure helpers and actual campaign observation sinks; only browser/transport boundaries are controlled. No native observation."
+}

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=IA-13 faithful",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "exitCode": 1,
+  "sourceFiles": {
+    "tools/qa/r003b_s2_clip.cjs": "7fc4db00666794d4f3dade04d518ce65910ad31f1d5f50d820e8d1a0147ac7a2",
+    "tests/r003b-s2-instruments.test.cjs": "ec71803d70ebab3d8aa5b93485f2c8618a1aa2083e4c3bd961f2d8ab536e5a4d"
+  },
+  "stdout": "<WORKSPACE>/r003b-round8/s2-marker-visibility-red.tap",
+  "stdoutSha256": "9d05dd88d77e1d3968df4c0487abb137f3c02e3b76b90047868d990368c744d4",
+  "scope": "Actual marker encode/draw/decode with synthetic host/native paint intervals; no native footage. 10Hz faithful capture misclassified as FAIL before repair."
+}

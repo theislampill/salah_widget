@@ -1,0 +1,107 @@
+{
+  "snapshot": "8428bffde9dc2503332a904ca2b35ebf765698f0",
+  "tree": "fc01d2fc2339c5959e90dfbfadf08be23156d72a",
+  "commonSha256": "dba246584cc1defb3c6aa4e33cc5f98197e57076e78fb9e81b71a939e995e1c0",
+  "harnessGitRead": "8428bffde9dc2503332a904ca2b35ebf765698f0",
+  "output": "<WORKSPACE>/r003b-round8/independent-shared-repair-8428bff/lifecycle-Qcr6TK",
+  "observations": [
+    {
+      "case": "real controller SIGKILL then live orphan late FAIL then healthy retry",
+      "beforeSequence": 1,
+      "lateSequence": 2,
+      "recoveryMs": 2067,
+      "old": [
+        {
+          "id": "R-FAIL",
+          "verdict": "FAIL",
+          "reason": "required failure acquired by the orphan after replacement recovery began"
+        },
+        {
+          "id": "R-OTHER",
+          "verdict": "NOT RUN",
+          "reason": "prior controller stopped"
+        }
+      ],
+      "retry": [
+        {
+          "id": "R-FAIL",
+          "verdict": "PASS",
+          "reason": "healthy bounded retry; not native evidence",
+          "evidence": [
+            "healthy.json"
+          ]
+        },
+        {
+          "id": "R-OTHER",
+          "verdict": "PASS",
+          "reason": "healthy bounded retry; not native evidence",
+          "evidence": [
+            "healthy.json"
+          ]
+        }
+      ],
+      "aggregate": "FAIL",
+      "terminal": "TERMINAL"
+    },
+    {
+      "case": "retained terminal/evidence custody",
+      "valid": "accepted",
+      "missingSeal": "refused",
+      "modifiedSeal": "refused",
+      "modifiedEvidence": "refused"
+    },
+    {
+      "case": "live unrelated kernel holder",
+      "whileBusy": "UNVERIFIED",
+      "knownFailure": "FAIL",
+      "holderTerminatedByReview": false,
+      "afterRelease": "TERMINAL"
+    },
+    {
+      "case": "delayed worker after permanent seal",
+      "exit": 2,
+      "checkpointCreated": false,
+      "reason": "observation stream is terminal; delayed worker refused"
+    },
+    {
+      "case": "output lease and stale PID metadata",
+      "stalePid": "does not prevent ownership",
+      "secondController": "refused while actual lease is held",
+      "currentProcessAlive": true
+    },
+    {
+      "case": "artifact failure after required observation",
+      "status": "COMPLETED",
+      "rows": [
+        {
+          "id": "R-FAIL",
+          "verdict": "FAIL",
+          "reason": "required failure before missing artifact"
+        },
+        {
+          "id": "R-OTHER",
+          "verdict": "NOT RUN",
+          "reason": "missing evidence capture: missing.png"
+        }
+      ],
+      "terminal": "TERMINAL"
+    },
+    {
+      "case": "reserved failure after required observation",
+      "status": "COMPLETED",
+      "rows": [
+        {
+          "id": "R-FAIL",
+          "verdict": "FAIL",
+          "reason": "known required failure before custody-name collision"
+        },
+        {
+          "id": "R-OTHER",
+          "verdict": "NOT RUN",
+          "reason": "reserved worker custody path: worker-terminal.json"
+        }
+      ],
+      "terminal": "TERMINAL"
+    }
+  ]
+}

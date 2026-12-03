@@ -1,0 +1,1032 @@
+{
+  "schema": "r003b-s1-owned-freeze/1",
+  "createdAtUtc": "2026-12-01T19:04:31.278453+00:00",
+  "head": "85cf6282ba24be856a6cba49318f389797e29774",
+  "tree": "3a393799055ada565e43b50cbb5cd379e046ea1b",
+  "scope": "Owned S1 files frozen after bounded 127/127 offline qualification; shared/root files excluded. No native or whole-row acceptance claim.",
+  "files": {
+    "tools/qa/r003b_s1_analysis.cjs": {
+      "sha256": "b052754fe45e16411dbfc43e95cf4f3a69befcd9e0224333d688fe5a28f3260b",
+      "bytes": 48328,
+      "lines": 282,
+      "anchors": [
+        {
+          "line": 13,
+          "text": "function observationProtocol({onFailure=null}={}){"
+        },
+        {
+          "line": 38,
+          "text": "function checkImage(im,name='image'){if(!im||!Number.isInteger(im.width)||!Number.isInteger(im.height)||im.width<1||im.height<1||im.data?.length!==im.width*im.height*4)throw Error("
+        },
+        {
+          "line": 39,
+          "text": "function sameImages(a,b,c){checkImage(a,'baseline');checkImage(b,'control');if(c)checkImage(c,'candidate');for(const p of [b,c].filter(Boolean))if(a.width!==p.width||a.height!==p.h"
+        },
+        {
+          "line": 41,
+          "text": "function crc32(b){let c=0xffffffff;for(const v of b)c=CRC[(c^v)&255]^(c>>>8);return(c^0xffffffff)>>>0;}"
+        },
+        {
+          "line": 43,
+          "text": "function encodePng(im){checkImage(im);const chunk=(name,payload)=>{const type=Buffer.from(name),len=Buffer.alloc(4),crc=Buffer.alloc(4);len.writeUInt32BE(payload.length);crc.writeU"
+        },
+        {
+          "line": 44,
+          "text": "function decodePng(bytes){const b=Buffer.from(bytes);if(!b.subarray(0,8).equals(SIGNATURE))throw Error('invalid PNG signature');let width,height,channels,type,ended=false;const chu"
+        },
+        {
+          "line": 45,
+          "text": "function rgbaAt(im,x,y){x=Math.max(0,Math.min(im.width-1,x));y=Math.max(0,Math.min(im.height-1,y));const ix=Math.floor(x),iy=Math.floor(y),jx=Math.min(ix+1,im.width-1),jy=Math.min("
+        },
+        {
+          "line": 46,
+          "text": "function translateImage(im,dx,dy){checkImage(im);const data=new Uint8Array(im.data.length);for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++)data.set(rgbaAt(im,x-dx,y-dy).map("
+        },
+        {
+          "line": 47,
+          "text": "function crop(im,box,scale=1){checkImage(im);let [x,y,w,h]=box.map(v=>Math.round(v*scale));if(x<0||y<0||w<1||h<1||x+w>im.width||y+h>im.height)throw Error('crop exceeds archived ima"
+        },
+        {
+          "line": 48,
+          "text": "function enlarge(im,factor=8){checkImage(im);const data=new Uint8Array(im.width*im.height*factor*factor*4),width=im.width*factor,height=im.height*factor;for(let y=0;y<height;y++)fo"
+        },
+        {
+          "line": 49,
+          "text": "function roundedDistance(x,y,card,r){const [left,top,w,h]=card,qx=Math.abs(x-left-w/2)-(w/2-r),qy=Math.abs(y-top-h/2)-(h/2-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math."
+        },
+        {
+          "line": 50,
+          "text": "function regionMasks({width,height,dpr,card,radius=28,boxes={}}){if(![width,height,dpr,radius,...card].every(finite)||dpr<=0)throw Error('invalid region geometry');const names=['co"
+        },
+        {
+          "line": 51,
+          "text": "function percentile(a,p){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor((s.length-1)*p))];}"
+        },
+        {
+          "line": 52,
+          "text": "function statistics(a){if(!a.length)throw Error('empty measurement region');const histogram=new Array(256).fill(0);let sum=0,max=0,changed=0;for(const v of a){sum+=v;max=Math.max(m"
+        },
+        {
+          "line": 53,
+          "text": "function comparePixels({baseline,control,candidate,masks,field=null,pointSources=[],moon=null,layoutReverted=null}){sameImages(baseline,control,candidate);if(layoutReverted)sameIma"
+        },
+        {
+          "line": 54,
+          "text": "function luminance(im){checkImage(im);return Float64Array.from({length:im.width*im.height},(_,i)=>.2126*im.data[i*4]+.7152*im.data[i*4+1]+.0722*im.data[i*4+2]);}"
+        },
+        {
+          "line": 55,
+          "text": "function solve(matrix,rhs){const n=rhs.length,a=matrix.map((row,i)=>[...row,rhs[i]]);for(let col=0;col<n;col++){let p=col;for(let r=col+1;r<n;r++)if(Math.abs(a[r][col])>Math.abs(a["
+        },
+        {
+          "line": 56,
+          "text": "function fitGaussianPeak(im,{box=[0,0,im.width,im.height],background=null}={}){checkImage(im);const [l,t,w,h]=box,lum=luminance(im),values=[];for(let y=Math.max(0,t);y<Math.min(im."
+        },
+        {
+          "line": 57,
+          "text": "function fitMoonLimb(im,nominal){checkImage(im);const {cx,cy,r}=nominal;if(![cx,cy,r].every(finite)||r<=2)return{valid:false,reason:'missing Moon geometry'};const lum=luminance(im)"
+        },
+        {
+          "line": 58,
+          "text": "function fitHorizon(im,{box}){checkImage(im);const [l,t,w,h]=box,lum=luminance(im),profile=[];for(let y=Math.max(1,Math.floor(t));y<Math.min(im.height-1,t+h);y++){let score=0;for(l"
+        },
+        {
+          "line": 59,
+          "text": "function estimateShift(reference,moved,{box=[3,3,reference.width-6,reference.height-6],maxShift=2}={}){sameImages(reference,moved);const [l,t,w,h]=box;if(w<4||h<4)throw Error('clou"
+        },
+        {
+          "line": 60,
+          "text": "function starThroughDisc(frames,{moon,threshold,minimumFrames=60}){if(!Array.isArray(frames)||frames.length<minimumFrames)throw Error('Moon pixel check requires at least 60 archive"
+        },
+        {
+          "line": 65,
+          "text": "function moonRoundoffModel(input,width,height){"
+        },
+        {
+          "line": 92,
+          "text": "function observeMoonFailures(frame,{moon}={}){"
+        },
+        {
+          "line": 108,
+          "text": "function moonContributionCompleteFrame(frames,{moon,minimumFrames=60}={}){"
+        },
+        {
+          "line": 154,
+          "text": "function moonPresentedBinding(frame){"
+        },
+        {
+          "line": 163,
+          "text": "function moonContribution(frames,{moon,minimumFrames=60,onFailure=null}={}){"
+        },
+        {
+          "line": 182,
+          "text": "function seriesCoverage(frames,{intervalMs=50}={}){if(!Array.isArray(frames)||frames.length<2)throw Error('missing first-paint series');const stages=new Set(),gaps=[],races=[],miss"
+        },
+        {
+          "line": 183,
+          "text": "function comparePerformance(runs,{partial=false,onFailure=null}={}){"
+        },
+        {
+          "line": 206,
+          "text": "function roundDecimal(value,digits){"
+        },
+        {
+          "line": 213,
+          "text": "function periodicity(im){"
+        },
+        {
+          "line": 232,
+          "text": "function sha256(bytes){return crypto.createHash('sha256').update(bytes).digest('hex');}"
+        },
+        {
+          "line": 233,
+          "text": "function starSharpness(im,{exclude=()=>false,minimumExcess=8}={}){"
+        },
+        {
+          "line": 245,
+          "text": "function estimateCloudShift(reference,moved,{box=[8,8,reference.width-16,reference.height-16],maxShift=4}={}){"
+        },
+        {
+          "line": 255,
+          "text": "function moonSharpness(im,{cx,cy,r}){"
+        },
+        {
+          "line": 266,
+          "text": "function calibratePositionFit(kind,{image,box,nominal,scaleCss}){"
+        },
+        {
+          "line": 280,
+          "text": "function canonicalJSON(value){const visit=v=>Array.isArray(v)?v.map(visit):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,visit(v[k])])):v;return JSON.st"
+        },
+        {
+          "line": 281,
+          "text": "function verifyArtifact(root,entry){if(!entry||typeof entry.path!=='string'||!entry.path||path.isAbsolute(entry.path)||entry.path.split(/[\\\\/]/).includes('..')||!/^([a-f0-9]{64})$/"
+        }
+      ]
+    },
+    "tools/qa/r003b_s1_compare.cjs": {
+      "sha256": "c48f204c992815d77b87b5cde9fab700a59dbc49d7a23703ab7e41ebcb39a8b7",
+      "bytes": 33062,
+      "lines": 249,
+      "anchors": [
+        {
+          "line": 5,
+          "text": "function readCaptureArtifact(root,record,artifact){"
+        },
+        {
+          "line": 11,
+          "text": "function requireIdentity(record,role){if(!record)throw Error('missing '+role+' capture');const id=record.identity;if(!id||!['commit','tree'].every(k=>/^[a-f0-9]{40}$/.test(id[k]))|"
+        },
+        {
+          "line": 12,
+          "text": "function assertInventory(records,expected){if(!Array.isArray(records)||!records.length)throw Error('missing capture inventory');for(const cell of expected){const match=records.some"
+        },
+        {
+          "line": 13,
+          "text": "function validateCaptureBinding(root,record,reference=null){"
+        },
+        {
+          "line": 32,
+          "text": "function validateFixedObservation(record){"
+        },
+        {
+          "line": 37,
+          "text": "function validateTripletMetadata({root,baseline,control,candidate,allowDynamic=false}){"
+        },
+        {
+          "line": 49,
+          "text": "function validateTriplet(args){for(const [role,r]of Object.entries({baseline:args.baseline,control:args.control,candidate:args.candidate}))for(const name of ['host','preview','refi"
+        },
+        {
+          "line": 50,
+          "text": "function loadImage(root,record,name='host'){return A.decodePng(readCaptureArtifact(root,record,record.artifacts[name]));}"
+        },
+        {
+          "line": 51,
+          "text": "function glassVerdict(mean){if(!Number.isFinite(mean))throw Error('missing glass observation');return mean<=.03?{verdict:'INCONCLUSIVE',reason:\"glass on/off mean is at most0.03; ow"
+        },
+        {
+          "line": 52,
+          "text": "function compareTriplet(args){"
+        },
+        {
+          "line": 85,
+          "text": "function measureRegistrationField({root,name,baseline,control,candidate,model='filed'}){"
+        },
+        {
+          "line": 123,
+          "text": "function registrationField(args){"
+        },
+        {
+          "line": 134,
+          "text": "function verifyMoonOpacity(root,registration,{onFailure=null}={}){"
+        },
+        {
+          "line": 185,
+          "text": "function registrationWrapper(root,r,role){"
+        },
+        {
+          "line": 190,
+          "text": "function localRegistrationObservations(registration,protocol,details,limits){"
+        },
+        {
+          "line": 197,
+          "text": "function registrationFeatures(args,protocol,details,limits){"
+        },
+        {
+          "line": 217,
+          "text": "function observeRegistrationFailures(args){"
+        },
+        {
+          "line": 223,
+          "text": "function compareRegistration({root,baseline,control,candidate,mutant,artifact='registration.json',recordRows=null}){"
+        }
+      ]
+    },
+    "tools/qa/r003b_s1_capture.cjs": {
+      "sha256": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+      "bytes": 40176,
+      "lines": 276,
+      "anchors": [
+        {
+          "line": 7,
+          "text": "function saveJSON(root,name,data){fs.mkdirSync(path.dirname(path.join(root,name)),{recursive:true});fs.writeFileSync(path.join(root,name),JSON.stringify(data,null,2)+'\\n');}"
+        },
+        {
+          "line": 8,
+          "text": "function saveArtifact(root,name,bytes){if(path.isAbsolute(name)||name.split(/[\\\\/]/).includes('..'))throw Error('unsafe artifact path');fs.mkdirSync(path.dirname(path.join(root,nam"
+        },
+        {
+          "line": 9,
+          "text": "function abort(signal){if(signal?.aborted)throw Error('cell aborted');}"
+        },
+        {
+          "line": 13,
+          "text": "function observationBoundary({recordRows,requiredRows=null,dependencies={}}={}){"
+        },
+        {
+          "line": 26,
+          "text": "function initObservation({holdMs=0}={}){"
+        },
+        {
+          "line": 53,
+          "text": "function stateRead({pixels=false,offset=[0,0],selectors=[]}={}){"
+        },
+        {
+          "line": 76,
+          "text": "async function frameOffset(subject){if(subject.frame===subject.page||subject.frame.parentFrame?.()===null)return[0,0];const e=await subject.frame.frameElement(),r=await e.boundingB"
+        },
+        {
+          "line": 77,
+          "text": "async function captureRecord({subject,outputDir,stem,meta,stage=null,signal,strictLayers=true,onCapture=null}){"
+        },
+        {
+          "line": 96,
+          "text": "async function waitForStage(subject,stage,{timeoutMs=20000,signal}={}){const start=performance.now();while(performance.now()-start<timeoutMs){abort(signal);const s=await subject.fr"
+        },
+        {
+          "line": 97,
+          "text": "async function captureStable(args,{attempts=3}={}){const failed=[];for(let i=0;i<attempts;i++){const record=await captureRecord({...args,stem:args.stem+'-try'+i,onCapture:record=>{"
+        },
+        {
+          "line": 98,
+          "text": "async function withCss(subject,css,fn){const handle=await subject.frame.addStyleTag({content:css});try{await subject.frame.evaluate(()=>new Promise(r=>setTimeout(()=>requestAnimati"
+        },
+        {
+          "line": 101,
+          "text": "async function captureSeries({subject,outputDir,stem,meta,signal,durationMs=20000,intervalMs=50,onObservation=null}){"
+        },
+        {
+          "line": 120,
+          "text": "async function performanceSample({subject,signal}){abort(signal);const sample=await subject.frame.evaluate(()=>new Promise(resolve=>{const start=performance.now(),times=[];let last"
+        },
+        {
+          "line": 121,
+          "text": "function hostFeature(feature,layer,image){return feature?.valid?{...feature,x:layer.hostRect[0]+feature.x*layer.hostRect[2]/image.width,y:layer.hostRect[1]+feature.y*layer.hostRect"
+        },
+        {
+          "line": 122,
+          "text": "function probeMoonContribution(){"
+        },
+        {
+          "line": 170,
+          "text": "function decodeMoonProbe(probe,{onObservation=null}={}){"
+        },
+        {
+          "line": 180,
+          "text": "function archiveMoonProbe(outputDir,stem,probe,{recordRows=null}={}){"
+        },
+        {
+          "line": 194,
+          "text": "function positionCalibration(outputDir,stem,kind,options,onCalibration){"
+        },
+        {
+          "line": 202,
+          "text": "async function collectS1Registration({subject,outputDir,stem='registration',meta={},signal,moonFrameCount=60,requiredFeatures=['sun','horizon'],stage='refined',recordRows=null,onRe"
+        },
+        {
+          "line": 256,
+          "text": "async function collectRegistrationMutant({subject,outputDir,stem='offset3',meta={},signal,reference,recordRows=null}){"
+        }
+      ]
+    },
+    "tools/qa/r003b_s1_campaign.cjs": {
+      "sha256": "8d84b6e77ea2ad13964806d5d1d6336b2532ff66e604faec53b07aa9f0bd55f8",
+      "bytes": 37127,
+      "lines": 273,
+      "anchors": [
+        {
+          "line": 14,
+          "text": "function cell(id,engine,kind,scene,dpr,rowIds,more={}){return{id,engine,kind,scene,dpr,rowIds,weather:'clear',priority:50,timeoutMs:150000,...more};}"
+        },
+        {
+          "line": 28,
+          "text": "function recipe(c,{running=false,holdMs=8000,variantCss=null}={}){"
+        },
+        {
+          "line": 39,
+          "text": "function weatherAdmission(name,q){if(!q)return false;const w=WEATHER[name];return q.rawCode===w.code&&(!w.precipitation||(q.modelPrecipMm>0&&q.activePrecip===true))&&(name!=='thund"
+        },
+        {
+          "line": 40,
+          "text": "function maxDelta(b,n,mask=null){let count=0,max=0,sum=0,total=0;for(let i=0;i<b.width*b.height;i++)if(!mask||mask[i]){let d=0;for(let k=0;k<3;k++)d=Math.max(d,Math.abs(b.data[i*4+"
+        },
+        {
+          "line": 41,
+          "text": "function layerRect(record){const active=record.meta.stage==='preview'?'preview':'refined',r=record.before.layers[active].hostRect,c=record.before.cardHost;return[r[0]-c[0],r[1]-c[1"
+        },
+        {
+          "line": 42,
+          "text": "function equal(a,b,tol=1e-7){return a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<=tol);}"
+        },
+        {
+          "line": 43,
+          "text": "function masksFor(record,image){return A.regionMasks({width:image.width,height:image.height,dpr:record.meta.dpr,card:record.before.cardHost,radius:record.before.radius,boxes:record"
+        },
+        {
+          "line": 44,
+          "text": "function crops(outputDir,record,stem){const im=C.loadImage(outputDir,record),[x,y,w,h]=record.before.cardHost,d=record.meta.dpr;for(const [corner,box]of Object.entries({tl:[x,y,32,"
+        },
+        {
+          "line": 45,
+          "text": "function regionPeriodicity(root,record,{onRegion=null,recordRows=null}={}){"
+        },
+        {
+          "line": 51,
+          "text": "function headedFirefoxVerdict(rows,glass){"
+        },
+        {
+          "line": 59,
+          "text": "async function captureObserved(ctx,args,adjudicate,{stable=true}={}){"
+        },
+        {
+          "line": 63,
+          "text": "async function runGeometry(ctx){"
+        },
+        {
+          "line": 137,
+          "text": "async function runWeather(ctx){"
+        },
+        {
+          "line": 172,
+          "text": "async function runRegistration(ctx){const {cell:c,openSubject,outputDir,signal}=ctx,all={};let mutant;"
+        },
+        {
+          "line": 176,
+          "text": "function handoffFeatures(root,capture,reference,only=null){"
+        },
+        {
+          "line": 194,
+          "text": "function handoffMetrics(series,root,{onObservation=null,recordRows=null}={}){"
+        },
+        {
+          "line": 213,
+          "text": "function adjudicateHandoff(metrics){"
+        },
+        {
+          "line": 222,
+          "text": "async function runHandoff(ctx){"
+        },
+        {
+          "line": 238,
+          "text": "async function runPerformance(ctx){"
+        },
+        {
+          "line": 246,
+          "text": "async function runScintillation(ctx){"
+        },
+        {
+          "line": 263,
+          "text": "async function runCell(ctx){"
+        }
+      ]
+    },
+    "tests/r003b-s1-instruments.test.cjs": {
+      "sha256": "9d8cbc8b26f0dd21ee9e93186e70be85972d3a7ce43c11784d02c07478987536",
+      "bytes": 19920,
+      "lines": 108,
+      "anchors": [
+        {
+          "line": 7,
+          "text": "function image(w,h,fn=()=>[20,20,20,255]){const data=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++)data.set(fn(x,y),(y*w+x)*4);return {width:w,height:h,data};}"
+        },
+        {
+          "line": 8,
+          "text": "function clone(im){return {...im,data:new Uint8Array(im.data)};}"
+        },
+        {
+          "line": 9,
+          "text": "test('PNG custody round-trips actual pixel bytes and rejects a corrupt checksum',()=>{const im=image(7,5,(x,y)=>[x*21,y*33,x+y,255]),png=need('encodePng')(im);assert.deepEqual(need"
+        },
+        {
+          "line": 10,
+          "text": "test('inner corner ring rejects the old square metric and never includes outside-outline pixels',()=>{const m=need('regionMasks')({width:80,height:80,dpr:1,card:[10,10,60,60],radiu"
+        },
+        {
+          "line": 11,
+          "text": "test('host coordinate frame measures shadow outside the card, including negative-control overflow',()=>{const base=image(100,100),control=clone(base),candidate=clone(base);candidat"
+        },
+        {
+          "line": 12,
+          "text": "test('every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change',()=>{const b=image(40,40),c=clone(b),n=clone(b);c.data[(20*40+20)*4]+=2"
+        },
+        {
+          "line": 13,
+          "text": "test('a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails',()=>{const b=image(40,40,(x,y)=>[20+x*3,20+y*3,20,255]),c=clone(b);const one=nee"
+        },
+        {
+          "line": 14,
+          "text": "test('region envelope refuses missing control instead of comparing against assumed zero noise',()=>{assert.throws(()=>need('comparePixels')({baseline:image(8,8),candidate:image(8,8"
+        },
+        {
+          "line": 15,
+          "text": "test('glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained',()=>{"
+        },
+        {
+          "line": 21,
+          "text": "test('cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels',()=>{const b=image(70,70,(x,y)=>{const v=Math.round(40+120*Math.exp(-((x-31)**2+(y-35)**2"
+        },
+        {
+          "line": 22,
+          "text": "test('cloud comparison retains subpixel sensitivity through a different sky background and gain',()=>{const b=image(100,80,(x,y)=>{const v=Math.round(40+80*Math.exp(-((x-30)**2+(y-"
+        },
+        {
+          "line": 23,
+          "text": "test('Sun fit recovers a clipped two-dimensional peak rather than its biased centroid',()=>{const im=image(80,70,(x,y)=>{const v=Math.round(14+180*Math.exp(-((x-3.25)**2/180+(y-12."
+        },
+        {
+          "line": 24,
+          "text": "test('Moon limb fit measures an offset opaque limb, not the supplied nominal centre',()=>{const im=image(80,80,(x,y)=>{const r=Math.hypot(x-41,y-38);const v=Math.round(20+150/(1+Ma"
+        },
+        {
+          "line": 25,
+          "text": "test('horizon fit observes the raster row and detects a three-pixel displacement',()=>{const im=image(70,40,(x,y)=>[20+(x%7<3&&y===19?130:0),20,20,255]);const p=need('fitHorizon')("
+        },
+        {
+          "line": 26,
+          "text": "test('60-frame Moon detector rejects a planted star and refuses an incomplete series',()=>{const frames=Array.from({length:60},()=>image(35,35));const moon={cx:17,cy:17,r:10};const"
+        },
+        {
+          "line": 27,
+          "text": "test('Moon detector does not miss a static compact star present in every frame',()=>{const frames=Array.from({length:60},()=>image(35,35));for(const f of frames)f.data.set([240,240"
+        },
+        {
+          "line": 28,
+          "text": "test('Moon screening sees a stationary2x2 plateau but never certifies absence from no detected peaks',()=>{"
+        },
+        {
+          "line": 34,
+          "text": "function opacityFrames(points=[]){"
+        },
+        {
+          "line": 40,
+          "text": "test('paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff',()=>{"
+        },
+        {
+          "line": 45,
+          "text": "test('Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel',()=>{"
+        },
+        {
+          "line": 53,
+          "text": "test('star sharpness measures peak excess and half-max support instead of average brightness',()=>{const im=image(31,31,(x,y)=>{const v=Math.round(20+180*Math.exp(-((x-15)**2+(y-15"
+        },
+        {
+          "line": 54,
+          "text": "test('Moon sharpness measures a radial10\u201390 edge width and rejects an unresolved limb',()=>{const im=image(80,80,(x,y)=>{const r=Math.hypot(x-40,y-40),v=Math.round(20+180/(1+Math.e"
+        },
+        {
+          "line": 55,
+          "text": "test('first-paint series records native cadence gaps and cannot pass absent or relabelled stages',()=>{const frames=[0,50,100,150,200].map((t,i)=>({deadlineMs:t,actualMs:t,stage:i<"
+        },
+        {
+          "line": 56,
+          "text": "test('performance requires three samples per tree and compares with measured spread',()=>{const p=(v)=>({durationMs:3000,frames:180,meanMs:v,p95Ms:v+2,releaseToComposedMs:400,domCa"
+        },
+        {
+          "line": 57,
+          "text": "test('periodicity reports an observed planted axis period and leaves cause unclaimed',()=>{const im=image(80,70,(x,y)=>{const v=Math.round(80+6*Math.sin(2*Math.PI*x/8));return [v,v"
+        },
+        {
+          "line": 59,
+          "text": "test('partial performance never passes and cannot use a still-growing control range as a failure oracle',()=>{"
+        },
+        {
+          "line": 66,
+          "text": "test('partial Moon stellar intervention checkpoints visible leakage but has no absence authority',()=>{"
+        },
+        {
+          "line": 73,
+          "text": "for(const leak of [true,false])test('pure Moon aggregate preserves earlier observation through invalid later frame: leak='+leak,()=>{"
+        },
+        {
+          "line": 78,
+          "text": "test('pure Moon partial arm failure survives missing later linear challenge',()=>{"
+        },
+        {
+          "line": 82,
+          "text": "for(const outlier of [true,false])test('pure performance aggregate preserves a completed-control outlier before later invalid sample: outlier='+outlier,()=>{"
+        },
+        {
+          "line": 91,
+          "text": "function donorCrop(name){"
+        },
+        {
+          "line": 95,
+          "text": "test('periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics',()=>{"
+        },
+        {
+          "line": 98,
+          "text": "test('donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator',()=>{"
+        },
+        {
+          "line": 103,
+          "text": "test('observation protocol retains its direct FAIL when the external checkpoint sink throws',()=>{"
+        }
+      ]
+    },
+    "tests/r003b-s1-custody.test.cjs": {
+      "sha256": "e8d6d952b199c8472ec8facca91f348bcd9189b98d324e3f61ad2de4c3627368",
+      "bytes": 22765,
+      "lines": 169,
+      "anchors": [
+        {
+          "line": 6,
+          "text": "function need(name){assert.equal(typeof C[name],'function',name+' custody checker not implemented');return C[name];}"
+        },
+        {
+          "line": 8,
+          "text": "function bind(root,record){const {binding,...payload}=record,bytes=Buffer.from(A.canonicalJSON(payload)),name=record.meta.role+'-capture.json';fs.writeFileSync(path.join(root,name)"
+        },
+        {
+          "line": 9,
+          "text": "function fixture(t){"
+        },
+        {
+          "line": 17,
+          "text": "test('capture custody accepts complete matching raw inputs but refuses every missing role',t=>{const p=fixture(t);assert.equal(need('validateTriplet')(p).valid,true);for(const role"
+        },
+        {
+          "line": 18,
+          "text": "test('same-tree control really binds both commit and tree identities',t=>{const p=fixture(t);p.control.identity.tree='9'.repeat(40);assert.throws(()=>need('validateTriplet')(p),/co"
+        },
+        {
+          "line": 19,
+          "text": "test('internally stable captures at different native times cannot be a comparison triplet',t=>{const p=fixture(t);p.candidate.before.clock=p.candidate.after.clock=456;assert.throws"
+        },
+        {
+          "line": 20,
+          "text": "test('a reused accepted raster timestamp is rejected even when current native time and the capture manifest agree',t=>{const p=fixture(t);p.candidate.before.renderedClock=p.candida"
+        },
+        {
+          "line": 21,
+          "text": "test('equal cell labels cannot admit different effective inputs or reused capture manifests',t=>{"
+        },
+        {
+          "line": 24,
+          "text": "test('stale scene, weather, engine and DPR cells cannot be used as controls',t=>{for(const key of ['scene','weather','engine','version','dpr']){const p=fixture(t);p.control.meta[ke"
+        },
+        {
+          "line": 25,
+          "text": "test('raw-pixel checksum is checked before the derived comparison',t=>{const p=fixture(t);fs.appendFileSync(path.join(p.root,'raw.png'),'extra');assert.throws(()=>need('validateTri"
+        },
+        {
+          "line": 26,
+          "text": "test('missing raw canvas fails even when a composite screenshot exists',t=>{const p=fixture(t);delete p.candidate.artifacts.preview;assert.throws(()=>need('validateTriplet')(p),/pr"
+        },
+        {
+          "line": 27,
+          "text": "test('handoff race cannot become a synchronized still by setting a boolean',t=>{const p=fixture(t);p.candidate.after.publication='other';assert.throws(()=>need('validateTriplet')(p"
+        },
+        {
+          "line": 28,
+          "text": "test('expected inventory refuses omitted engine or scene captures rather than silently skipping',t=>{const p=fixture(t),expected=[{engine:'chromium',scene:'owner',weather:'clear',d"
+        },
+        {
+          "line": 29,
+          "text": "test('headed Firefox glass delta at or below0.03 is inconclusive, never PASS',()=>{assert.equal(need('glassVerdict')(.03).verdict,'INCONCLUSIVE');assert.match(C.glassVerdict(0).rea"
+        },
+        {
+          "line": 30,
+          "text": "test('registration join refuses a boolean-only mutant without archived observation',t=>{"
+        },
+        {
+          "line": 34,
+          "text": "function registrationFixture(t,{sameLayout=false,wrongField=false}={}){"
+        },
+        {
+          "line": 46,
+          "text": "test('registration rejects a wrong subpixel field even when its displacement is below1px',t=>{"
+        },
+        {
+          "line": 49,
+          "text": "test('registration records the rectangle-derived field and measured residual instead of a universal1px permission',t=>{"
+        },
+        {
+          "line": 55,
+          "text": "test('combined comparison with equal observed layouts expects zero S1 shift',t=>{"
+        },
+        {
+          "line": 58,
+          "text": "test('missing positional calibration cannot earn a registration PASS',t=>{"
+        },
+        {
+          "line": 61,
+          "text": "test('integer DOM horizon rows are not admitted as a measured canvas shift field',()=>{"
+        },
+        {
+          "line": 68,
+          "text": "test('complete morphology screening without actual stellar and opacity pairs never proves no stars',t=>{"
+        },
+        {
+          "line": 73,
+          "text": "test('current Moon owner diagnostic cannot replace the literal filed Moon displacement acceptance',t=>{"
+        },
+        {
+          "line": 78,
+          "text": "test('a residual beyond its measured envelope stays FAIL even when precision is insufficient for a positive field claim',t=>{"
+        },
+        {
+          "line": 82,
+          "text": "test('registration checkpoints an observed field FAIL before a later calibration artifact is missing',t=>{"
+        },
+        {
+          "line": 86,
+          "text": "test('partial registration observer retains a proven field FAIL before any mutant or later acquisition exists',t=>{"
+        },
+        {
+          "line": 94,
+          "text": "function moonArchiveFixture(t,{leak=true,pairs=2,roles=['baseline','control','candidate']}={}){"
+        },
+        {
+          "line": 114,
+          "text": "function deleteArm(f,role,index,arm,kind='linear'){fs.unlinkSync(path.join(f.root,f[role].moonPixels.opacity.records[index].variants[arm][kind].path));}"
+        },
+        {
+          "line": 115,
+          "text": "for(const boundary of ['later-pair','later-arm','later-role'])for(const leak of [true,false])test('archive Moon replay '+boundary+' retains admitted FAIL or refuses healthy partial"
+        },
+        {
+          "line": 126,
+          "text": "for(const wrongField of [true,false])test('calibrated registration precedes a missing later mutant: wrongField='+wrongField,t=>{"
+        },
+        {
+          "line": 132,
+          "text": "test('smallest admitted Moon arm publishes before any later raw read, including off linear',t=>{"
+        },
+        {
+          "line": 139,
+          "text": "test('a malformed later pair manifest cannot erase the previous independently bound Moon failure',t=>{"
+        },
+        {
+          "line": 143,
+          "text": "test('an unbound failing first Moon pair gains no failure authority',t=>{"
+        },
+        {
+          "line": 147,
+          "text": "test('later missing calibration returns the earlier field failure without an outer callback',t=>{"
+        },
+        {
+          "line": 153,
+          "text": "for(const moved of [true,false])test('bound geometry is adjudicated before missing later layout and layer archives: moved='+moved,t=>{"
+        },
+        {
+          "line": 159,
+          "text": "test('sixty complete bound opacity units pass, but entered-output mismatch or reused normal time cannot prove absence',t=>{"
+        },
+        {
+          "line": 166,
+          "text": "test('an independent bound halo failure survives absent later peer registration',t=>{"
+        }
+      ]
+    },
+    "tests/r003b-s1-acquisition.test.cjs": {
+      "sha256": "2f41288d3e8198ed9c246655d7c3db215b967cb62267c3c0a65772574ce93e43",
+      "bytes": 22391,
+      "lines": 181,
+      "anchors": [
+        {
+          "line": 7,
+          "text": "function need(name){assert.equal(typeof K[name],'function',name+' acquisition not implemented');return K[name];}"
+        },
+        {
+          "line": 10,
+          "text": "function subject(t,{race=false,missing=false}={}){"
+        },
+        {
+          "line": 28,
+          "text": "test('acquisition archives raw images and both state reads before returning a synchronized record',async t=>{const p=subject(t),r=await need('captureRecord')({subject:p.subject,out"
+        },
+        {
+          "line": 29,
+          "text": "test('a screenshot straddling handoff retains a failure record instead of relabelling the pixels',async t=>{const p=subject(t,{race:true}),r=await need('captureRecord')({subject:p."
+        },
+        {
+          "line": 30,
+          "text": "test('missing raw layer is a retained acquisition failure, never an empty successful image',async t=>{const p=subject(t,{missing:true});await assert.rejects(()=>need('captureRecord"
+        },
+        {
+          "line": 31,
+          "text": "test('rain-origin observation reads the actual drop owner and excludes animated transform displacement',()=>{"
+        },
+        {
+          "line": 38,
+          "text": "test('registration acquisition archives measured positional calibrations without embedding raw arrays in metadata',async t=>{"
+        },
+        {
+          "line": 54,
+          "text": "test('Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface',t=>{"
+        },
+        {
+          "line": 77,
+          "text": "function actualMoonPresenter({translation=0,leak=false,alterPresentedPixel=false,throwComposeAt=null,throwAdoptAt=null}={}){"
+        },
+        {
+          "line": 107,
+          "text": "test('actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement',t=>{"
+        },
+        {
+          "line": 122,
+          "text": "test('actual presenter numerical admission retains a real leak and unresolved subcode or missing provenance',()=>{"
+        },
+        {
+          "line": 132,
+          "text": "test('raw capture adjudication and its FAIL checkpoint precede the first artifact write',async t=>{"
+        },
+        {
+          "line": 144,
+          "text": "test('observation boundary is synchronous, FAIL-only, and preserves prerequisites through incomplete work',()=>{"
+        },
+        {
+          "line": 152,
+          "text": "test('presenter replay cannot erase a seven-code pixel already present in the measured Moon',()=>{"
+        },
+        {
+          "line": 156,
+          "text": "test('healthy presenter probe retains entered pixels as an independent absence prerequisite',()=>{"
+        },
+        {
+          "line": 160,
+          "text": "for(const fault of [{throwComposeAt:1},{throwComposeAt:4},{throwComposeAt:7},{throwAdoptAt:2},{throwAdoptAt:3}])test('actual presenter preserves entered canvas through '+JSON.strin"
+        },
+        {
+          "line": 163,
+          "text": "test('a real presenter leak remains FAIL when a later composition fails',()=>{"
+        },
+        {
+          "line": 167,
+          "text": "test('mutant acquisition checkpoints wrong bound rectangle before reading later raw comparison inputs',async t=>{"
+        },
+        {
+          "line": 175,
+          "text": "test('direct Moon archive helper retains decoded FAIL when later persistence fails',t=>{"
+        }
+      ]
+    },
+    "tests/r003b-s1-campaign.test.cjs": {
+      "sha256": "0dc05c76209451f63267648bb3f78e385fa7b2f9d89bb6dad8934ef8840033b7",
+      "bytes": 21337,
+      "lines": 157,
+      "anchors": [
+        {
+          "line": 5,
+          "text": "test('campaign declares every numbered row and every required scene, weather, engine and DPR',()=>{"
+        },
+        {
+          "line": 15,
+          "text": "test('every recipe is a fragment accepted by the shared transport, with real precipitation fixtures',()=>{"
+        },
+        {
+          "line": 23,
+          "text": "test('ordinary first-paint and native timing do not inherit static simTime or held preview',()=>{"
+        },
+        {
+          "line": 27,
+          "text": "test('roomy shadow assay is additional and never silently changes the primary wrapper',()=>{"
+        },
+        {
+          "line": 31,
+          "text": "test('headed Firefox hardware/software preferences are distinct disclosed cells',()=>{"
+        },
+        {
+          "line": 35,
+          "text": "test('wet cells refuse dry or downgraded weather even if the URL names thunder',()=>{"
+        },
+        {
+          "line": 42,
+          "text": "test('headed Firefox aggregate preserves required row FAIL even when the glass path is inconclusive',()=>{"
+        },
+        {
+          "line": 49,
+          "text": "test('registration wiring checkpoints candidate feature failure before later mutant acquisition fails',async()=>{"
+        },
+        {
+          "line": 64,
+          "text": "function patch(t,object,key,value){const previous=object[key];object[key]=value;t.after(()=>{if(previous===undefined)delete object[key];else object[key]=previous;});}"
+        },
+        {
+          "line": 65,
+          "text": "function callerBoundary(t,kind,{failure='write',badGeometry=false}={}){"
+        },
+        {
+          "line": 94,
+          "text": "test('geometry checkpoints a conclusive candidate rectangle failure before raw persistence or later mutants',async t=>{const h=callerBoundary(t,'geometry',{failure:'capture-write',"
+        },
+        {
+          "line": 95,
+          "text": "test('live scintillation checkpoints the first acquired patch error before a later frame throws',async t=>{const h=callerBoundary(t,'scintillation',{failure:'later-capture'});await"
+        },
+        {
+          "line": 97,
+          "text": "test('geometry preserves an interior failure before layout-control cleanup, without using a missing reversal as a failure oracle',async t=>{"
+        },
+        {
+          "line": 104,
+          "text": "test('geometry refuses a premature interior failure when its layout-reversal observation is missing',async t=>{"
+        },
+        {
+          "line": 109,
+          "text": "test('headed geometry checkpoints the aggregate dependency failure before candidate persistence fails',async t=>{"
+        },
+        {
+          "line": 117,
+          "text": "test('actual registration caller checkpoints acquired Moon leakage before raw arm archive fails',async t=>{"
+        },
+        {
+          "line": 136,
+          "text": "for(const jump of [true,false])test('actual handoff caller retains its first transition before a later archive read fails: jump='+jump,async t=>{"
+        },
+        {
+          "line": 142,
+          "text": "test('actual handoff caller adjudicates card discontinuity before later feature inputs are absent',async t=>{"
+        },
+        {
+          "line": 147,
+          "text": "for(const excess of [true,false])test('actual periodicity caller adjudicates each crop before a later crop fails: excess='+excess,async t=>{"
+        },
+        {
+          "line": 152,
+          "text": "test('actual geometry caller forwards the comparator checkpoint before later raw image access',async t=>{"
+        }
+      ]
+    },
+    "docs/state-contracts/R003B-S1.md": {
+      "sha256": "949c6066ddd81ac30f566367ac71f6a0b53c95ed61284e9568164174e41e4b76",
+      "bytes": 32771,
+      "lines": 472,
+      "anchors": [
+        {
+          "line": 15,
+          "text": "## 1. Authored change and preserved ownership"
+        },
+        {
+          "line": 55,
+          "text": "## 2. Current dependencies and authority"
+        },
+        {
+          "line": 78,
+          "text": "## 3. Acquisition and measurement contract"
+        },
+        {
+          "line": 327,
+          "text": "### Periodicity statistic relocation"
+        },
+        {
+          "line": 349,
+          "text": "## 4. Timing, lifecycle and performance"
+        },
+        {
+          "line": 386,
+          "text": "## 5. Exact campaign inventory and acceptance mapping"
+        },
+        {
+          "line": 444,
+          "text": "## 6. Offline controls, custody and rollback"
+        }
+      ]
+    }
+  },
+  "receipts": {
+    "S1_ARCHIVE_PROTOCOL_FINAL": {
+      "path": "s1-archive-protocol-focused-final.tap",
+      "sha256": "321f7f7f4fc20a3283dd0c31c5d423bcb46da25dffb19d0b0e0ae726ebae8acd",
+      "bytes": 30743,
+      "scope": "Retained bounded offline instrument qualification only; no native scene, owner, publication or complete-population verdict.",
+      "summaryAsObserved": {
+        "tests": 127,
+        "pass": 127,
+        "fail": 0,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 24255.617301
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 765,
+          "text": "# tests 127"
+        },
+        {
+          "line": 767,
+          "text": "# pass 127"
+        },
+        {
+          "line": 768,
+          "text": "# fail 0"
+        },
+        {
+          "line": 772,
+          "text": "# duration_ms 24255.617301"
+        }
+      ]
+    },
+    "S1_ARCHIVE_PROTOCOL_RED": {
+      "path": "s1-archive-protocol-red.tap",
+      "sha256": "9f830cd9873ba0ae1a31dc39c093e12a4c993d7b7c36b58c62d07a0f3664b08f",
+      "bytes": 35639,
+      "scope": "Retained bounded offline instrument qualification only; no native scene, owner, publication or complete-population verdict.",
+      "summaryAsObserved": {
+        "tests": 75,
+        "pass": 56,
+        "fail": 19,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 13509.290698
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 735,
+          "text": "# tests 75"
+        },
+        {
+          "line": 737,
+          "text": "# pass 56"
+        },
+        {
+          "line": 738,
+          "text": "# fail 19"
+        },
+        {
+          "line": 742,
+          "text": "# duration_ms 13509.290698"
+        }
+      ]
+    },
+    "S1_ARCHIVE_PRIOR_HEAD_RED": {
+      "path": "s1-archive-protocol-prior-head-red.tap",
+      "sha256": "2a0fc5fd070cec336cf799393849fa5173fccd3025cca965a617b6fe5a7c05d4",
+      "bytes": 25348,
+      "scope": "Retained bounded offline instrument qualification only; no native scene, owner, publication or complete-population verdict.",
+      "summaryAsObserved": {
+        "tests": 24,
+        "pass": 1,
+        "fail": 23,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 4491.758453
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 496,
+          "text": "# tests 24"
+        },
+        {
+          "line": 498,
+          "text": "# pass 1"
+        },
+        {
+          "line": 499,
+          "text": "# fail 23"
+        },
+        {
+          "line": 503,
+          "text": "# duration_ms 4491.758453"
+        }
+      ]
+    }
+  },
+  "map": {
+    "file": "s1-final-evidence-map-archive-protocol.json",
+    "sha256": "076a39dedaf4da914185f50f1db2c458dace1f8a6ce9bc2ce77e823c352600b4"
+  },
+  "anchorRefreshIssues": [],
+  "sourceRelease": "S1 campaign/campaign-test ownership released to campaign_core for the separately authorized viewing supplement after this snapshot. Root must refresh those two files after wiring."
+}

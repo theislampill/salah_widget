@@ -2816,6 +2816,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 <a id="ism-sky-035"></a>
 ### ISM-SKY-035 — Discrete optic gates (halo, sundogs, pillar, crepuscular, anticrepuscular, lunar) and visible-sun registration
 
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
+
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / IMS / EEV** · Historical disposition: *new*
 
 - **Scope and decision.** When each discrete optical presentation may show, at what opacity, where it is anchored,
@@ -2891,6 +2893,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 <a id="ism-sky-036"></a>
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
 
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
+
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *new*
 
 - **Scope and decision.** Colour, radial profile, size, oblateness, screen position and cloud obstruction of the
@@ -2936,6 +2940,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 
 <a id="ism-sky-037"></a>
 ### ISM-SKY-037 — Presentation and compositing chain from frame to pixels (canvases, scaling, layers, glass, noise, motion)
+
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *new*
 
@@ -3887,6 +3893,8 @@ Original audit: **new (NEW-F-02)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 
 <a id="ism-bld-005"></a>
 ### ISM-BLD-005 — RLGWO delivery workflow (campaign governance)
+
+- **R003B offline preparation (PROPOSED, not accepted).** The independent S1/S2 branches and pending owner/browser/delivery boundaries are described in [the draft terminal records](docs/state-contracts/R003B-closure-records-proposed.md) and [owner decision sheet](docs/state-contracts/R003B-owner-decisions-proposed.md). No shipped-state assertion, acceptance code or count changes on the strength of this proposal.
 
 Original audit: **new (NEW-F-03)** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **EIV / PEX / EEV** · Historical disposition: *new*
 
