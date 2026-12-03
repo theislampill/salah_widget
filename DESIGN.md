@@ -271,11 +271,11 @@ lighting; its former broad CSS background/veil layers are not painted twice.
   element is computed and published but hidden by the generated stylesheet (see "Known approximations").
 - **R003B S2 visible-position authority (candidate B):** `--sunvx` and `--sunvy` receive the exact same
   one-decimal pixel strings as the body's `--sunx2` and `--sunlift`. The anchors use the body's existing
-  `2.4s ease` in the same style publication, including the prepared reduced-motion option (i); their typed
-  initial values also match the unchanged body fallback, `24px,14px`. The existing `fast` and
-  `sky-initializing` scopes snap both. Body motion, light groups, cloud mask, stacking and all optical gates
-  stay as authored. Native interpolation/retargeting qualification and the owner's final reduced-motion
-  choice are pending in [R003B-S2](docs/state-contracts/R003B-S2.md); numerical source models are not browser evidence.
+  `2.4s ease` in the same style publication under the selected reduced-motion option (i). Their inherited
+  `<length-percentage>` registrations start at `24px` and `14px`, matching the unchanged body fallbacks.
+  The existing `fast` and `sky-initializing` scopes snap both. Body motion, light groups, cloud mask,
+  stacking and optical gates stay as authored. Native interpolation, retargeting and owner clip approval
+  remain pending in [R003B-S2](docs/state-contracts/R003B-S2.md).
 - **Optical phenomena are condition-gated, never random** (ice-crystal vs water-droplet, low-sun + broken-cloud,
   etc.). See "Known approximations". *Known stylization:* the corner-sun body stays top-left in all states (the
   moon owns top-right and the header owns the centre); at dusk the warm directional glow correctly pools on the
@@ -381,6 +381,10 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   the wind-vector research).
 - **Lighting**: warm sun rim / silver lining on the sun-facing side, cool moonlit edges at night, leaden
   undersides in storm, lit tops / shaded bases for volume; rain/fog diffuse.
+  The solar rim is a broad sunward colour adjustment to painted puffs. In the physical lighting path
+  it scales with the positive camera-ray/Sun cosine through a screen-side selector. The painter has
+  no thin cloud-edge optical depth or particle scattering calculation. [R003C S4 V0](docs/state-contracts/R003C-S4.md)
+  records the decision to retain the existing rim.
 - **Continuity**: the cloud field is keyed by `_cloudFieldSeed` (location + the optional fragment `seed`); a
   scene's population adds the civil day on which that scene identity began. Neither is reseeded by a weather refresh, a renewal, a withdrawal or a render.
   Motion integrates **monotonic** elapsed frame time (`performance.now`): a **signed** frame interval moves the

@@ -101,6 +101,12 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
   (`sl·max(0,sCos)·0.85`); moon rim is **physical-only** (`moonLit`); per-class transmittance attenuates *flux*,
   not colour; bounded top brightness; coverage eases (no reseed/slideshow); advection ~25–30%/min at moderate
   wind + slow morph.
+- **Solar rim approximation (R003C V0).** The shipped formula uses `sl = facing · sunUp` and
+  `rim = sl · max(0, sCos) · 0.85` to mix the puff colour toward the Sun colour. The physical
+  path uses the positive camera-ray/Sun cosine for `facing` and a projected screen-side direction
+  for `sCos`. The fallback uses the arc-Sun screen position. The coefficient scales the display
+  rim. A calibrated cloud phase weighting would require optical depth and particle inputs absent
+  from the painter. [R003C S4 V0](docs/state-contracts/R003C-S4.md) retains the shipped formula.
 - **NOT:** a scrolled static texture; a uniform grey blanket; pop-in on refresh; lamp-bright blobs; the moon
   showing through a heavy deck.  **Verdict:** keep (advection/continuity load-bearing).
 - *Improved (2026-06-16):* overcast now reads as a leaden ceiling — the sky tint behind the deck was neutralised +
@@ -130,11 +136,12 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
 
 All discrete solar optics register to the **visible corner-sun** screen position (`--sunvx/--sunvy`), not the
 arc-sun azimuth — a halo centred mid-screen away from the sun is a bug.
-The R003B S2-B candidate gives these anchors the body's exact rounded pixel targets and its existing
-`2.4s ease`, including prepared reduced-motion option (i). Their initial `24px,14px` values match the
-unchanged body's fallback. Existing initialization/fast scopes snap both, and the light groups, masks,
-opacities and condition gates retain their owners. The three-engine frame evidence and final owner choice
-remain pending in [R003B-S2](docs/state-contracts/R003B-S2.md).
+On the proposed R003B S2-B tree, `paintSolarPresentation` gives the anchors the body's exact rounded
+pixel targets in the same style publication. The card transitions those anchors with the body's
+`2.4s ease` in both motion preferences under selected option (i). The initial `24px` and `14px`
+values match the unchanged body fallbacks. Initialization and fast-forward snap both. Light groups,
+masks, opacities and condition gates retain their owners. Three-engine frame evidence and owner clip
+approval remain pending in [R003B-S2](docs/state-contracts/R003B-S2.md).
 
 ### Crepuscular rays — *production (shipped)*
 - **Family:** geometric shadowing / Mie shafts through broken-deck gaps.

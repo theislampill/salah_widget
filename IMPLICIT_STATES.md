@@ -749,6 +749,8 @@ Original audit: **new (independent review omission)** · Lane papers: none (adde
 <a id="ism-wx-001"></a>
 ### ISM-WX-001 — Weather acquisition, current/hourly records and persistent cache
 
+- **R0040 provider field semantics (issue 145).** The [Phase 2 literature reconciliation](docs/state-contracts/R0040-input-literature-reconciliation.md#2-provider-input-contract) documents the backward accumulation interval and the separate provider fields for large-scale rain and convective showers. Rate conversion uses the admitted record's own interval. The source is provider documentation, with no queried weather response or observed local precipitation.
+
 Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *partly resolved*
 
 - **Scope and decision.** Whether a current-model record and hourly track exist for the current target, and whether a request is issued.
@@ -2799,6 +2801,10 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   lighting hook is unavailable; not observed.
 - **Unknowns.** browser resampling kernel for the ×2.26 painter up-scale (implementation-defined).
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **PEX / PEX / PEX**.
+- **R003C S4 V0 (2026-12-02).** The owner retained the display rim after the independent physical
+  review found the proposed phase weighting unjustified for this puff painter. The rim changes
+  puff RGB. The existing alpha and obstruction owners retain their separate roles. See
+  [R003C S4](docs/state-contracts/R003C-S4.md) for the source, numerical checks and citation limit.
 - **Risks routed.** capture write effect → R0036 (per R0034 contract); compose allocation/data-URL rate → R0034 (G3
   measurement recorded, PRA-F-34, no budget adopted; attribution open).
 - **R003A (issue 124), branch `claude/r003a-sky-stage-hardening-20261114` (merged as pull request 135, main `ebb2704e`; accepted, issue 124, [R003A final certificate](https://github.com/theislampill/salah_widget/issues/124#issuecomment-6892806875)).**
@@ -2846,24 +2852,29 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   | cloud withdrawal with a decision | receipt changed | `--ray`, `--anticrep`, `--sunhalo`, `--sundogs`, `--sunpillar`, lunar optics → 0 |
   | no-timetable paint | — | halo/sundogs/pillar and lunar optics → 0; `--ray`, `--anticrep` not written (main `516d8cc8`; R003A, merged as main `ebb2704e`, adds both) |
   | `beginSkyScene` | — | cloud receipt withdrawn with `decision=null`: no optic zeroed here; `sky-pending` hides `.atmo`/`.wfx` |
-- **Invariants (observed).** Halo, sundogs, pillar and godray share the visible-sun anchor `--sunvx = 20/325`,
-  `--sunvy = sunLift/530` (AGENTS gate C); corner rays and body move with the `.suncorner` transform.
+- **Invariants (source).** Halo, sundogs, pillar and godray consume the inherited `--sunvx` and `--sunvy`
+  visible-Sun targets (AGENTS gate C). Corner rays follow `.suncorner`. The sibling `.sunbody`
+  owns the visible disc and consumes the same `--sunx2` and `--sunlift` targets.
 - **Observed facts.** (1) Anticrepuscular rays are computed, forceable and documented as production in `OPTICS.md`
-  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) `--sunvx/--sunvy` are registered
-  `<length-percentage>` properties (~L46-47) that ease 1.1 s linear (`.c` transition, ~L48-50, only under
-  `prefers-reduced-motion: no-preference`), while `.suncorner`/`.sunbody` ease their `transform` 2.4 s in every motion
-  mode (~L71, ~L220); during a lift change the halo/dogs/pillar/godray anchor therefore leads the drawn body without
-  jumping, and under OS reduced motion (no `.c` transition; `motion=full` does not restore it) the anchor jumps while
-  the body still eases. (3) The corner `.rays` have no weather gate beyond
-  transmittance scaling; they show whenever the Sun is up. (4) Gates are memoryless: no hysteresis; visible changes
-  are smoothed only by CSS transitions.
+  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) At the S2 baseline, the
+  anchor uses percentages of 325 and 530. The no-preference card transition is 1.1 s linear while the body
+  transforms ease over 2.4 s. The baseline reduced-motion anchor snaps while the body eases.
+  On proposed S2-B, `paintSolarPresentation` writes the same rounded pixel strings to the card's
+  `--sunvx`/`--sunx2` and `--sunvy`/`--sunlift` pairs in each publication. The global `@property`
+  rules still declare inheriting `<length-percentage>` properties for the two anchors, with initial values
+  `24px` and `14px`. The `.c` transition for each anchor is `2.4s ease` in both motion preferences.
+  The existing `fast` and `sky-initializing` scopes disable the anchor and body transitions.
+  (3) The corner `.rays` show whenever the Sun is up and use cloud transmittance.
+  (4) Gates are memoryless; CSS alone smooths their visual transitions.
 - **Failure and recovery.** After a scene change without a timetable, `--ray`/`--anticrep` keep their previous values
   until the next per-frame `reconcileCloudPublication` (~L4022) withdraws effects with a decision (source reading;
   window believed ≤ 1 frame, not executed).
 - **Tests.** `tests/rlgwo-docs-contract.cjs` (six force branches; state only), `tests/r0022-baseline-balance.cjs`,
   `tests/weather-no-timetable-withdrawal.test.cjs`, `tests/real-sky/native-solar-startup.test.cjs`. Gaps: no pixel
   evidence that any optic rings the visible Sun; no test that the anticrepuscular element is displayed.
-- **Hypotheses.** none beyond the transient anchor lead (and the reduced-motion jump) in fact (2).
+- **Hypotheses.** The baseline timing mismatch predicts transient lead and a reduced-motion jump.
+  The S2-B declaration and writer checks establish equal targets and compatible easing in source.
+  Native frame-by-frame registration remains to be measured.
 - **Unknowns.** whether the owner intends anticrepuscular rays hidden in the physical-sky build.
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **DWE / IMS / PEX** (documentation contradicted for
   anticrepuscular; gates inline in `atmosphere()`; state-only tests).
@@ -2896,10 +2907,13 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 - **Sources.** `nativeSolarPresentation` ~L2953-2993; `paintSolarPresentation` ~L2994-3035; `atmosphere` elevation
   source ~L3093-3095; CSS `.suncorner`/`.sunbody`/`.disc` ~L70-84, `.sun-cloud-mask` ~L60-62;
   `real-sky/native-host-hooks.js` `solarAnchor` ~L29-37; `real-sky/native-composition.mjs` `prepareSolarMask`.
-- **Stateless projection with eased presentation.** Pure function of solar elevation `e`, `D.haze`, `D.cloud` and the
-  weather class; time-varying only through `--sunpulse` (simTime sines, held at 1 under reduced motion) and CSS
-  transitions (opacity 1.5 s, transform 2.4 s, background 1.6 s); `--sunvx/--sunvy` themselves ease 1.1 s linear only
-  without OS reduced motion (~L48-50).
+- **Stateless projection with eased presentation.** Solar elevation, haze, cloud and weather class
+  determine the radiometric presentation. Position also uses measured arc geometry. CSS presents body
+  opacity at 1.5 s, transform at `2.4s ease` and background at 1.6 s. `--sunpulse` varies with simulated
+  time and stays at 1 when reduced motion is effective. `motion=full` retains its existing override. At the S2 baseline, the
+  card’s anchor transition is 1.1 s linear under no preference. On the proposed S2-B tree, `.c`
+  transitions both optic anchors at `2.4s ease` in both preferences, matching the body and corner
+  transforms. Existing `fast` and `sky-initializing` rules snap them. See ISM-SKY-035 fact (2).
 - **Observed facts.**
   - Elevation: physical `cloudLighting.sun.altDeg` when the hook is available, else the prayer-arc fit
     (`solarElevationDeg`).
@@ -2912,7 +2926,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   - Size `--sundisc = 1.10 − 0.24·noon`; refraction flattening `--sunflat = 1 − 0.20·clamp((4−e)/8)·clamp((e+3)/4)`
     (presentation only; astrometry is geometric, ISM-SKY-033).
   - Position: x fixed at 20 px; y = 40 + (horizon − 40)(1 − clamp(e/40)), the horizon measured from `.arc .horizon`
-    or the arc box at 104/180, else 216 px. `--sunvx/--sunvy` = that target, eased 1.1 s (ISM-SKY-035 fact 2). Presence `--sunamt = clamp((e+1.5)/7)`,
+    or the arc box at 104/180, else 216 px. On proposed S2-B, `paintSolarPresentation` writes the same
+    one-decimal pixel x/y targets to the body and optic anchor properties. Presence `--sunamt = clamp((e+1.5)/7)`,
     body `--sunbodyamt = clamp((e+1.5)/1.5)`.
   - Cloud: cloud transmittance `_Tcloud` from a per-class LUT scales only `--sunray`; the body is obstructed by the
     painted-cloud mask `--native-sun-cloud-mask` on `.sun-cloud-mask` (ISM-SKY-016, ISM-SKY-034).
