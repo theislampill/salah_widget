@@ -62,8 +62,11 @@
   // display owner/worker. Moon's current split bundles gain the selected-cloud
   // input for its device detail; geometry, surface and scientific rules stay.
   // Every split body is rebound explicitly after the deterministic builder.
+  // R002F OD-7 obsolete-timeout fencing rebind at 525a4cdb5ef2fad6b59ee8ba36e2e12c634bbad2:
+  // first-paint 4fb839c6 -> 0dbd02c6 (real-sky/native-display-client.mjs reviewed OD-7 fix).
+  // moon-initial and moon-refinement unchanged.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'4fb839c65f42c3e4ab4eddc48c187439fbdab96ea2023b4b17cd25a8ea07e88c',
+    'first-paint':'0dbd02c618a95e8ee85f966c22ebb594594bd21fd0c6f1c3298920ed1edf4655',
     'moon-initial':'fecd985eed4833dcac29cb13eca6a14aa2b8eae20bb8d0a5871cc1c0e1a25416',
     'moon-refinement':'e74afcf4e3cb8349ad691cb6dcdc3faf8f3e6fec861d451717642f9659eea846'
   });
@@ -71,6 +74,12 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F OD-7 obsolete-timeout fencing at 525a4cdb: exact generated legacy-Moon structural control.
+    '88e5de2321146b02bae79b052d4b48e74fe8318c7d64468449c5a3ee8c3bd3ed':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'525a4cdb5ef2fad6b59ee8ba36e2e12c634bbad2',path:'index.html',
+      parentSha256:'87193ab2c7b5b7012243bb73add4823b8a0acb9dff1088ebe31098b1440a276f',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F closure receiving stack on landed main: retain the exact new generated transport and authored source.
     'da456dac158fe804a3c8b6426d58eadd86b3f434af88bc2a6391c22f6f57acfa':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
