@@ -178,7 +178,7 @@ A cycle PASSES only when, with **screenshot/clip evidence**:
   (not rendered)** — **no diagonal cone / lens-flare slash**, and nothing under a bright moon.
 - G — Clouds structured, lit, weather-linked; small distinct cells; mostly around/above the dashed 0° horizon.
 - H — Rain/lightning originate from cloud systems and vary by weather type/intensity.
-- I — Stars beautiful/alive/varied; **not** a spinning or static image; anchors + their glints **scintillate**.
+- I — Stars beautiful/alive/varied; **not** a spinning or static image; the rendered point-star core and halo **scintillate**.
 - J — Header belt (buckle **cut-out**, no strap through it) + footer + prayer UI intact and readable in every scene.
 - **M0 (live motion) — the default real-time widget VISIBLY animates over 15–60s where the scene allows (clouds
   drift/morph, stars scintillate, sky breathes). Proven by a real watch / `&debugMotion=1` Δ, NEVER the qaState

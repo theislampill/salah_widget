@@ -1,0 +1,120 @@
+{
+  "binding": {
+    "subjectHead": "bd2e59d14679c56f5c90bdb40d17eda6594ec5e5",
+    "overlaidProductFilesSHA256": {
+      "config.js": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+      "index.html": "11c1e1ecd95fcad95185968a079ec374e7f0c970c5adef8a3522422e8ad2141f",
+      "moon/src/asset-digest.mjs": "5b2f1e7934a46df8db03c809749d535b1d3edddacf43781235834c6939fbb82b",
+      "moon/src/moon-calendar.mjs": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "moon/src/moon-detail.mjs": "c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8",
+      "moon/src/moon-engine.mjs": "05ec2e8b0eef0e5bc6b3c6556eb2f901b126c717f469b3c609a49b4edeaa8a32",
+      "moon/src/moon-first-paint.mjs": "488bf848086614394b5eb9e3c7cc6ebf1135f033883899bafc6bec4c6f62e805",
+      "moon/src/moon-initial-compact.mjs": "cfb1b568709dc03625c67d475de4aad7d5ce4770ed626c857a55d303fc60754c",
+      "moon/src/moon-initial.mjs": "e2f3bf09136daece56e1f27eacf2dc40af8571aef2b559bb90399a15a7b0d38a",
+      "moon/src/moon-install-guard.mjs": "6964368dd11b75e1025626f3f1cb768e35ac44f0039d39d6479f6b98f401bfa7",
+      "moon/src/moon-native.mjs": "01c0e6c91da7c71b8cbc20918ce8a10c2f6a261654abd40c94adcd158c8546e9",
+      "moon/src/moon-phase-disc.mjs": "6c856d4daf82fb1c62d42e8208256eb04d1a0f2856b7ac0eb1d823789fd16b04",
+      "moon/src/moon-pool.mjs": "e905d5bfc1ab4893cb7774b85203628081deb231f05284c5cef20b14fd1484bd",
+      "moon/src/moon-precision.mjs": "57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2",
+      "moon/src/moon-quality.mjs": "02f54d8768a97b8d958464dd34a3ac70e6a212c80cf9da3207630a9948b6b9f7",
+      "moon/src/moon-worker.mjs": "e40424608b8f1b4eb1e26d54471d1f4eeb4e23154f0810367b8c803b90533c94",
+      "moon/src/moon_kernel.c": "919bf0b0a17ceb1ce3d3d7e0b5d9958bba3835b96e8558d6b518e7db1137f57f",
+      "moon/src/surface_v5.mjs": "f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f",
+      "real-sky/native-cloud-transfer.mjs": "a1c9c9cb3f2701623ae4091bce095f5ecd228ad4e91f58e50a1075e9607e7fb3",
+      "real-sky/native-composition.mjs": "e5b2e552570cfa8d19ea08d2a293511782118489faa73ebadaf8147d0ff14d20",
+      "real-sky/native-contract.mjs": "571d5ae80de8917cbc981b8ed0aeb1f05458a21a634b619e026799a084514092",
+      "real-sky/native-host.mjs": "2cbbec3025b2206ff1f34abb35ebe86b702fb9e4ff75a9fa8677c25af02526e2",
+      "real-sky/native-measurement.mjs": "5c5a89cd00ba72f8e6ccd0b54024dc0c80b2971b30110e43dabd21dce99e63fc",
+      "real-sky/native-preview-host.mjs": "dcfa99898bf4cdfa74762007a9e79dd0f37046a657124d7c235953b42c5b3cb8",
+      "real-sky/native-scintillation.mjs": "a58319f11bd3cfc66b35303e73e0e141df7ba64ac7dbe102670c52d27c6345c5",
+      "tests/smoke.html": "4c11b9ee3bc1497150effb597723dce261b430c344c8682750eb8683056dc050"
+    },
+    "originalTestsSHA256": {
+      "tests/r000b-sky-withdrawal.test.mjs": "7f37bb3158d7c886bd74feb61f219cb88881f6b75d2fed72f581d326a79f4037",
+      "tests/r0036-mutations.cjs": "ad2aec8cb50c35cd587427a97503de4d8b533a4ae539df99d669b3184f9367db"
+    },
+    "fixedTestsSHA256": {
+      "tests/r000b-sky-withdrawal.test.mjs": "205ab801f9b8523f208ccb512d175a0bcb63f9c43a49be029d7a1ced9e8249a8",
+      "tests/r0036-mutations.cjs": "cf5b6baf6cd07320918297c444f98bf8b6cee767eec42a18edcedd2a030863c2"
+    },
+    "patchSHA256": "539d6e2e37a1475ec151ed05add36fc50b5fd50c4a3e14af11ca55b6c9aba1dd"
+  },
+  "r000b": {
+    "before": {
+      "pass": 3,
+      "fail": 6,
+      "error": "scintillationDriver is not defined"
+    },
+    "after": {
+      "pass": 9,
+      "fail": 0
+    },
+    "mutants": [
+      {
+        "id": "omit-preview-release",
+        "file": "real-sky/native-preview-host.mjs",
+        "observedAssertion": "obsolete preview releases its producer",
+        "exit": 1
+      },
+      {
+        "id": "omit-refined-release",
+        "file": "real-sky/native-host.mjs",
+        "observedAssertion": "refined withdrawal releases its producer",
+        "exit": 1
+      },
+      {
+        "id": "withdraw-current-preview",
+        "file": "real-sky/native-host.mjs",
+        "observedAssertion": "a current preview keeps its own producer state",
+        "exit": 1
+      }
+    ]
+  },
+  "r0036": {
+    "before": {
+      "rows": 28,
+      "killed": 24,
+      "survived": 0,
+      "setup": 1
+    },
+    "beforeExit": 2,
+    "after": {
+      "rows": 28,
+      "killed": 24,
+      "survived": 0,
+      "setup": 0
+    },
+    "afterExit": 0,
+    "healthyControls": [
+      "control tests/r0036-diagnostic-purity.test.cjs",
+      "control moon/tests/r0036-observe.test.cjs",
+      "control tests/r0036-outcome-records.test.cjs",
+      "control tests/r0036-acquisition-flags.test.cjs"
+    ],
+    "seedMissingDirectDependency": {
+      "schema": "r0036-mutations/1",
+      "rows": 2,
+      "killed": 0,
+      "survived": 0,
+      "setup": 1,
+      "results": [
+        {
+          "name": "control tests/r0036-diagnostic-purity.test.cjs",
+          "result": "INCOMPLETE",
+          "exitCode": 1,
+          "failed": [
+            "R36-07 A1 pin: NativeForegroundCapture.capture() reconciles clouds exactly once, before the cloud canvas is read"
+          ]
+        },
+        {
+          "name": "delete-capture-reconcile",
+          "suite": "tests/r0036-diagnostic-purity.test.cjs",
+          "discriminator": "R36-07",
+          "result": "INCOMPLETE",
+          "error": "unmutated control failed"
+        }
+      ]
+    },
+    "seedExit": 2
+  }
+}

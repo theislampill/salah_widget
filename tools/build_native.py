@@ -46,7 +46,7 @@ self.onmessage=async e=>{const m=e.data;try{if(m.kind==='boot'){nativeWorkerEngi
 self.addEventListener('unhandledrejection',e=>{self.postMessage({kind:'fatal',error:String(e.reason)});});
 '''
 G.add('real-sky/native-worker.js',worker)
-extra=['core/src/reference-worker-client.mjs','core/src/latest-render-queue.mjs','native-encoding.mjs','native-cloud-transfer.mjs']
+extra=['core/src/reference-worker-client.mjs','core/src/latest-render-queue.mjs','native-measurement.mjs','native-encoding.mjs','native-cloud-transfer.mjs']
 if (N/'native-composition.mjs').exists():extra.append('native-composition.mjs')
 extra.extend(['native-worker-policy.mjs','native-lifecycle.mjs','native-assets.mjs','native-scintillation.mjs','native-host.mjs'])
 boot='''
@@ -56,7 +56,7 @@ boot=replace_exact(boot,'WORKER_SOURCE',json.dumps(worker),'build_native worker 
 boot=replace_exact(boot,'PHYSICAL_MODE',str(bool(physical)).lower(),'build_native worker template')
 G.add('real-sky/native-sky.js','(function(){"use strict";\n'+base+'\n'+concat([N/p for p in extra])+boot+'\n})();\n')
 bootstrap_text,bootstrap_pin=star_bootstrap(S)
-preview='(function(){"use strict";\n'+base+'\n'+concat([N/p for p in ['native-encoding.mjs','native-cloud-transfer.mjs','native-composition.mjs','native-star-preview.mjs','native-scintillation.mjs','native-preview-host.mjs','native-first-paint.mjs']])+'\nwindow.SalahStarBootstrap=NativeStarPreview.fromBootstrap('+json.dumps(bootstrap_text)+','+json.dumps(bootstrap_pin,separators=(',',':'))+');\nwindow.SalahNativeCloudLighting=nativeCloudSolarLighting;window.SalahStartSkyPreview=startNativeSkyPreview;window.SalahPrepareFirstPaint=prepareNativeFirstPaint;\n})();\n'
+preview='(function(){"use strict";\n'+base+'\n'+concat([N/p for p in ['native-measurement.mjs','native-encoding.mjs','native-cloud-transfer.mjs','native-composition.mjs','native-star-preview.mjs','native-scintillation.mjs','native-preview-host.mjs','native-first-paint.mjs']])+'\nwindow.SalahStarBootstrap=NativeStarPreview.fromBootstrap('+json.dumps(bootstrap_text)+','+json.dumps(bootstrap_pin,separators=(',',':'))+');\nwindow.SalahNativeCloudLighting=nativeCloudSolarLighting;window.SalahStartSkyPreview=startNativeSkyPreview;window.SalahPrepareFirstPaint=prepareNativeFirstPaint;\n})();\n'
 pack={'catalogueText':(S/'data/bright-stars.json').read_text(encoding='utf-8'),'manifestText':(S/'data/registered-starlight/runtime-manifest.json').read_text(encoding='utf-8'),'assetTexts':{'128':(S/'data/registered-starlight/V-nside128.json').read_text(encoding='utf-8')} if physical else {}}
 G.add('real-sky/native-data.js','window.__SALAH_REAL_SKY_PACK__='+json.dumps(pack,ensure_ascii=True,separators=(',',':'))+';\n')
 # Source is pinned and retained locally. Only this explicit block replacement and hooks change index.

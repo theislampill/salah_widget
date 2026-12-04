@@ -30,6 +30,11 @@ SUBJECT_PROFILES = {
     'baseline': {'commandCount': 91, 'ledgerBlob': '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'},
     'candidate': {'commandCount': 92, 'ledgerBlob': '1769bbf05cc2faff981d37974db6908392b33309'},
 }
+R0035_POPULATION_BLOB = '4364cdf85844f9f7c10ccc6925025083036c9c49'
+R0035_POPULATION_SHA256 = 'a306d167be0d3c0d6296021f9979c2ed802c099f85a7406a00ade8df5bba2a99'
+INTEGRATED_CENSUS_SHA256 = '905ac6d5dedde5f2bfc7052efcb43729e9fb5e101fff8c4890f27e89cca5ab8c'
+R0035_COMMANDS = ('real-sky-r0035-measurement', 'real-sky-r0035-joined-host',
+                  'real-sky-r0035-mean', 'r0035-baseline-red', 'r0035-closure-campaign-controller')
 BASELINE_FAILURES = frozenset({
     'r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
     'py-test_r0028_outcome_model', 'py-test_r0028_scientific_binding',
@@ -61,12 +66,24 @@ POSTCHECK_RESERVE_SECONDS = 30
 OPERATION_DEADLINE = None
 
 
-def qualification_profile(mode, head):
+def qualification_profile(mode, head, population_blob=None):
     if mode not in SUBJECT_PROFILES:
         raise ValueError('unknown qualification role')
     if (mode == 'baseline') != (head == BASELINE):
         raise ValueError('historical baseline head and qualification role disagree')
-    return dict(SUBJECT_PROFILES[mode])
+    profile = dict(SUBJECT_PROFILES[mode])
+    if mode == 'candidate' and population_blob == R0035_POPULATION_BLOB:
+        path = Path(__file__).resolve().parents[2] / 'docs/state-contracts/R0028-windows-integrated-expected.json'
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != INTEGRATED_CENSUS_SHA256:
+            raise ValueError('historical 92-command census bytes differ')
+        integrated = json.loads(raw)
+        names = [row['name'] for row in integrated['commands']] + list(R0035_COMMANDS)
+        if (integrated['commandCount'] != profile['commandCount'] or integrated['ledgerBlob'] != profile['ledgerBlob']
+                or len(names) != 97 or len(set(names)) != 97):
+            raise ValueError('invalid fixed R0035 Windows candidate census')
+        profile.update(commandCount=97, populationSha256=R0035_POPULATION_SHA256, expectedCommands=names)
+    return profile
 
 
 def digest(path):
@@ -243,7 +260,7 @@ def compare_receipt(receipt, context, mode, exit_code, *, scientific_bytes=None,
 
     baseline = mode == 'baseline'
     try:
-        profile = qualification_profile(mode, context.get('subjectHead'))
+        profile = qualification_profile(mode, context.get('subjectHead'), context.get('populationBlob'))
     except ValueError as error:
         require(False, str(error))
         profile = {'commandCount': 0, 'ledgerBlob': None}
@@ -269,6 +286,9 @@ def compare_receipt(receipt, context, mode, exit_code, *, scientific_bytes=None,
             'runner bytes differ from the worktree')
     require(receipt.get('population', {}).get('sha256') == context['populationSha256'],
             'population bytes differ from the worktree')
+    if 'populationSha256' in profile:
+        require(context['populationSha256'] == profile['populationSha256'],
+                'subject population bytes differ from its exact qualification profile')
     ledger = receipt.get('ledger', {})
     require(ledger.get('sha256') == context['ledgerSha256'], 'ledger bytes differ from the worktree')
     require(ledger.get('capabilities', {}).get('symlink-unavailable') is True,
@@ -283,6 +303,8 @@ def compare_receipt(receipt, context, mode, exit_code, *, scientific_bytes=None,
     expected_names = context['expectedCommands']
     require(len(expected_names) == expected_count and len(set(expected_names)) == expected_count,
             'subject plan differs from its exact role population')
+    if 'expectedCommands' in profile:
+        require(expected_names == profile['expectedCommands'], 'subject plan differs from the fixed R0035 candidate census')
     require(names == expected_names and planned == expected_names, 'executed/planned population differs from the full source plan')
     require(len(rows) == expected_count and len(set(names)) == expected_count,
             'receipt is partial or repeats command identities')
@@ -521,7 +543,6 @@ def inspect_subject(control, subject, expected_head, *, mode='candidate', byte_a
     common = git(subject, 'rev-parse', '--path-format=absolute', '--git-common-dir')
     if head != expected_head or Path(common).resolve() != Path(git(control, 'rev-parse', '--path-format=absolute', '--git-common-dir')).resolve():
         raise RuntimeError('worktree source/common-directory identity differs')
-    profile = qualification_profile(mode, head)
     if git(subject, 'status', '--porcelain', '--untracked-files=all'):
         raise RuntimeError('subject worktree is not clean before launch')
     detached = subprocess.run(['git', '-C', str(subject), 'symbolic-ref', '-q', 'HEAD'],
@@ -536,6 +557,11 @@ def inspect_subject(control, subject, expected_head, *, mode='candidate', byte_a
         write_json(byte_audit_path, byte_identity)
     if byte_identity['status'] != 'verified':
         raise RuntimeError('subject raw bytes differ from Git before launch; see subject-byte-identity-before.json')
+    population_blob = git(subject, 'rev-parse', 'HEAD:tests/regression-population.json')
+    population_sha = digest(subject / 'tests/regression-population.json')
+    profile = qualification_profile(mode, head, population_blob)
+    if 'populationSha256' in profile and population_sha != profile['populationSha256']:
+        raise RuntimeError('the subject population differs from its exact qualification profile')
     ledger = subject / 'tests/expected-failures.json'
     ledger_blob = git(subject, 'rev-parse', 'HEAD:tests/expected-failures.json')
     if ledger_blob != profile['ledgerBlob']:
@@ -548,13 +574,14 @@ def inspect_subject(control, subject, expected_head, *, mode='candidate', byte_a
                "print(json.dumps({'errors':errors,'names':[s[0] for s in m['build_plan'](root,manifest=manifest)]}))")
     plan = json.loads(capture([sys.executable, '-B', '-c', program, str(subject)], cwd=subject))
     expected_count = profile['commandCount']
-    if plan['errors'] or len(plan['names']) != expected_count or len(set(plan['names'])) != expected_count:
+    if (plan['errors'] or len(plan['names']) != expected_count or len(set(plan['names'])) != expected_count
+            or 'expectedCommands' in profile and plan['names'] != profile['expectedCommands']):
         raise RuntimeError('subject does not have its exact error-free role population: ' + json.dumps(plan))
     return {'subjectHead': head, 'subjectTree': tree, 'gitFile': str(subject / '.git'),
             'gitDirectory': git(subject, 'rev-parse', '--absolute-git-dir'), 'gitCommonDirectory': common,
             'gitBytePolicy': byte_policy, 'sourceByteIdentityBefore': byte_identity,
             'detached': True, 'runnerSha256': digest(subject / 'tools/cp9/run_native_regressions.py'),
-            'populationSha256': digest(subject / 'tests/regression-population.json'),
+            'populationSha256': population_sha, 'populationBlob': population_blob,
             'ledgerSha256': digest(ledger), 'ledgerBlob': ledger_blob, 'qualificationRole': mode,
             'expectedCommands': plan['names'],
             'activeEntries': [entry for entry in json.loads(ledger.read_bytes())['entries'] if entry['status'] == 'active']}

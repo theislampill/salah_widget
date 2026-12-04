@@ -59,7 +59,7 @@
   // preview host and native-scintillation.mjs (presentation-rate star scintillation). moon-initial and
   // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8',
+    'first-paint':'601897a7246f978de08a2c53930041f0cdcecb99ab928021d7c3efda67a39de2',
     'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -67,6 +67,40 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0035 rebased candidate over R0042 stage 1. Prior structural controls remain admitted.
+    'bcedb9fdd51a529b26ad4e284b08bd00e8cab81d98bc3f49b129c3b8695cb165':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'251ddf0903cf60d9522c8db5754fe5afeb9965ff1e6cbaf020909f9bcdad9b8b',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // Historical R0035 structural controls.
+    'e2a2632384429561eedd875b137aa01f9de7f9383483dc0e7c0f73a127795ffc':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'11c1e1ecd95fcad95185968a079ec374e7f0c970c5adef8a3522422e8ad2141f',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    '8f8e6a9a0b0bb6b403c4a950e0200fe71f07aac66f4568ac95d566ca5bbc77b9':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'afd041e9332eef0fd40ea38a3dc21f77aa487c4b2bb3f396042c77d4ec314278',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R0035 rebased control over R0042 stage 1. Prior structural controls remain admitted.
+    'fd9c59f9c9560c102964a524e14aca1c27cf9761ed0a9fb0bd3461a0212375e2':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'8f3bf8bd3d1645dc15ae657adf8225c1949c68ff94e5058d4b0136725af7b005',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // Historical R0035 structural controls.
+    'f45bc22c4160379798f2e818b524a3eff2da6e2f8206a0d18b80fe7000f520f7':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'c3b52db37b7f4284cd5b87b8c7c1f118caed7b9f1fff532a76eecdd0464362e4',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    '3350f5d80e5e03be8e7d87810980d5c6f3d61fc4772765025a587de41bd30d2d':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'b9d07da07ae0e3f3c4e6848a1fa9610da887b8091e8054c3cdbd02b67ee995f5',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
     'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

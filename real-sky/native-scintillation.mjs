@@ -1,6 +1,7 @@
+import {beginNativeMeasurement,endNativeMeasurement} from './native-measurement.mjs';
 /** R0035 presentation-rate stellar scintillation (machine ISM-SKY-002, branch i).
  *
- * Scope: a zero-mean brightness modulation of point stars that are already
+ * Scope: a bounded, DC-rejecting brightness modulation of point stars that are already
  * drawn by the preview or refined layer. It never moves a star, never changes
  * its colour index, catalogue record, extinction or the worker's physics: the
  * worker keeps `scintillation:{strength:0}` (CP9-F007) and the vendored core is
@@ -22,9 +23,11 @@
  *    value about 7.6 %): an owner visibility licence dated 2026-11-30. At the
  *    earlier 2 % / 10 % the owner could not perceive the effect at native size
  *    nor at double size; at 8 % / 20 % they could and judged it natural. These
- *    values are NOT derived from measured turbulence. The temporal model, the
+ *    values are NOT derived from measured turbulence. The underlying carriers, the
  *    airmass exponent and the hard bound 0.3 (the vendored surrogate's own
- *    ceiling) are unchanged.
+ *    ceiling) are retained. A later PROPOSED finite-difference filter below
+ *    changes the final temporal spectrum and realised RMS; it is not a new
+ *    owner-approved visual setting.
  *  - four per-star carriers from 0.6 to 4 Hz, seeded from the star id. The
  *    phase wander adds sidebands. The 100 ms cadence gate bounds sample spacing
  *    while modulation is active. Irregular presentation can still affect the
@@ -34,7 +37,7 @@
  */
 export const NATIVE_SCINTILLATION_MODEL=Object.freeze({
  zenithRms:.08,saturationRms:.20,airmassExponent:7/6,bound:.3,
- modes:4,minHz:.6,maxHz:4,maxCadenceMs:100,
+ modes:4,minHz:.6,maxHz:4,maxCadenceMs:100,dcLagSeconds:.5,
  contrastCodes:2,maxVmag:4.5,radiusPx:5,
  // Frame-budget guard with hysteresis: when the smoothed apply cost (EWMA) exceeds budgetMs the modulation depth
  // fades to 0 over fadeMs (no step), stays off for a back-off that doubles per consecutive suspension (to
@@ -54,7 +57,7 @@ export function scintillationAirmass(altDeg){
  if(!Number.isFinite(altDeg)||altDeg<=0)return Infinity;
  const h=Math.min(90,altDeg);return 1/(Math.sin(h*scintDeg)+.50572*(h+6.07995)**-1.6364);
 }
-/** Perceived relative rms brightness fluctuation at an apparent altitude. */
+/** Underlying RMS scale at an apparent altitude; final clipped/filtered RMS differs. */
 export function scintillationRms(altDeg){
  const x=scintillationAirmass(altDeg);if(!Number.isFinite(x))return 0;
  return scintModel.saturationRms*Math.tanh(scintModel.zenithRms*x**scintModel.airmassExponent/scintModel.saturationRms);
@@ -82,8 +85,18 @@ export function scintillationSeries(id,tSeconds){
 }
 /** Pure factor for an admitted star; gating is separate (scintillationFrameGate/StarGate). */
 export function stellarScintillationFactor(id,tSeconds,altDeg){
- const f=1+scintillationRms(altDeg)*scintillationSeries(id,tSeconds);
- return Math.max(1-scintModel.bound,Math.min(1+scintModel.bound,f));
+ // PROPOSED R0035 mean definition: reject DC with a bounded half-second
+ // difference of the existing clipped surrogate. For fixed altitude the
+ // integral over any 60 s window reduces to two half-second boundary pieces:
+ // |mean(f-1)| <= bound * dcLagSeconds / 60 = .0025. Uniform 10/20/60 Hz
+ // grids have the same telescoping bound. This does not certify irregular,
+ // frame-held or altitude-changing observations. The .005 assay is retained.
+ // The filter preserves aperiodicity and the .3 hard bound, but changes the
+ // spectrum (nulls at 2, 4, ... Hz) and realised RMS. Fresh visual/performance
+ // qualification and owner adoption are required; this is not measured air.
+ const amplitude=scintillationRms(altDeg);
+ const bounded=t=>Math.max(-scintModel.bound,Math.min(scintModel.bound,amplitude*scintillationSeries(id,t)));
+ return 1+(bounded(tSeconds)-bounded(tSeconds-scintModel.dcLagSeconds))/2;
 }
 /** Frame-level gate. Returns null when modulation is allowed, else a reason. */
 export function scintillationFrameGate({reducedMotion,paused,timeScale,cadenceMs,overlay=false}={}){
@@ -316,6 +329,7 @@ export class NativeScintillationLayer{
  *  - context(now): the layer context of the current publication, or null while it cannot be planned yet;
  *  - repaint(reason): repaint the owning canvas completely from its own publication (never withdraw the sky);
  *  - report(reason|null): record, or clear, the host's scintillation error;
+ *  - targetKey(): full accepted job identity shared across owners, used for handoff;
  *  - sceneKey(): identity of the displayed scene (the accepted frame / preview value), used only to re-arm.
  * tick() runs at most once per throttleMs; published() runs in the same turn as a new publication (bypassing the
  * throttle) so no presented frame shows base stars between two modulated frames. A failure never restores an
@@ -325,7 +339,28 @@ export class NativeScintillationLayer{
  * between) the layer is disabled until a publication with a different sceneKey(). A later successful publication
  * clears the report. */
 export class NativeScintillationDriver{
- constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;this.failures=0;this.disabled=null;this.awaitRepaint=false;}
+ constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;this.failures=0;this.disabled=null;this.awaitRepaint=false;this.sample=null;}
+ // Exchange only presentation time and modulation depth. Each receiving host
+ // evaluates its own source identities, pixels and masks in its own plan.
+ release(reason,restore=false){
+  const sample=this.layer.modulated?this.sample:null;
+  if(restore&&this.layer.holdsCanvasBytes()){
+   try{this.layer.restore();}
+   catch(error){this.failed(error);return null;}
+  }
+  this.sample=null;this.layer.withdraw(reason);this.layer.lastAt=null;this.planned=-1;
+  return sample;
+ }
+ adopt(sample,snapshot,now){
+  if(!sample||this.latched||this.disabled||this.layer.guard==='suspended')return;
+  if(!sample.target||sample.target!==this.host.targetKey?.())return;
+  const age=now-sample.at,utcAge=snapshot.utcMs-sample.utcMs;
+  if(!(age>=0&&age<=scintModel.maxCadenceMs&&utcAge>=0&&utcAge<=scintModel.maxCadenceMs))return;
+  if(scintillationFrameGate({...snapshot,cadenceMs:age}))return;
+  const depth=Math.min(this.layer.depth,sample.depth);
+  this.layer.shown={utcMs:sample.utcMs,depth};this.layer.lastAt=sample.at;
+  this.sample={...sample,depth};
+ }
  tick(snapshot,now){if(now-this.last<this.throttleMs)return false;this.last=now;return this.run(snapshot,now,false);}
  published(snapshot,now){
   this.publications++;
@@ -334,7 +369,8 @@ export class NativeScintillationDriver{
   if(this.awaitRepaint){this.awaitRepaint=false;return false;}
   const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;
  }
- run(snapshot,now,republish){
+ run(snapshot,now,republish,refreshGeometry=false){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('scintillation'):null;
   const L=this.layer;
   try{
    const away=this.host.displayed();
@@ -343,14 +379,40 @@ export class NativeScintillationDriver{
    // Inactive frame gate with nothing of ours on the canvas: no plan, no layout read, no timing change.
    const gate=scintillationFrameGate({reducedMotion:snapshot?.reducedMotion,paused:snapshot?.paused,timeScale:snapshot?.timeScale??1,cadenceMs:0,overlay:snapshot?.overlay===true});
    if(gate&&!L.holdsCanvasBytes()){L.idle(gate);return true;}
-   if(this.planned!==this.publications||!L.context){const context=this.host.context(now);if(!context)return true;L.prepare(context);this.planned=this.publications;}
-   L.apply(snapshot,now,{republish});if(L.modulated)this.failures=0;return true;
-  }catch(e){
-   const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();
-   L.withdraw(reason);this.planned=-1;this.latched=reason;this.host.report(reason);
-   if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
-   if(dirty){this.awaitRepaint=true;this.host.repaint(reason);}
-   return false;
+   const geometryExpired=L.geometryCache&&now-L.geometryCache.at>=1000;
+   if(this.planned!==this.publications||!L.context||geometryExpired||refreshGeometry){
+    const context=this.host.context(now);
+    if(!context){
+     // A moved calendar can await mask decode. Restore only the currently
+     // displayed plan. A previous publication no longer owns these pixels.
+     if(this.planned===this.publications&&L.context){L.restore();L.withdraw('awaiting current geometry');}
+     this.planned=-1;return true;
+    }
+    L.prepare(context);this.planned=this.publications;
+   }
+   L.apply(snapshot,now,{republish});if(L.modulated){
+    this.failures=0;
+    if(!republish&&L.state.reason===null)this.sample={...L.shown,at:now,target:this.host.targetKey?.()};
+   }else this.sample=null;
+   return true;
+  }catch(e){return this.failed(e);}
+  finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
+ }
+ failed(e){
+  const L=this.layer;
+  this.sample=null;
+  const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();
+  L.withdraw(reason);this.planned=-1;this.latched=reason;this.host.report(reason);
+  if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
+  if(dirty){
+   this.awaitRepaint=true;
+   try{this.host.repaint(reason);}
+   catch(recoveryError){
+    const detail=reason+'; repaint error: '+String(recoveryError?.message??recoveryError);
+    this.latched=detail;L.withdraw(detail);this.host.report(detail);
+    if(this.disabled)this.disabled.reason=detail;
+   }
   }
+  return false;
  }
 }

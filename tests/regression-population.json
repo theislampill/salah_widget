@@ -1807,6 +1807,88 @@
     "PYTHONUTF8": "1",
     "PYTHONDONTWRITEBYTECODE": "1"
    }
+  },
+  {
+   "name": "real-sky-r0035-measurement",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-measurement.test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/real-sky/r0035-measurement.test.mjs"
+   ],
+   "covers": [
+    "tests/real-sky/r0035-measurement.test.mjs"
+   ]
+  },
+  {
+   "name": "real-sky-r0035-joined-host",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-joined-host.test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/real-sky/r0035-joined-host.test.mjs"
+   ],
+   "covers": [
+    "tests/real-sky/r0035-joined-host.test.mjs"
+   ]
+  },
+  {
+   "name": "real-sky-r0035-mean",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-mean.test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/real-sky/r0035-mean.test.mjs"
+   ],
+   "covers": [
+    "tests/real-sky/r0035-mean.test.mjs"
+   ]
+  },
+  {
+   "name": "r0035-baseline-red",
+   "argv": [
+    "node",
+    "tools/qa/r0035_baseline_red.cjs",
+    "--self-test"
+   ],
+   "protocol": "case-lines",
+   "inputs": [
+    "tools/qa/r0035_baseline_red.cjs"
+   ],
+   "covers": [
+    "tools/qa/r0035_baseline_red.cjs"
+   ],
+   "expectedCases": 1
+  },
+  {
+   "name": "r0035-closure-campaign-controller",
+   "argv": [
+    "node",
+    "tools/qa/r0035_closure_campaign.cjs",
+    "--self-test"
+   ],
+   "protocol": "case-lines",
+   "inputs": [
+    "tools/qa/r0035_closure_campaign.cjs",
+    "tools/qa/r0033_isolation.cjs",
+    "tools/qa/v1_net_guard.cjs"
+   ],
+   "covers": [
+    "tools/qa/r0035_closure_campaign.cjs"
+   ],
+   "expectedCases": 1
   }
  ],
  "modules": [
@@ -1917,10 +1999,6 @@
   {
    "path": "tests/weather-renewal-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
-   "path": "tools/qa/r0033_isolation.cjs",
-   "reason": "imported isolation module of the R0033 native recipes (refusing proxy, catch-all route before any page, request ledger, escape verdict); its pure policy is tested by tests/r0033-isolation.test.cjs and its wiring against a fake Playwright by tests/r0033-isolation-wiring.test.cjs"
   },
   {
    "path": "tests/r0033-fake-playwright.cjs",

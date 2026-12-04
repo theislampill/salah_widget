@@ -1,3 +1,4 @@
+import {beginNativeMeasurement,endNativeMeasurement} from './native-measurement.mjs';
 import {nativeJob,nativeIdentity,nativeResultCurrent,nativeCalendarComposite,nativeDiscMask} from './native-contract.mjs';
 import {requireNativeWorker} from './native-worker-policy.mjs';
 import {ReferenceRenderClient} from './core/src/reference-worker-client.mjs';
@@ -114,7 +115,11 @@ export function startNativeSky(pack,workerSource,physical){
   solarPublication?.cancel();
   pendingJob=null;
   const preview=window.SalahSkyPreview,previewCurrent=!!preview?.frame?.current?.(),previewOwnsDetail=previewCurrent&&window.SalahMoonDetail?.state?.skyOwner==='atmospheric-preview';
-  if(card.classList.contains('real-sky-composed'))card.style.removeProperty('--native-sun-cloud-mask');
+  if(card.classList.contains('real-sky-composed')){
+   const sample=typeof scintillationDriver==='undefined'?null:scintillationDriver?.release(reason);
+   if(status.retirement?.previewHandoff!==false)preview?.receiveScintillation?.(sample);
+   card.style.removeProperty('--native-sun-cloud-mask');
+  }
   if(!previewOwnsDetail)window.SalahMoonDetail?.clear();
   card.classList.remove('real-sky-composed');
   // A withdrawn refinement must not expose an expired preview whose ready flag
@@ -151,6 +156,8 @@ export function startNativeSky(pack,workerSource,physical){
  }
  function rejectComposition(error,capture){compositionFailed(error,capture.acceptedFrame,capture.acceptedJob);}
  function publishComposition(solarMask,capture){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('publishComposition'):null;
+  try{
   const {acceptedFrame,acceptedJob,image,bottom,rows,presentation,joined,started}=capture;
      if(pendingJob===acceptedJob)pendingJob=null;
      // Decode completion owns only these captured bytes and this accepted job.
@@ -176,10 +183,16 @@ export function startNativeSky(pack,workerSource,physical){
      status.last.composition.lastComposeMs=lastCompose-started;
      if(image.height===canvas.height)repaintFull=false;
      // R0035: modulate the new publication in this same turn (no base-star frame between modulated frames).
-     scintillationDriver?.published({...snapshot(),overlay:card.classList.contains('settings-open')},lastCompose);
+     const motion={...snapshot(),overlay:card.classList.contains('settings-open')};
+     if(!wasComposed)scintillationDriver?.adopt(window.SalahSkyPreview?.releaseScintillation?.(),motion,lastCompose);
+     scintillationDriver?.published(motion,lastCompose);
      return true;
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
  function compose(){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('compose'):null;
+  try{
   if(!frame||disposed)return;
   const acceptedFrame=frame,acceptedJob=job;
 
@@ -230,6 +243,10 @@ export function startNativeSky(pack,workerSource,physical){
     capture.image=image;capture.bottom=bottom;capture.rows=rows;
     capture.presentation=presentation;capture.joined=joined;capture.started=started;
     solarPublication.publish(solarMask,publishComposition,rejectComposition,capture);
+    // While a new calendar mask decodes the old publication still owns the
+    // canvas, but its modulation geometry is no longer presented.
+    if(solarPublication.pending&&previousPresentation&&previousPresentation.maskKey!==geometry.key)
+     scintillationDriver?.run({...current,overlay:card.classList.contains('settings-open')},started,true,true);
     return;
    }else{
     const bytes=encodeNativeDisplay(nativeCalendarComposite(frame.raster,calendarGeometry().mask()),frame.raster.effectiveExposure);ctx.putImageData(new ImageData(bytes,325,530),0,0);
@@ -237,6 +254,8 @@ export function startNativeSky(pack,workerSource,physical){
    canvas.style.visibility='visible';window.SalahMoonDetail?.compose(frame,encodeNativeDisplay);lastCompose=performance.now();
    if(status.last.composition)status.last.composition.lastComposeMs=lastCompose-started;
   }catch(e){compositionFailed(e,acceptedFrame,acceptedJob);}
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
 
  function accept(result,_id,request){
@@ -294,15 +313,16 @@ export function startNativeSky(pack,workerSource,physical){
   displayed(){const shown=previousPresentation;return !frame||!paintedFrame||!shown||shown.frame!==paintedFrame||!card.classList.contains('real-sky-composed')?'no displayed refined presentation':null;},
   context(now){
    const shown=previousPresentation,geometry=calendarGeometry(shown.rows);
-   if(geometry.key!==shown.maskKey)return null; // the next composition publishes the moved geometry (known limit: patches hold meanwhile)
+   if(geometry.key!==shown.maskKey)return null; // await the captured mask for the moved calendar
    // The calendar mask is a pure function of its geometry key: reuse it while the key holds.
-   if(scintillationMask?.key!==geometry.key)scintillationMask={key:geometry.key,mask:geometry.mask()};
+   if(scintillationMask?.key!==geometry.key){scintillationMask={key:geometry.key,mask:geometry.mask()};scintillation.geometryCache=null;}
    const mask=scintillationMask.mask;
    return {...scintillation.geometry(canvas,now),planKey:shown.maskKey??'none',sources:paintedFrame.sources??[],mask,maskRows:shown.rows,width:paintedFrame.raster.width,height:paintedFrame.raster.height,pixels:nativeRefinedScintillationPixels(paintedFrame.raster,{mask,rows:shown.rows,cloudRGBA:shown.cloudRGBA,moonRGBA:shown.moonRGBA}),put:(image,x,y,rects)=>{if(!patchCanvas||patchCanvas.width!==image.width||patchCanvas.height!==image.height){patchCanvas=document.createElement('canvas');patchCanvas.width=image.width;patchCanvas.height=image.height;}patchCanvas.getContext('2d').putImageData(image,0,0);if(!rects)ctx.drawImage(patchCanvas,x,y);else for(const [rx,ry,w,h] of rects)ctx.drawImage(patchCanvas,rx-x,ry-y,w,h,rx,ry,w,h);},createImageData:(w,h)=>new ImageData(w,h)};
   },
   // The refined sky stays: the next composition (forced now) repaints every row from the displayed frame.
   repaint(){repaintFull=true;lastCompose=-Infinity;},
   report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  targetKey:()=>paintedJob?.native?.identity,
   sceneKey:()=>paintedFrame
  }):null;
  // Presentation sampling is not an astronomical clock. It samples native painter

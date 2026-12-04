@@ -312,7 +312,7 @@ function mentions(name, tokens) {
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
-      assert.equal(digest(source),"6d0a5088265c772f403f95e44284c866f4439d0f9a57098152dcf0a306dea9c0",'delegated current generated entry changed');
+      assert.equal(digest(source),"251ddf0903cf60d9522c8db5754fe5afeb9965ff1e6cbaf020909f9bcdad9b8b",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

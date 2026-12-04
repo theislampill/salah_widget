@@ -307,9 +307,9 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   exact location" — consistent with the upright emoji, and the right call for a corner widget.)
 - **Opaque calendar disc vs atmospheric moonlight (R0022, R0033).** Two separate permissions. The presented V5
   disc keeps its material and Earthshine on every night it is shown, including near-new and below-horizon, and its
-  opacity never depends on light permission. The `stellar-background` group (stars, glints, Milky Way) is masked by
-  the `#stellar-cutout` disc, which switches on with the same reveal as the surface (`.moon-mask-disc.mask-on`), so
-  the cutout follows the opaque disc and no star shows through it. Atmospheric moonlight (sky lift, cloud light,
+  opacity never depends on light permission. In the built app the real-sky layers use the presented calendar-disc
+  geometry to cut the stellar contribution under the opaque disc. The legacy SVG `#stellar-cutout` masks the
+  `stellar-background` group that held the retired synthetic star layers. Atmospheric moonlight (sky lift, cloud light,
   local star wash, beam, glow, halo, corona, paraselenae) is gated by one `moonLightEligible` decision, zero with the
   reason `near-new`, `below-horizon`, `daylight` or `surface-unavailable`. Since R0033 that decision also requires a
   presented Moon surface (the runtime's pure `presentable` predicate, the published image and an established sky
@@ -652,20 +652,27 @@ uses milliseconds, so the rounded age alone cannot decide a boundary.
   `.milkyway` are hidden); the paragraphs on families/glints/`@keyframes tw` in older revisions describe that
   retired source block, not the shipped app. In real time positions are held between refined frames; under
   `timeScale` the sky re-projects.
-- **Scintillation (R0035, `real-sky/native-scintillation.mjs`).** A presentation-rate, zero-mean brightness
-  modulation of drawn bright-catalogue stars: every pixel of an 11x11 patch around the star (its rendered
-  point-spread core and halo) is scaled together. No diffraction spikes or glint rays are rendered, so this is
-  not the authored CSS glint scintillation of gate I. Both real-sky layers use the same function and star ids; each recomposes only the
-  patch pixels through its own exact pipeline, so gain 1 is byte-identical and nothing is ever drawn inside the
-  calendar mask. The worker keeps `scintillation:{strength:0}` (CP9-F007) and the copied core is unchanged.
-  Amplitude is a declared surrogate (not measured turbulence): rms = 0.20*tanh(0.08*X^(7/6)/0.20), about 7.6 % at
-  the zenith and saturating just below 20 % near the horizon (hard bound +-30 %), four seeded 0.6-4 Hz modes,
-  achromatic. The constants 8 % / 20 % are an owner visibility licence (2026-11-30): at the earlier 2 % / 10 % the
-  owner could not perceive the effect at native or double size; at 8 % / 20 % they could and judged it natural. Gates: drawn and
-  detectable in the displayed frame (>= 2 display codes after cloud, Moon wash, haze and twilight), above the horizon,
-  patch clear of the presented Moon disc and of frosted-glass surfaces (prayer rows, header pills, buckle), real-time
-  clock (`timeScale` 1), not paused/hidden, settings closed, presentation cadence <= 100 ms, and not OS reduced motion
-  unless `&motion=full`. Contract: `docs/state-contracts/R0035.md`.
+- **Scintillation (R0035, `real-sky/native-scintillation.mjs`).** Gate I calls for modulation of the
+  rendered point-star core and halo. Both real-sky layers scale the stellar contribution across the same
+  11×11 patch, using the same factor function and catalogue IDs. Each layer recomposes those pixels through
+  its own pipeline. The gain-one source control is byte-identical and the calendar mask removes the stellar
+  contribution inside the disc. Native opacity and transition evidence remain required. The worker keeps
+  `scintillation:{strength:0}` (CP9-F007).
+  The underlying surrogate RMS scale `0.20*tanh(0.08*X^(7/6)/0.20)` is about 7.6% at the zenith and approaches
+  20% near the horizon. Four seeded, phase-wandering 0.6–4 Hz modes are clipped to ±30%. The candidate's
+  achromatic gain uses half the difference between that bounded signal at native UTC and 0.5 seconds earlier.
+  Its fixed-altitude, uniform 10/20/60 Hz model bound over 60 seconds is 0.0025. On 2026-12-02 the owner retained
+  the absolute 0.005 qualification limit for `abs(mean(factor − 1))` over prespecified uniform 60-second
+  windows. Irregular presentation and holds need native evidence. The owner selected the underlying 8% / 20%
+  settings for evaluation on November 30 after the earlier 2% / 10% effect was imperceptible at native and
+  double size. That viewing covered the earlier waveform. Fresh exact-candidate visual approval remains open.
+  Eligible stars are drawn above the horizon, have V ≤ 4.5 and at least two display codes of contrast after cloud,
+  Moon wash, haze and twilight. The patch must clear the presented Moon disc and frosted glass, with each glass
+  rectangle expanded by three blur radii. The real-time clock runs at `timeScale` 1 with the widget visible and
+  unpaused and settings closed. Reduced motion suspends the effect unless `&motion=full` is set. The owner
+  adopted ≥10 Hz for continuously admitted active presentation. A first refused interval holds the shown
+  pixels. A second consecutive refusal restores base pixels once. Actual intervals and holds still
+  need native evidence. See the [R0035 contract](docs/state-contracts/R0035.md).
 
 ## Live motion & accessibility
 
@@ -674,8 +681,8 @@ static-looking sky is a regression, not a "polish" gap.
 
 - **Pipeline.** One rAF loop. `render()` runs each sim-second (state/sky/marker/moon). The **cloud canvas repaints
   ~13 fps** (`paintClouds(simNow()/1000)`); rain, fog and lightning are CSS animations, independent of `render()`;
-  star scintillation is applied by the real-sky layers at their own presentation opportunities (about every 60 ms;
-  R0035). The loop **pauses** (and CSS via `.c.paused`) when the iframe is hidden or
+  each real-sky layer throttles its R0035 ticks to at least 60 ms apart. Native cadence is a separate check.
+  The loop **pauses** (and CSS via `.c.paused`) when the iframe is hidden or
   scrolled offscreen (visibilitychange + IntersectionObserver) — battery for a 24/7 embed. Each `render()`
   publishes the prayer stage (timetable, countdown, rows, arc, calendar, or the truthful withdrawal) **before** any
   optional stage (weather sync, Moon, stars, theme/sky, lightning), and every optional stage, cloud paint, telemetry
@@ -688,8 +695,9 @@ static-looking sky is a regression, not a "polish" gap.
   preference — for testing or for users who want it. The default still respects the preference.
 - **`&debugMotion=1`** overlays live telemetry: rAF ticks/s, cloud-paint/s, reduced-motion, `motion=full`, paused,
   `timeScale`/advancing, **cloud Δ over 10s/60s**, **star Δ over 10s/60s** of the brightest modulated star of the presented real-sky
-  layer (same star only; `n/a` until 60 s of history exists) with the producer state (`scint ON|off`, layer,
-  eligible count, current factor and pixel deviation, or the gate reason), the
+  layer. Each comparison requires the same star ID at both samples. The 60-second value requires 61 history
+  samples. The overlay also shows producer state (`scint ON|off`, layer, eligible count, current factor and pixel
+  deviation, or the gate reason), the
   weather source, and the reason motion is reduced (if any).
 - **The qaState-hash trap (read this).** `qaState().clouds.hash` is position-weighted and flips on sub-pixel change,
   so it "changes every frame" even when nothing visibly moves — it produced false PASS reports. **Never claim live
@@ -738,7 +746,7 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
 Common hash options:
 
 - `lat`, `lon`, `label`, `method`, `units` — location + calc method + °C/°F.
-- `seed` — varies the synthetic star draw + cloud field identity.
+- `seed` — varies the cloud field identity. The real-sky star catalogue and stellar factors use catalogue IDs.
 - `timeScale=<n>` — an explicit positive scale enables an anchored preview, including `timeScale=1` (1×) and `timeScale=60` (60×), with ADVANCING, forecast weather, reprojected stars and the SIM readout. With neither clock override, ordinary mode follows the current device wall clock.
 - `simTime=HH:MM` — a validated local-time anchor, frozen when `timeScale` is absent; a positive explicit scale advances that anchor independently of device wall corrections. Unresolvable gap/fold times show an unavailable scene.
 - `simWx=<wmo code>` — force a weather class; `simPrecip=<mm>` — force synthetic preview precip (to QA the precip gate,

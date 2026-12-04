@@ -1,0 +1,101 @@
+{
+  "schema": "r0035-measurement-control/1",
+  "commit": "f73f87b0037bf2eff1cd41b432b884a0b08027ce",
+  "tree": "475f01acb0ef9df74255303879b2f2e3a9ff17b3",
+  "parent": "666f1416021fb4e8674275f49f562f12b323aeb2",
+  "parentTree": "7200568b254dcda894690e8801fada1d058ceb3f",
+  "meaning": "Main plus optional source-owned measurement only; not an untouched visual baseline.",
+  "instrumentationEnabledByDefault": false,
+  "files": {
+    "GENERATED.json": {
+      "sha256": "3648df0bd05cd54700bb42aad9701e6df505fcce7667b48a0a58cc2def666792",
+      "bytes": 16650
+    },
+    "index.html": {
+      "sha256": "8f3bf8bd3d1645dc15ae657adf8225c1949c68ff94e5058d4b0136725af7b005",
+      "bytes": 1744636
+    },
+    "offline.html": {
+      "sha256": "e33d39f6eaf712c88b87158144a5aedbfea412211cba16f206de74990ee81cc1",
+      "bytes": 81915498
+    },
+    "real-sky/native-composition.mjs": {
+      "sha256": "e5b2e552570cfa8d19ea08d2a293511782118489faa73ebadaf8147d0ff14d20",
+      "bytes": 14403
+    },
+    "real-sky/native-host.mjs": {
+      "sha256": "ef6f4c4ea240cbd9ce901159b0e1689324883600a7537cdc1c91ee32100246ad",
+      "bytes": 30420
+    },
+    "real-sky/native-measurement.mjs": {
+      "sha256": "5c5a89cd00ba72f8e6ccd0b54024dc0c80b2971b30110e43dabd21dce99e63fc",
+      "bytes": 5567
+    },
+    "real-sky/native-preview-host.mjs": {
+      "sha256": "7b51b1514a413adf88d04fbd8efb1c8dea0a49fa0a4a1e3c803dc6808f9d29e7",
+      "bytes": 21311
+    },
+    "real-sky/native-scintillation.mjs": {
+      "sha256": "de16f1db945d211292e9f485fd37337f255a50e271429b41176749d26aa67587",
+      "bytes": 29296
+    },
+    "real-sky/native-sky.js": {
+      "sha256": "69efaa327c58d3c02a0187bc63bfdec1d71f1dee0f20a0fc9dc876769b578bd9",
+      "bytes": 446301
+    },
+    "tests/native-script-contract.js": {
+      "sha256": "58facbc97249cae57a4ab2390799e38030f6c9d11cb47e4fb0308f5bbf5884b7",
+      "bytes": 50878
+    },
+    "tests/r0017-transport.cjs": {
+      "sha256": "fc8cd3f2c74f4826022a5850893b658ac717337bb6617f10b871c5b5dcde16f7",
+      "bytes": 23765
+    },
+    "tests/real-sky/r0035-measurement.test.mjs": {
+      "sha256": "80899d2e9cc475ff819092aa5811824bb4a834a73a0f6e207e55d464ccd908b2",
+      "bytes": 12012
+    },
+    "tests/real-sky/r0035-scintillation.test.mjs": {
+      "sha256": "92e6ff39ca14339a50b5865eac8859cd5263a17bf15c7de7d1e08705b9fc69a6",
+      "bytes": 49346
+    },
+    "tests/regression-population.json": {
+      "sha256": "edbbe89e09d90c0fc203ff84b5924e0ef2b3aea3861bea0ad67924088dae6169",
+      "bytes": 74729
+    },
+    "tests/rlgwo-docs-contract.cjs": {
+      "sha256": "29f87fa48a8eb1328160dc387d2dcf4e75d3bd8ef01c0aa42f75fc68108c0961",
+      "bytes": 47633
+    },
+    "tools/build_native.py": {
+      "sha256": "0d65b52afa2f535e675e9a0d57709f5fa11ed8065f53ea1badf9cc81d438862d",
+      "bytes": 12672
+    }
+  },
+  "localQualification": {
+    "focused": "PASS (83 R0035 tap/scintillation tests; wrapper transport controls)",
+    "builds": "PASS; second build 0 written,117 unchanged,0 removed",
+    "v1": "PASS",
+    "wholeRun": "NOT RUN",
+    "nativeBrowser": "NOT RUN"
+  },
+  "supersededControl": {
+    "commit": "8323f615000c66a9be080c77e4ae7ade40afe7e6",
+    "fullRun": "FAIL: stale pins, missing sparse-checkout fixtures and resource SIGKILL; no full PASS claim",
+    "reason": "Missing producer timing coverage found by independent assessment; full driver-run span added symmetrically."
+  },
+  "priorControl": {
+    "commit": "bd2e59d14679c56f5c90bdb40d17eda6594ec5e5",
+    "tree": "ed997ce89520ed41a80fbaca274fa14c1b26bc70",
+    "parent": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+    "parentTree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+    "localQualification": {
+      "registeredFocused": "PASS (46 runner;32 transport;37 accepted Moon balance;71 documentation;72 scintillation;11 measurement)",
+      "builds": "PASS; second build 0 written,117 unchanged,0 removed",
+      "v1": "PASS",
+      "pins": "PASS",
+      "fullControlRun": "NOT RUN on this corrected control; full candidate population remains separate",
+      "nativeBrowser": "NOT RUN"
+    }
+  }
+}

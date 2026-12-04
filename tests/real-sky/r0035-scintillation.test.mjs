@@ -3,7 +3,7 @@
 // cadence/aliasing guard, byte exactness at gain 1 for both layers, and the
 // Moon-opacity guarantee (no star light inside the opaque calendar disc at any
 // modulation phase). Native/visual qualification is separate and not part of
-// this instrument. RED on main: the producer module does not exist.
+// this instrument. Historical RED predates the presentation producer; current main already contains it.
 // Run: node --test tests/real-sky/r0035-scintillation.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ const scintSource=fs.readFileSync(SCINT,'utf8');
 const real=await import(SCINT);
 const hostModule=await import(HOST),starModule=await import(STAR);
 const refinedSource=fs.readFileSync(HOST,'utf8');
-const loadScint=async source=>import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const loadScint=async source=>import('data:text/javascript;base64,'+Buffer.from(source.replace("from './native-measurement.mjs'",'from '+JSON.stringify(new URL('../../real-sky/native-measurement.mjs',import.meta.url).href))).toString('base64'));
 function loadRefined(source){
  const a=source.indexOf('export function nativeRefinedScintillationPixels'),b=source.indexOf('// Solar obstruction depends on captured alpha only.');
  assert(a>0&&b>a,'refined pixel function anchors');
@@ -89,14 +89,14 @@ const D={
   for(const id of ['hyg:32263','hyg:A','Sirius'])for(const t of [0,.05,1.5,T0,T0+59.95]){assert.equal(m.stellarScintillationFactor(id,t,20),m.stellarScintillationFactor(id,t,20));}
   assert.notEqual(m.stellarScintillationFactor('hyg:1',T0,20),m.stellarScintillationFactor('hyg:2',T0,20),'per-star seeds differ');
   // Reproducible across loads/sessions (mocked clock), not only within one process: pinned values.
-  // Values at the 2026-11-30 amplitude (zenith .08 / saturation .20); none is at the +-0.3 clamp.
-  for(const [id,t,alt,f] of [['hyg:A',T0,20,0.93600409498214343],['hyg:32263',T0+1.25,45,1.0832875604639338],['Sirius',0,60,1.1740478178168052]])assert(Math.abs(m.stellarScintillationFactor(id,t,alt)-f)<1e-9,id);
+  // Independent pinned half-difference values for the PROPOSED DC rejection at the unchanged .08/.20 input settings.
+  for(const [id,t,alt,f] of [['hyg:A',T0,20,0.9134894653882333],['hyg:32263',T0+1.25,45,1.1091368349164052],['Sirius',0,60,1.1063354164221442]])assert(Math.abs(m.stellarScintillationFactor(id,t,alt)-f)<1e-9,id);
  },
  async meanAndBound(m){
   const B=m.NATIVE_SCINTILLATION_MODEL;let worst=0,maxDev=0;
   for(let s=0;s<60;s++){const id='hyg:'+(1000+s*37);for(const alt of [3,10,30,60,89]){let sum=0,n=0;for(let t=0;t<60;t+=.05){const f=m.stellarScintillationFactor(id,T0+t,alt);sum+=f;n++;maxDev=Math.max(maxDev,Math.abs(f-1));}worst=Math.max(worst,Math.abs(sum/n-1));}}
-  // The 60 s sample mean of a 0.6-4 Hz series scatters in proportion to its rms: allow 5 % of the saturation rms.
-  assert(worst<=.05*B.saturationRms,'60 s mean within '+(.05*B.saturationRms)+' of 1: '+worst);
+  // Restore the earlier absolute cap. The former .05*saturationRms (.01) assertion hid hyg:3035 RED; no tolerance relaxation.
+  assert(worst<=.005,'60 s mean within 0.005 of 1: '+worst);
   assert(maxDev<=B.bound+1e-12&&maxDev<=B.saturationRms*Math.sqrt(2*B.modes)+1e-12,'declared bound: '+maxDev);
   assert(maxDev>.1,'low stars reach a visible excursion: '+maxDev);
  },
@@ -479,8 +479,8 @@ const mutants=[
  ['drops the detectability gate','scint',"if(!(contrastCodes>=scintModel.contrastCodes))return 'undetectable';",'','daylight'],
  ['modulates outside the calendar mask','host','base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;','base[3*h+k]=sky[i]+(stellar[i]+(diffuse?.[i]??0))*m+(g-1)*stellar[i];','moon'],
  ['amplitude grows with altitude','scint','return 1/(Math.sin(h*scintDeg)+','return 1/(Math.cos(h*scintDeg)+','horizon'],
- ['saturation raised and clamp removed','scint','return Math.max(1-scintModel.bound,Math.min(1+scintModel.bound,f));','return 1+(f-1)*2;','meanAndBound'],
- ['biased series (nonzero mean)','scint','return s*Math.sqrt(2/scintModel.modes);','return s*Math.sqrt(2/scintModel.modes)+.3;','meanAndBound'],
+ ['output gain doubled beyond the hard bound','scint','return 1+(bounded(tSeconds)-bounded(tSeconds-scintModel.dcLagSeconds))/2;','return 1+bounded(tSeconds)-bounded(tSeconds-scintModel.dcLagSeconds);','meanAndBound'],
+ ['biased output after DC rejection','scint','return 1+(bounded(tSeconds)-bounded(tSeconds-scintModel.dcLagSeconds))/2;','return 1.02+(bounded(tSeconds)-bounded(tSeconds-scintModel.dcLagSeconds))/2;','meanAndBound'],
  ['earlier restrained amplitude (2 % / 10 %)','scint','zenithRms:.08,saturationRms:.20','zenithRms:.02,saturationRms:.10','amplitude'],
  ['nondeterministic phase','scint','phase:2*Math.PI*next()','phase:2*Math.PI*Math.random()','determinism'],
  ['tail ignores the gain','host','tail[3*t+k]=raw[i]+(g-1)*stellar[i];','tail[3*t+k]=raw[i];','tail'],

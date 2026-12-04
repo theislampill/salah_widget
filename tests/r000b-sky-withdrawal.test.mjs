@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {nativeJob,nativeResultCurrent} from '../real-sky/native-contract.mjs';
 import {NativeSolarMaskPublication} from '../real-sky/native-composition.mjs';
+import {NativeScintillationDriver,NativeScintillationLayer} from '../real-sky/native-scintillation.mjs';
 
 // Execute both authored withdrawal owners. This checks the publication/class
 // contract; it is not a browser-pixel substitute. B16 retains its original frames.
@@ -27,15 +28,21 @@ function fixture(current,{hasPreview=true,hasTerrain=true,detailOwner='refined-s
   const card={classList:{contains:x=>classes.has(x),add:x=>classes.add(x),remove:x=>classes.delete(x)},style:{removeProperty(){}}};
   const window={SalahNativeSkyHost:{reconcileClouds(){cloudReconciliations++;}},SalahMoonDetail:{clear(){detailVisible=false;},get state(){return {skyOwner:detailOwner,visible:detailVisible};}}};
   const job=nativeJob(initial());
-  const preview={card,window,host:window.SalahNativeSkyHost,solarPublication:new NativeSolarMaskPublication(),pendingValue:{job},value:{job},previewFrame:hasPreview?{current:()=>nativeResultCurrent(job,current)}:null,
+  const preview={card,window,handoffSample:null,clearedReceipt:null,scintillationDriver:new NativeScintillationDriver(new NativeScintillationLayer('preview'),{}),
+    host:window.SalahNativeSkyHost,solarPublication:new NativeSolarMaskPublication(),pendingValue:{job},value:{job},previewFrame:hasPreview?{current:()=>nativeResultCurrent(job,current)}:null,
     status:{status:'ready'},retireFirstPaint(){},canvas:{style:{visibility:'visible'}}};
   vm.createContext(preview);vm.runInContext(previewClear,preview);
   window.SalahSkyPreview={get frame(){return preview.previewFrame;},get state(){return preview.status;},clear:reason=>preview.clear(reason)};
-  const full={card,window,solarPublication:new NativeSolarMaskPublication(),pendingJob:{},frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:100,
+  const full={card,window,scintillationDriver:new NativeScintillationDriver(new NativeScintillationLayer('refined'),{}),
+    solarPublication:new NativeSolarMaskPublication(),pendingJob:{},frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:100,
     ctx:{clearRect(){}},canvas:{style:{visibility:'visible'}},publish(){}};
   vm.createContext(full);vm.runInContext(fullClear,full);
   return {classes,preview,full,get detailVisible(){return detailVisible;},get cloudReconciliations(){return cloudReconciliations;},withdraw(){
-    const before=cloudReconciliations;full.clear('accepted weather changed');
+    const before=cloudReconciliations,previewCurrent=!!preview.previewFrame?.current(),previewState=preview.scintillationDriver.layer.state;
+    full.clear('accepted weather changed');
+    assert.equal(full.scintillationDriver.layer.state.reason,'accepted weather changed','refined withdrawal releases its producer');
+    if(previewCurrent)assert.equal(preview.scintillationDriver.layer.state,previewState,'a current preview keeps its own producer state');
+    else assert.equal(preview.scintillationDriver.layer.state.reason,'accepted weather changed','obsolete preview releases its producer');
     assert.ok(cloudReconciliations>before,'refined withdrawal reconciles native clouds before exposing their canvas');
     assert.equal(full.solarPublication.revision,1,'withdrawal cancels the previous solar publication');
     assert.equal(full.pendingJob,null,'withdrawal drops the pending refined job');
@@ -82,6 +89,7 @@ test('a current preview does not invent unavailable lunar terrain',()=>{
 
 test('explicit preview withdrawal still removes its own ready flag and detail',()=>{
   const h=fixture(initial());h.preview.clear('native target invalidated');
+  assert.equal(h.preview.scintillationDriver.layer.state.reason,'native target invalidated','explicit preview withdrawal releases its producer');
   assert.equal(h.cloudReconciliations,1,'explicit preview withdrawal reconciles native clouds');
   assert.equal(h.classes.has('real-sky-preview-ready'),false);
   assert.equal(h.preview.canvas.style.visibility,'hidden');assert.equal(h.detailVisible,false);

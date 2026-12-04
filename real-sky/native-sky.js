@@ -1871,6 +1871,133 @@ class LatestRenderQueue{
  dispose(){if(this.#disposed)return;this.#disposed=true;this.#next++;if(this.#pending){this.#pending.resolve({status:'disposed',id:this.#pending.id});this.#pending=null;}}
 }
 
+// real-sky/native-measurement.mjs
+// Optional synchronous span census for the native campaign, using the page's performance clock.
+const nativeMeasurementSchema = 'r0035-native-measurement/v1';
+const nativeMeasurementPhases = [
+ 'compose', 'publishComposition', 'capture', 'prepareSolarMask',
+ 'previewCompose', 'scintillation', 'toDataURL',
+];
+
+function nativeMeasurementCounts(){
+ return Object.fromEntries(nativeMeasurementPhases.map(phase=>[phase,0]));
+}
+
+function createNativeMeasurement({now=()=>performance.now(),capacity=32768}={}){
+ if(!Number.isSafeInteger(capacity)||capacity<1)throw Error('invalid native measurement capacity');
+ let state='idle',windowId=0,startMs=null,endMs=null,started=0,completed=0,lostEvents=0,invalidEvents=0;
+ let counts=nativeMeasurementCounts(),events=[],open=[];
+ function clock(){
+  try{
+   const value=now();
+   if(Number.isFinite(value)&&value>=0)return value;
+  }catch{
+   // A broken diagnostic clock cannot interrupt the renderer.
+  }
+  invalidEvents++;
+  return null;
+ }
+ function read(){
+  return {schema:nativeMeasurementSchema,state,windowId,startMs,endMs,started,completed,lostEvents,invalidEvents,
+   openSpans:open.length,counts:{...counts},events:events.map(event=>({...event}))};
+ }
+ function start(){
+  if(state==='recording')throw Error('native measurement window already recording');
+  windowId++;state='recording';endMs=null;
+  started=0;completed=0;lostEvents=0;invalidEvents=0;
+  counts=nativeMeasurementCounts();events=[];open=[];
+  startMs=clock();
+  return windowId;
+ }
+ function finish(){
+  if(state!=='recording')throw Error('no native measurement window to finish');
+  endMs=clock();state='finished';
+  return read();
+ }
+ function begin(phase){
+  if(state!=='recording')return null;
+  if(!Object.hasOwn(counts,phase)){
+   invalidEvents++;
+   return null;
+  }
+  const span={id:++started,phase,startMs:clock(),parentId:open.at(-1)?.id??null};
+  counts[phase]++;
+  open.push(span);
+  return span;
+ }
+ function end(span){
+  if(span==null)return;
+  if(state!=='recording'||open.at(-1)!==span){
+   invalidEvents++;
+   return;
+  }
+  const time=clock();
+  open.pop();completed++;
+  if(time!==null&&span.startMs!==null&&time<span.startMs)invalidEvents++;
+  if(events.length>=capacity)lostEvents++;
+  else events.push({...span,endMs:time});
+ }
+ function invalidate(){invalidEvents++;}
+ return Object.freeze({start,read,finish,begin,end,invalidate});
+}
+
+function attachNativeMeasurement(){
+ const key=Symbol.for('salah.native.measurement');
+ if(globalThis[key])return globalThis[key];
+ const tap=createNativeMeasurement(),{start,read,finish}=tap;
+ globalThis.SalahNativeMeasurement=Object.freeze({start,read,finish});
+ globalThis[key]=tap;
+ return tap;
+}
+const nativeMeasurement=globalThis.__salahNativeMeasurementEnabled===true?attachNativeMeasurement():null;
+function beginNativeMeasurement(phase){
+ try{return nativeMeasurement?.begin(phase)??null;}
+ catch{nativeMeasurement.invalidate();return null;}
+}
+function endNativeMeasurement(span){
+ try{nativeMeasurement?.end(span);}
+ catch{nativeMeasurement.invalidate();}
+}
+
+function summarizeNativeMeasurement(record,{expectedWindowId}={}){
+ function requireRecord(valid,detail){if(!valid)throw Error('invalid native measurement: '+detail);}
+ requireRecord(record?.schema===nativeMeasurementSchema&&record.state==='finished','unsealed window');
+ requireRecord(Number.isSafeInteger(record.windowId)&&record.windowId>0&&
+  (expectedWindowId===undefined||record.windowId===expectedWindowId),'window identity');
+ const {startMs,endMs,events,counts}=record;
+ requireRecord(Number.isFinite(startMs)&&startMs>=0&&Number.isFinite(endMs)&&endMs>startMs,'window bounds');
+ requireRecord(record.lostEvents===0&&record.invalidEvents===0&&record.openSpans===0,'lost, invalid or open spans');
+ requireRecord(Array.isArray(events)&&events.length===record.started&&events.length===record.completed,'missing spans');
+ requireRecord(counts&&Object.keys(counts).length===nativeMeasurementPhases.length,'phase inventory');
+ const ordered=[...events].sort((a,b)=>(a?.id??0)-(b?.id??0)),lastEnd=new Map();
+ const phases=Object.fromEntries(nativeMeasurementPhases.map(phase=>[phase,[]]));
+ let busyMs=0,previousStart=startMs;
+ for(let i=0;i<ordered.length;i++){
+  const event=ordered[i];
+  requireRecord(event?.id===i+1&&Object.hasOwn(phases,event.phase),'span identity or phase');
+  const {parentId,startMs:began,endMs:ended}=event;
+  requireRecord(Number.isFinite(began)&&Number.isFinite(ended)&&began>=previousStart&&ended>=began&&ended<=endMs,'span bounds');
+  if(parentId!==null){
+   requireRecord(Number.isSafeInteger(parentId)&&parentId>=1&&parentId<event.id,'span parent');
+   requireRecord(ended<=ordered[parentId-1].endMs,'nested span outlives its parent');
+  }
+  requireRecord(!lastEnd.has(parentId)||began>=lastEnd.get(parentId),'overlapping synchronous siblings');
+  lastEnd.set(parentId,ended);
+  previousStart=began;
+  if(parentId===null)busyMs+=ended-began;
+  phases[event.phase].push(ended-began);
+ }
+ requireRecord(nativeMeasurementPhases.every(phase=>counts[phase]===phases[phase].length),'phase count mismatch');
+ requireRecord(phases.compose.length>0,'no observed refined compose calls');
+ for(const phase of nativeMeasurementPhases){
+  const durations=phases[phase].sort((a,b)=>a-b),count=durations.length;
+  phases[phase]={count,p50Ms:durations[Math.ceil(count*.50)-1]??null,
+   p95Ms:durations[Math.ceil(count*.95)-1]??null,maxMs:durations.at(-1)??null};
+ }
+ const durationMs=endMs-startMs;
+ return {durationMs,busyMs,busyFraction:busyMs/durationMs,phases};
+}
+
 // real-sky/native-encoding.mjs
 
 
@@ -1979,6 +2106,7 @@ function nativeCloudDisplayFrame(base,cloud,moon=null){
 
 // real-sky/native-composition.mjs
 
+
 /** Native foreground operator.
  * Input sky has received molecular/aerosol transport, NOT cloud attenuation.
  * Painted native cloud alpha is the sole total cloud transmission owner. Native
@@ -2086,7 +2214,8 @@ function nativeForegroundRows(height,currentBottom=0,previousBottom=0){
  * no re-lit Moon, no new texture and no asynchronous PNG/phase race.
  */
 class NativeForegroundCapture{
- constructor(canvas){this.canvas=canvas;this.cloud=document.createElement('canvas');this.moon=document.createElement('canvas');for(const c of [this.cloud,this.moon]){c.width=325;c.height=530;}this.cx=this.cloud.getContext('2d',{willReadFrequently:true});this.mx=this.moon.getContext('2d',{willReadFrequently:true});if(!this.cx||!this.mx)throw new Error('Native foreground capture unavailable');}
+ constructor(canvas){this.canvas=canvas;this.cloud=document.createElement('canvas');this.moon=document.createElement('canvas');for(const c of [this.cloud,this.moon]){c.width=325;c.height=530;}this.cx=this.cloud.getContext('2d',{willReadFrequently:true});this.mx=this.moon.getContext('2d',{willReadFrequently:true});if(!this.cx||!this.mx)throw new Error('Native foreground capture unavailable');
+  }
  bottom(){
   const p=document.querySelector('.mphoto'),m=p?.getScreenCTM(),r=this.canvas.getBoundingClientRect();
   if(!m||!(r.height>0))return 0;
@@ -2094,6 +2223,8 @@ class NativeForegroundCapture{
   return Math.max(...[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>(m.b*a+m.d*b+m.f-r.top)*530/r.height));
  }
  prepareSolarMask(cloudRGBA,rows){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('prepareSolarMask'):null;
+  try{
   validateNativeRGBA(cloudRGBA,325*rows,'solar cloud');
   // Exactly zero painted coverage is full transmission at every pixel, also
   // below these rows. A CSS gradient preserves mask grouping without an async
@@ -2105,9 +2236,17 @@ class NativeForegroundCapture{
   // synchronous GPU readback before first paint; its coverage is unchanged.
   if(!this.solar){this.solar=document.createElement('canvas');this.solar.width=325;this.solar.height=530;this.sx=this.solar.getContext('2d',{willReadFrequently:true});}
   const mask=nativeSolarTransmission(cloudRGBA);this.sx.clearRect(0,0,325,530);this.sx.fillStyle='#fff';this.sx.fillRect(0,rows,325,530-rows);this.sx.putImageData(new ImageData(mask,325,rows),0,0);
-  return 'url("'+this.solar.toDataURL()+'")';
+  let encodedSolarMask;
+  const encodeSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('toDataURL'):null;
+  try{encodedSolarMask=this.solar.toDataURL();}
+  finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(encodeSpan);}
+  return 'url("'+encodedSolarMask+'")';
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
  capture(rows=530){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('capture'):null;
+  try{
   if(!Number.isInteger(rows)||rows<1||rows>530)throw new RangeError('Native capture rows');
   const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds();
   for(const c of [this.cloud,this.moon])if(c.height!==rows)c.height=rows;
@@ -2134,6 +2273,8 @@ class NativeForegroundCapture{
   const cloudRGBA=cx.getImageData(0,0,325,rows).data;let sum=0,max=0;
   for(let i=3;i<cloudRGBA.length;i+=4){sum+=cloudRGBA[i];max=Math.max(max,cloudRGBA[i]);}
   return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
 }
 
@@ -2368,9 +2509,10 @@ function startNativeSkyAssets(start,scriptUrl) {
 }
 
 // real-sky/native-scintillation.mjs
+
 /** R0035 presentation-rate stellar scintillation (machine ISM-SKY-002, branch i).
  *
- * Scope: a zero-mean brightness modulation of point stars that are already
+ * Scope: a bounded, DC-rejecting brightness modulation of point stars that are already
  * drawn by the preview or refined layer. It never moves a star, never changes
  * its colour index, catalogue record, extinction or the worker's physics: the
  * worker keeps `scintillation:{strength:0}` (CP9-F007) and the vendored core is
@@ -2392,9 +2534,11 @@ function startNativeSkyAssets(start,scriptUrl) {
  *    value about 7.6 %): an owner visibility licence dated 2026-11-30. At the
  *    earlier 2 % / 10 % the owner could not perceive the effect at native size
  *    nor at double size; at 8 % / 20 % they could and judged it natural. These
- *    values are NOT derived from measured turbulence. The temporal model, the
+ *    values are NOT derived from measured turbulence. The underlying carriers, the
  *    airmass exponent and the hard bound 0.3 (the vendored surrogate's own
- *    ceiling) are unchanged.
+ *    ceiling) are retained. A later PROPOSED finite-difference filter below
+ *    changes the final temporal spectrum and realised RMS; it is not a new
+ *    owner-approved visual setting.
  *  - four per-star carriers from 0.6 to 4 Hz, seeded from the star id. The
  *    phase wander adds sidebands. The 100 ms cadence gate bounds sample spacing
  *    while modulation is active. Irregular presentation can still affect the
@@ -2404,7 +2548,7 @@ function startNativeSkyAssets(start,scriptUrl) {
  */
 const NATIVE_SCINTILLATION_MODEL=Object.freeze({
  zenithRms:.08,saturationRms:.20,airmassExponent:7/6,bound:.3,
- modes:4,minHz:.6,maxHz:4,maxCadenceMs:100,
+ modes:4,minHz:.6,maxHz:4,maxCadenceMs:100,dcLagSeconds:.5,
  contrastCodes:2,maxVmag:4.5,radiusPx:5,
  // Frame-budget guard with hysteresis: when the smoothed apply cost (EWMA) exceeds budgetMs the modulation depth
  // fades to 0 over fadeMs (no step), stays off for a back-off that doubles per consecutive suspension (to
@@ -2424,7 +2568,7 @@ function scintillationAirmass(altDeg){
  if(!Number.isFinite(altDeg)||altDeg<=0)return Infinity;
  const h=Math.min(90,altDeg);return 1/(Math.sin(h*scintDeg)+.50572*(h+6.07995)**-1.6364);
 }
-/** Perceived relative rms brightness fluctuation at an apparent altitude. */
+/** Underlying RMS scale at an apparent altitude; final clipped/filtered RMS differs. */
 function scintillationRms(altDeg){
  const x=scintillationAirmass(altDeg);if(!Number.isFinite(x))return 0;
  return scintModel.saturationRms*Math.tanh(scintModel.zenithRms*x**scintModel.airmassExponent/scintModel.saturationRms);
@@ -2452,8 +2596,18 @@ function scintillationSeries(id,tSeconds){
 }
 /** Pure factor for an admitted star; gating is separate (scintillationFrameGate/StarGate). */
 function stellarScintillationFactor(id,tSeconds,altDeg){
- const f=1+scintillationRms(altDeg)*scintillationSeries(id,tSeconds);
- return Math.max(1-scintModel.bound,Math.min(1+scintModel.bound,f));
+ // PROPOSED R0035 mean definition: reject DC with a bounded half-second
+ // difference of the existing clipped surrogate. For fixed altitude the
+ // integral over any 60 s window reduces to two half-second boundary pieces:
+ // |mean(f-1)| <= bound * dcLagSeconds / 60 = .0025. Uniform 10/20/60 Hz
+ // grids have the same telescoping bound. This does not certify irregular,
+ // frame-held or altitude-changing observations. The .005 assay is retained.
+ // The filter preserves aperiodicity and the .3 hard bound, but changes the
+ // spectrum (nulls at 2, 4, ... Hz) and realised RMS. Fresh visual/performance
+ // qualification and owner adoption are required; this is not measured air.
+ const amplitude=scintillationRms(altDeg);
+ const bounded=t=>Math.max(-scintModel.bound,Math.min(scintModel.bound,amplitude*scintillationSeries(id,t)));
+ return 1+(bounded(tSeconds)-bounded(tSeconds-scintModel.dcLagSeconds))/2;
 }
 /** Frame-level gate. Returns null when modulation is allowed, else a reason. */
 function scintillationFrameGate({reducedMotion,paused,timeScale,cadenceMs,overlay=false}={}){
@@ -2686,6 +2840,7 @@ class NativeScintillationLayer{
  *  - context(now): the layer context of the current publication, or null while it cannot be planned yet;
  *  - repaint(reason): repaint the owning canvas completely from its own publication (never withdraw the sky);
  *  - report(reason|null): record, or clear, the host's scintillation error;
+ *  - targetKey(): full accepted job identity shared across owners, used for handoff;
  *  - sceneKey(): identity of the displayed scene (the accepted frame / preview value), used only to re-arm.
  * tick() runs at most once per throttleMs; published() runs in the same turn as a new publication (bypassing the
  * throttle) so no presented frame shows base stars between two modulated frames. A failure never restores an
@@ -2695,7 +2850,28 @@ class NativeScintillationLayer{
  * between) the layer is disabled until a publication with a different sceneKey(). A later successful publication
  * clears the report. */
 class NativeScintillationDriver{
- constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;this.failures=0;this.disabled=null;this.awaitRepaint=false;}
+ constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;this.failures=0;this.disabled=null;this.awaitRepaint=false;this.sample=null;}
+ // Exchange only presentation time and modulation depth. Each receiving host
+ // evaluates its own source identities, pixels and masks in its own plan.
+ release(reason,restore=false){
+  const sample=this.layer.modulated?this.sample:null;
+  if(restore&&this.layer.holdsCanvasBytes()){
+   try{this.layer.restore();}
+   catch(error){this.failed(error);return null;}
+  }
+  this.sample=null;this.layer.withdraw(reason);this.layer.lastAt=null;this.planned=-1;
+  return sample;
+ }
+ adopt(sample,snapshot,now){
+  if(!sample||this.latched||this.disabled||this.layer.guard==='suspended')return;
+  if(!sample.target||sample.target!==this.host.targetKey?.())return;
+  const age=now-sample.at,utcAge=snapshot.utcMs-sample.utcMs;
+  if(!(age>=0&&age<=scintModel.maxCadenceMs&&utcAge>=0&&utcAge<=scintModel.maxCadenceMs))return;
+  if(scintillationFrameGate({...snapshot,cadenceMs:age}))return;
+  const depth=Math.min(this.layer.depth,sample.depth);
+  this.layer.shown={utcMs:sample.utcMs,depth};this.layer.lastAt=sample.at;
+  this.sample={...sample,depth};
+ }
  tick(snapshot,now){if(now-this.last<this.throttleMs)return false;this.last=now;return this.run(snapshot,now,false);}
  published(snapshot,now){
   this.publications++;
@@ -2704,7 +2880,8 @@ class NativeScintillationDriver{
   if(this.awaitRepaint){this.awaitRepaint=false;return false;}
   const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;
  }
- run(snapshot,now,republish){
+ run(snapshot,now,republish,refreshGeometry=false){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('scintillation'):null;
   const L=this.layer;
   try{
    const away=this.host.displayed();
@@ -2713,19 +2890,46 @@ class NativeScintillationDriver{
    // Inactive frame gate with nothing of ours on the canvas: no plan, no layout read, no timing change.
    const gate=scintillationFrameGate({reducedMotion:snapshot?.reducedMotion,paused:snapshot?.paused,timeScale:snapshot?.timeScale??1,cadenceMs:0,overlay:snapshot?.overlay===true});
    if(gate&&!L.holdsCanvasBytes()){L.idle(gate);return true;}
-   if(this.planned!==this.publications||!L.context){const context=this.host.context(now);if(!context)return true;L.prepare(context);this.planned=this.publications;}
-   L.apply(snapshot,now,{republish});if(L.modulated)this.failures=0;return true;
-  }catch(e){
-   const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();
-   L.withdraw(reason);this.planned=-1;this.latched=reason;this.host.report(reason);
-   if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
-   if(dirty){this.awaitRepaint=true;this.host.repaint(reason);}
-   return false;
+   const geometryExpired=L.geometryCache&&now-L.geometryCache.at>=1000;
+   if(this.planned!==this.publications||!L.context||geometryExpired||refreshGeometry){
+    const context=this.host.context(now);
+    if(!context){
+     // A moved calendar can await mask decode. Restore only the currently
+     // displayed plan. A previous publication no longer owns these pixels.
+     if(this.planned===this.publications&&L.context){L.restore();L.withdraw('awaiting current geometry');}
+     this.planned=-1;return true;
+    }
+    L.prepare(context);this.planned=this.publications;
+   }
+   L.apply(snapshot,now,{republish});if(L.modulated){
+    this.failures=0;
+    if(!republish&&L.state.reason===null)this.sample={...L.shown,at:now,target:this.host.targetKey?.()};
+   }else this.sample=null;
+   return true;
+  }catch(e){return this.failed(e);}
+  finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
+ }
+ failed(e){
+  const L=this.layer;
+  this.sample=null;
+  const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();
+  L.withdraw(reason);this.planned=-1;this.latched=reason;this.host.report(reason);
+  if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
+  if(dirty){
+   this.awaitRepaint=true;
+   try{this.host.repaint(reason);}
+   catch(recoveryError){
+    const detail=reason+'; repaint error: '+String(recoveryError?.message??recoveryError);
+    this.latched=detail;L.withdraw(detail);this.host.report(detail);
+    if(this.disabled)this.disabled.reason=detail;
+   }
   }
+  return false;
  }
 }
 
 // real-sky/native-host.mjs
+
 
 
 
@@ -2842,7 +3046,11 @@ function startNativeSky(pack,workerSource,physical){
   solarPublication?.cancel();
   pendingJob=null;
   const preview=window.SalahSkyPreview,previewCurrent=!!preview?.frame?.current?.(),previewOwnsDetail=previewCurrent&&window.SalahMoonDetail?.state?.skyOwner==='atmospheric-preview';
-  if(card.classList.contains('real-sky-composed'))card.style.removeProperty('--native-sun-cloud-mask');
+  if(card.classList.contains('real-sky-composed')){
+   const sample=typeof scintillationDriver==='undefined'?null:scintillationDriver?.release(reason);
+   if(status.retirement?.previewHandoff!==false)preview?.receiveScintillation?.(sample);
+   card.style.removeProperty('--native-sun-cloud-mask');
+  }
   if(!previewOwnsDetail)window.SalahMoonDetail?.clear();
   card.classList.remove('real-sky-composed');
   // A withdrawn refinement must not expose an expired preview whose ready flag
@@ -2879,6 +3087,8 @@ function startNativeSky(pack,workerSource,physical){
  }
  function rejectComposition(error,capture){compositionFailed(error,capture.acceptedFrame,capture.acceptedJob);}
  function publishComposition(solarMask,capture){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('publishComposition'):null;
+  try{
   const {acceptedFrame,acceptedJob,image,bottom,rows,presentation,joined,started}=capture;
      if(pendingJob===acceptedJob)pendingJob=null;
      // Decode completion owns only these captured bytes and this accepted job.
@@ -2904,10 +3114,16 @@ function startNativeSky(pack,workerSource,physical){
      status.last.composition.lastComposeMs=lastCompose-started;
      if(image.height===canvas.height)repaintFull=false;
      // R0035: modulate the new publication in this same turn (no base-star frame between modulated frames).
-     scintillationDriver?.published({...snapshot(),overlay:card.classList.contains('settings-open')},lastCompose);
+     const motion={...snapshot(),overlay:card.classList.contains('settings-open')};
+     if(!wasComposed)scintillationDriver?.adopt(window.SalahSkyPreview?.releaseScintillation?.(),motion,lastCompose);
+     scintillationDriver?.published(motion,lastCompose);
      return true;
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
  function compose(){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('compose'):null;
+  try{
   if(!frame||disposed)return;
   const acceptedFrame=frame,acceptedJob=job;
 
@@ -2958,6 +3174,10 @@ function startNativeSky(pack,workerSource,physical){
     capture.image=image;capture.bottom=bottom;capture.rows=rows;
     capture.presentation=presentation;capture.joined=joined;capture.started=started;
     solarPublication.publish(solarMask,publishComposition,rejectComposition,capture);
+    // While a new calendar mask decodes the old publication still owns the
+    // canvas, but its modulation geometry is no longer presented.
+    if(solarPublication.pending&&previousPresentation&&previousPresentation.maskKey!==geometry.key)
+     scintillationDriver?.run({...current,overlay:card.classList.contains('settings-open')},started,true,true);
     return;
    }else{
     const bytes=encodeNativeDisplay(nativeCalendarComposite(frame.raster,calendarGeometry().mask()),frame.raster.effectiveExposure);ctx.putImageData(new ImageData(bytes,325,530),0,0);
@@ -2965,6 +3185,8 @@ function startNativeSky(pack,workerSource,physical){
    canvas.style.visibility='visible';window.SalahMoonDetail?.compose(frame,encodeNativeDisplay);lastCompose=performance.now();
    if(status.last.composition)status.last.composition.lastComposeMs=lastCompose-started;
   }catch(e){compositionFailed(e,acceptedFrame,acceptedJob);}
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
 
  function accept(result,_id,request){
@@ -3022,15 +3244,16 @@ function startNativeSky(pack,workerSource,physical){
   displayed(){const shown=previousPresentation;return !frame||!paintedFrame||!shown||shown.frame!==paintedFrame||!card.classList.contains('real-sky-composed')?'no displayed refined presentation':null;},
   context(now){
    const shown=previousPresentation,geometry=calendarGeometry(shown.rows);
-   if(geometry.key!==shown.maskKey)return null; // the next composition publishes the moved geometry (known limit: patches hold meanwhile)
+   if(geometry.key!==shown.maskKey)return null; // await the captured mask for the moved calendar
    // The calendar mask is a pure function of its geometry key: reuse it while the key holds.
-   if(scintillationMask?.key!==geometry.key)scintillationMask={key:geometry.key,mask:geometry.mask()};
+   if(scintillationMask?.key!==geometry.key){scintillationMask={key:geometry.key,mask:geometry.mask()};scintillation.geometryCache=null;}
    const mask=scintillationMask.mask;
    return {...scintillation.geometry(canvas,now),planKey:shown.maskKey??'none',sources:paintedFrame.sources??[],mask,maskRows:shown.rows,width:paintedFrame.raster.width,height:paintedFrame.raster.height,pixels:nativeRefinedScintillationPixels(paintedFrame.raster,{mask,rows:shown.rows,cloudRGBA:shown.cloudRGBA,moonRGBA:shown.moonRGBA}),put:(image,x,y,rects)=>{if(!patchCanvas||patchCanvas.width!==image.width||patchCanvas.height!==image.height){patchCanvas=document.createElement('canvas');patchCanvas.width=image.width;patchCanvas.height=image.height;}patchCanvas.getContext('2d').putImageData(image,0,0);if(!rects)ctx.drawImage(patchCanvas,x,y);else for(const [rx,ry,w,h] of rects)ctx.drawImage(patchCanvas,rx-x,ry-y,w,h,rx,ry,w,h);},createImageData:(w,h)=>new ImageData(w,h)};
   },
   // The refined sky stays: the next composition (forced now) repaints every row from the displayed frame.
   repaint(){repaintFull=true;lastCompose=-Infinity;},
   report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  targetKey:()=>paintedJob?.native?.identity,
   sceneKey:()=>paintedFrame
  }):null;
  // Presentation sampling is not an astronomical clock. It samples native painter

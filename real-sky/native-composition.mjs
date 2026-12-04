@@ -1,3 +1,4 @@
+import {beginNativeMeasurement,endNativeMeasurement} from './native-measurement.mjs';
 import {nativeCloudChannel,validateNativeRGBA} from './native-cloud-transfer.mjs';
 /** Native foreground operator.
  * Input sky has received molecular/aerosol transport, NOT cloud attenuation.
@@ -106,7 +107,8 @@ export function nativeForegroundRows(height,currentBottom=0,previousBottom=0){
  * no re-lit Moon, no new texture and no asynchronous PNG/phase race.
  */
 export class NativeForegroundCapture{
- constructor(canvas){this.canvas=canvas;this.cloud=document.createElement('canvas');this.moon=document.createElement('canvas');for(const c of [this.cloud,this.moon]){c.width=325;c.height=530;}this.cx=this.cloud.getContext('2d',{willReadFrequently:true});this.mx=this.moon.getContext('2d',{willReadFrequently:true});if(!this.cx||!this.mx)throw new Error('Native foreground capture unavailable');}
+ constructor(canvas){this.canvas=canvas;this.cloud=document.createElement('canvas');this.moon=document.createElement('canvas');for(const c of [this.cloud,this.moon]){c.width=325;c.height=530;}this.cx=this.cloud.getContext('2d',{willReadFrequently:true});this.mx=this.moon.getContext('2d',{willReadFrequently:true});if(!this.cx||!this.mx)throw new Error('Native foreground capture unavailable');
+  }
  bottom(){
   const p=document.querySelector('.mphoto'),m=p?.getScreenCTM(),r=this.canvas.getBoundingClientRect();
   if(!m||!(r.height>0))return 0;
@@ -114,6 +116,8 @@ export class NativeForegroundCapture{
   return Math.max(...[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>(m.b*a+m.d*b+m.f-r.top)*530/r.height));
  }
  prepareSolarMask(cloudRGBA,rows){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('prepareSolarMask'):null;
+  try{
   validateNativeRGBA(cloudRGBA,325*rows,'solar cloud');
   // Exactly zero painted coverage is full transmission at every pixel, also
   // below these rows. A CSS gradient preserves mask grouping without an async
@@ -125,9 +129,17 @@ export class NativeForegroundCapture{
   // synchronous GPU readback before first paint; its coverage is unchanged.
   if(!this.solar){this.solar=document.createElement('canvas');this.solar.width=325;this.solar.height=530;this.sx=this.solar.getContext('2d',{willReadFrequently:true});}
   const mask=nativeSolarTransmission(cloudRGBA);this.sx.clearRect(0,0,325,530);this.sx.fillStyle='#fff';this.sx.fillRect(0,rows,325,530-rows);this.sx.putImageData(new ImageData(mask,325,rows),0,0);
-  return 'url("'+this.solar.toDataURL()+'")';
+  let encodedSolarMask;
+  const encodeSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('toDataURL'):null;
+  try{encodedSolarMask=this.solar.toDataURL();}
+  finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(encodeSpan);}
+  return 'url("'+encodedSolarMask+'")';
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
  capture(rows=530){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('capture'):null;
+  try{
   if(!Number.isInteger(rows)||rows<1||rows>530)throw new RangeError('Native capture rows');
   const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds();
   for(const c of [this.cloud,this.moon])if(c.height!==rows)c.height=rows;
@@ -154,6 +166,8 @@ export class NativeForegroundCapture{
   const cloudRGBA=cx.getImageData(0,0,325,rows).data;let sum=0,max=0;
   for(let i=3;i<cloudRGBA.length;i+=4){sum+=cloudRGBA[i];max=Math.max(max,cloudRGBA[i]);}
   return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
 }
 

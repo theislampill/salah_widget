@@ -8,7 +8,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const arg=n=>process.argv.includes(n)?process.argv[process.argv.indexOf(n)+1]:null;
-const FILES=['index.html','config.js','tests/smoke.html','real-sky/native-composition.mjs','real-sky/native-cloud-transfer.mjs',
+const FILES=['index.html','config.js','tests/smoke.html','real-sky/native-composition.mjs','real-sky/native-cloud-transfer.mjs','real-sky/native-measurement.mjs',
   ...fs.readdirSync(path.join(root,'moon/src')).map(f=>'moon/src/'+f)];
 const T={purity:'tests/r0036-diagnostic-purity.test.cjs',outcome:'tests/r0036-outcome-records.test.cjs',flags:'tests/r0036-acquisition-flags.test.cjs',moon:'moon/tests/r0036-observe.test.cjs'};
 const MUTANTS=[
@@ -52,10 +52,19 @@ const runSuite=(suite,dir)=>{const r=spawnSync(process.execPath,['--test','--tes
     env:{...env,R0036_ROOT:dir,SALAH_WEATHER_SOURCE:path.join(dir,'index.html'),SALAH_MOON_SOURCE_DIR:path.join(dir,'moon/src')}});
   return {r,failed:(r.stdout||'').split(/\r?\n/).filter(l=>/^\s*not ok \d+ - /.test(l)).map(l=>l.replace(/^\s*not ok \d+ - /,''))};};
 // Control: every suite passes on the UNMUTATED copy, so a kill below is caused by its mutant, not by the copy.
-if(!only){const dir=copy('control');for(const suite of Object.values(T)){const {r,failed}=runSuite(suite,dir);
-  results.push({name:'control '+suite,result:r.status===0?'PASS':'INCOMPLETE',exitCode:r.status,failed});if(r.status!==0)setup++;}fs.rmSync(dir,{recursive:true,force:true});}
-for(const [name,file,from,to,suite,discriminator] of MUTANTS){
-  if(only&&only!==name)continue;
+const selected=MUTANTS.filter(([name])=>!only||name===only);
+if(!selected.length){results.push({name:only,result:'INCOMPLETE',error:'unknown mutant'});setup++;}
+const healthy=new Set(),control=copy('control');
+for(const suite of new Set(selected.map(row=>row[4]))){
+  const {r,failed}=runSuite(suite,control);
+  results.push({name:'control '+suite,result:r.status===0?'PASS':'INCOMPLETE',exitCode:r.status,failed});
+  if(r.status===0)healthy.add(suite);else setup++;
+}
+fs.rmSync(control,{recursive:true,force:true});
+for(const [name,file,from,to,suite,discriminator] of selected){
+  if(!healthy.has(suite)){
+    results.push({name,suite,discriminator,result:'INCOMPLETE',error:'unmutated control failed'});continue;
+  }
   const dir=copy(name);
   const target=path.join(dir,file),text=fs.readFileSync(target,'utf8'),n=text.split(from).length-1;
   if(n!==1){results.push({name,result:'INCOMPLETE',error:'anchor occurs '+n+' times in '+file});setup++;continue;}

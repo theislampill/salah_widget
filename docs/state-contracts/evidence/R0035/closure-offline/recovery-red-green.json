@@ -1,0 +1,242 @@
+{
+  "scope": "Linux Node.js VM with real host constructors and product pixel operators; controlled DOM, worker result, clock and canvas transport",
+  "node": "v24.22.3",
+  "parent": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "baselineSHA256": {
+    "real-sky/native-scintillation.mjs": "ab1a76d55b210df6782d3ea27af2d2672681e9e22724ee22f83b96f1b214b9a8",
+    "real-sky/native-preview-host.mjs": "7ebe5c59d2e5e2479c8bc4ee67074db6c2eff042acf89134172791e05cf7f809",
+    "real-sky/native-host.mjs": "9e617ae057b6ba523bf05a2948c60501b708f102ba3f70526957d99b068e306d",
+    "real-sky/native-host-hooks.js": "a2cdc9f979ad0387cfed68a6ab6224842d525059c079ebdbf1ac9f2b5518f752",
+    "tests/real-sky/r0035-joined-host.test.mjs": "cfcbbaadcda9f37de24d19c51c785cdbe1004ef23fb92370e90ed469b67d4c4f"
+  },
+  "baseline": {
+    "command": "node --test --test-reporter=spec tests/real-sky/r0035-joined-host.test.mjs",
+    "exit": 1,
+    "passed": 3,
+    "failed": 10,
+    "assertions": [
+      "bootstrap schedules the next frame even when present throws\n\n  0 !== 1",
+      "Got unwanted exception: producer and recovery errors are contained\n  Actual message: \"recovery tail write\"",
+      "{\"layer\":\"refined\",\"active\":false,\"reason\":\"no-shown-sample\",\"stars\":0,\"eligible\":0,\"applications\":0,\"restores\":0,\"lastApplyMs\":0,\"maxApplyMs\":0,\"cadenceMs\":null,\"brightest\":null,\"sample\":0,\"model\":\"R0035 presentation surrogate\"}\n\n  false !== true",
+      "Expected values to be strictly equal:\n  + actual - expected\n\n  + 'visible'\n  - 'hidden'",
+      "Expected values to be strictly equal:\n  + actual - expected\n\n  + 'visible'\n  - 'hidden'",
+      "expired layout must renew without waiting for another worker image\n\n  undefined !== 1",
+      "old geometry is neutral during pending decode\n\n  true !== false",
+      "withdrawn preview has no stale head or tail factors\n  + actual - expected\n\n    [\n  +   153,\n  +   135\n  -   138,\n  -   138\n    ]",
+      "Expected values to be strictly equal:\n\n  true !== false",
+      "Expected values to be strictly equal:\n\n  true !== false"
+    ]
+  },
+  "candidateSHA256": {
+    "real-sky/native-scintillation.mjs": "0ef27b262de89503de486e7011c4444dbfe53cb8647aa4335718a59692380c65",
+    "real-sky/native-preview-host.mjs": "9cd6ad75155eda4329c2757ac7c4ec7029851992304ab670ba21710111be98c8",
+    "real-sky/native-host.mjs": "5d8cbdd840ef9fab3fbd4c3b21753fa8df67cf504cdc155256274638eed73213",
+    "real-sky/native-host-hooks.js": "a2cdc9f979ad0387cfed68a6ab6224842d525059c079ebdbf1ac9f2b5518f752",
+    "tests/real-sky/r0035-joined-host.test.mjs": "cfcbbaadcda9f37de24d19c51c785cdbe1004ef23fb92370e90ed469b67d4c4f"
+  },
+  "candidate": {
+    "command": "node --test --test-reporter=spec tests/real-sky/r0035-joined-host.test.mjs",
+    "exit": 0,
+    "passed": 13,
+    "failed": 0,
+    "assertions": []
+  },
+  "mutants": [
+    {
+      "seed": "throw secondary repaint",
+      "file": "real-sky/native-scintillation.mjs",
+      "fromText": "catch(recoveryError){",
+      "toText": "catch(recoveryError){throw recoveryError;",
+      "command": "node --test --test-reporter=spec --test-name-pattern secondary recovery tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "The input did not match the regular expression /recovery tail write/. Input:\n\n  'error: producer patch write'"
+      ]
+    },
+    {
+      "seed": "lose bootstrap reschedule",
+      "file": "real-sky/native-preview-host.mjs",
+      "fromText": "finally{if(!disposed&&!nativeDriven)raf=requestAnimationFrame(tick);}",
+      "toText": "finally{if(!status.bootstrapError&&!disposed&&!nativeDriven)raf=requestAnimationFrame(tick);}",
+      "command": "node --test --test-reporter=spec --test-name-pattern bootstrap draws tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "bootstrap schedules the next frame even when present throws\n\n  0 !== 1"
+      ]
+    },
+    {
+      "seed": "disable preview producer",
+      "file": "real-sky/native-preview-host.mjs",
+      "fromText": "new NativeScintillationLayer('preview')",
+      "toText": "null",
+      "command": "node --test --test-reporter=spec --test-name-pattern bootstrap draws tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "null\n  + actual - expected\n\n  + undefined\n  - true"
+      ]
+    },
+    {
+      "seed": "disable refined producer",
+      "file": "real-sky/native-host.mjs",
+      "fromText": "new NativeScintillationLayer('refined')",
+      "toText": "null",
+      "command": "node --test --test-reporter=spec --test-name-pattern joined owners tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "null\n  + actual - expected\n\n  + undefined\n  - true"
+      ]
+    },
+    {
+      "seed": "omit preview publication",
+      "file": "real-sky/native-preview-host.mjs",
+      "fromText": "scintillationDriver?.published(motion,lastPaint);",
+      "toText": "",
+      "command": "node --test --test-reporter=spec --test-name-pattern joined owners tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "Expected values to be strictly equal:\n\n  0 !== 1"
+      ]
+    },
+    {
+      "seed": "omit refined publication",
+      "file": "real-sky/native-host.mjs",
+      "fromText": "scintillationDriver?.published(motion,lastCompose);",
+      "toText": "",
+      "command": "node --test --test-reporter=spec --test-name-pattern joined owners tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "{\"layer\":\"refined\",\"active\":false,\"reason\":\"no-frame\",\"stars\":0,\"eligible\":0,\"applications\":0,\"restores\":0,\"lastApplyMs\":0,\"maxApplyMs\":0,\"cadenceMs\":null,\"brightest\":null,\"sample\":0,\"model\":\"R0035 presentation surrogate\"}\n\n  false !== true"
+      ]
+    },
+    {
+      "seed": "change star identity at transfer",
+      "file": "real-sky/native-host.mjs",
+      "fromText": "sources:paintedFrame.sources??[]",
+      "toText": "sources:(paintedFrame.sources??[]).map(s=>({...s,id:'other-'+s.id}))",
+      "command": "node --test --test-reporter=spec --test-name-pattern joined owners tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "Expected values to be strictly equal:\n  + actual - expected\n\n  + 'other-hyg:3035'\n  - 'hyg:3035'"
+      ]
+    },
+    {
+      "seed": "ignore document.hidden",
+      "file": "real-sky/native-host-hooks.js",
+      "fromText": "paused:document.hidden||",
+      "toText": "paused:",
+      "command": "node --test --test-reporter=spec --test-name-pattern snapshot from hidden tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "Expected values to be strictly equal:\n\n  true !== false"
+      ]
+    },
+    {
+      "seed": "ignore offscreen class",
+      "file": "real-sky/native-host-hooks.js",
+      "fromText": "paused:document.hidden||!!$('.c')?.classList.contains('paused')",
+      "toText": "paused:document.hidden",
+      "command": "node --test --test-reporter=spec --test-name-pattern snapshot from offscreen tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "{\"layer\":\"preview\",\"active\":false,\"reason\":\"paused-or-hidden\",\"stars\":0,\"eligible\":0,\"applications\":0,\"restores\":0,\"lastApplyMs\":0,\"maxApplyMs\":0,\"cadenceMs\":null,\"brightest\":null,\"sample\":0,\"model\":\"R0035 presentation surrogate\"}\n\n  false !== true"
+      ]
+    },
+    {
+      "seed": "reuse stale geometry",
+      "file": "real-sky/native-scintillation.mjs",
+      "fromText": "||geometryExpired||refreshGeometry",
+      "toText": "||refreshGeometry",
+      "command": "node --test --test-reporter=spec --test-name-pattern stable refined tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "expired layout must renew without waiting for another worker image\n\n  undefined !== 1"
+      ]
+    },
+    {
+      "seed": "ignore delayed calendar mask",
+      "file": "real-sky/native-host.mjs",
+      "fromText": "if(solarPublication.pending&&previousPresentation",
+      "toText": "if(false&&solarPublication.pending&&previousPresentation",
+      "command": "node --test --test-reporter=spec --test-name-pattern moved calendar tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "old geometry is neutral during pending decode\n\n  true !== false"
+      ]
+    },
+    {
+      "seed": "lose tail repair",
+      "file": "real-sky/native-preview-host.mjs",
+      "fromText": "else if(repaintBase){repaintTail(base,rows);repaintBase=false;}",
+      "toText": "",
+      "command": "node --test --test-reporter=spec --test-name-pattern secondary recovery tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "ordinary repaint repairs the untouched tail from the current scene\n\n  135 !== 138"
+      ]
+    },
+    {
+      "seed": "reuse superseded scene sample",
+      "file": "real-sky/native-scintillation.mjs",
+      "fromText": "||sample.target!==this.host.targetKey?.()",
+      "toText": "",
+      "command": "node --test --test-reporter=spec --test-name-pattern new scene rejects tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "Expected values to be strictly equal:\n\n  true !== false"
+      ]
+    },
+    {
+      "seed": "leave stale fallback pixels",
+      "file": "real-sky/native-preview-host.mjs",
+      "fromText": "release('preview not presented',true)",
+      "toText": "release('preview not presented',false)",
+      "command": "node --test --test-reporter=spec --test-name-pattern deferred preview tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "withdrawn preview has no stale head or tail factors\n  + actual - expected\n\n    [\n  +   153,\n  +   135\n  -   138,\n  -   138\n    ]"
+      ]
+    },
+    {
+      "seed": "retry forever",
+      "file": "real-sky/native-scintillation.mjs",
+      "fromText": "if(++this.failures>=3)",
+      "toText": "if(++this.failures>=Infinity)",
+      "command": "node --test --test-reporter=spec --test-name-pattern secondary recovery tests/real-sky/r0035-joined-host.test.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": [
+        "persistent same-scene failure stops after three attempts\n\n  13 !== 3"
+      ]
+    }
+  ],
+  "qualificationBoundary": "INTERMEDIATE staged RED/GREEN and mutation packet, before the proposed mean filter and complete timing corrections. These are not final candidate source hashes."
+}
