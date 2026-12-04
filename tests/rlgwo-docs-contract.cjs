@@ -319,7 +319,8 @@ function mentions(name, tokens) {
       // Round 8 producer-label rebind observed after the body gate: previous entry 9d2871e3.
       // Round 8 A/B/C/D rebuild: native body and the executed optic predicates remain exact.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
-      assert.equal(digest(source),"422ec2b5254a4560612de037cc273cd4d6bed08ac7387d304b62edeb543674ff",'delegated current generated entry changed');
+      // R002F OD-7 obsolete-timeout fencing at 525a4cdb: rebuilt delegated entry.
+      assert.equal(digest(source),"87193ab2c7b5b7012243bb73add4823b8a0acb9dff1088ebe31098b1440a276f",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {
