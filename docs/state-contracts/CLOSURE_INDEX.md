@@ -171,6 +171,13 @@ still false. Their certificate excerpts identify the limits. No disposition sets
 | R0028 | 7350017954 | RETAINED-BOUNDED | `` The R0028 record retains `wholeContractComplete: false`. `` |
 | R003C | 7380629435 | RETAINED-BOUNDED | `` The original S3-07 one-frame criterion remains NOT MET. Native first-frame timing and the CSS transition were not observed. `` |
 
+## Reopened bounded research closures (2026-12-04, no product adoption)
+
+The two bounded research closures below were accepted and formally closed by the owner on 2026-12-04 without merging their experimental research branches or changing any served product artifact:
+
+- **R003C (`#126`):** Reopened bounded S3 research closed on 2026-12-04 ([reopened final certificate `7416141045`](https://github.com/theislampill/salah_widget/issues/126#issuecomment-7416141045); [docs/state-contracts/R003C.md](R003C.md); [docs/state-contracts/R003C-S3.md](R003C-S3.md); evaluation branch records [PR #190](https://github.com/theislampill/salah_widget/pull/190) `71ad6acd`). Retains hidden **B**, unchanged Gate C, `S3-07 NOT MET`, `S3-08`, completed `S4 V0`, literal `INCONCLUSIVE` outcomes, owner negative perceptual observation, explicit disposition of unperformed broader matrix and five-skeptic panel, and no product adoption.
+- **R003D (`#127`):** Reopened bounded research closed on 2026-12-04 ([§9 reopened final certificate `7412837654`](https://github.com/theislampill/salah_widget/issues/127#issuecomment-7412837654); [docs/state-contracts/R003D.md](R003D.md); evaluation branch records [PR #193](https://github.com/theislampill/salah_widget/pull/193) `a1f00f47`). Retains `OD-1 HELD`, `M13`/`M38`/`M42` as explicitly dispositioned limitations, `E1`/`E2` `D-10` numeric `FAIL`, owner observations (`a8e9608b…`), existing glass presentation, prohibition on experimental product adoption, and no new PBR research.
+
 ## Proposed G-14 contract line dispositions
 
 For a declaration on one physical line, record its line number and quote that entire line. If the completion field
