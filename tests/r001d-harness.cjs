@@ -11,13 +11,17 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function makeElement(tag = 'div') {
   const props = new Map(), attrs = new Map(), classes = new Set();
+  // DOMStringMap reflects the same data-* attributes used for independent native readback.
+  const dataset=new Proxy(Object.create(null),{set(map,key,value){map[key]=String(value);return true;}});
+  const dataKey=name=>name.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
   const el = {
-    tagName: tag, dataset: {}, children: [], textContent: '', _html: '', width: 300, height: 300,
+    tagName: tag, dataset, children: [], textContent: '', _html: '', width: 300, height: 300,
     style: {setProperty(k,v){props.set(k,String(v));}, getPropertyValue(k){return props.get(k)||'';}, removeProperty(k){props.delete(k);}},
     classList: {add(...s){s.forEach(v=>classes.add(v));}, remove(...s){s.forEach(v=>classes.delete(v));},
       contains(s){return classes.has(s);}, toggle(s,on){if(on)classes.add(s);else classes.delete(s);}},
-    setAttribute(k,v){attrs.set(k,String(v));}, getAttribute(k){return attrs.get(k)||null;},
-    removeAttribute(k){attrs.delete(k);}, replaceChildren(...nodes){this.innerHTML='';for(const node of nodes)this.appendChild(node);}, appendChild(c){this.children.push(c);return c;},
+    setAttribute(k,v){if(k.startsWith('data-'))dataset[dataKey(k)]=v;else attrs.set(k,String(v));},
+    getAttribute(k){return k.startsWith('data-')?dataset[dataKey(k)]??null:attrs.get(k)??null;},
+    removeAttribute(k){if(k.startsWith('data-'))delete dataset[dataKey(k)];else attrs.delete(k);}, replaceChildren(...nodes){this.innerHTML='';for(const node of nodes)this.appendChild(node);}, appendChild(c){this.children.push(c);return c;},
     addEventListener(){}, removeEventListener(){}, focus(){},
     getBoundingClientRect(){return {x:0,y:0,top:0,left:0,right:325,bottom:530,width:325,height:530};},
     getTotalLength(){return 295;}, getPointAtLength(x){return {x,y:104};}, getScreenCTM(){return {};},
@@ -65,13 +69,23 @@ function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false,
   }
   const select=s=>{if(!elements.has(s))elements.set(s,makeElement(s==='.cloudcanvas'?'canvas':'div'));return elements.get(s);};
   const prayer=prayerForDate('08-09-2026');
+  const documentListeners=new Map();
   const sandbox={URLSearchParams,URL,Intl,Math,Date:FixtureDate,Uint8ClampedArray,Float32Array,Float64Array,Promise,
     console:{warn(s){warnings.push(s);},log(){}}, navigator:{language:'en-US'},
     location:{hash:hash||'#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&units=c&seed=1&simTime=22:00&simMoon=0.5&simWax=1&simMoonAlt=20&simMoonH=42'+(debugMoon?'&debugMoon=1':'')+extraHash},
     performance:{now:()=>clock.now}, Image:class {constructor(){images.push(this);}set src(v){this._src=v;}},
     localStorage:{getItem(k){return storage.get(k)||null;},setItem(k,v){storage.set(k,String(v));},removeItem(k){storage.delete(k);}},
     document:{querySelector:select,getElementById:id=>select('#'+id),createElement:makeElement,
-      querySelectorAll:s=>s==='.stars circle'?select('.stars').children:[],addEventListener(){},visibilityState:'visible',
+      querySelectorAll:s=>s==='.stars circle'?select('.stars').children:[],visibilityState:'visible',
+      addEventListener(type,callback){
+        if(!documentListeners.has(type))documentListeners.set(type,new Set());
+        documentListeners.get(type).add(callback);
+      },
+      removeEventListener(type,callback){documentListeners.get(type)?.delete(callback);},
+      dispatchEvent(event){
+        for(const callback of [...(documentListeners.get(event.type)||[])])callback.call(this,event);
+        return !event.defaultPrevented;
+      },
       createRange(){let el;return {selectNodeContents(e){el=e;},getBoundingClientRect(){return el.getBoundingClientRect();}};},
       fonts:{ready:Promise.resolve(),addEventListener(){},check(){return true;} }},
     getComputedStyle(el){return {getPropertyValue:k=>el.style.getPropertyValue(k),opacity:el.style.opacity||'1',fontFamily:'sans-serif',animationName:'tw'};},

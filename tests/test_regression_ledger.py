@@ -1555,6 +1555,8 @@ class LedgerMutationTests(unittest.TestCase):
                 path.write_text(original, encoding="utf-8", newline="\n")
 
             def execute(names):
+                # Keep this fresh temporary tree free of bytecode: equal-sized mutants
+                # written in one timestamp second must not import a previous variant.
                 return subprocess.run([sys.executable, "-B", str(test_path), "-v", *names],
                                       capture_output=True, text=True, encoding="utf-8", timeout=60)
 

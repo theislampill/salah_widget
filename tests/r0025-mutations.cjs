@@ -112,7 +112,7 @@ const harnessControls=[
   // A different assertion in the intended case: the second capture's scene identity is wrong while its tuple is right.
   ['unrelated-assertion-same-case','wrong-assertion',html=>change(html,'elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,','elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:'+SECOND+'?"wrong scene identity":identity,')],
   ['fixture-timeout','harness',html=>change(html,CAPTURE,'if('+SECOND+'){for(;;){}}'+CAPTURE)],
-  ['fixture-load-error','harness',html=>change(html,'function skySceneIdentity(){','function skySceneIdentity(){ (; ')],
+  ['fixture-load-error','harness',html=>change(html,'function skySceneIdentity(sceneUtcMs){','function skySceneIdentity(sceneUtcMs){ (; ')],
 ];
 // A child that times out, crashes or emits no terminal cannot be credited: it is a harness error.
 function observe(name,suite,file,intent){

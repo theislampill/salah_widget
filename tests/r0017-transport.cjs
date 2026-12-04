@@ -64,7 +64,8 @@ const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firs
     // R0033 Moon recovery/light gate merged with main 8990c36d (R0031): previous parent 83b9b5df/78c3ae8a (R0031, structural 08800e5a, retained).
     // R0036 diagnostic purity on main a196351b at 26e79798 (merged with main 47608f15 at 00f65298): previous parent 0329221a/3615841c (R0033, structural e0acbaae, retained).
     // Historical R0036 parent at 26e797983fbfda080307dc1fda336e9ad2fac560: c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12.
-    parentCommit:'candidate',parentSha256:indexSha256,
+    // R002F-A2 independent facts: rebound generated parent; transport shells and historical pins retained.
+    parentCommit:'candidate',parentSha256:'deaad631ce4692cd73fe3fa82d5096b111751e5fa84bade351dfc9983be9bbc6',
     transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.'}};
 async function setup(mode="healthy",options={}){
   let sourceCalls=0,realStorageCalls=0;const errorEl={};
@@ -236,7 +237,7 @@ async function main(){
     // R0035 candidate rebind (issue 102): same retained legacy Moon structural transform, new native parent (R0040 value 54b661f2; corrections rebind e73e66bd, 3f19df1d, a1a7d9e4).
     // R002F-A2 S1 rebind (issue 96): structural fixture derived from this generated entry.
     // R0042 stage 1 (issue 183): authority withdrawal changes the parent and its structural transform.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262','retained structural input must be explicitly rebound on source change');
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'6c53f5a6fa4e5b47935763482118a5ec9df1b023006ec1fa657d5ab4cae702a2','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);

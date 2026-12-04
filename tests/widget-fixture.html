@@ -83,6 +83,7 @@
     "use strict";
     const control=window.__fixtureClock,report=window.__widgetFixture,copy=value=>value==null?null:JSON.parse(JSON.stringify(value));
     const log=(action,input,result)=>report.weatherEvents.push({action,at:Date.now(),input:copy(input),result:copy(result)});
+    // Read the particle controls on render return, even when no cloud profile has completed.
     const snapshot=()=>({qa:window.qaState(),target:copy(currentWeatherTarget()),
       modelEligible:weatherEligibility(weather).eligible,synthetic:copy(weatherSynthetic),rainOpacity:+getComputedStyle(document.querySelector(".c")).getPropertyValue("--rain-op"),
       icon:document.querySelector("#wi").textContent,temperature:document.querySelector("#wt").textContent});

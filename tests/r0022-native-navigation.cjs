@@ -10,6 +10,12 @@ const hash='#'+new URLSearchParams({lat:'24.47',lon:'39.61',tz:'Asia/Riyadh',lab
 const controls=[];
 async function readyDocument(url,bootstrap){
   const h=load({source:product,hash});h.ctx.location.href=url;h.ctx.eval=code=>h.run(code);
+  // The actual navigation bootstrap returns browser Response objects; this VM
+  // boundary must supply that platform API before its real fetch body executes.
+  h.ctx.Response=Response;
+  // load() seeds already-ready prayer records for painter controls. Navigation
+  // starts a fresh document, so both real requests must run from an empty seed.
+  h.run('today=null;tomorrow=null;lastDate=null;');
   if(bootstrap)h.run(bootstrap);
   await h.complete(h.run('boot()'));
   if(h.rafs.length)h.rafs.shift()(); // consume the actual boot-owned first frame

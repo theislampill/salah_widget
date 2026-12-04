@@ -42,8 +42,12 @@ test('ES0D-10 SIM and invalid-target suppression intact; acquisition adds no tim
   const sim = setup({ opts: { sim: { wx: 95 } } }); await sim.f.fetchWeather(); await sim.f.fetchRadar(); assert.equal(sim.f.calls.length, 0);
   const { f, t } = setup(); await f.fetchWeather(); await f.fetchRadar(); await flush();
   assert.equal(t.pending.size, 0, 'no timer survives a settled acquisition');
-  const region = base.source.slice(base.source.indexOf('// ---- weather (Open-Meteo:'), base.source.indexOf('// ---- accurate Moon position'));
-  assert(region.length > 0); assert(!/setInterval|requestAnimationFrame/.test(region), 'weather acquisition owns no interval/frame loop');
+  // Cold-start fact publication has its own frame owner; acquisition retains its original scheduler boundary.
+  const first = base.source.indexOf('// ---- weather (Open-Meteo:'), startup = base.source.indexOf('let _weatherBootstrap=null;', first), end = base.source.indexOf('// ---- accurate Moon position', startup);
+  assert(first >= 0 && startup > first && end > startup, 'acquisition and startup publication owners exist in order');
+  const region = base.source.slice(first, startup), bootstrap = base.source.slice(startup, end);
+  assert(!/setInterval|requestAnimationFrame/.test(region), 'weather acquisition owns no interval/frame loop');
+  assert(!/\b(?:setTimeout|setInterval|fetchWeather|fetchRadar|acquireRadar|renewWeather)\(/.test(bootstrap), 'startup facts cannot schedule acquisition or renewal');
 });
 test('ES0D-12 reload: a new document starts unset; the UTC cache keeps its meaning and stores no elapsed stamp', async () => {
   const a = setup({ mono: 500000 }); await a.f.fetchWeather(); await a.f.fetchRadar(); await flush();

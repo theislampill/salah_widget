@@ -82,9 +82,13 @@ function harness(options={}){
     "let weather=null,weatherTrack=null,weatherRadar=null,lastWxAt=0,lastWxTry=0,lastRadarAt=0,wxBusy=false,radarBusy=false,_wxRetry={weather:null,radar:null};\n"+
     "const moonSky={_min:-1};\n"+
     "function loadWx(){} function fetchWeather(){} function fetchRadar(){} function syncWeather(){} function renewWeather(){}\n"+   // R002F: the loop's renewal opportunity (same boundary double)
+    // The startup fact publisher belongs to the same isolated weather boundary.
+    "function startWeatherBootstrapFacts(){} function stopWeatherBootstrapFacts(){}\n"+
     // Header withdrawal is now independent of prayer readiness. These are
     // weather-boundary doubles, like fetchWeather above; actual header/effects
     // are exercised by hotfix-prayer-weather and the full-runtime browser tests.
+    // Weather presentation is outside this config/request-ownership slice; preserve contained callback execution.
+    "function runRenderStage(name,operation){try{operation();return true;}catch(e){return false;}} function publishWeatherFacts(){}\n"+
     "function weatherDecision(){return {record:null,conditionState:'unavailable',target:currentWeatherTarget(),lane:null};} function weatherHeader(){return {};} function paintWeatherHeader(){}\n"+
     "function buildStars(){recordSkyBuilder('stars');} function buildWeather(){recordSkyBuilder('weather');} function renderMoon(){} function fitCn(){} function applyTheme(){recordPrayerPaint();}\n"+
     "function moonNow(){return {phase:0.5};} function phaseEmoji(){return 'moon';} function moonGeometryObservation(){return {fresh:true};} function paintClouds(){} function tieRainToClouds(){} function updateSimClock(){}\n"+
@@ -97,7 +101,7 @@ function harness(options={}){
     slice("const _RAD=Math.PI/180,","function _sunCoords(d){")+"\n"+
     slice("let _mAlb=null,","(function loadMoonMaps(){")+"\n"+
     slice("let _starEls=[],","function refreshStarAppearance(A){")+"\n"+
-    slice("function skySceneIdentity(){","function commitSkyScene(A){")+"\n"+
+    slice("function skySceneIdentity(","function commitSkyScene(A){")+"\n"+
     slice("let _cloudFieldSeed=0;","function advanceCloudMotion(civilSeconds){")+"\n"+
     slice("function lunarPresentation(","function atmosphere(M){")+"\n"+
     slice("// ---- state ----","// ---- continuous time-of-day sky")+"\n"+

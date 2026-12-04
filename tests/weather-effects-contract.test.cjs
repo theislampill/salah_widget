@@ -1,25 +1,35 @@
 'use strict';
 // R002F (issue 96) ISM-SKY-004 — precipitation population, cloud-origin gating and the lightning bucket, written as an
 // explicit contract and VERIFIED AS IT IS (no behaviour change; gate D-2F-6 not opened). Row R2F-19. The particle
-// gate runs the actual tieRainToClouds region; permissions, the renewal withdrawal and the strike bucket run the
+// gate enters through the actual tieRainToClouds publisher; permissions, the renewal withdrawal and strike bucket run the
 // actual authored runtime (tests/weather-renewal-fixture.cjs). Contained doubles only; no provider is contacted.
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const path=require('node:path');
 const F=require('./weather-renewal-fixture.cjs'),{B,FRAME}=F;
-const SOURCE=fs.readFileSync(require('./weather-no-timetable-fixture.cjs').sourcePath,'utf8');
 
-function particles(densities,fx='rain'){
-  const node=left=>({style:{left,removeProperty(k){delete this[k];}}}), lefts=densities.map((_,i)=>((i+0.5)/densities.length*100)+'%');
-  const drops=lefts.map(node), card={dataset:{fx}};
-  const ctx=vm.createContext({$:()=>card,_colDens:new Float32Array(densities),document:{querySelectorAll:()=>drops}});
-  const a=SOURCE.indexOf('let _rainTiedFx="";'),b=SOURCE.indexOf('// ---- ATMOSPHERE STATE',a); assert(a>0&&b>a);
-  vm.runInContext(SOURCE.slice(a,b),ctx); vm.runInContext('tieRainToClouds()',ctx); return drops.map(d=>d.style.display);
+async function particles(densities,type='rain'){
+  const {fixture}=require('./weather-no-timetable-fixture.cjs');
+  const code={rain:63,snow:73,clear:0}[type],wet=type!=='clear';
+  const h=await fixture({hash:'&simWx='+code+'&simTemp=2&simPrecip='+(wet?'2':'0')+'&simCloud=90'});
+  // Replace only geometry with known column centres. Keep the real admitted weather,
+  // cloud authority, masking algorithm and concrete DOM-sink publication.
+  const drops=densities.map((_,i)=>{
+    const node=h.ctx.document.createElement('div');node.className=type==='snow'?'flake':'drop';
+    node.style.left=((i+0.5)/densities.length*100)+'%';return node;
+  });
+  const query=h.ctx.document.querySelectorAll;
+  h.ctx.document.querySelectorAll=selector=>selector==='.wfx .drop,.wfx .flake'?drops:query(selector);
+  const container=h.select('#wxfx');
+  for(const node of drops)container.appendChild(node);
+  h.ctx.__densityFixture=densities;
+  h.run('_colDens=Float32Array.from(__densityFixture);tieRainToClouds()');
+  return drops.map(d=>d.style.display||'');
 }
-test('R2F-19 particles are shown only where column density > 0.16 x max (and max >= 2); no profile is ungated',()=>{
-  assert.deepEqual(particles([12.5,2,2.01,0]),['','none','','none'],'ratio exactly 0.16 hidden, 0.1608 shown, 0 hidden');
-  assert.deepEqual(particles([1.9,0,0.1]),[undefined,undefined,undefined],'max < 2: no real cloud profile, not gated');
-  assert.deepEqual(particles([10,0.5],'snow'),['','none'],'snow uses the same columns');
-  assert.deepEqual(particles([10,0.5],'clear'),[undefined,undefined],'dry: nothing gated or shown by the tie');
+test('R2F-19 particles are shown only where column density > 0.16 x max (and max >= 2); no profile is ungated',async()=>{
+  assert.deepEqual(await particles([12.5,2,2.01,0]),['','none','','none'],'ratio exactly 0.16 hidden, 0.1608 shown, 0 hidden');
+  assert.deepEqual(await particles([1.9,0,0.1]),['','',''],'max < 2: no inline display restriction');
+  assert.deepEqual(await particles([10,0.5],'snow'),['','none'],'snow uses the same columns');
+  assert.deepEqual(await particles([10,0.5],'clear'),['',''],'dry: no inline origin restriction');
 });
 test('R2F-19 a renewal withdrawal turns particles and strikes off on the same frame as the deck; none until a current decision',async()=>{
   const s=await F.scene({phaseMs:25000}); const frames=await s.run(B+10000), {onAt}=F.gap(frames);

@@ -112,8 +112,12 @@ test('R2F-11 (D-2F-3 option A) clock disagreement is diagnosed by sign; renewal 
 });
 test('R2F-15f no new timer: the renewal is evaluated by the existing loop line only',()=>{
   const src=fs.readFileSync(require('./weather-no-timetable-fixture.cjs').sourcePath,'utf8');
-  const region=src.slice(src.indexOf('// ---- weather (Open-Meteo:'),src.indexOf('// ---- accurate Moon position'));
+  // The separate cold-start publisher owns frames, but never acquisition or renewal.
+  const first=src.indexOf('// ---- weather (Open-Meteo:'),startup=src.indexOf('let _weatherBootstrap=null;',first),end=src.indexOf('// ---- accurate Moon position',startup);
+  assert(first>=0&&startup>first&&end>startup,'acquisition and startup publication owners exist in order');
+  const region=src.slice(first,startup),bootstrap=src.slice(startup,end);
   assert.equal((region.match(/setTimeout\(/g)||[]).length,2,'only the two existing attempt deadlines'); assert(!/setInterval|requestAnimationFrame/.test(region));
+  assert(!/\b(?:setTimeout|setInterval|fetchWeather|fetchRadar|acquireRadar|renewWeather)\(/.test(bootstrap),'startup facts cannot schedule acquisition or renewal');
   const calls=src.split('\n').filter(l=>/renewWeather\(/.test(l)&&!/function renewWeather/.test(l));
   assert.equal(calls.length,1,'one caller'); assert.match(calls[0],/^    else runRenderStage\("weather-renewal",\(\)=>renewWeather\(\)\);/,'the else branch of the existing loop poll');
   assert.equal(src.split('if(!ADVANCING && rt-_lastWx>30000){ _lastWx=rt; fetchWeather(); fetchRadar(); }').length,2,'the existing poll line is unchanged');

@@ -78,7 +78,9 @@ test('R3A-01 the healthy no-timetable sequence writes only zero solar optics, ne
 test('R3A-01.1 the faults stay recorded under their stages and no scene reset is involved',async()=>{
  const h=await fixture();for(const name of SOLAR_OPTICS)h.select('.c').style.setProperty(name,'.5');
  h.run('globalThis.__r003aBegin=0;const __r003aB=beginSkyScene;beginSkyScene=function(...a){__r003aBegin++;return __r003aB.apply(this,a);}');
- const key=h.run('_skySceneKey');h.at(901000);const probe=recordOpticWrites(h,'--rain-op');h.run('render()');probe.restore();
+ // --rain-op is now independently contained at the factual sink. Fail a write still
+ // owned by optional withdrawal to retain the original stage/retry assertion.
+ const key=h.run('_skySceneKey');h.at(901000);const probe=recordOpticWrites(h,'--warm');h.run('render()');probe.restore();
  const faults=JSON.parse(h.run('JSON.stringify(Object.keys(renderFaultSnapshot()))'));
  assert(faults.includes('weather-withdrawal')&&faults.includes('weather-effects'),'both attempts recorded: '+faults);
  assert.equal(h.run('__r003aBegin'),0,'same scene identity: beginSkyScene is not part of this sequence');assert.equal(h.run('_skySceneKey'),key);

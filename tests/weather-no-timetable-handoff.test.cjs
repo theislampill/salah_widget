@@ -40,7 +40,7 @@ async function captureBoundary(h,run){
  finally{for(const [k,v]of Object.entries(saved))if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
 }
 function sameDeck(actual,expected){
- for(const key of ['cov','targets','ready','density','population','phase','life','wander','receipt','effects'])assert.deepEqual(actual[key],expected[key],key+' must remain consumed A');
+ for(const key of ['cov','targets','ready','density','population','phase','life','wander','receipt','effects'])assert.deepEqual(actual[key],expected[key],key+' must remain unchanged by foreground capture');
 }
 function eased(actual,before,gain=.08){
  const expected=before.cov.map((v,i)=>v+([.8,.75,.5][i]-v)*gain);
@@ -79,6 +79,9 @@ async function refused(h){
 }
 test('F01 repeated captures and final checks retain A without a producer, timestamp or easing mutation',async()=>{
  const {h,before}=await healthyReplacement(),raster={...h.raster},requests=h.calls.length;
+ const afterAcceptance=read(h);
+ assert.equal(afterAcceptance.effects.sourceValidAt,h.ctx.__recordB.currentValidAt,'factual effects follow accepted B');
+ assert.deepEqual(afterAcceptance.receipt,before.receipt,'cloud authority still belongs to A');
  h.run(`globalThis.__producerCounts={};for(const name of ['render','atmosphere','paint','applyCloudState','paintClouds','syncWeather','fetchWeather','fetchRadar']){
   const actual=globalThis[name];if(typeof actual!=='function')throw Error('missing actual producer '+name);
   __producerCounts[name]=0;globalThis[name]=function(...args){__producerCounts[name]++;return actual.apply(this,args);};
@@ -90,7 +93,7 @@ test('F01 repeated captures and final checks retain A without a producer, timest
    assert.equal(h.run('cloudPublicationCurrent(__receiptA)'),true);
   }
  });
- sameDeck(read(h),before);assert.deepEqual(h.raster,raster);assert.equal(h.calls.length,requests);
+ sameDeck(read(h),{...before,effects:afterAcceptance.effects});assert.deepEqual(h.raster,raster);assert.equal(h.calls.length,requests);
  for(const count of Object.values(h.ctx.__producerCounts))assert.equal(count,0,'consumer guard cannot invoke a producer');
  assert.equal(h.run('_cloudPublication.record===__recordA&&weather===__recordB'),true,'candidate B does not replace consumed A');
  assert.equal(h.run('__recordA.currentValidAt===__receiptA.sourceValidAt&&__recordA.retrievedAt===__receiptA.retrievedAt'),true);
@@ -144,13 +147,14 @@ for(const key of ['currentValidAt','retrievedAt'])for(const [age,eligible]of [[8
   sameDeck(read(h),before);
  });
 test('F01 successive fresh B/C records do not renew A or its cached decision lifetime',async()=>{
- const {h,before}=await healthyReplacement();
+ const {h,before}=await healthyReplacement(),published=read(h).effects;
+ assert.equal(published.sourceValidAt,h.ctx.__recordB.currentValidAt,'B factual publication predates capture');
  await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],192));
  h.at(954000);h.ctx.__thirdCurrent=h.payload({time:'2026-09-09T00:00',cloud_cover_low:70}).current;
  h.run('weather=admitWeatherRecord(__thirdCurrent,{units,zone:tz,retrievedAt:Date.now(),target:currentWeatherTarget()});');
  const third=h.run('weather');assert.notEqual(third,h.ctx.__recordB);assert(read(h).selected);
  await captureBoundary(h,capture=>assert.equal(capture.capture(183).cloudRGBA[3],192));
- sameDeck(read(h),before);const decision=h.run('weatherDecision()');h.ctx.__candidateDecision=decision;
+ sameDeck(read(h),{...before,effects:published});const decision=h.run('weatherDecision()');h.ctx.__candidateDecision=decision;
  h.at(960001);assert.equal(h.run('weatherDecision()===__candidateDecision'),true,'candidate decision remains cached across A expiry');
  assert(read(h).model&&read(h).selected);assert.equal(h.run('weatherEligibility(__recordA).eligible'),false);
  assert.equal(h.run('cloudPublicationReceipt()'),h.ctx.__receiptA);await refused(h);

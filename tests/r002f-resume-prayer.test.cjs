@@ -5,7 +5,7 @@
 // text) must be current at the END of the visibility handler, before any animation frame runs. "Current" is
 // what the widget's own first frame then writes at the same clock (the frame is the reference, not a second
 // implementation). Controls: no boundary; the Moon request still runs inside the same task, after the prayer
-// publication; the resume publication paints no weather header and writes no frame receipt.
+// publication. The prayer-only stage precedes the separate weather publisher and does not write a full-frame receipt.
 // VM harness over the generated root index.html (tests/r001d-harness.cjs): DOM/clock doubles, network denied
 // except the stubbed prayer fixture. R2F_RESUME_SOURCE=<generated index.html> runs the rows against another
 // tree (the RED baseline on main). This is a synthesised visibilitychange in a VM: it proves task ordering
@@ -73,12 +73,17 @@ function moonOrder(src){
   assert.deepEqual({cn:c.moon[0].cn,ce:c.moon[0].ce,ah:c.moon[0].ah},{cn:c.reference.cn,ce:c.reference.ce,ah:c.reference.ah},PRAYER_ORDER_ASSERTION);
 }
 test('R2F-A2-S1 control: the Moon request stays inside the restoring task, after the prayer publication',()=>moonOrder(SOURCE));
-test('R2F-A2-S1 scope: the resume publication paints no weather header and writes no frame receipt; qaState names the stage',()=>{
+test('R2F-A2-S1 scope: prayer-only stage is followed by weather, then Moon and the final weather fence, with no full frame receipt',()=>{
   const h=resumeHarness('08','18:28');
-  h.run('window.__r0=_lastRender;window.__w0=_lastWeatherHeader;window.__paints=0;const __p=paintWeatherHeader;paintWeatherHeader=(...a)=>{window.__paints++;return __p(...a);};');
+  h.run(`window.__r0=_lastRender; window.__resumeOrder=[]; let __insidePrayer=false;
+    const __pr=publishResumePrayer, __wx=publishWeatherFacts, __moonRequest=SalahMoonRuntime.request;
+    publishResumePrayer=function(...args){__insidePrayer=true;try{return __pr(...args);}finally{__insidePrayer=false;__resumeOrder.push('prayer-complete');}};
+    publishWeatherFacts=function(stage){__resumeOrder.push(__insidePrayer?'weather-inside-prayer':stage);return __wx(stage);};
+    SalahMoonRuntime.request=function(...args){__resumeOrder.push('moon');return __moonRequest.apply(this,args);};`);
   hide(h);advance(h,10*60000);show(h);
   assert.equal(h.run('_lastRender===window.__r0'),true,'the full-frame receipt is not rewritten by the resume stage');
-  assert.equal(h.run('_lastWeatherHeader===window.__w0&&window.__paints===0'),true,'no weather header painted in the resume task');
+  assert.deepEqual(Array.from(h.run('__resumeOrder')),['prayer-complete','resume-before-exposure','moon','resume-final'],
+    'the prayer-only stage returns before its sibling weather publisher; the Moon sees both ready in the same task');
   const pr=JSON.parse(h.run('JSON.stringify(qaState().prayerResume)'));
   assert.equal(pr.stage,'prayer-resume');assert.equal(pr.published,true);assert.equal(pr.reason,null);assert.equal(pr.acceptedUtcMs,h.clock.wall,'publication used the current clock');
   frame(h);
@@ -159,12 +164,12 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
 
 // Mutation control (candidate source only): the publication moved after the Moon request must be detected by the
 // order control through an actual assertion failure (an unapplied anchor is a setup error, not a kill).
-const CALL='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
+const CALL='if(resumed){runRenderStage("prayer-resume",publishResumePrayer);runRenderStage("weather-facts",()=>publishWeatherFacts("resume-before-exposure"));}';
 const MOON='if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }';
 const isPrayerOrderFailure=e=>e instanceof assert.AssertionError&&e.message.split('\n',1)[0]===PRAYER_ORDER_ASSERTION;
 test('R2F-A2-S1 mutant: publication after the Moon request is killed',{skip:!!process.env.R2F_RESUME_SOURCE&&'mutation anchors belong to the candidate source'},()=>{
   assert.equal(SOURCE.split(CALL).length,2,'one publication anchor');assert.equal(SOURCE.split(MOON).length,2,'one Moon anchor');
-  const mutant=SOURCE.replace(CALL,()=>'rebaseCloudMotion(!on);').replace(MOON,()=>'if(resumed){ try{ window.SalahMoonRuntime?.request(); runRenderStage("prayer-resume",publishResumePrayer); updateSkySurface(); }');
+  const mutant=SOURCE.replace(CALL,()=>'if(resumed){runRenderStage("weather-facts",()=>publishWeatherFacts("resume-before-exposure"));}').replace(MOON,()=>'if(resumed){ try{ window.SalahMoonRuntime?.request(); runRenderStage("prayer-resume",publishResumePrayer); updateSkySurface(); }');
   moonOrder(SOURCE);
   assert.throws(()=>moonOrder(mutant),isPrayerOrderFailure);
   const missingMoon=SOURCE.replace(MOON,()=>'if(resumed){ try{ updateSkySurface(); }');

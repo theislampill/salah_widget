@@ -67,6 +67,22 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F-A2 facts on 666f1416: retain the exact new generated transport and authored source.
+    'ca4638e0800472d6288b20106b2482ba66a0547006523e0aa9f91385a3ceedb8':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '6c53f5a6fa4e5b47935763482118a5ec9df1b023006ec1fa657d5ab4cae702a2':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'deaad631ce4692cd73fe3fa82d5096b111751e5fa84bade351dfc9983be9bbc6',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R002F-A2 owner policy 2026-11-30: independent immediate weather facts. Candidate awaiting review.
+    'e83f3cddf43fa56103f91f8137af1335fa988ce915e9c5cf1878e3e5cfa69213':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'b1cdede6a878298b0ac84a9a3135af1c7b67003411b30f915a39131d994c4976':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'66788eae254653b10b9ef938de429b72853c1781b885d8b2ec65eb9cd5573c3d',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
     'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

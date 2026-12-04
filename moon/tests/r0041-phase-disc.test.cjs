@@ -430,13 +430,13 @@ test('R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the ph
 // the Moon runtime's own visibilitychange listener runs BEFORE it, as in the page (the native pause is still set).
 const setVisText=(()=>{const m=/\n  function setVis\(\)\{[\s\S]*?\n(?=  document\.addEventListener\("visibilitychange",setVis\);)/.exec(authored);assert.ok(m,'setVis boundary');return m[0];})();
 function nativePause(b,{requestThrows=false}={}){
- const classes=new Set(),log=[],cEl={classList:{contains:k=>classes.has(k),toggle(k,on){on?classes.add(k):classes.delete(k);},add(k){classes.add(k);}}};
+ const classes=new Set(),log=[],publications=[],cEl={classList:{contains:k=>classes.has(k),toggle(k,on){on?classes.add(k):classes.delete(k);},add(k){classes.add(k);}}};
  Object.defineProperty(b.state,'paused',{get:()=>classes.has('paused'),enumerable:true,configurable:true});
  const w=requestThrows?{SalahMoonRuntime:{request(){log.push('request');throw new Error('injected Moon fault');}}}:{get SalahMoonRuntime(){return b.rt();}};
  const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);},
-  // R002F-A2 S1 (issue 96): the prayer-first resume publication is outside this Moon fixture (tests/r002f-resume-prayer.test.cjs).
-  runRenderStage(){},publishResumePrayer(){}};
- return {log,classes,setVis:new Function(...Object.keys(env),setVisText+';return setVis;')(...Object.values(env))};
+  // R002F-A2 (issue 96): execute the independent publication stages without replacing the real Moon path.
+  runRenderStage(_name,operation){operation();},publishResumePrayer(){publications.push('prayer-resume');},publishWeatherFacts(stage){publications.push(stage);}};
+ return {log,publications,classes,setVis:new Function(...Object.keys(env),setVisText+';return setVis;')(...Object.values(env))};
 }
 // The event task of a visibility change: every Moon-runtime listener first, then the native host's.
 const visibilityTask=(b,n,hidden)=>{b.setHidden(hidden);n.setVis();};
@@ -467,15 +467,18 @@ test('R41-G8-1: back/forward restoration and tab resume end their event task wit
 test('R41-G8-2: the restoration composition is contained and narrow: a Moon fault cannot escape the task or stop the frame loop; boot, hide and a steady visible state do not touch the Moon',()=>{
  const b=boot(),n=nativePause(b,{requestThrows:true});n.setVis();assert.deepEqual(n.log,['start']);
  visibilityTask(b,n,true);assert.deepEqual(n.log,['start','stop'],'hide: no Moon call');
+ assert.deepEqual(n.publications,[],'boot and hide do not publish resume facts');
  b.r.c.document.hidden=false;assert.doesNotThrow(()=>n.setVis());assert.deepEqual(n.log.slice(2),['start','request','fault:moon-resume:injected Moon fault']);
+ assert.deepEqual(n.publications,['prayer-resume','resume-before-exposure','resume-final'],'prayer leads the resume facts and the final weather stage still runs after the contained Moon fault');
  n.setVis();assert.deepEqual(n.log.slice(5),['start'],'already visible: no Moon call');
+ assert.equal(n.publications.length,3,'already visible: no resume publication');
  // Static: one guarded call, after the loop is (re)started; no prayer symbol in the function other than the R002F-A2 S1
- // prayer-first publication (owner direction, issue 96), which is the first statement of the resumed branch.
- assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \} \} \}/);
+ // prayer-first publication (owner direction, issue 96), followed by immediate weather facts before exposure and in finally.
+ assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \}finally\{runRenderStage\("weather-facts",\(\)=>publishWeatherFacts\("resume-final"\)\);\} \} \}/);
  assert.match(setVisText,/resumed=on&&!!cEl&&cEl\.classList\.contains\("paused"\)/);
- const PRAYER_FIRST='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
- assert.equal(setVisText.split(PRAYER_FIRST).length,2,'R002F-A2 S1: prayer publication precedes the cloud rebase, the loop start and the Moon');
- assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,'').replace(PRAYER_FIRST,''),/prayer|timings|countdown|fetch|aladhan/i);
+ const RESUME_PUBLICATIONS='if(resumed){runRenderStage("prayer-resume",publishResumePrayer);runRenderStage("weather-facts",()=>publishWeatherFacts("resume-before-exposure"));} rebaseCloudMotion(!on);';
+ assert.equal(setVisText.split(RESUME_PUBLICATIONS).length,2,'R002F-A2: prayer publication precedes weather facts, the cloud rebase, the loop start and the Moon');
+ assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,'').replace(RESUME_PUBLICATIONS,''),/prayer|timings|countdown|fetch|aladhan/i);
 });
 
 test('R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record',()=>{

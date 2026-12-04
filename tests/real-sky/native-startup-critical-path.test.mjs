@@ -99,6 +99,9 @@ test('initial foreground is composed after native geometry and only once before 
  let resolve;const provider=new Promise(r=>resolve=r),events=[],frames=[],tasks=[];
  const scope={window:{SalahStartSkyPreview(){events.push('preview');scope.window.SalahSkyPreview={update(){events.push('preview-update');}};},SalahNativeSkyHost:{}},_runtimeGeneration:0,_skyInitialDocument:true,finishInitialSkyDocument(){},_cfgMode:'local',QA:false,lat:1,lon:2,
   enableSettingsAffordance(){},beginSkyScene(){events.push('clear');},simulationReady:()=>true,buildSceneOnce(){events.push('geometry');},renderMoon(){events.push('moon');},
+  // Weather sinks are outside this boot-order fixture; execute the callback so
+  // their publication boundary cannot erase the real two-frame/task schedule.
+  publishWeatherFacts(){},runRenderStage(_name,fn){fn();return true;},
   startWeather(deferNetwork){if(!deferNetwork)events.push('weather-fetch');},fetchWeather(){events.push('weather-fetch');},fetchRadar(){},render(){events.push('native');},loadPrayerData(){events.push('prayer');return provider;},startRenderLoop(){events.push('loop');},requestAnimationFrame:cb=>frames.push(cb),MessageChannel:class{constructor(){this.port1={close(){}};this.port2={close(){},postMessage:()=>tasks.push(()=>this.port1.onmessage())};}}};
  vm.createContext(scope);vm.runInContext(boot,scope);const done=scope.boot();
  assert.ok(events.indexOf('preview')>events.indexOf('native'),'pre-geometry foreground is discarded by the first native scene');

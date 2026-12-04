@@ -35,7 +35,7 @@ const skySources = source.includes('function beginSkyScene(') ? {
   moonSurface: slice('let _mAlb=null', '(function loadMoonMaps()'),
   moonGeometry: slice('let moonSky=', '// Raw backing-canvas'),
   cloudMotion: slice('let _cloudFieldSeed=0', '// puff template'),
-  scene: slice('function skySceneIdentity()', '// build the animated weather overlay once'),
+  scene: slice('function skySceneIdentity(', '// build the animated weather overlay once'),
   // The R000B cloud publication owners above read the actual weather target
   // and withdraw lunar optics through their actual sink.
   ...(source.includes('function withdrawCloudState(') ? {
@@ -181,7 +181,7 @@ function loadRender(r, block = renderSource) {
     // Weather admission/paint has independent complete-runtime coverage.
     // Unavailable weather double, bound to the actual current target (as in r0003-harness).
     weatherDecision: () => ({record:null, conditionState:'unavailable', target:r.run('currentWeatherTarget()'), lane:null}),
-    weatherHeader: () => ({}), paintWeatherHeader() {},
+    weatherHeader: () => ({}), paintWeatherHeader() {}, publishWeatherFacts() {}, weatherPublicationSummary:()=>null,
     fitCn() {}, drawArc: () => '<svg>fixture arc dependency</svg>', applyTheme() {}, paintCelestialWithoutTimetable() {},
     moonNow: () => ({phase: 0.5}), phaseEmoji: () => '◐', console});
   if(!skySources)Object.assign(r.context,{moonSky:{},_starsProjected:true,projectStars(){}});
@@ -200,7 +200,7 @@ function loadLifecycle(r, block = lifecycle, {autoTimings=true} = {}) {
     _loopStarted:false, lastDate:null, _prayerStale:false, _rolloverBusy:false,
     _rolloverNextTry:0, _ROLLOVER_RETRY_MS:60000,
     buildStars(){calls.stars++;}, buildWeather(){calls.weatherBuild++;},
-    renderMoon(){calls.moon++;}, startWeather(){calls.weatherStart++;},
+    renderMoon(){calls.moon++;}, startWeather(){calls.weatherStart++;}, stopWeatherBootstrapFacts(){},
     fetchWeather(){}, fetchRadar(){}, renewWeather(){}, isMotionReduced:()=>false,   // renewWeather: R002F loop renewal double
     paintClouds(){calls.cloud++;}, tieRainToClouds(){},
     MessageChannel:class{constructor(){this.port1={close(){}};this.port2={close(){},postMessage:()=>tasks.push(()=>this.port1.onmessage())};}},

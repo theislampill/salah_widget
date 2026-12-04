@@ -32,8 +32,6 @@ function fixture({html=source, cache, simTime, now='2026-09-08T21:10:00Z'}={}) {
 
   const events = new Map();
   const listen = target => target.addEventListener = (event, handler) => events.set(event+':'+target.eventKey, handler);
-  h.ctx.document.eventKey = 'document';
-  listen(h.ctx.document);
   const dialog = h.select('#dateDialog');
   dialog.open = false;
   dialog.showModal = () => { dialog.open = true; };
@@ -76,7 +74,7 @@ function fixture({html=source, cache, simTime, now='2026-09-08T21:10:00Z'}={}) {
   }
   function visibility(state) {
     h.ctx.document.visibilityState = state;
-    events.get('visibilitychange:document')();
+    h.ctx.document.dispatchEvent({type:'visibilitychange'});
   }
   function apply(config=otherLocation) {
     h.ctx.nextLocation = config;
@@ -133,8 +131,13 @@ function assertWithdrawn(d, {open=true, status='Prayer times unavailable'}={}) {
 
 async function reachBootLoader(h) {
   const operation = h.run('boot()');
-  assert.equal(h.advanceFrame(),true);
-  assert.equal(h.advanceFrame(),true);
+  // Each rendering opportunity delivers the callbacks already queued for it.
+  // The weather-only startup callback runs alongside the paint handoff.
+  for (let opportunity=0; opportunity<2; opportunity++) {
+    const queued=h.rafs.length;
+    assert(queued>0,'boot has a pending rendering opportunity');
+    for(let i=0;i<queued;i++) assert.equal(h.advanceFrame(),true);
+  }
   assert.equal(h.advanceTask(),true);
   await turn();
   return {operation};
@@ -154,10 +157,12 @@ async function warmBootBoundary(html=source) {
   const corrected = await atRequest(h,sep8);
   assert.equal(h.run('tz'),newYork);
   assert.equal(h.run('_loopStarted'),false);
-  assert.equal(h.rafs.length,0);
+  const weatherOnly = h.run('typeof _weatherBootstrap !== "undefined" && _weatherBootstrap?.raf != null');
+  assert.equal(h.rafs.length,Number(weatherOnly),'only the weather startup owner may be pending');
   const held = display(h);
   h.clock.now += 2000;
   h.clock.wall += 2000;
+  if(weatherOnly) assert.equal(h.advanceFrame(),true);
   await turn();
   assert.deepEqual(display(h),held);
   if (process.env.SALAH_R0042_PROBE) console.log('boot cache / held:',JSON.stringify({cached,held}));
@@ -759,8 +764,8 @@ test('R0042 mutant P06: a prayer-only broad reset is rejected before the request
 
 test('R0042 mutant P06: deferring zone withdrawal to the next publication is rejected at dispatch', async () => {
   const mutant = editOnce(source,
-    '        publishAuthorityPrayer();\n      }\n      requested=day;',
-    '        _renderDirty=true;\n      }\n      requested=day;');
+    '        promoteAvailableAuthorityDay(day);\n        publishAuthorityPrayer();',
+    '        promoteAvailableAuthorityDay(day);\n        _renderDirty=true;');
   const {atDispatch} = await warmBootBoundary(mutant);
   await rejectsOldDialog(async()=>assertWithdrawn(atDispatch),'2026-09-09');
 });
