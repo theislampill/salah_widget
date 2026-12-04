@@ -51,6 +51,7 @@ Rules:
 | R0038 | #105 | FINAL-DELIVERED | 7119129445 | `<!-- R0038-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0038.md |
 | R0033 | #100 | FINAL-DELIVERED | 7119252340 | `<!-- R0033-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0033.md |
 | R003D | #127 | FINAL | 7378513582 | `<!-- R003D-FINAL-CERTIFICATE:accf200941677957e33281e99ed3ec6762446f8b -->` | accf200941677957e33281e99ed3ec6762446f8b | docs/state-contracts/R003D.md |
+| R003D | #127 | FINAL | 7412837654 | `<!-- R003D-REOPENED-FINAL-CERTIFICATE:accf200941677957e33281e99ed3ec6762446f8b -->` | accf200941677957e33281e99ed3ec6762446f8b | docs/state-contracts/R003D.md |
 
 Kind `FINAL-DELIVERED` marks a final certificate whose first line carries no commit SHA (the rows
 above, work orders closed after the R0028 population was drafted). Its bound commits, pull requests and
