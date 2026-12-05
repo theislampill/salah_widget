@@ -60,7 +60,8 @@
   // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
   const SPLIT_PINS=Object.freeze({
     'first-paint':'f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8',
-    'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
+    // R0041 direction normalization and exact-zero midpoint change the initial Moon body.
+    'moon-initial':'a70e9da38b512cdf879a01b3e9f659e05410c9c973cc6608917021e627dae97e',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
   // Complete older or authored documents need an independent identity, not
@@ -72,7 +73,8 @@
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
     'f3d7bed47182c41d1bd5ad9eda4983c438e14bd69be378a23f5125667097504b':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
-      parentSha256:'5a4f85a6ded3b34b2dbb88531d3c621961fa088868e119c1246272b6733cdd4b',
+      // R0042 completion rebased onto landed R0041 (#143); this transform strips the entire changed Moon bundle.
+      parentSha256:'0ed375c37d8d54dc9304164dfc7f8cf1e01f096d81d79a3c9168bbe4244c7ec4',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.

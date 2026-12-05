@@ -47,6 +47,7 @@ const retainedLimits = new Map([
   ['6889716103', 'A1-07 and A1-16: partly'], ['6889975516', 'No pixel identity is claimed.'],
   ['6892806875', 'it was not observed in a natural scene.'], ['7119252340', '`wholeContractComplete` is not asserted.'],
   ['7119129445', '`wholeContractComplete` is not asserted.'],
+  ['7350017954', 'The R0028 record retains `wholeContractComplete: false`.'],
 ]);
 const historicalStatements = new Set(['6844814360', '6844979120', '6845125534', '6859282902',
   '6860164878', '6860166513', '6861511641', '6862449283']);
@@ -161,7 +162,10 @@ function modifyRow(wo, line, edit) {
 }
 
 test('missing, duplicate and stale rows and spurious scope claims are rejected', () => {
-  for (const [wo, line] of [['R0015', 450], ['R0037', 5], ['R0033', 40]]) {
+  for (const [wo, line] of [
+    ['R0015', 450], ['R0037', 5], ['R0033', 40],
+    ...[8, 293, 368, 453].map(line => ['R0028', line]),
+  ]) {
     assert.throws(() => check(modifyRow(wo, line, () => '')), /has no disposition/);
     assert.throws(() => check(modifyRow(wo, line, row => row + '\n' + row)), /duplicate disposition/);
     assert.throws(() => check(modifyRow(wo, line, row => row.replace('wholeContractComplete', 'otherField'))), /quoted line must still match/);
@@ -172,6 +176,7 @@ test('missing, duplicate and stale rows and spurious scope claims are rejected',
   ]) assert.throws(() => check(modifyRow(wo, line, row => row.replace(oldValue, replacement))), /final binding|scope disposition/);
   for (const [id, mode, changed, reason] of [
     ['7119252340', 'RETAINED-BOUNDED', 'SUPERSEDED', /evidence ceiling/],
+    ['7350017954', 'RETAINED-BOUNDED', 'SUPERSEDED', /R0028 evidence ceiling/],
     ['6844814360', 'SUPERSEDED', 'RETAINED-BOUNDED', /historical candidate statement/],
   ]) {
     const coordinated = indexText.split('\n').map(line => line.includes(id) ? line.replace(mode, changed) : line).join('\n');

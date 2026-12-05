@@ -33,6 +33,27 @@ test('pure lunar presentation retains exact twilight/calendar and physical light
   for(const elevation of [20,0,-3,-4.25,-8,-12])for(const failed of [false,true])assert.deepEqual(api.nativeLunarPresentation(moon,elevation,failed),oldPresentation(moon,failed)(elevation));
  }
 });
+test('R41-LGT daylight suppression is explicit even when a current lunar surface exists',()=>{
+ const truthSource=between(native,'moonTruth:(()=>{','\n    })()').slice('moonTruth:'.length)+'\n})()';
+ const truth=Function('A','moonSky','moonNow','window','$','_lastMoonPaint','_pbrReady','return '+truthSource+';');
+ const moon={frac:.8,waxing:true,alt:30},runtime={observe:()=>({surface:{},current:true,state:{visibleSource:'refined-terrain'}})};
+ const classify=(day,solarElevation)=>{
+  const presentation=api.nativeLunarPresentation(moon,solarElevation,false);
+  const atmosphere={day,moonGrp:presentation.moonShow,moonDisc:1,moonBeam:.6*presentation.moonlight,moonlightIntensity:presentation.moonlight};
+  return {presentation,display:truth(atmosphere,moon,()=>moon,{SalahMoonRuntime:runtime},()=>({classList:{contains:()=>true}}),null,false)};
+ };
+ const day=classify(true,20);
+ assert.equal(day.presentation.moonLightReason,'daylight');
+ assert.equal(day.display.displayMode,'day-suppressed');
+ assert.equal(day.display.physicalMoonVisible,false);
+ assert.equal(day.display.calendarMoonVisible,false);
+ assert.equal(day.display.moonSkyOpacity,0);
+ assert.equal(day.display.moonlightOpacity,0);
+ const night=classify(false,-20);
+ assert.equal(night.display.displayMode,'physical');
+ assert.equal(night.display.physicalMoonVisible,true);
+ assert.ok(night.display.moonlightOpacity>0);
+});
 test('calendar scene and sampled bucket-boundary values equal reviewed phase operator',()=>{
  // This checks source equality near selected numerical bucket boundaries. It
  // does NOT extend forty image cases into continuous photometric qualification.

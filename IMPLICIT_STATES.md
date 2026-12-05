@@ -105,15 +105,17 @@ certificate or contract; it is cited as such and not upgraded to human review.
 
 The 118 entries are the 112 of the audit baseline plus ISM-SKY-032 to 037, admitted on accepted evidence (owner approval of the six entries, issue 101 comment 6878230967; R0034 final certificate, issue 101 comment 6889716103). Counts are recomputed from the index tables below. Changed on accepted evidence by the R0030 (issue 97) and R003A (issue 124) final certificates: ISM-CFG-003, ISM-CFG-004, ISM-CFG-005, ISM-CFG-006, ISM-SKY-003, ISM-SKY-035 and ISM-SKY-036 (the entries' own proposals, except where the entry text records a lower applied code). Changed on accepted evidence by the R0038 closure reconciliation (issue 105; documentation only): the owner accepted the status change on 2026-11-23 (decision recorded in issue 105 comment 7117340479), before the final certificate, in the order the owner's status comments of 2026-11-15 and 2026-11-23 list: the V cell of ISM-SKY-007, ISM-SKY-012, ISM-SKY-013, ISM-SKY-014, ISM-SKY-021, ISM-SKY-025, ISM-SKY-026, ISM-SKY-029, ISM-MOON-007, ISM-MOON-010 and ISM-MOON-011 (each entry's own proposal; D and I unchanged). The proposal for ISM-SKY-027 is not applied (reason in that entry). The final certificate is pending ([R0038 contract](docs/state-contracts/R0038.md) §12). (Note, 2026-11-24: the R0038 final certificate is issue 105 comment 7119129445.) Changed on accepted evidence by the R0033 final certificate (issue 100, comment 7119252340; the owner's final qualified acceptance of 2026-11-23): ISM-MOON-001 (D), ISM-MOON-004, ISM-MOON-005, ISM-MOON-017 (D), ISM-MOON-018 and ISM-MOON-020 (each entry's own proposal; ISM-MOON-016 unchanged, as proposed).
 
+The R0028 [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954) and its checked index continuation apply the recorded ISM-BLD-005 and ISM-BLD-007 scope and ratings. The counts below are recomputed from the accepted index cells.
+
 Entries by status value and dimension (all entries, installer entries included):
 
 | Status value | Code | Documentation | Implementation | Verification |
 |---|---|---|---|---|
-| implicit and materially significant | IMS | 29 | 31 | 2 |
-| partially explicit | PEX | 43 | 43 | 52 |
-| explicitly documented but weakly enforced | DWE | 3 | 0 | 0 |
-| explicitly enforced but insufficiently verified | EEV | 0 | 33 | 30 |
-| explicit, enforced and independently verified | EIV | 43 | 0 | 16 |
+| implicit and materially significant | IMS | 29 | 29 | 2 |
+| partially explicit | PEX | 42 | 44 | 50 |
+| explicitly documented but weakly enforced | DWE | 2 | 0 | 0 |
+| explicitly enforced but insufficiently verified | EEV | 0 | 34 | 31 |
+| explicit, enforced and independently verified | EIV | 45 | 0 | 17 |
 | historically problematic but demonstrably resolved | HRS | 0 | 11 | 10 |
 | unknown or insufficient evidence | UNK | 0 | 0 | 8 |
 | **Total** | | 118 | 118 | 118 |
@@ -278,9 +280,9 @@ Status columns use the codes defined in [Status vocabulary](#status-vocabulary-f
 | [ISM-BLD-002](#ism-bld-002) | Moon generation preflight and expansion | C14 | EIV | EEV | EEV | implemented but not fully verified |
 | [ISM-BLD-003](#ism-bld-003) | R0017 Pages payload qualification workflow and retained receipt | C24 | EIV | EEV | EEV | no longer applicable |
 | [ISM-BLD-004](#ism-bld-004) | Pages deployment from main (a commit to main is a deploy) | new | PEX | IMS | PEX | new |
-| [ISM-BLD-005](#ism-bld-005) | RLGWO delivery workflow (campaign governance) | new | PEX | IMS | PEX | new |
+| [ISM-BLD-005](#ism-bld-005) | RLGWO delivery workflow (campaign governance) | new | EIV | PEX | EEV | new |
 | [ISM-BLD-006](#ism-bld-006) | Installer-bytes delivery routes and README pin ↔ docs-receipt coupling | new | PEX | EEV | EEV | new |
-| [ISM-BLD-007](#ism-bld-007) | Registered regression suites and the known-failure baseline | new | DWE | IMS | PEX | new |
+| [ISM-BLD-007](#ism-bld-007) | Registered regression suites and the known-failure baseline | new | EIV | EEV | EIV | new |
 | [ISM-BLD-008](#ism-bld-008) | Work-order-branch qualification workflows | new | PEX | PEX | PEX | new |
 | [ISM-BLD-009](#ism-bld-009) | Evidence receipts bound to source hashes | new | PEX | PEX | PEX | new |
 | [ISM-BLD-010](#ism-bld-010) | Frozen v1 verification | new | EIV | EEV | EIV | new |
@@ -513,6 +515,7 @@ Original audit: **N06** · Lane papers: [A](docs/audit/post-rlgwo/lanes/A-prayer
 - **R0028 (issue 89).** `r0022-baseline-balance` London case repaired by a lawful next-civil-date successor; R0007's `next-day-required` rule is confirmed as accepted behaviour, not a regression. The accepted R0007 test `test_effect_request_selects_the_fixed_font_ingress_pair` failed against the later committed request; R0028 slice 3 (amendment R0028-A1) re-points it to the frozen accepted font-ingress request, and it passes (ledger R28-L11 removed).
 - **R002C prayer-stage ordering (issue 93), branch `claude/r002c-prayer-isolation-20261113` (not merged; no independent review yet).** Documented: [R002C contract](docs/state-contracts/R002C.md) §1.2 (P-1..P-3; the R0007 contract is preserved unchanged). Enforced: `render` runs the prayer stage (`model`, `prefetchPrayerDay`, `.cn/.nt/.left`, bar, arc, `fitCn`, rows, `renderCalendarDates`, `data-stale`; or the withdrawal and calendar) before every optional stage; a prayer-stage failure records `prayer`, sets `_lastRender=null`, publishes the existing withdrawal and runs only the no-timetable optional stages (never `applyTheme`); the receipt is written in `finally` after the theme, with `fx` null when the theme failed. Verified by: `tests/render-liveness-containment.test.cjs` R2C-01, R2C-05, R2C-08 (RED on 5542ef4e, GREEN here), mutants m1, m4, m7a-c killed; prayer-next-event-state and r0007-countdown unchanged. Status accepted (R002C, issue 93; [R002C final certificate](https://github.com/theislampill/salah_widget/issues/93#issuecomment-6859282902); pull request 116): codes unchanged.
 - **R002E model fields (issue 95), branch `claude/r002e-prayer-presentation-20261113` (not merged; no independent review yet).** `warmEnd` and `needTomorrow` have no product reader and are kept as instrument seams (R0007 ES07 `independent-label` mutant; `tests/r0002-harness.cjs`), recorded in [R0007](docs/state-contracts/R0007.md) and asserted by E-06 of `tests/prayer-presentation-residuals.test.cjs`. No status change proposed (field documentation only).
+- **Accepted scope (R0028, issue 89, 2026-12-02).** D / I / V **EIV / HRS / HRS**. [R0028 G-04](https://github.com/theislampill/salah_widget/blob/81ad3fbbc1e6159aaba1d581e2c7872be19c29db/docs/state-contracts/R0028.md#L263-L275) records the lawful London next civil date and displaced-horizon negative. R0028-A1's frozen R0007 font-ingress fixture and the five scoped reused cells retain their accepted bounds and the original [FAILURE/PARTIAL run](https://github.com/theislampill/salah_widget/actions/runs/42953929662). See the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
 
 <a id="ism-pray-006"></a>
 
@@ -555,6 +558,7 @@ Original audit: **N07** · Lane papers: [A](docs/audit/post-rlgwo/lanes/A-prayer
 - **Findings.** [PRA-F-06](docs/audit/post-rlgwo/FINDINGS.md#pra-f-06)
 - **R0028 (issue 89).** The "3 cases red at baseline" were a harness gap (both date doubles lacked `style.getPropertyValue`), repaired in `tests/r0009-calendar-harness.cjs` and `tests/r0001-date-sinks.cjs`: r0001 13/0, r0009 22/0, r0019 16/0, `r0009-date-mutations` 10/10. G-03(b): a wrong `visibility` read-back changes no calendar-harness assertion, so these harnesses do not observe the lunar-optic visibility read (recorded residual in R0028.md).
 - **R002C ordering only (issue 93), branch `claude/r002c-prayer-isolation-20261113` (not merged; no independent review yet).** The no-model and sim-invalid calendar writes now precede every optional stage; calendar selection logic is untouched. Retain reason: ordering only. Trigger: any change to calendar selection reopens ISM-PRAY-006. Interaction with R0028: with R0028's repaired doubles the date harnesses pass on main without R002C (r0001 13/0, r0009 22/0, r0019 16/0) and pass unchanged on this branch; on the pre-R0028 double they also passed here, but only because the calendar write moved ahead of the faulting optic stage (see [R002C](docs/state-contracts/R002C.md) §9). Codes unchanged.
+- **Accepted scope (R0028, issue 89, 2026-12-02).** D / I / V **PEX / IMS / PEX**. Retain the original three RED fixtures. The repaired date sinks, selection and disclosure observed 13/0, 22/0 and 16/0. P1 A requires a healthy no-contained-fault observation and individually removed-method negatives at the weather-withdrawal stage. The visibility-observation residual and the independent native focus/footer scope still apply. See [R0028 §17.2](docs/state-contracts/R0028.md#172-g-03-actual-contained-fault-discrimination) and the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
 
 <a id="ism-pray-007"></a>
 
@@ -744,6 +748,8 @@ Original audit: **new (independent review omission)** · Lane papers: none (adde
 
 <a id="ism-wx-001"></a>
 ### ISM-WX-001 — Weather acquisition, current/hourly records and persistent cache
+
+- **R0040 provider field semantics (issue 145).** The [Phase 2 literature reconciliation](docs/state-contracts/R0040-input-literature-reconciliation.md#2-provider-input-contract) documents the backward accumulation interval and the separate provider fields for large-scale rain and convective showers. Rate conversion uses the admitted record's own interval. The source is provider documentation, with no queried weather response or observed local precipitation.
 
 Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *partly resolved*
 
@@ -1691,6 +1697,7 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
   focused tests in `docs/state-contracts/R0035.md`. Native timing, visual approval, the sequential
   >= 5-judge panel, and the rendered scope decisions remain unresolved. The worker contract (CP9-F007) is unchanged.
   Proposed status (effective on acceptance): D EIV / I EEV / V PEX (independent review and panel pending).
+- **Accepted scope (R0028, issue 89, 2026-12-02).** D / I / V **DWE / PEX / PEX**. The [R0028 §15](docs/state-contracts/R0028.md#15-coverage-checks-on-structured-evidence-owner-commission-2026-12-01) joined-host reveal, independent five-star witness and intended-comparison controls have separate evidence. R0035 owns held star and appearance debt. Compositor and visible motion stay at their recorded limits. See the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
 
 <a id="ism-sky-003"></a>
 
@@ -2794,6 +2801,10 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   lighting hook is unavailable; not observed.
 - **Unknowns.** browser resampling kernel for the ×2.26 painter up-scale (implementation-defined).
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **PEX / PEX / PEX**.
+- **R003C S4 V0 (2026-12-02).** The owner retained the display rim after the independent physical
+  review found the proposed phase weighting unjustified for this puff painter. The rim changes
+  puff RGB. The existing alpha and obstruction owners retain their separate roles. See
+  [R003C S4](docs/state-contracts/R003C-S4.md) for the source, numerical checks and citation limit.
 - **Risks routed.** capture write effect → R0036 (per R0034 contract); compose allocation/data-URL rate → R0034 (G3
   measurement recorded, PRA-F-34, no budget adopted; attribution open).
 - **R003A (issue 124), branch `claude/r003a-sky-stage-hardening-20261114` (merged as pull request 135, main `ebb2704e`; accepted, issue 124, [R003A final certificate](https://github.com/theislampill/salah_widget/issues/124#issuecomment-6892806875)).**
@@ -2841,8 +2852,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   | `beginSkyScene` | — | cloud receipt withdrawn with `decision=null`: no optic zeroed here; `sky-pending` hides `.atmo`/`.wfx` |
 - **Invariants (observed).** Halo, sundogs, pillar and godray share the visible-sun anchor `--sunvx = 20/325`,
   `--sunvy = sunLift/530` (AGENTS gate C); corner rays and body move with the `.suncorner` transform.
-- **Observed facts.** (1) Anticrepuscular rays are computed, forceable and documented as production in `OPTICS.md`
-  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) `--sunvx/--sunvy` are registered
+- **Observed facts at the R0034 baseline.** (1) OPTICS described anticrepuscular rays as production while both
+  generated entries hid the computed, forceable fan (DWE). (2) `--sunvx/--sunvy` are registered
   `<length-percentage>` properties (~L46-47) that ease 1.1 s linear (`.c` transition, ~L48-50, only under
   `prefers-reduced-motion: no-preference`), while `.suncorner`/`.sunbody` ease their `transform` 2.4 s in every motion
   mode (~L71, ~L220); during a lift change the halo/dogs/pillar/godray anchor therefore leads the drawn body without
@@ -2857,7 +2868,7 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   `tests/weather-no-timetable-withdrawal.test.cjs`, `tests/real-sky/native-solar-startup.test.cjs`. Gaps: no pixel
   evidence that any optic rings the visible Sun; no test that the anticrepuscular element is displayed.
 - **Hypotheses.** none beyond the transient anchor lead (and the reduced-motion jump) in fact (2).
-- **Unknowns.** whether the owner intends anticrepuscular rays hidden in the physical-sky build.
+- **Unknowns at the R0034 baseline.** The display decision went to R003C. See the dated S3 decision below.
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **DWE / IMS / PEX** (documentation contradicted for
   anticrepuscular; gates inline in `atmosphere()`; state-only tests).
 - **Risks routed.** anticrepuscular visibility discrepancy → R003C (issue 126, disposition) with its documentation half in R003A (issue 124); anchor lead → R003B (issue 125).
@@ -2875,7 +2886,13 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   G4 test per optic and guard, RED on main) and mutants (per-optic drops, M1-M13) all killed; native fault witness
   and healthy-scene pixel control in [R003A](docs/state-contracts/R003A.md). Documented: OPTICS.md crepuscular gate
   (`directional = 1 − cloud²`, `humid` from dew point), corner-ray gate, anticrepuscular "computed, hidden".
-  Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. Whether anticrepuscular rays are shown is undecided and belongs to R003C (issue 126); they are documented as computed, published and hidden.
+  Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. R003A routed the remaining display decision to R003C (issue 126).
+- **R003C S3 decision (2026-12-02).** The owner selected B and G-C option 3. Both generated entries hide the
+  computed, forceable fan. The mirrored timetable coordinate conflicts with Gate C's visible-corner-Sun
+  requirement for an exposed fan. Gate C stays in force. Scalar publication and presentation are separate.
+  A scene entering pending can retain the previous scalar, and a forced paint can write 0.64 after
+  weather withdrawal. This source finding leaves the S3-07 one-frame criterion **NOT MET**.
+  [S3 decision, sources and evidence limits](docs/state-contracts/R003C-S3.md)
 
 <a id="ism-sky-036"></a>
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
@@ -3122,6 +3139,8 @@ Original audit: **R19** · Lane papers: [E](docs/audit/post-rlgwo/lanes/E-moon.m
   - Enforced: as cited. Verified (VM): `moon/tests/r0041-direction.test.cjs` (15 cases: R41-VM, -STV, -CRR, -CTL, -SWP, -SWP-N, -RES-1..5, -RET-1/2), `moon/tests/r0041-calendar-fallback.test.cjs` (10), `moon/tests/r0041-phase-disc.test.cjs` (27); native witness cells in three engines (contract §2, §6.5, §7.8). The item this registry would have listed as open before the phase disc (expiry with no producer of a current presentation: receiver missing, decode failure, R0033 initial budget spent or waiting) is addressed by ISM-MOON-021 on the routes of contract §6.5. Unresolved: G8 is partly met (ISM-MOON-019); human visual evaluation is reserved to the owner. Proposed status (effective on acceptance), R0041 rows only: D EIV / I EEV / V EEV; other rows unchanged. Dated note, 2026-11-24 (gap-closing round, contract §11.6–§11.7): the mismatch-interval census is a registered instrument (`moon/tests/r0041-census.test.cjs`, 25 intervals, 2,953 steps); the deployed gate-D absence is CONFIRMED from real-time recordings on main `4ca5ef16` in three engines, both ratios and both motion modes; on this head the same cells show 0 absent recorded frames where obtained (WebKit ratio 2 not obtained); the owner's G41-F1 scope direction is the 2026-11-16 record (issue 143 comment 6915569001). Status cells unchanged.
 
 - **R0033 presence-predicate row (issue 100; merged as pull request 139, main `a196351b`; independently reviewed; final acceptance pending with the owner).** Added 2026-11-23 as a cross-reference, because this entry had no R0033 row. R0033 added the non-adopting read `presentable` to `moon/src/moon-native.mjs` (R0036 later named its body `presentableAt`, row above): true when the accepted surface, or a waiting preview, matches the current scene; it adopts and publishes nothing. Its consumer is the light decision of [ISM-MOON-020](#ism-moon-020). Documented: [R0033 contract](docs/state-contracts/R0033.md) §5. Verified by: `tests/r0033-lunar-surface-gate.test.cjs` (purity spy, static census; contract row R33-18). The accepted / pending / waiting-preview transaction itself is unchanged by R0033. No status change proposed.
+
+- **R0041 direction admission and scene construction (2026-12-02, candidate).** `capture()` in [the Moon runtime](moon/src/moon-native.mjs) normalizes a nonfinite numeric `phaseDirection` to absence before scene admission. Valid geometry takes the existing waxing fallback. Invalid geometry, out-of-range finite directions and nonnumeric values remain inadmissible. At an admitted advancing zero, [the shared policy](moon/src/moon-direction.mjs) centres at the captured fraction and records zero without changing the lit limb. The record's own zero selects unsigned refresh and expiry. Pending and accepted records retain their scope, epoch and geometry guards. The startup producer already omits a direction when its phase difference is nonfinite. [Direction tests](moon/tests/r0041-direction.test.cjs) exercise cold admission, zero in both builders, refresh and expiry in either direction, stale results and negative controls. Exact native pixel verification and visual acceptance remain open under [R0041](docs/state-contracts/R0041.md#1125-scoped-r41-pix-amendment-and-shared-zero-lead-2026-12-02).
 
 
 <a id="ism-moon-004"></a>
@@ -3877,7 +3896,7 @@ Original audit: **new (NEW-F-02)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 <a id="ism-bld-005"></a>
 ### ISM-BLD-005 — RLGWO delivery workflow (campaign governance)
 
-Original audit: **new (NEW-F-03)** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *new*
+Original audit: **new (NEW-F-03)** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **EIV / PEX / EEV** · Historical disposition: *new*
 
 - **Scope and decision.** Candidate → exact-tree review → owner approval → ordinary merge → Pages → public readback → certificate → closure.
 - **Sources.** issue certificates (e.g. 6814244464, 6828374683); `docs/state-contracts/R0015.md` §7 root gates
@@ -3901,6 +3920,7 @@ Original audit: **new (NEW-F-03)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 - **Findings.** [PRA-F-27](docs/audit/post-rlgwo/FINDINGS.md#pra-f-27)
 - **R0028 (issue 89).** Repository-side append-only index [`docs/state-contracts/CLOSURE_INDEX.md`](docs/state-contracts/CLOSURE_INDEX.md): certificates and bound commits, withdrawals/corrections/reopenings, the three R0015 `wholeContractComplete` lines superseded by FINAL 6828391831 (DG-2 (a): contract bytes untouched), and the R0007 owner-approved cross-run reuse basis. V: `tests/r0028-closure-index.test.cjs` (deleting the R0015 row, a stale quotation or a new false-completion line fails) and `tools/qa/r0028_closure_readback.py` (read-only readback, 25/25 agree at drafting). Proposed D / I / V **EIV / PEX / EEV** on acceptance; cells unchanged until then.
 - **PROPOSED (R0028 closure draft).** The [pending index row](docs/state-contracts/CLOSURE_INDEX.md#drafts-awaiting-delivery) records a draft separately from a FINAL entry. The integrator can promote the evidence only after exact-candidate review, owner commission and delivery readback as specified in [R0028 §13.3](docs/state-contracts/R0028.md#133-closure-boundary). No status promotion is recorded.
+- **Status accepted (R0028, issue 89, 2026-12-02).** D / I / V **EIV / PEX / EEV**. The accepted [closure index](docs/state-contracts/CLOSURE_INDEX.md) binds marker, comment, PR 189, merge and tree and retains all four R0028 false-completion spans as RETAINED-BOUNDED. P3 A uses live comment, Source and Git readback and the [structural controls](tests/r0028-closure-index.test.cjs), including rejection of coordinated SUPERSEDED relabelling. Issue closure remains an owner transition after checked delivery. See the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
 
 <a id="ism-bld-006"></a>
 
@@ -3935,7 +3955,7 @@ invocation; evaluator imports execute captured source bytes. Catchable interrupt
 facts and withhold all partial credit. This draft changes no acceptance/status cells and supplies no
 fresh full-population or native certificate; see [R0028 §14](docs/state-contracts/R0028.md#14-draft-outcome-model-after-the-r4-assessment).
 
-Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/post-rlgwo/lanes/A-prayer-time.md), [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md), [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **DWE / IMS / PEX** · Historical disposition: *new*
+Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/post-rlgwo/lanes/A-prayer-time.md), [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md), [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **EIV / EEV / EIV** · Historical disposition: *new*
 
 - **Scope and decision.** Which instruments count as evidence and which failures are 'known'.
 - **PROPOSED (R0028 Windows execution repair).** The [Windows repair record](docs/state-contracts/R0028-windows.md) separates demonstrated mechanisms, platform assumptions in controls and unproved original causes. Nested work reuses only an original receipt's validated marker/token-bound temporary root; each command retains its fresh workspace. Scientific launch journals retain the resolved requested cwd and structured OS errors; optional launcher diagnostics expose those details at other launch boundaries. Timeout/cancellation records retain bounded owned-tree cleanup facts. Optional Node diagnostics use sidecar files with no protocol or runtime-evidence authority. Mutation kills require a typed healthy baseline and the selected witness's completed owned assertion failure, with source-byte rechecks; diagnostic text and failed baselines cannot establish a kill. The [second Windows round and Andon redesign](docs/state-contracts/R0028-windows-round-two.md) replace separate path assumptions with prepared directory identities, immediate prelaunch verification and one-use scientific-output reservations. Real deletion/replacement controls and a linked Git worktree control guard that boundary. The retained PR188 predecessor uses a full 91-command Windows worktree profile with genuinely unavailable symlinks and the separately failed f40 baseline; its [historical expectations](docs/state-contracts/R0028-windows-expected.md) retain that subject. The [current integration](docs/state-contracts/R0028-platform-integration.md) keeps strict historical-91 and candidate-92 profiles with their separate ledger bindings and [integrated expectations](docs/state-contracts/R0028-windows-integrated-expected.md). PR189 runs only the expressly commissioned six controllers; its full Windows job is NOT RUN. Other PRs and explicit dispatch retain the full job. New exact-subject gates and owner-side observations remain separate from predecessor receipts. Registry codes, status/acceptance cells and ledger policy are unchanged. Refs #89.
@@ -3966,6 +3986,7 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **PROPOSED (R0028 terminal evidence).** Child reporters and the scientific wrapper supply logs and process facts. The runner checks nested TAP setup, cancellation and the exact ordinary exit before flattening cases. Both Python routes require an ordered footer with no later test or fixture observation. An outer JSON incompletion withholds credit even after valid inner TAP. An unavailable child log or an undecodable command log leaves an exited row ineligible for ordinary matching and records the cause. The runner persists the observed exit and available counts and logs for the qualification consumer. See [R0028 §13.7](docs/state-contracts/R0028.md#137-nested-terminals-and-unreadable-evidence) and the linked controls.
 - **PROPOSED (R0028 terminal input identity).** Reporters supply the observed outputs. The runner binds classification and ledger extraction to the same raw log digest and binds scoped source parsing to the setup instrument digest. A missing or changed log withholds scope and matching. A changed instrument withholds scope. A verdict-bearing JSON suffix must validate and agree with TAP, later unittest starts invalidate the earlier footer even under another loader prefix, and malformed scientific child process facts withhold completion. The runner persists observed process exit and available counts with the digest or refusal reason for the qualification consumer. See [R0028 §13.8](docs/state-contracts/R0028.md#138-binding-terminal-evidence-to-the-observed-inputs) for fields, controls and remaining boundaries.
 - **PROPOSED (R0028 wrapper reconciliation).** TAP and wrapper reporters write independent observations. The runner admits a wrapper only after reconciling its assertion lines, terminal population and exact TAP titles. Inconsistent evidence keeps extra failures visible by name and withholds ledger credit. A verbose unittest footer belongs to the completed suite and cannot certify a later local-class or function test. Scientific stdout, JSON summary/exit rows and nested process terminals must agree before case matching. Receipt readers can observe refusal reasons, process exit and available counts. [R0028 §13.9](docs/state-contracts/R0028.md#139-reconciling-wrapper-evidence-before-awarding-credit) records the guards and offline controls. The case discovery denominator remains with each child.
+- **Status accepted (R0028, issue 89, 2026-12-02).** D / I / V **EIV / EEV / EIV**. The [registered population](tests/regression-population.json), [active ledger](tests/expected-failures.json) and [scientific inventory](tests/scientific-inventory.json) bind the 92-command exact subject. The source-bound runner is the sole ledger-credit adjudicator. G-18 and P2 A scope the independently accepted Windows PASS_WITH_DECLARED_FAILURES (13) and hosted Linux PASS_WITH_DECLARED_FAILURES (10). Executed failures and declared nonexecution remain separate; this entry supplies no independent historical or product runtime credit. See the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
 
 <a id="ism-bld-008"></a>
 
@@ -4008,6 +4029,7 @@ Original audit: **new (NEW-F-07)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 - **PROPOSED (R0028 classification input and source provenance).** Scoped setup records the manifest-selected helper hash and refuses it unless it matches the runner-side parser. Receipt readers can distinguish setup refusal from a child exit followed by a classification refusal. The script adapter records immutable merge provenance for retained authored inputs and legacy controls and reserves current attribution for the S1 pair. See [R0028 §13.5](docs/state-contracts/R0028.md#135-corrections-after-independent-review-2026-11-30). Pin policy and acceptance remain with their existing owners.
 - **PROPOSED (R0028 scoped helper invocation).** The runner checks the helper invocation buffer against the recorded helper digest and supplies those bytes to Node. A changed helper detected after the instrument exits withholds scope and exposes `rowPopulationError`, exit and TAP counts to receipt readers. An edit after buffer acquisition cannot replace the bytes executed. See [R0028 §13.9](docs/state-contracts/R0028.md#139-reconciling-wrapper-evidence-before-awarding-credit). Node's bundled parser remains part of the host dependency.
 - **PROPOSED (R0017 transport receipt).** The [transport control](tests/r0017-transport.cjs) emits the SHA-256 of the bytes supplied to its legacy Moon structural transform and verifies both that hash and the receipt field against the [wrapper's admitted pin](tests/native-script-contract.js). This removes the independent receipt digest that could stay historical after a rebind. The remaining receipt commit label is checked against the wrapper’s admitted provenance in the same case. The expected transformed-source digest still gates the structural case, and a mismatch fails that case in the existing JSON result array. This receipt records the VM structural control through parser stop.
+- **Accepted scope (R0028, issue 89, 2026-12-02).** D / I / V **PEX / PEX / PEX**. G-11 preserves the separately accepted source, observed input and derivative for the shader, material, Moon payload and changed predicates. Preserve the B09 limit on contemporaneous recording of the four late ledger reconstructions. See [R0028 pin evidence](docs/state-contracts/R0028.md#131-requirements-at-the-executor-base) and the [bounded FINAL](https://github.com/theislampill/salah_widget/issues/89#issuecomment-7350017954).
 
 <a id="ism-bld-010"></a>
 

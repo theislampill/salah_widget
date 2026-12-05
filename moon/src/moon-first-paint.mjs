@@ -18,16 +18,14 @@ function nativeHeadMoonGeometry(moon,dpr){
   backgroundLeft:left/dpr-originX,backgroundTop:top/dpr-originY,backgroundWidth:width/dpr,backgroundHeight:height/dpr};
 }
 
-// R0041: the head scene uses the same phase-direction authority as the Moon host (see moon-native.mjs
-// directedCalendarScene): direction from the owner's own snapshot one minute apart; lit side stays on waxing.
+// R0041: preserve the head owner's own snapshot pair and use the shared scene policy.
 function headPhaseDirection(owner,snapshot,sim,moon){
  if(sim?.moon!=null||!Number.isFinite(snapshot.lat)||!Number.isFinite(snapshot.lon))return {};
  const next=owner.snapshot(new Date(snapshot.utcMs+60000),snapshot.lat,snapshot.lon,sim),d=Math.acos(2*next.frac-1)-Math.acos(2*moon.frac-1);
  return !Number.isFinite(d)?{}:{phaseDirection:Math.abs(d)<=1e-6?0:(d<0?1:-1)};
 }
 function headDirectedScene(owner,capture,profile){
- const d=capture.phaseDirection;if((capture.timeScale??1)<=0||(d!==1&&d!==-1))return owner.scene(capture,profile);
- const out=owner.scene({...capture,waxing:d===1},profile);out.sun=[out.sun[0],(capture.waxing?1:-1)*Math.abs(out.sun[1]),out.sun[2]];out.waxing=capture.waxing;out.leadDirection=d;return out;
+ return buildDirectedMoonScene(capture,profile,(input,p)=>owner.scene(input,p));
 }
 function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
  if(!snapshot||snapshot.timeScale!==1||snapshot.paused||!Number.isFinite(snapshot.utcMs)||!Number.isFinite(snapshot.lat)||!Number.isFinite(snapshot.lon)||!Number.isFinite(snapshot.dpr))throw Error('Head Moon accepted input');

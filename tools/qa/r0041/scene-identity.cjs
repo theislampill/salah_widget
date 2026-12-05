@@ -5,9 +5,8 @@
 //   main      : nativeLunarSnapshot (index) -> nativeCalendarMoonScene (moon-precision.mjs), as main's runtime does;
 //   candidate : nativeLunarSnapshot + nativeLunarPhaseDirection (index, read exactly as SalahMoonHost.capture spreads
 //               it) -> directedCalendarScene (moon/src/moon-native.mjs, extracted verbatim) -> nativeCalendarMoonScene.
-// Outside the waxing/phase-direction mismatch intervals the scenes must be identical, so the refined and initial
-// surfaces are byte-identical by construction (the worker and receiver are pure functions of the scene; the extra
-// leadDirection field is inert: bytes-fixed.cjs). Inside the intervals they differ by design (the lead's sense).
+// Outside the mismatch intervals and the scoped explicit-zero amendment, the pixel inputs must remain identical.
+// This report lists scene differences. It cannot stand in for the per-pixel attribution and controls in R41-PIX.
 // (The first version read phaseDirection from nativeLunarSnapshot; after ba249a5e moved the authority out of it, that
 //  version compared main with main and printed 4320/4320. Corrected here.)
 // Usage (from the repository root): node tools/qa/r0041/scene-identity.cjs <mainPrecision.mjs> <mainIndex.html>
@@ -25,7 +24,8 @@ function api(prec,html,native){const a=html.indexOf('const _RAD=Math.PI/180'),b=
   ';this.snap=nativeLunarSnapshot;this.scene='+(native?'directedCalendarScene':'nativeCalendarMoonScene')+';this.pq=phaseQuantum;this.cf=canonicalFraction;'+
   'this.dir=typeof nativeLunarPhaseDirection==="function"?(t,s)=>{moonSky={frac:s.frac,waxing:s.waxing,_epochMin:Math.floor(t.getTime()/60000)};return nativeLunarPhaseDirection();}:()=>({});',c);
  return c;}
-const C=api(fs.readFileSync('moon/src/moon-precision.mjs','utf8'),fs.readFileSync('src/native/index.html','utf8'),fs.readFileSync('moon/src/moon-native.mjs','utf8'));
+const C=api(['moon-precision.mjs','moon-direction.mjs'].map(file=>fs.readFileSync('moon/src/'+file,'utf8')).join(NL),
+ fs.readFileSync('src/native/index.html','utf8'),fs.readFileSync('moon/src/moon-native.mjs','utf8'));
 const M=api(fs.readFileSync(mainPrec,'utf8'),fs.readFileSync(mainHtml,'utf8'),null);
 const mk=(A,t)=>{const s=A.snap(t,24.47,39.61,{}),D=109;
  const q={fraction:s.frac,waxing:s.waxing,...A.dir(t,s),timeScale:1,phaseDiameter:D,maximumPhaseDiameter:Math.ceil(D*1.13/(1.11+.02*s.up)),phaseQuantum:A.pq(D),physicalFraction:A.cf(s.frac,D)};

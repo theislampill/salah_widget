@@ -4759,6 +4759,23 @@ function nativeCalendarMoonScene(s,profile){
  const fraction=(1+Math.cos(alpha))/2;
  return {size:540,outSize:300,diameter:288,basis:[0,1,0,0,0,1,1,0,0],sun:[Math.cos(alpha),(s.waxing?1:-1)*Math.sin(alpha),0],earth:[384400,0,0],distance:384400,extent:1.08,profile,mode:'calendar-canonical',fraction,waxing:s.waxing,tilt:0,requestedNativeFraction:s.fraction,phaseQuantumRadians:s.phaseQuantum,phaseDisplayDiameter:s.phaseDiameter,geometryConvention:'native accepted phase; leading-edge bounded display approximation while advancing, nearest while fixed; .0416 device px maximum; no future UTC'};
 }
+// moon-direction.mjs
+/* The capture owns motion direction and the lit limb independently. Both native
+ * receivers use this policy while retaining the admitted calendar geometry. */
+function buildDirectedMoonScene(capture, profile, buildCalendarScene){
+ const direction=capture.phaseDirection,rate=capture.timeScale??1;
+ if(direction===0&&rate>0){
+  const centred=buildCalendarScene({...capture,timeScale:0,physicalFraction:capture.fraction},profile);
+  return {...centred,fraction:capture.fraction,leadDirection:0,
+   geometryConvention:'native only; exact captured phase at zero direction; no future UTC'};
+ }
+ if(rate<=0||(direction!==1&&direction!==-1))return buildCalendarScene(capture,profile);
+ const scene=buildCalendarScene({...capture,waxing:direction===1},profile);
+ scene.sun=[scene.sun[0],(capture.waxing?1:-1)*Math.abs(scene.sun[1]),scene.sun[2]];
+ scene.waxing=capture.waxing;
+ scene.leadDirection=direction;
+ return scene;
+}
 // moon-first-paint.mjs
 /* Bounded head composition. The caller supplies the existing admitted
  * head snapshot and native source-owner functions. This module has no clock,
@@ -4780,16 +4797,14 @@ function nativeHeadMoonGeometry(moon,dpr){
   backgroundLeft:left/dpr-originX,backgroundTop:top/dpr-originY,backgroundWidth:width/dpr,backgroundHeight:height/dpr};
 }
 
-// R0041: the head scene uses the same phase-direction authority as the Moon host (see moon-native.mjs
-// directedCalendarScene): direction from the owner's own snapshot one minute apart; lit side stays on waxing.
+// R0041: preserve the head owner's own snapshot pair and use the shared scene policy.
 function headPhaseDirection(owner,snapshot,sim,moon){
  if(sim?.moon!=null||!Number.isFinite(snapshot.lat)||!Number.isFinite(snapshot.lon))return {};
  const next=owner.snapshot(new Date(snapshot.utcMs+60000),snapshot.lat,snapshot.lon,sim),d=Math.acos(2*next.frac-1)-Math.acos(2*moon.frac-1);
  return !Number.isFinite(d)?{}:{phaseDirection:Math.abs(d)<=1e-6?0:(d<0?1:-1)};
 }
 function headDirectedScene(owner,capture,profile){
- const d=capture.phaseDirection;if((capture.timeScale??1)<=0||(d!==1&&d!==-1))return owner.scene(capture,profile);
- const out=owner.scene({...capture,waxing:d===1},profile);out.sun=[out.sun[0],(capture.waxing?1:-1)*Math.abs(out.sun[1]),out.sun[2]];out.waxing=capture.waxing;out.leadDirection=d;return out;
+ return buildDirectedMoonScene(capture,profile,(input,p)=>owner.scene(input,p));
 }
 function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
  if(!snapshot||snapshot.timeScale!==1||snapshot.paused||!Number.isFinite(snapshot.utcMs)||!Number.isFinite(snapshot.lat)||!Number.isFinite(snapshot.lon)||!Number.isFinite(snapshot.dpr))throw Error('Head Moon accepted input');
@@ -4935,6 +4950,10 @@ try{
  function capture(withGeometry=true){
   nativeRead=null;
   const h=window.SalahMoonHost;if(!h)return null;let s;try{s=h.capture();}catch{return null;}
+  // A nonfinite direction has no phase authority. Keep the valid geometry
+  // and use the existing omitted-direction path without modifying the capture owner.
+  const direction=s?.phaseDirection;
+  if(typeof direction==='number'&&!Number.isFinite(direction))s={...s,phaseDirection:undefined};
   nativeRead=s??null;
   // Native observation can initialize the explicit clock. Preserve it even
   // when an empty surface query has no candidate needing geometric validation.
@@ -5032,13 +5051,9 @@ try{
   if(recovery.state!=='scheduled'||disposed||worker||document.hidden||now<recovery.nextAt||typeof MOON_WORKER_SOURCE!=='string')return;
   recovery.attempts++;start();
  }
- // R0041: the leading edge follows the PHASE-DIRECTION authority; the lit limb (Sun y sign, scene.waxing) stays on
- // waxing. nativeCalendarMoonScene (accepted V5 source) is called with the lead's sense, then the lit side is restored;
- // the scene records leadDirection so phaseDrift signs by the record's own lead. Without a direction (override, no
- // location, dead band) the historical scene is returned unchanged.
+ // R0041: share the phase-direction scene policy with the head. Drift uses the resulting record's own lead.
  function directedCalendarScene(s,p){
-  const d=s.phaseDirection;if((s.timeScale??1)<=0||(d!==1&&d!==-1))return nativeCalendarMoonScene(s,p);
-  const out=nativeCalendarMoonScene({...s,waxing:d===1},p);out.sun=[out.sun[0],(s.waxing?1:-1)*Math.abs(out.sun[1]),out.sun[2]];out.waxing=s.waxing;out.leadDirection=d;return out;
+  return buildDirectedMoonScene(s,p,nativeCalendarMoonScene);
  }
  function scene(s){
   if(referenceScene)return {...structuredClone(referenceScene),profile:profile()};

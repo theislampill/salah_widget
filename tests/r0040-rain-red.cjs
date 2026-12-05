@@ -16,8 +16,8 @@ const read = (h, expression) => JSON.parse(h.run(`JSON.stringify(${expression})`
 const round = (value, places = 3) => +value.toFixed(places);
 
 async function rain({amount = 1.25, interval = 900, code = 63, wind = 5, direction = 270,
-  gust = wind, hash = '', preview = false} = {}) {
-  const {h} = await scene({code, interval, hash, precipitation: amount,
+  gust = wind, hash = '', preview = false, sourceOverride} = {}) {
+  const {h} = await scene({code, interval, hash, source: sourceOverride, precipitation: amount,
     mutate(_fixture, body) {
       Object.assign(body.current, {precipitation: amount, wind_speed_10m: wind,
         wind_direction_10m: direction, wind_gusts_10m: gust});
@@ -82,17 +82,44 @@ later('R40-D2 rate changes geometry, beyond opacity (Phase 3 RED)', async t => {
 });
 
 test('R40-D3 opacity consumes rate, with the 900 s mapping preserved', async t => {
-  const rows = [];
+  // Literal body cells are distinct from equal-rate parity: the three 3600 s
+  // amounts below were absent from the original probe. Expected numbers were
+  // derived from issue 145 D.5, not from the implementation under test.
+  const cells = [
+    [0.3, 900, 1.2, 0.44], [0.3, 3600, 0.3, 0.42],
+    [1.25, 900, 5, 0.535], [1.25, 3600, 1.25, 0.44125],
+    [3, 900, 12, 0.71], [3, 3600, 3, 0.485],
+  ];
+  async function literal(sourceOverride) {
+    const rows = [];
+    for (const [amount, interval, rate, expected] of cells) {
+      const result = (await rain({amount, interval, preview: interval === 3600, sourceOverride})).result;
+      assert.equal(result.lane, interval === 3600 ? 'preview' : 'live');
+      assert.equal(result.rate, rate, 'quantity disclosure must retain the record interval');
+      rows.push({amount, interval, rate, actual: result.opacity, expected});
+    }
+    return rows;
+  }
+  const literalCells = await literal();
+  assert(literalCells.every(row => Math.abs(row.actual - row.expected) < 1e-12), 'literal D3 amount/interval mapping');
+  const equalRateCells = [];
   for (const rate of [1.2, 5, 12]) {
     for (const interval of [900, 3600]) {
       const result = (await rain({amount: rate * interval / 3600, interval, preview: interval === 3600})).result;
       assert.equal(result.lane, interval === 3600 ? 'preview' : 'live');
       assert.equal(result.rate, rate, 'the independent label/quantity path must resolve the equal rate');
-      rows.push({rate, interval, actual: round(result.opacity), expected: round(opacityAt(rate))});
+      equalRateCells.push({rate, interval, actual: round(result.opacity), expected: round(opacityAt(rate))});
     }
   }
-  t.diagnostic(JSON.stringify(rows));
-  assert.deepEqual(rows.map(row => row.actual), rows.map(row => row.expected));
+  assert.deepEqual(equalRateCells.map(row => row.actual), equalRateCells.map(row => row.expected));
+  const anchor = 'const rainAmountAt900s=decision.rainRateMmH==null?null:decision.rainRateMmH/4;';
+  assert.equal(source.split(anchor).length, 2, 'one exact rate consumer for the seeded defect');
+  const wrong = await literal(source.replace(anchor, 'const rainAmountAt900s=pmm;'));
+  const failures = wrong.filter(row => Math.abs(row.actual - row.expected) >= 1e-12);
+  assert.deepEqual(failures.map(row => [row.amount, row.interval]), [[0.3, 3600], [1.25, 3600], [3, 3600]],
+    'raw interval amount must fail every hourly literal cell and preserve the 900 s controls');
+  t.diagnostic(JSON.stringify({acceptanceRow: 'R40-D3', literalCells, equalRateCells,
+    mutations: [{name: 'raw-interval-amount', killed: true, failures}]}));
 });
 
 test('R40-D4 opposing winds follow the camera projection at both azimuths', async t => {

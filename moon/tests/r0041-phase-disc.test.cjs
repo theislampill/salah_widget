@@ -24,7 +24,7 @@ let pureApi=null;
 function pure(){
  if(pureApi)return pureApi;
  const c=vm.createContext({performance:{now:()=>0},Float32Array,Float64Array,Uint8Array,Uint8ClampedArray,Uint16Array,Uint32Array,DataView,Math,JSON});
- vm.runInContext(['asset-digest.mjs','surface_v5.mjs','moon-detail.mjs','moon-calendar.mjs','moon-initial.mjs','moon-precision.mjs','moon-phase-disc.mjs'].map(read).join('\n'),c);
+ vm.runInContext(['asset-digest.mjs','surface_v5.mjs','moon-detail.mjs','moon-calendar.mjs','moon-initial.mjs','moon-precision.mjs','moon-direction.mjs','moon-phase-disc.mjs'].map(read).join('\n'),c);
  return pureApi=vm.runInContext('({createInitialMoon,renderPhaseDisc,nativeCalendarMoonScene,phaseQuantum,canonicalFraction,assetDigest,PHASE_DISC_MATERIAL,blendCalendarBytes})',c);
 }
 function sceneFor(api,f,waxing,patch={}){
