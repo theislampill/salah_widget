@@ -8709,9 +8709,32 @@ function _qaStateRead(){
         localObservationAgeMs:decision.present.evidence?Date.now()-decision.present.evidence.localObservationAt:null,
         localOperationalHealth:decision.present.evidence?decision.present.evidence.quality.operationalHealth:"unknown",
         rawCode:raw,rawForecastCode:fc,observedPrecipMm:decision.present.evidence&&decision.present.evidence.present.quantity&&decision.present.evidence.present.quantity.kind==="amount"?decision.present.evidence.present.quantity.value:null,
-        rainPresentation:{amountState:decision.rainAmountState,
-          rateMmH:decision.rainRateMmH,appearance:wxClass(decision.appearanceCode),light:$(".c").dataset.rainLight||"none",
-          reducedMotion:isMotionReduced(),expiry:"immediate"},
+        rainPresentation:(()=>{
+          const card=$(".c"), light=card.dataset.rainLight||"none", rm=isMotionReduced();
+          const fx=card.dataset.fx||"", consumedRainFx=fx==="rain"||fx==="drizzle"||fx==="thunder";
+          const cloudReady=card.dataset.rainProfile==="ready";
+          const dropNodes=document.querySelectorAll(".wfx .drop");
+          let eligibleColumnCount=0;
+          for(const d of dropNodes) if(d.style.display!=="none") eligibleColumnCount++;
+          const permitted=!!decision.visualPermissions?.rain;
+          const authority=!permitted?"withheld":(decision.lane==="simulation-fixture"||decision.lane==="preview"?"fixture-supported":"model-permitted");
+          const code=decision.appearanceCode, rate=decision.rainRateMmH, amt=decision.rainAmountState;
+          const isDrizzle=code===51||code===53||code===55||code===56||code===57;
+          const isRain=code===61||code===63||code===65||code===66||code===67;
+          const isShowers=code===80||code===81||code===82||code===95||code===96||code===99;
+          const validPos=permitted&&amt==="positive"&&Number.isFinite(rate)&&rate>0&&code!=null;
+          const regime=!validPos?"none":isShowers?"showers":isDrizzle?"drizzle":isRain?(rate<2.5?"light":rate<7.6?"moderate":"heavy"):"none";
+          const sceneGates={lightAllowsRain:light!=="none",motionAllowsRain:!rm,cloudAllowsRain:cloudReady,consumedRainFx,eligibleColumnCount,hasEligibleColumn:eligibleColumnCount>0};
+          const emitting=permitted&&consumedRainFx&&sceneGates.lightAllowsRain&&sceneGates.motionAllowsRain&&sceneGates.cloudAllowsRain&&sceneGates.hasEligibleColumn;
+          return {
+            authority,lane:decision.lane||null,amountState:amt,rateMmH:rate,appearance:wxClass(code),
+            regime,regimePolicy:"r0040-retained-diagnostic-regime-v1",regimePolicyStatus:"OWNER_APPROVED",
+            regimePolicySha256:"5cfdb4c2f39399f574d343f68d2df05082dbe40fab0986642f0cb0369de53d21",
+            emission:emitting?"emitting":"stopped",emissionBasis:"consumed-gates-and-eligible-columns; not a particle-birth sensor",sceneGates,
+            light,reducedMotion:rm,reducedMotionState:rm?"reduced":"full",
+            expiry:"immediate",expiryPolicy:"immediate"
+          };
+        })(),
         modelPrecipMm:p,effectivePrecipMm:decision.lane==="preview"||decision.lane==="live"?p:null,activePrecip:$(".c").dataset.precip==="on",activeThunder:$(".c").dataset.lightning==="on",consumed:_lastWeatherEffects?.receipt||null,
         displayCondition:decision.conditionState==="unavailable"?"unavailable":wxClass(decision.renderCode),modelCondition:decision.modelCode==null?"unavailable":wxClass(decision.modelCode),finalDataFx:(document.querySelector(".c").dataset.fx||null),
         downgradeReason:decision.lane==="live"?decision.permissions.reason:decision.modelDowngrade||decision.permissions.reason,
