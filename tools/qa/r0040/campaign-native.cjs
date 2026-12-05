@@ -176,15 +176,15 @@ function horizonIntervention({fallbackAltitude,crossingUtc}){
   return {kind:'declared-horizon-fixture',fallbackAltitude,t:performance.now(),fixture:window.__r40FixtureClock};
 }
 async function isolationProbe(){
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),3000);
-  try{
-    await fetch('https://r0040-isolation.invalid/control.png',{mode:'no-cors',cache:'no-store',signal:ctrl.signal});
-    throw Error('foreign isolation control unexpectedly loaded');
-  }catch(error){
-    if(error?.message==='foreign isolation control unexpectedly loaded')throw error;
-    if(ctrl.signal.aborted)throw Error('blocked destination did not terminate');
-    return {refused:true};
-  }finally{clearTimeout(timer);}
+  return new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    let settled=false;
+    const timer=setTimeout(()=>{if(settled)return;settled=true;try{xhr.abort();}catch{}reject(Error('blocked destination did not terminate'));},3000);
+    xhr.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(Error('foreign isolation control unexpectedly loaded'));};
+    xhr.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve({refused:true});};
+    xhr.open('GET','https://r0040-isolation.invalid/control.png',true);
+    xhr.send();
+  });
 }
 
 function magnitudeComparison(f,initial){
