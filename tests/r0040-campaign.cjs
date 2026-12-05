@@ -90,8 +90,9 @@ test('point lease release requires bound zero-process custody after the worker c
   assert.equal(fs.existsSync(lock),false);
 });
 
+if(process.platform==='win32'){
 test('Windows console samples detach on refusal and stopped Job identities refuse PID reuse',
-  {skip:process.platform!=='win32'},t=>{
+  t=>{
     const script=[
       'import hashlib, importlib.util, json, sys',
       'from pathlib import Path',
@@ -164,7 +165,7 @@ test('Windows console samples detach on refusal and stopped Job identities refus
   });
 
 test('Windows point job proves normal exit and drains an inert surviving descendant',
-  {skip:process.platform!=='win32'},async t=>{
+  async t=>{
     const {executeCell,planCells}=api(),root=temp(t);
     const cell=planCells({campaign:'observation',engines:['chromium']})[0];
     const observationCustody=new Set();
@@ -197,16 +198,24 @@ if(${JSON.stringify(mode)}==='healthy'){
 }
 if(${JSON.stringify(mode)}==='crash')process.exit(4);
 if(${JSON.stringify(mode)}==='orphan'){
-  const child=spawn(process.execPath,['-e',"require('node:fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000)",path.join(dir,'inert-ready')],{stdio:'ignore',windowsHide:true,detached:true});
+  const cleanEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>k!=='NODE_OPTIONS'&&!k.startsWith('SALAH_EVIDENCE_')));
+  const child=spawn(process.execPath,['-e',"require('node:fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000)",path.join(dir,'inert-ready')],{stdio:'ignore',windowsHide:true,detached:true,env:cleanEnv});
   const timer=setInterval(()=>{if(fs.existsSync(path.join(dir,'inert-ready'))){clearInterval(timer);child.unref();}},10);
   setTimeout(()=>{if(!fs.existsSync(path.join(dir,'inert-ready')))process.exit(6);},500).unref();
 }
 if(${JSON.stringify(mode)}==='cancel')setInterval(()=>{},1000);
 fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',scope:'source-control',rowResults:[]}));`);
       const controller=new AbortController();
-      const active=executeCell(cell,directory,{campaign:'observation',engines:['chromium'],observationCustody,signal:controller.signal},identity,{workerPath});
-      if(mode==='cancel')controller.abort();
-      const result=await active;
+      const savedEnv=mode==='cancel'?Object.fromEntries(Object.entries(process.env).filter(([k])=>k==='NODE_OPTIONS'||k.startsWith('SALAH_EVIDENCE_'))):null;
+      if(savedEnv)for(const k of Object.keys(savedEnv))delete process.env[k];
+      let result;
+      try{
+        const active=executeCell(cell,directory,{campaign:'observation',engines:['chromium'],observationCustody,signal:controller.signal},identity,{workerPath});
+        if(mode==='cancel')controller.abort();
+        result=await active;
+      }finally{
+        if(savedEnv)Object.assign(process.env,savedEnv);
+      }
       assert.equal(result.status,mode==='healthy'?'PASS':'NOT RUN',mode+' '+JSON.stringify(result)+'\n'+
         fs.readFileSync(path.join(directory,'worker.log'),'utf8'));
       assert.equal(result.observationTeardown.activeProcesses,0);
@@ -232,6 +241,7 @@ fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',sc
       assert.equal(observationCustody.size,0);
     }
   });
+}
 
 test('campaign accepts separated and equals CLI values, rejects unknown or stale selectors', () => {
   const {parseArgs,planCells}=api();
