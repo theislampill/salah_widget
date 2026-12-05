@@ -51,7 +51,7 @@ function prayerForDate(dateStr) {
 }
 
 function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false, extraHash='', hash, prayerMode='healthy', prayerFailures=0,
-  initialStorage=[], seedScene=true}={}) {
+  initialStorage=[], seedScene=true, onWindowEvent}={}) {
   const html=source||fs.readFileSync(sourcePath,'utf8');
   const inline=nativeInlineRuntime(html);
   // Hold only the final entrypoint so pre-first-render and ordered fixtures are possible.
@@ -66,6 +66,7 @@ function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false,
   const select=s=>{if(!elements.has(s))elements.set(s,makeElement(s==='.cloudcanvas'?'canvas':'div'));return elements.get(s);};
   const prayer=prayerForDate('08-09-2026');
   const sandbox={URLSearchParams,URL,Intl,Math,Date:FixtureDate,Uint8ClampedArray,Float32Array,Float64Array,Promise,
+    addEventListener:onWindowEvent,
     console:{warn(s){warnings.push(s);},log(){}}, navigator:{language:'en-US'},
     location:{hash:hash||'#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&units=c&seed=1&simTime=22:00&simMoon=0.5&simWax=1&simMoonAlt=20&simMoonH=42'+(debugMoon?'&debugMoon=1':'')+extraHash},
     performance:{now:()=>clock.now}, Image:class {constructor(){images.push(this);}set src(v){this._src=v;}},

@@ -116,6 +116,11 @@ if(typeof showError==='function'){const prayerOriginalError=showError;showError=
 `;}
 function instrument(source,spec){
  let normalized=source.replace(/\r\n/g,'\n');
+ const existingEpoch='epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone';
+ const epochCall=existingEpoch+(normalized.includes(existingEpoch+',profile)')?',profile)':')');
+ const loopGate=normalized.includes('if(sec!==_lastSec || _renderDirty || _prayerPublishRetry)')
+  ?'if(sec!==_lastSec || _renderDirty || _prayerPublishRetry)':'if(sec!==_lastSec || _renderDirty)';
+ const epochLine='const epoch='+epochCall+';';
  const variants={
   // Diagnostic only: keep the existing fallback lists and ordinary font ingress.
   'font-fallback':[
@@ -123,12 +128,12 @@ function instrument(source,spec){
     ['--font-display:"Fraunces",','--font-display:']
   ],
   'wall-countdown':['leftMin, nowEpoch, nextEpoch,','leftMin:nextMin-nowMin, nowEpoch, nextEpoch,'],
-  'sec-only':['if(sec!==_lastSec || _renderDirty)','if(sec!==_lastSec)'],
-  'epoch-plus24':['const epoch=epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone);','const epoch=record===tomorrow ? epochForTzTime(prayerDayFields(today).y,prayerDayFields(today).mo,prayerDayFields(today).d,Math.floor(minute/60),minute%60,zone)+86400000 : epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone);'],
+  'sec-only':[loopGate,'if(sec!==_lastSec)'],
+  'epoch-plus24':[epochLine,'const epoch=record===tomorrow ? epochForTzTime(prayerDayFields(today).y,prayerDayFields(today).mo,prayerDayFields(today).d,Math.floor(minute/60),minute%60,zone)+86400000 : '+epochCall+';'],
   'hardcoded-fajr':['const nextCandidates=prayerEventCandidates(nextRecord,generation);','const nextCandidates=prayerEventCandidates(nextRecord,generation).filter(candidate=>candidate.key==="Fajr");'],
   'name-order':['.sort((a,b)=>a.epoch-b.epoch || a.rank-b.rank)','.sort((a,b)=>a.rank-b.rank)'],
   'lost-date':['const day=prayerDayFields(record), zone=record.meta.timezone;','const day=prayerDayFields(today), zone=record.meta.timezone;'],
-  'ambiguous-epoch':['const epoch=epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone);','const uniqueEpoch=epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone); const epoch=Number.isFinite(uniqueEpoch)?uniqueEpoch:zoneDay(day.y,day.mo,day.d,zone).minutes?.[minute]?.[0];'],
+  'ambiguous-epoch':[epochLine,'const uniqueEpoch='+epochCall+'; const epoch=Number.isFinite(uniqueEpoch)?uniqueEpoch:zoneDay(day.y,day.mo,day.d,zone).minutes?.[minute]?.[0];'],
   'independent-label':['${M.nextKey}</span>','${M.needTomorrow?"Fajr":M.nextKey}</span>'],
   'remove-adoption-dirty-only':['tomorrow=admitted.data; _renderDirty=true; return true;','tomorrow=admitted.data; return true;'],
   // Both owners can wake the same accepted prefetch: removing only adoption's

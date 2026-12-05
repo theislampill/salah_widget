@@ -157,7 +157,8 @@ test('single-offset mutant preserves ordinary control and fails the exact spring
 test('first-fold-candidate and ignored-explicit-zone mutants are discriminated', () => {
   const fold=temporal.replace('entry.length!==1','entry.length===0'); assert.notEqual(fold,temporal);
   assert(Number.isFinite(realm({block:fold}).run('epochForTzTime(2026,11,1,1,30,"America/New_York")')));
-  const ignored=temporal.replace('function epochForTzTime(y,mo,d,h,mi,zone=tz){','function epochForTzTime(y,mo,d,h,mi,zone=tz){ zone=tz;'); assert.notEqual(ignored,temporal);
+  const inverse=/function epochForTzTime\(y,mo,d,h,mi,zone=tz(?:,sampledProfile=null)?\)\{/;
+  const ignored=temporal.replace(inverse,'$& zone=tz;'); assert.notEqual(ignored,temporal);
   const c=realm({block:ignored,zone:'Asia/Riyadh'});
   assert.equal(c.run('epochForTzTime(2026,3,8,3,30,"America/New_York")'),Date.parse('2026-03-08T00:30Z'));
   assert.notEqual(c.run('epochForTzTime(2026,3,8,3,30,"America/New_York")'),Date.parse('2026-03-08T07:30Z'));

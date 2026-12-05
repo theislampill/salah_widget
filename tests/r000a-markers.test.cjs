@@ -73,18 +73,22 @@ test("new accepted payload parameters are consumed on next synchronous arc",asyn
 function mutant(before,after) {
   const raw=source(); assert.equal(raw.split(before).length-1,1,"mutation owner drifted"); return raw.replace(before,after);
 }
+const markerAngle=source().includes('const angle=record?.meta?.method?.params?.[k];')
+  ?'record?.meta?.method?.params?.[k]':'params&&params[k]';
+const markerRange=source().includes('const reached=ownRange.min<=-angle && -angle<=ownRange.max;')
+  ?{min:'ownRange.min',max:'ownRange.max'}:{min:'minRealE',max:'maxRealE'};
 test("mutant restoring universal 14 is killed by actual London marker classes",async()=>{
   const raw=mutant('const adj = classification&&classification.status==="unreachable-angle";','const adj = minRealE > -14 && (p.k==="Fajr"||p.k==="Isha");');
   const {svg}=await london(raw), d=circles(svg);
   assert.throws(()=>assert.match(d[0].cls,/\badj\b/)); assert.throws(()=>assert.match(d[5].cls,/\badj\b/));
 });
 test("mutant sharing Fajr result is killed by asymmetric Isha",async()=>{
-  const raw=mutant("const angle=params&&params[k];","const angle=params&&params.Fajr;");
+  const raw=mutant(`const angle=${markerAngle};`,`const angle=${markerAngle.replace('?.[k]','?.Fajr').replace('[k]','.Fajr')};`);
   const d=await isolatedRange(-17.5,40,{Fajr:18,Isha:17},raw);
   assert.throws(()=>adjustment(d[5],"reachable-angle")); assert.match(d[5].cls,/\badj\b/);
 });
 test("mutant parseFloat interval is killed by actual unknown class/description",async()=>{
-  const raw=mutant("const angle=params&&params[k];","const angle=params&&parseFloat(params[k]);");
+  const raw=mutant(`const angle=${markerAngle};`,`const angle=parseFloat(${markerAngle});`);
   const d=await isolatedRange(-17.5,40,{Fajr:18,Isha:"90 min"},raw);
   assert.throws(()=>adjustment(d[5],"unknown")); assert.match(d[5].cls,/\badj\b/);
 });
@@ -94,14 +98,15 @@ test("mutant description-only change is killed by actual class output",async()=>
   assert.throws(()=>assert.match(d[0].cls,/\badj\b/));
 });
 test("mutant claiming unknown reachable is killed by status",async()=>{
-  const raw=mutant('return {status:"unknown",description:','return {status:"reachable-angle",description:');
+  const old='return {status:"unknown",'+(markerRange.min==='ownRange.min'?'range:ownRange,':'')+'description:';
+  const raw=mutant(old,old.replace('"unknown"','"reachable-angle"'));
   const d=await isolatedRange(-17.5,40,{Fajr:18,Isha:"90 min"},raw); assert.throws(()=>adjustment(d[5],"unknown"));
 });
 test("mutant ignoring maximum is killed by range wholly below target",async()=>{
-  const raw=mutant("const reached=minRealE<=-angle && -angle<=maxRealE;","const reached=minRealE<=-angle;");
+  const raw=mutant(`const reached=${markerRange.min}<=-angle && -angle<=${markerRange.max};`,`const reached=${markerRange.min}<=-angle;`);
   const d=await isolatedRange(-40,-20,{Fajr:18,Isha:18},raw); assert.throws(()=>adjustment(d[0],"unreachable-angle"));
 });
 test("mutant strict equality is killed by boundary",async()=>{
-  const raw=mutant("const reached=minRealE<=-angle && -angle<=maxRealE;","const reached=minRealE<-angle && -angle<maxRealE;");
+  const raw=mutant(`const reached=${markerRange.min}<=-angle && -angle<=${markerRange.max};`,`const reached=${markerRange.min}<-angle && -angle<${markerRange.max};`);
   const d=await isolatedRange(-18,40,{Fajr:18,Isha:18},raw); assert.throws(()=>adjustment(d[0],"reachable-angle"));
 });

@@ -428,14 +428,16 @@ test('R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the ph
 // G8 (owner decision 2026-11-22): on restoration the Moon is composed in the event task that clears the pause, never
 // in a later frame callback. setVis is the AUTHORED text of src/native/index.html, composed with the shipped bundle;
 // the Moon runtime's own visibilitychange listener runs BEFORE it, as in the page (the native pause is still set).
-const setVisText=(()=>{const m=/\n  function setVis\(\)\{[\s\S]*?\n(?=  document\.addEventListener\("visibilitychange",setVis\);)/.exec(authored);assert.ok(m,'setVis boundary');return m[0];})();
+const setVisMatches=[...authored.matchAll(/\n  function setVis\(fromPageShow=false\)\{[\s\S]*?\n  \}(?=\n  document\.addEventListener\("visibilitychange",)/g)];
+assert.equal(setVisMatches.length,1,'one setVis task boundary');
+const setVisText=setVisMatches[0][0];
 function nativePause(b,{requestThrows=false}={}){
  const classes=new Set(),log=[],cEl={classList:{contains:k=>classes.has(k),toggle(k,on){on?classes.add(k):classes.delete(k);},add(k){classes.add(k);}}};
  Object.defineProperty(b.state,'paused',{get:()=>classes.has('paused'),enumerable:true,configurable:true});
  const w=requestThrows?{SalahMoonRuntime:{request(){log.push('request');throw new Error('injected Moon fault');}}}:{get SalahMoonRuntime(){return b.rt();}};
  const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);},
   // R002F-A2 S1 (issue 96): the prayer-first resume publication is outside this Moon fixture (tests/r002f-resume-prayer.test.cjs).
-  runRenderStage(){},publishResumePrayer(){}};
+  _prayerRestoration:{resume(){},finishPresentation(){}}};
  return {log,classes,setVis:new Function(...Object.keys(env),setVisText+';return setVis;')(...Object.values(env))};
 }
 // The event task of a visibility change: every Moon-runtime listener first, then the native host's.
@@ -471,11 +473,15 @@ test('R41-G8-2: the restoration composition is contained and narrow: a Moon faul
  n.setVis();assert.deepEqual(n.log.slice(5),['start'],'already visible: no Moon call');
  // Static: one guarded call, after the loop is (re)started; no prayer symbol in the function other than the R002F-A2 S1
  // prayer-first publication (owner direction, issue 96), which is the first statement of the resumed branch.
- assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \} \} \}/);
+ assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \} \}/);
  assert.match(setVisText,/resumed=on&&!!cEl&&cEl\.classList\.contains\("paused"\)/);
- const PRAYER_FIRST='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
- assert.equal(setVisText.split(PRAYER_FIRST).length,2,'R002F-A2 S1: prayer publication precedes the cloud rebase, the loop start and the Moon');
- assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,'').replace(PRAYER_FIRST,''),/prayer|timings|countdown|fetch|aladhan/i);
+ const prayerFirst='if(resumed && !fromPageShow) _prayerRestoration.resume();';
+ const settle='_prayerRestoration.finishPresentation(on);';
+ assert.equal(setVisText.split(prayerFirst).length,2,'one prayer publication call');
+ assert.equal(setVisText.split(settle).length,2,'one restoration settlement call');
+ assert.ok(setVisText.indexOf(prayerFirst)<setVisText.indexOf('rebaseCloudMotion(!on);'),'prayer publication precedes the cloud rebase, loop start and Moon');
+ assert.ok(setVisText.indexOf(settle)>setVisText.indexOf('recordRenderFault("moon-resume",e);'),'restoration settles after the Moon boundary');
+ assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,'').replace(prayerFirst,'').replace(settle,''),/prayer|timings|countdown|fetch|aladhan/i);
 });
 
 test('R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record',()=>{
