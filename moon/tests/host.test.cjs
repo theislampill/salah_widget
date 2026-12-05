@@ -17,7 +17,7 @@ function rig({inline=false,diameter=104,initial=false,deferWorker=false,lateSour
  c.requestAnimationFrame=f=>{const n=++id;frames.set(n,f);return n;};c.cancelAnimationFrame=n=>frames.delete(n);
  if(file)c.MOON_OFFLINE_CHUNKS=[0,1].map(index=>({name:'assets/dem.bin.gz',index,path:`file-data/dem-${String(index).padStart(3,'0')}.js`,last:false}));
  const frame=()=>{const callbacks=[...frames.values()];frames.clear();callbacks.forEach(f=>f(clock));};
- vm.runInContext(fs.readFileSync(path.join(src,'moon-precision.mjs'),'utf8')+'\n'+fs.readFileSync(path.join(src,'moon-native.mjs'),'utf8'),c);
+ vm.runInContext(['moon-precision.mjs','moon-direction.mjs','moon-native.mjs'].map(file=>fs.readFileSync(path.join(src,file),'utf8')).join('\n'),c);
  if(!deferWorker){frame();frame();}
  const flush=()=>{for(let guard=0;guard<20;guard++){const j=[...jobs].find(([,v])=>v.ms===0);if(!j)break;jobs.delete(j[0]);j[1].f()}};
  const request=()=>workers.at(-1).sent.findLast(m=>m.kind==='render');

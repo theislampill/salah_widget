@@ -51,6 +51,8 @@ Rules:
 | R0038 | #105 | FINAL-DELIVERED | 7119129445 | `<!-- R0038-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0038.md |
 | R0033 | #100 | FINAL-DELIVERED | 7119252340 | `<!-- R0033-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0033.md |
 | R0028 | #89 | FINAL-DELIVERED | 7350017954 | `<!-- R0028-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0028.md |
+| R003C | #126 | FINAL-DELIVERED | 7380629435 | `<!-- R003C-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R003C.md |
+| R0041 | #143 | FINAL-DELIVERED | 7435870675 | `<!-- R0041-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0041.md |
 
 Kind `FINAL-DELIVERED` marks a final certificate whose first line carries no commit SHA (the rows
 above, work orders closed after the R0028 population was drafted). Its bound commits, pull requests and
@@ -92,6 +94,9 @@ stated tree in the repository. "Main commit" is the merge commit on `main` that 
 | R0033 | #149 `ce3989144a14a8aa53407042858ce9f8fe676914` (evidence and QA tooling) | `1db21c5863ca59a8323935ebd475c59ec05e2656` | `96527a1b1235b40ea2fcdcf2b00474d4d1d558dd` |
 | R0033 | #151 `45789d786308edcb15c1814229f673854007839c` (documentation only) | `ff4d83d62b7077c441ee3b3e8103c27cf2647e17` | `bd697175bf4e9618492a66d825ae5cc9211189d6` |
 | R0028 | #189 reviewed and merged head `e8b20122e7dbabf91ee97e21db5ae82f87d050da` | `81ad3fbbc1e6159aaba1d581e2c7872be19c29db` | `8aaed420f9117e6a007fe8459acd78e0142b611a` |
+| R003C | #203 `8c4f077b7f9f5d41281faa661ce2ab26f1698c6b` | `f85bfa29363b7a2f24fe77323b199cbe937b2a18` | `395741dd1a881366108480828144cb34c4f58892` |
+| R003C | #204 `5201da13ac6daeb9738f7c945b085ac485cc01a9` | `0ec8bc56f32975a35ad8f8a5a95d81e2928cdcc4` | `69a216e221c1e07c1f75dad43b007648a3880f30` |
+| R0041 | #198 reviewed head `ade3b60aab8f24ecc48e1cb06566447519d455bc`; merged head `fc2a936fe5d7b5d1391458a5ce3d7eea9bd6501c` | `91239db6cdf4f48cb2e2a5661d7695c326280c89` | `60ceee9606c66b7e07f1a52427897fb402ba4dd8` |
 
 The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites are 43598595161 (`bf79d00f`) and
 43679602224 (`90cccd2f`), each `VERDICT identical`, 128 served files. Its contract text is updated in
@@ -123,6 +128,7 @@ The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites 
 | WO | Rows | Basis | Authority | Locator |
 |---|---|---|---|---|
 | R0007 | `recovery12`, `wall-ordinary-control` and the mutants `mut-wall-spring`, `mut-wall-fall`, `mut-remove-next-dirty` (hosted Firefox run 42953929662, which stays FAILURE/PARTIAL) | owner-approved bounded cross-run evidence reuse of earlier accepted runs of the unchanged selector code; not a fresh observation | owner, at the reviewed scope | FINAL 6787290418; docs/state-contracts/R0007.md line 240 ("a stated judgment, not a fresh observation") |
+| R003C | S3-07 and S3-10 | B-only decision on the independently reproduced source failure. The literal withdrawal row remains NOT MET and viewing was not obtained. | Dec 3 direct owner amendment | [FINAL-DELIVERED](https://github.com/theislampill/salah_widget/issues/126#issuecomment-7380629435) |
 
 This is a disclosure index, not a certificate defect: both the certificate and R0007.md already state the
 reuse. R0007 is not reopened by this row.
@@ -165,6 +171,15 @@ still false. Their certificate excerpts identify the limits. No disposition sets
 | R0038 | 7119129445 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
 | R0033 | 7119252340 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted. `` |
 | R0028 | 7350017954 | RETAINED-BOUNDED | `` The R0028 record retains `wholeContractComplete: false`. `` |
+| R003C | 7380629435 | RETAINED-BOUNDED | `` The original S3-07 one-frame criterion remains NOT MET. Native first-frame timing and the CSS transition were not observed. `` |
+| R0041 | 7435870675 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted; all literal adverse verdicts, instrument/sampling/provenance limitations, and approved exceptions below are permanently preserved. `` |
+
+## Reopened bounded research closures (2026-12-04, no product adoption)
+
+The two bounded research closures below were accepted and formally closed by the owner on 2026-12-04 without merging their experimental research branches or changing any served product artifact:
+
+- **R003C (`#126`):** Reopened bounded S3 research closed on 2026-12-04 ([reopened final certificate `7416141045`](https://github.com/theislampill/salah_widget/issues/126#issuecomment-7416141045); [docs/state-contracts/R003C.md](R003C.md); [docs/state-contracts/R003C-S3.md](R003C-S3.md); evaluation branch records [PR #190](https://github.com/theislampill/salah_widget/pull/190) `71ad6acd`). Retains hidden **B**, unchanged Gate C, `S3-07 NOT MET`, `S3-08`, completed `S4 V0`, literal `INCONCLUSIVE` outcomes, owner negative perceptual observation, explicit disposition of unperformed broader matrix and five-skeptic panel, and no product adoption.
+- **R003D (`#127`):** Reopened bounded research closed on 2026-12-04 ([§9 reopened final certificate `7412837654`](https://github.com/theislampill/salah_widget/issues/127#issuecomment-7412837654); [docs/state-contracts/R003D.md](R003D.md); evaluation branch records [PR #193](https://github.com/theislampill/salah_widget/pull/193) `a1f00f47`). Retains `OD-1 HELD`, `M13`/`M38`/`M42` as explicitly dispositioned limitations, `E1`/`E2` `D-10` numeric `FAIL`, owner observations (`a8e9608b…`), existing glass presentation, prohibition on experimental product adoption, and no new PBR research.
 
 ## Proposed G-14 contract line dispositions
 
@@ -201,3 +216,5 @@ order, preserving indentation and punctuation. LF and CRLF delimit the same sour
 | docs/state-contracts/R0028.md | 293 | `` `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7350017954 |
 | docs/state-contracts/R0028.md | 368 | `` `wholeContractComplete: false`. D01–D09 depend on later work orders, and delivery and the certificate are pending. `` | RETAINED-BOUNDED | 7350017954 |
 | docs/state-contracts/R0028.md | 453 | `` `wholeContractComplete: false`. D01–D08 depend on R002F, R002E and R0033. L13 and L12/L14/L17 are routed. Delivery and the certificate are pending. `` | RETAINED-BOUNDED | 7350017954 |
+| docs/state-contracts/R0041.md | 13 | `` review. No merge or final acceptance is authorised. `wholeContractComplete: false`. `` | RETAINED-BOUNDED | 7435870675 |
+| docs/state-contracts/R0041.md | 19 | `` No R0041 production merge is authorised. `wholeContractComplete: false`. (Dated note, 2026-11-24: conditional merge `` | RETAINED-BOUNDED | 7435870675 |

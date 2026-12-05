@@ -32,7 +32,7 @@ function rig({initial=false,file=false,embedded=true,deferWorker=false,initialTh
  c.requestAnimationFrame=f=>{const n=++id;frames.set(n,f);return n;};c.cancelAnimationFrame=n=>frames.delete(n);
  if(file)c.MOON_OFFLINE_CHUNKS=[0,1].map(index=>({name:'assets/dem.bin.gz',index,path:`file-data/dem-${String(index).padStart(3,'0')}.js`,last:false}));
  const frame=()=>{const callbacks=[...frames.values()];frames.clear();callbacks.forEach(f=>f(clock));};
- vm.runInContext(fs.readFileSync(path.join(src,'moon-precision.mjs'),'utf8')+'\n'+fs.readFileSync(path.join(src,'moon-native.mjs'),'utf8'),c);
+ vm.runInContext(['moon-precision.mjs','moon-direction.mjs','moon-native.mjs'].map(file=>fs.readFileSync(path.join(src,file),'utf8')).join('\n'),c);
  if(!deferWorker){frame();frame();}
  const flush=()=>{for(let guard=0;guard<20;guard++){const j=[...jobs].find(([,v])=>v.ms===0);if(!j)break;jobs.delete(j[0]);j[1].f()}};
  const fire=ms=>{for(const [k,v] of [...jobs])if(v.ms===ms){jobs.delete(k);v.f();}};
@@ -343,7 +343,7 @@ test('R33-13 the tail still fails loudly on a source-identity mismatch and stays
 
 // ---- R0041 amendment (owner decision 2026-11-22, G3): the authorised fault fallback ------------------------------
 // The two cases above titled "[pre-R0041 configuration ...]" are the accepted R0033 record. Their bodies and assertions
-// are unchanged: their rig loads moon-precision.mjs and moon-native.mjs only, which is the configuration R0033 was
+// are unchanged: their rig loads the scene and runtime sources without the optional phase-disc renderer, the configuration R0033 was
 // accepted on, WITHOUT the phase-disc unit, and there a receiver throw leaves surface() null. Since R0041 the shipped
 // bundle always carries that unit: a receiver throw no longer leaves the slot empty, because the authorised
 // renderer-failure fallback (an untextured, opaque, phase-correct disc) fills it through the same adopt(). The cases

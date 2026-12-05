@@ -32,7 +32,7 @@ function realm(){
 }
 function boot(){
  const r=realm();
- r.run(read('moon-detail.mjs')+'\n'+read('moon-precision.mjs'));
+ r.run([read('moon-detail.mjs'),read('moon-precision.mjs'),read('moon-direction.mjs')].join('\n'));
  r.run(wrapper());r.frame();r.frame();
  return r;
 }
@@ -123,7 +123,7 @@ test('ES21-05 replay is refused for a live runtime even when the detail slot is 
 });
 
 for(const stage of ['url','interval','frame'])test(`ES21-02 Moon wrapper failure at ${stage} releases its detail, slot, listener and timers`,()=>{
- const r=realm();r.run(read('moon-detail.mjs')+'\n'+read('moon-precision.mjs'));
+ const r=realm();r.run([read('moon-detail.mjs'),read('moon-precision.mjs'),read('moon-direction.mjs')].join('\n'));
  const restore={URL:r.c.URL,setInterval:r.c.setInterval,requestAnimationFrame:r.c.requestAnimationFrame};
  if(stage==='url'){r.w.__SALAH_MOON_EMBEDDED__=false;r.c.URL=class extends restore.URL{constructor(){throw Error('controlled url failure');}};Object.assign(r.c.URL,{createObjectURL:restore.URL.createObjectURL,revokeObjectURL:restore.URL.revokeObjectURL});}
  if(stage==='interval')r.c.setInterval=()=>{throw Error('controlled interval failure');};

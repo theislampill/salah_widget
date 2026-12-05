@@ -2864,8 +2864,8 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   | `beginSkyScene` | — | cloud receipt withdrawn with `decision=null`: no optic zeroed here; `sky-pending` hides `.atmo`/`.wfx` |
 - **Invariants (observed).** Halo, sundogs, pillar and godray share the visible-sun anchor `--sunvx = 20/325`,
   `--sunvy = sunLift/530` (AGENTS gate C); corner rays and body move with the `.suncorner` transform.
-- **Observed facts.** (1) Anticrepuscular rays are computed, forceable and documented as production in `OPTICS.md`
-  §"Anticrepuscular rays", but never displayed in either generated entry (DWE). (2) `--sunvx/--sunvy` are registered
+- **Observed facts at the R0034 baseline.** (1) OPTICS described anticrepuscular rays as production while both
+  generated entries hid the computed, forceable fan (DWE). (2) `--sunvx/--sunvy` are registered
   `<length-percentage>` properties (~L46-47) that ease 1.1 s linear (`.c` transition, ~L48-50, only under
   `prefers-reduced-motion: no-preference`), while `.suncorner`/`.sunbody` ease their `transform` 2.4 s in every motion
   mode (~L71, ~L220); during a lift change the halo/dogs/pillar/godray anchor therefore leads the drawn body without
@@ -2880,7 +2880,7 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   `tests/weather-no-timetable-withdrawal.test.cjs`, `tests/real-sky/native-solar-startup.test.cjs`. Gaps: no pixel
   evidence that any optic rings the visible Sun; no test that the anticrepuscular element is displayed.
 - **Hypotheses.** none beyond the transient anchor lead (and the reduced-motion jump) in fact (2).
-- **Unknowns.** whether the owner intends anticrepuscular rays hidden in the physical-sky build.
+- **Unknowns at the R0034 baseline.** The display decision went to R003C. See the dated S3 decision below.
 - **Status accepted (R0034 registry pass, issue 101; [R0034 final certificate](https://github.com/theislampill/salah_widget/issues/101#issuecomment-6889716103)).** D / I / V **DWE / IMS / PEX** (documentation contradicted for
   anticrepuscular; gates inline in `atmosphere()`; state-only tests).
 - **Risks routed.** anticrepuscular visibility discrepancy → R003C (issue 126, disposition) with its documentation half in R003A (issue 124); anchor lead → R003B (issue 125).
@@ -2898,7 +2898,13 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   G4 test per optic and guard, RED on main) and mutants (per-optic drops, M1-M13) all killed; native fault witness
   and healthy-scene pixel control in [R003A](docs/state-contracts/R003A.md). Documented: OPTICS.md crepuscular gate
   (`directional = 1 − cloud²`, `humid` from dew point), corner-ray gate, anticrepuscular "computed, hidden".
-  Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. Whether anticrepuscular rays are shown is undecided and belongs to R003C (issue 126); they are documented as computed, published and hidden.
+  Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. R003A routed the remaining display decision to R003C (issue 126).
+- **R003C S3 decision (2026-12-02).** The owner selected B and G-C option 3. Both generated entries hide the
+  computed, forceable fan. The mirrored timetable coordinate conflicts with Gate C's visible-corner-Sun
+  requirement for an exposed fan. Gate C stays in force. Scalar publication and presentation are separate.
+  A scene entering pending can retain the previous scalar, and a forced paint can write 0.64 after
+  weather withdrawal. This source finding leaves the S3-07 one-frame criterion **NOT MET**.
+  [S3 decision, sources and evidence limits](docs/state-contracts/R003C-S3.md)
 
 <a id="ism-sky-036"></a>
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
@@ -3145,6 +3151,8 @@ Original audit: **R19** · Lane papers: [E](docs/audit/post-rlgwo/lanes/E-moon.m
   - Enforced: as cited. Verified (VM): `moon/tests/r0041-direction.test.cjs` (15 cases: R41-VM, -STV, -CRR, -CTL, -SWP, -SWP-N, -RES-1..5, -RET-1/2), `moon/tests/r0041-calendar-fallback.test.cjs` (10), `moon/tests/r0041-phase-disc.test.cjs` (27); native witness cells in three engines (contract §2, §6.5, §7.8). The item this registry would have listed as open before the phase disc (expiry with no producer of a current presentation: receiver missing, decode failure, R0033 initial budget spent or waiting) is addressed by ISM-MOON-021 on the routes of contract §6.5. Unresolved: G8 is partly met (ISM-MOON-019); human visual evaluation is reserved to the owner. Proposed status (effective on acceptance), R0041 rows only: D EIV / I EEV / V EEV; other rows unchanged. Dated note, 2026-11-24 (gap-closing round, contract §11.6–§11.7): the mismatch-interval census is a registered instrument (`moon/tests/r0041-census.test.cjs`, 25 intervals, 2,953 steps); the deployed gate-D absence is CONFIRMED from real-time recordings on main `4ca5ef16` in three engines, both ratios and both motion modes; on this head the same cells show 0 absent recorded frames where obtained (WebKit ratio 2 not obtained); the owner's G41-F1 scope direction is the 2026-11-16 record (issue 143 comment 6915569001). Status cells unchanged.
 
 - **R0033 presence-predicate row (issue 100; merged as pull request 139, main `a196351b`; independently reviewed; final acceptance pending with the owner).** Added 2026-11-23 as a cross-reference, because this entry had no R0033 row. R0033 added the non-adopting read `presentable` to `moon/src/moon-native.mjs` (R0036 later named its body `presentableAt`, row above): true when the accepted surface, or a waiting preview, matches the current scene; it adopts and publishes nothing. Its consumer is the light decision of [ISM-MOON-020](#ism-moon-020). Documented: [R0033 contract](docs/state-contracts/R0033.md) §5. Verified by: `tests/r0033-lunar-surface-gate.test.cjs` (purity spy, static census; contract row R33-18). The accepted / pending / waiting-preview transaction itself is unchanged by R0033. No status change proposed.
+
+- **R0041 direction admission and scene construction (2026-12-02, candidate).** `capture()` in [the Moon runtime](moon/src/moon-native.mjs) normalizes a nonfinite numeric `phaseDirection` to absence before scene admission. Valid geometry takes the existing waxing fallback. Invalid geometry, out-of-range finite directions and nonnumeric values remain inadmissible. At an admitted advancing zero, [the shared policy](moon/src/moon-direction.mjs) centres at the captured fraction and records zero without changing the lit limb. The record's own zero selects unsigned refresh and expiry. Pending and accepted records retain their scope, epoch and geometry guards. The startup producer already omits a direction when its phase difference is nonfinite. [Direction tests](moon/tests/r0041-direction.test.cjs) exercise cold admission, zero in both builders, refresh and expiry in either direction, stale results and negative controls. Exact native pixel verification and visual acceptance remain open under [R0041](docs/state-contracts/R0041.md#1125-scoped-r41-pix-amendment-and-shared-zero-lead-2026-12-02).
 
 
 <a id="ism-moon-004"></a>

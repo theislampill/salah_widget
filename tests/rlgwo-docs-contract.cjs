@@ -312,7 +312,8 @@ function mentions(name, tokens) {
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
-      assert.equal(digest(source),"2cf425440ad528a511d9e5fa631d15959e24cdf4760529df7f5acac6d1b71d65",'delegated current generated entry changed');
+      // R0040 PR #191 rebased onto landed R0041 (#143): rebuilt from the same authored entry + R0041 initial Moon bundle.
+      assert.equal(digest(source),"7aee7bfc581511bf0e7c1e8989f7ac52f27b6aab7d3c206afcce86fd391d9dad",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {
