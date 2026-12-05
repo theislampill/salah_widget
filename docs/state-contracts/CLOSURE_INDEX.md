@@ -53,6 +53,7 @@ Rules:
 | R0028 | #89 | FINAL-DELIVERED | 7350017954 | `<!-- R0028-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0028.md |
 | R003C | #126 | FINAL-DELIVERED | 7380629435 | `<!-- R003C-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R003C.md |
 | R0041 | #143 | FINAL-DELIVERED | 7435870675 | `<!-- R0041-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0041.md |
+| R0042 | #183 | FINAL-DELIVERED | 7444873832 | `<!-- R0042-FINAL-CERTIFICATE -->` | - | docs/state-contracts/R0042.md |
 
 Kind `FINAL-DELIVERED` marks a final certificate whose first line carries no commit SHA (the rows
 above, work orders closed after the R0028 population was drafted). Its bound commits, pull requests and
@@ -97,6 +98,7 @@ stated tree in the repository. "Main commit" is the merge commit on `main` that 
 | R003C | #203 `8c4f077b7f9f5d41281faa661ce2ab26f1698c6b` | `f85bfa29363b7a2f24fe77323b199cbe937b2a18` | `395741dd1a881366108480828144cb34c4f58892` |
 | R003C | #204 `5201da13ac6daeb9738f7c945b085ac485cc01a9` | `0ec8bc56f32975a35ad8f8a5a95d81e2928cdcc4` | `69a216e221c1e07c1f75dad43b007648a3880f30` |
 | R0041 | #198 reviewed head `ade3b60aab8f24ecc48e1cb06566447519d455bc`; merged head `fc2a936fe5d7b5d1391458a5ce3d7eea9bd6501c` | `91239db6cdf4f48cb2e2a5661d7695c326280c89` | `60ceee9606c66b7e07f1a52427897fb402ba4dd8` |
+| R0042 | #201 reviewed and merged head `5296df23414b714aec4a1cea57c2075e9e69aeb4` | `bd9dbf1e2d5533b74323c1ff5d40c9acbce3b1a5` | `8a74be34d166fec1140ee4212ca7ce6c0cc6670e` |
 
 The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites are 43598595161 (`bf79d00f`) and
 43679602224 (`90cccd2f`), each `VERDICT identical`, 128 served files. Its contract text is updated in
@@ -173,6 +175,7 @@ still false. Their certificate excerpts identify the limits. No disposition sets
 | R0028 | 7350017954 | RETAINED-BOUNDED | `` The R0028 record retains `wholeContractComplete: false`. `` |
 | R003C | 7380629435 | RETAINED-BOUNDED | `` The original S3-07 one-frame criterion remains NOT MET. Native first-frame timing and the CSS transition were not observed. `` |
 | R0041 | 7435870675 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted; all literal adverse verdicts, instrument/sampling/provenance limitations, and approved exceptions below are permanently preserved. `` |
+| R0042 | 7444873832 | RETAINED-BOUNDED | `` `wholeContractComplete` is not asserted; the distinction between **192/192 independent bounded credits** and **173 latest raw positive / 19 raw non-PASS outcomes**, plus all literal adverse verdicts, instrument/sampling/provenance limitations, and reviewer-corrected interpretations below are permanently preserved. `` |
 
 ## Reopened bounded research closures (2026-12-04, no product adoption)
 
