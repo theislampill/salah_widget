@@ -31,7 +31,7 @@ function run({source=html, format='YYYY-MM-DD', saved=false, month=false, previe
   const nativeScript=nativeInlineRuntime(source);
   vm.runInContext(nativeScript.replace('\nboot();','\n// admitted-state fixture suspends only boot'),context,{filename:'index.html:inline'});
   const today=prayer('07',month), tomorrow=prayer('08',month);
-  if(preview && !source.includes('function renderCalendarDates(projection)')) tomorrow.date.hijri.day=CANARY;
+  if(preview && !nativeScript.includes('function renderCalendarDates(')) tomorrow.date.hijri.day=CANARY;
   if(missing){delete today.date;delete tomorrow.date;}
   const renderFaults = vm.runInContext(`
     // Art/layout are unrelated to the three recording DOM sinks. Keep model/formatter/render real.
@@ -40,7 +40,9 @@ function run({source=html, format='YYYY-MM-DD', saved=false, month=false, previe
     // Guard the actual sink independently of selector/admission rejection.
     if(${preview} && typeof renderCalendarDates==='function'){
       const actualCalendarDateSink=renderCalendarDates;
-      renderCalendarDates=projection=>actualCalendarDateSink(projection.previewDay?{...projection,previewDay:${JSON.stringify(CANARY)},previewText:phaseEmoji(moonNow().phase)+' '+${JSON.stringify(CANARY)}}:projection);
+      renderCalendarDates=(projection,...args)=>actualCalendarDateSink(
+        projection.previewDay?{...projection,previewDay:${JSON.stringify(CANARY)},previewText:phaseEmoji(moonNow().phase)+' '+${JSON.stringify(CANARY)}}:projection,
+        ...args);
     }
     today=${JSON.stringify(today)}; tomorrow=${JSON.stringify(tomorrow)};
     _prayerStale=${stale};

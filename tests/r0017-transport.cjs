@@ -236,7 +236,7 @@ async function main(){
     // R0035 candidate rebind (issue 102): same retained legacy Moon structural transform, new native parent (R0040 value 54b661f2; corrections rebind e73e66bd, 3f19df1d, a1a7d9e4).
     // R002F-A2 S1 rebind (issue 96): structural fixture derived from this generated entry.
     // R0042 stage 1 (issue 183): authority withdrawal changes the parent and its structural transform.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262','retained structural input must be explicitly rebound on source change');
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'f3d7bed47182c41d1bd5ad9eda4983c438e14bd69be378a23f5125667097504b','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);

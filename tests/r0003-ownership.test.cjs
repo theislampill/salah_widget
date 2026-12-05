@@ -175,7 +175,7 @@ for(const target of ["reset-begin","surface-drop","elapsed-rebase","projection-i
     if(target==="reset-begin")raw=ownerEdit(raw,"function resetLocationPresentation(){","async function applyConfig(cfg, opts){","  beginSkyScene();\n","");
     if(target==="surface-drop")raw=ownerEdit(raw,"function beginSkyScene(initialDocument=false){","function updateSkySurface(){","  updateSkySurface();\n","");
     if(target==="elapsed-rebase")raw=ownerEdit(raw,"function rebaseCloudMotion(paused){","function advanceCloudMotion(civilSeconds){","_cloudMotion.lastRt=_RAFNOW();","_cloudMotion.lastRt=0;");
-    if(target==="projection-identity")raw=ownerEdit(raw,"function render(){","function updateSimClock(n){"," || _starProjectionKey!==skySceneIdentity()","");
+    if(target==="projection-identity")raw=ownerEdit(raw,"function render(){","function updateSimClock("," || _starProjectionKey!==skySceneIdentity()","");
     const h=harness({source:raw,...(target==="projection-identity"?{hash:"#lat=10&lon=10&tz=UTC&method=2&simTime=12:00"}:{})});
     if(target==="projection-identity"){
       h.seed(record(),record("08-09-2026"));h.run('_starEls=[];projectStars(simDate());');

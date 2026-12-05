@@ -52,9 +52,10 @@ test('anchor-only, broad-default and increasing-only loop mutants fail their ind
   c.clock.wall=base+3600000; assert.notEqual(c.run('simNow()'),c.clock.wall);
   const broad=temporal.replace('_tsParam==null && SIM.time==null && TIMESCALE===1','_tsParam==null'); assert.notEqual(broad,temporal);
   assert.notEqual(realm({block:broad,query:'simTime=03:30'}).run('simNow()'),Date.parse('2026-09-07T03:30Z'));
-  const predicate='if(sec!==_lastSec || _renderDirty)';
+  const predicate=lifecycle.includes('if(sec!==_lastSec || _renderDirty || _prayerPublishRetry)')
+    ?'if(sec!==_lastSec || _renderDirty || _prayerPublishRetry)':'if(sec!==_lastSec || _renderDirty)';
   assert.equal(lifecycle.split(predicate).length,2,'one actual combined clock/dirty predicate is required');
-  const increasing=lifecycle.replace(predicate,'if(sec>_lastSec || _renderDirty)'); assert.notEqual(increasing,lifecycle);
+  const increasing=lifecycle.replace(predicate,predicate.replace('!==','>')); assert.notEqual(increasing,lifecycle);
   assert.equal(boundaryLoop(increasing).dom.querySelector('.cn').textContent,'Asr','mutant visibly retains the future prayer after the reverse correction');
   console.log(`MUTANT anchor-only ${sha256(anchored)} / broad-default ${sha256(broad)} / increasing-only ${sha256(increasing)} rejected`);
 });

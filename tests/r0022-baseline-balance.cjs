@@ -194,10 +194,24 @@ test('protected cloud shader guard catches a flattened core gradient',()=>{
   assert.notEqual(part(candidate.replace(anchor,'g.addColorStop(0.4')),part(baseline));
 });
 const arcPart=s=>{const start=s.indexOf('function drawArc('),end=s.indexOf('// ---- continuous time-of-day sky',start);assert.ok(start>=0&&end>start);return s.slice(start,end);};
-test('solar arc math matches accepted R000A apart from the declared prayer-key diagnostic',()=>{
+test('solar arc equations outside R0042 range extraction and classification match accepted R000A',()=>{
   const actual=arcPart(candidate),diagnostic=' data-prayer-key="${p.k}"';
   assert.equal(actual.split(diagnostic).length,2,'one explicit diagnostic owner');
-  assert.equal(actual.replace(diagnostic,''),arcPart(acceptedPrayer));
+  const rangeAndMetadata=(s)=>{
+    const transit=s.indexOf('  const dayLen='), extracted=s.indexOf('  const range=prayerSolarRange(M)');
+    const rangeStart=transit>=0?transit:extracted, rangeEnd=s.indexOf('  // Elevation comes from the SHARED');
+    const extremaStart=s.indexOf('  const S=42'),extremaEnd=s.indexOf('  const crosses');
+    const metadataStart=s.indexOf('  // Only accepted per-prayer'),metadataEnd=s.indexOf('  // "eye of a needle"');
+    assert.ok(rangeStart>=0 && rangeEnd>rangeStart && extremaStart>rangeEnd &&
+      extremaEnd>extremaStart && metadataStart>extremaEnd && metadataEnd>metadataStart);
+    const markers=s.slice(metadataStart,metadataEnd);
+    const coordinates=markers.split('\n').filter(line=>/const ring =|const pabs =/.test(line));
+    assert.equal(coordinates.length,2,'one owner each for Sunrise ring and Dhuhr position');
+    return s.slice(0,rangeStart)+s.slice(rangeEnd,extremaStart)+s.slice(extremaEnd,metadataStart)+coordinates.join('\n')+s.slice(metadataEnd);
+  };
+  const accepted=arcPart(acceptedPrayer);
+  if(actual.includes('const range=prayerSolarRange(M)')) assert.equal(rangeAndMetadata(actual),rangeAndMetadata(accepted));
+  else assert.equal(actual.replace(diagnostic,''),accepted);
 });
 function arcGeometry(source,{lat,lon,epoch,record,zone='Asia/Riyadh'}){
   const h=load({source});
