@@ -8,18 +8,60 @@ const path=require('node:path');
 const F=require('./weather-renewal-fixture.cjs'),{B,FRAME}=F;
 const SOURCE=fs.readFileSync(require('./weather-no-timetable-fixture.cjs').sourcePath,'utf8');
 
-function particles(densities,fx='rain'){
-  const node=left=>({style:{left,removeProperty(k){delete this[k];}}}), lefts=densities.map((_,i)=>((i+0.5)/densities.length*100)+'%');
-  const drops=lefts.map(node), card={dataset:{fx}};
-  const ctx=vm.createContext({$:()=>card,_colDens:new Float32Array(densities),document:{querySelectorAll:()=>drops}});
+function particleProbe(){
+  const node=left=>({style:{left,removeProperty(key){delete this[key];}}});
+  const drops=[12.5,37.5,62.5,87.5].map(left=>node(left+'%'));
+  const card={dataset:{}};
+  const ctx=vm.createContext({$:()=>card,document:{querySelectorAll:()=>drops}});
   const a=SOURCE.indexOf('let _rainTiedFx="";'),b=SOURCE.indexOf('// ---- ATMOSPHERE STATE',a); assert(a>0&&b>a);
-  vm.runInContext(SOURCE.slice(a,b),ctx); vm.runInContext('tieRainToClouds()',ctx); return drops.map(d=>d.style.display);
+  vm.runInContext(SOURCE.slice(a,b),ctx);
+  return (fx,densities)=>{
+    card.dataset.fx=fx;
+    ctx._colDens=densities;
+    vm.runInContext('tieRainToClouds()',ctx);
+    return {ready:card.dataset.rainProfile==='ready',display:drops.map(d=>d.style.display)};
+  };
 }
-test('R2F-19 particles are shown only where column density > 0.16 x max (and max >= 2); no profile is ungated',()=>{
-  assert.deepEqual(particles([12.5,2,2.01,0]),['','none','','none'],'ratio exactly 0.16 hidden, 0.1608 shown, 0 hidden');
-  assert.deepEqual(particles([1.9,0,0.1]),[undefined,undefined,undefined],'max < 2: no real cloud profile, not gated');
-  assert.deepEqual(particles([10,0.5],'snow'),['','none'],'snow uses the same columns');
-  assert.deepEqual(particles([10,0.5],'clear'),[undefined,undefined],'dry: nothing gated or shown by the tie');
+test('R0040 rain stays hidden until a qualifying overhead profile and recovers at the filed column threshold',()=>{
+  assert.ok(SOURCE.includes('.c:not([data-rain-profile=ready]) .wfx .drop{display:none!important}'),
+    'the stylesheet must withhold rain before the first admitted profile');
+  for(const fx of ['rain','drizzle','thunder']){
+    const step=particleProbe(),valid=new Float32Array([12.5,2,2.01,0]);
+    assert.equal(step(fx,null).ready,false,'no profile at first paint');
+    assert.deepEqual(step(fx,valid),{ready:true,display:['','none','','none']},'strict >.16 boundary');
+    for(const invalid of [new Float32Array(0),new Float32Array(4),new Float32Array([1.9,0,0,0]),null,
+      new Float32Array([12.5,NaN,0,0]),new Float32Array([12.5,Infinity,0,0]),
+      new Float32Array([12.5,-1,0,0]),{0:12.5,length:4}]){
+      assert.equal(step(fx,invalid).ready,false,'invalid profile withdraws prior readiness');
+      assert.deepEqual(step(fx,valid),{ready:true,display:['','none','','none']},'new valid profile restores column masks');
+    }
+    assert.deepEqual(step(fx,new Float32Array([2,0,0,0])),{ready:true,display:['','none','none','none']});
+  }
+});
+test('R0040 leaves the retained snow and dry column behavior intact',()=>{
+  const step=particleProbe();
+  assert.deepEqual(step('snow',new Float32Array([10,.5,0,0])).display,['','none','none','none']);
+  assert.deepEqual(step('snow',new Float32Array([1.9,0,0,0])).display,[undefined,undefined,undefined,undefined]);
+  assert.equal(step('rain',new Float32Array([10,0,0,0])).ready,true);
+  assert.deepEqual(step('clear',null),{ready:false,display:[undefined,undefined,undefined,undefined]});
+});
+test('R0040 withdraws readiness on cloud withdrawal and an interrupted cloud repaint',async()=>{
+  const {h}=await F.scene({code:63,precipitation:1.25});
+  const card=h.select('.c');
+  assert.equal(card.dataset.rainProfile,'ready');
+  h.run('withdrawCloudState(weatherDecision(),"source control withdrawal")');
+  assert.equal(card.dataset.rainProfile,undefined);
+  h.run('render()');
+  assert.equal(h.run('cloudAuthorityMatches(weatherDecision())'),true);
+  assert.equal(card.dataset.rainProfile,undefined,'fresh weather alone does not release the profile guard');
+  h.run('paintClouds(simNow()/1000);tieRainToClouds()');
+  assert.equal(card.dataset.rainProfile,'ready');
+  h.run('globalThis.fixtureClearCloud=_cloudCtx.clearRect;_cloudCtx.clearRect=()=>{throw Error("source control interrupted painter")}');
+  assert.throws(()=>h.run('paintClouds(simNow()/1000)'),/source control interrupted painter/);
+  assert.equal(card.dataset.rainProfile,undefined);
+  h.run('_cloudCtx.clearRect=fixtureClearCloud;paintClouds(simNow()/1000);tieRainToClouds()');
+  assert.ok(h.run('Math.max(..._colDens)>=2'),'the real painter produces a qualifying profile');
+  assert.equal(card.dataset.rainProfile,'ready');
 });
 test('R2F-19 a renewal withdrawal turns particles and strikes off on the same frame as the deck; none until a current decision',async()=>{
   const s=await F.scene({phaseMs:25000}); const frames=await s.run(B+10000), {onAt}=F.gap(frames);

@@ -8,6 +8,7 @@ to the committed outputs; a rebuild removes stale owned files only; an injected 
 during publish reports the replaced paths and a re-run restores parity.
 Run: python -m unittest tests/real-sky/generator_atomicity_test.py -v
 """
+from contextlib import ExitStack
 from pathlib import Path
 import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile, unittest
 
@@ -126,7 +127,17 @@ class GeneratorAtomicity(unittest.TestCase):
 
     def fresh(self, name):
         path = self.scratch / name
-        shutil.copytree(self.pristine.path, path)
+        path.mkdir(parents=True, exist_ok=False)  # Claim only a new destination; collisions remain untouched.
+
+        def cleanup():
+            try:
+                path.lstat()
+            except FileNotFoundError:
+                return
+            shutil.rmtree(path)
+
+        self.addCleanup(cleanup)  # Own partial copies too, until this case has finished.
+        shutil.copytree(self.pristine.path, path, dirs_exist_ok=True)
         return Tree(path, self.scratch)
 
     def expect_no_write(self, tree, relative, old, new, message, optimize=False, count=1):
@@ -379,6 +390,173 @@ class StarBootstrapGuards(unittest.TestCase):
     def test_bootstrap_size_bound_raises(self):
         with self.assertRaisesRegex(ValueError, 'bootstrap size bound'):
             self.star_bootstrap(self.source([self.star] * 5000))
+
+
+class FixtureOwnership(unittest.TestCase):
+    """Tiny ownership controls for the actual fresh helper; no real builder executes."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory(prefix='salah-r0029-ownership-')
+        self.addCleanup(self.directory.cleanup)
+        self.scratch = Path(self.directory.name)
+        self.pristine = self.scratch / 'pristine'
+        self.pristine.mkdir()
+        (self.pristine / 'payload.bin').write_bytes(b'pristine fixture\n')
+        self.unrelated = self.scratch / 'unrelated'
+        self.unrelated.mkdir()
+        (self.unrelated / 'keep.txt').write_bytes(b'outside owner\n')
+
+    def run_owner(self, body, helper=None):
+        class Owner:
+            fresh = helper or GeneratorAtomicity.fresh
+
+        with ExitStack() as cleanups:
+            case = Owner()
+            case.addCleanup = cleanups.callback
+            case.scratch = self.scratch
+            case.pristine = Tree(self.pristine, self.scratch)
+            body(case)
+
+    def assert_released(self, *paths):
+        for path in paths:
+            self.assertFalse(path.exists(), 'owned clone survived case cleanup: ' + path.name)
+
+    def assert_protected(self):
+        self.assertEqual((self.pristine / 'payload.bin').read_bytes(), b'pristine fixture\n')
+        self.assertEqual((self.unrelated / 'keep.txt').read_bytes(), b'outside owner\n')
+
+    def test_successful_case_releases_its_clone(self):
+        path = self.scratch / 'success'
+
+        def body(case):
+            tree = case.fresh('success')
+            self.assertEqual(tree.path, path)
+            self.assertEqual((tree.path / 'payload.bin').read_bytes(), b'pristine fixture\n')
+
+        self.run_owner(body)
+        self.assert_released(path)
+        self.assert_protected()
+
+    def test_nested_destination_parent_creation_is_preserved(self):
+        path = self.scratch / 'new-parent' / 'nested-clone'
+
+        def body(case):
+            tree = case.fresh('new-parent/nested-clone')
+            self.assertEqual(tree.path, path)
+            self.assertEqual((tree.path / 'payload.bin').read_bytes(), b'pristine fixture\n')
+
+        self.run_owner(body)
+        self.assert_protected()
+
+    def test_failed_case_still_releases_its_clone(self):
+        path = self.scratch / 'failed'
+
+        def body(case):
+            case.fresh('failed')
+            raise AssertionError('literal failure after fixture creation')
+
+        with self.assertRaisesRegex(AssertionError, 'literal failure after fixture creation'):
+            self.run_owner(body)
+        self.assert_released(path)
+        self.assert_protected()
+
+    def test_same_case_parity_trees_live_until_case_cleanup(self):
+        fault, control = self.scratch / 'fault', self.scratch / 'fault-control'
+
+        def body(case):
+            first = case.fresh('fault')
+            (first.path / 'payload.bin').write_bytes(b'changed fault fixture\n')
+            second = case.fresh('fault-control')
+            self.assertEqual((first.path / 'payload.bin').read_bytes(), b'changed fault fixture\n')
+            self.assertEqual((second.path / 'payload.bin').read_bytes(), b'pristine fixture\n')
+            self.assert_protected()
+
+        self.run_owner(body)
+        self.assert_released(fault, control)
+        self.assert_protected()
+
+    def test_existing_destination_refusal_never_adopts_or_deletes_it(self):
+        collision = self.scratch / 'existing-file'
+        collision.write_bytes(b'existing destination\n')
+        def body(case):
+            for name in ['pristine', 'unrelated', 'existing-file']:
+                with self.subTest(name=name):
+                    with self.assertRaises(FileExistsError):
+                        case.fresh(name)
+
+        self.run_owner(body)
+        self.assert_protected()
+        self.assertEqual(collision.read_bytes(), b'existing destination\n')
+
+    def test_partial_copy_failure_releases_only_its_owned_destination(self):
+        from unittest import mock
+        path = self.scratch / 'partial'
+        observed = []
+
+        def interrupted_copy(source, destination, **kwargs):
+            destination = Path(destination)
+            destination.mkdir(exist_ok=True)
+            (destination / 'partial.bin').write_bytes(b'partial\n')
+            observed.append(destination.exists())
+            raise OSError('literal interrupted fixture copy')
+
+        with mock.patch.object(shutil, 'copytree', side_effect=interrupted_copy):
+            with self.assertRaisesRegex(OSError, 'literal interrupted fixture copy'):
+                self.run_owner(lambda case: case.fresh('partial'))
+        self.assertEqual(observed, [True])
+        self.assert_released(path)
+        self.assert_protected()
+
+    def test_already_removed_clone_cleanup_is_safe(self):
+        path = self.scratch / 'already-removed'
+
+        def body(case):
+            case.fresh('already-removed')
+            shutil.rmtree(path)
+
+        self.run_owner(body)
+        self.assert_released(path)
+        self.assert_protected()
+
+    def test_genuine_cleanup_failure_is_reported(self):
+        from unittest import mock
+        path = self.scratch / 'cleanup-error'
+        real_remove = shutil.rmtree
+
+        def denied_remove(target, *args, **kwargs):
+            if Path(target) == path:
+                raise PermissionError('literal denied fixture cleanup')
+            return real_remove(target, *args, **kwargs)
+
+        with mock.patch.object(shutil, 'rmtree', side_effect=denied_remove):
+            with self.assertRaisesRegex(PermissionError, 'literal denied fixture cleanup'):
+                self.run_owner(lambda case: case.fresh('cleanup-error'))
+        self.assertTrue(path.exists(), 'failed cleanup must not be silently claimed as complete')
+        self.assert_protected()
+
+    def test_completed_owners_do_not_accumulate_clones(self):
+        for index in range(6):
+            name = 'owner-' + str(index)
+            self.run_owner(lambda case: case.fresh(name))
+            self.assertEqual(sorted(p.name for p in self.scratch.iterdir()), ['pristine', 'unrelated'],
+                             'completed owner retained a clone into the next case')
+        self.assert_protected()
+
+    def test_cleanup_registration_removal_mutant_is_rejected(self):
+        import inspect, textwrap
+        tree = ast.parse(textwrap.dedent(inspect.getsource(GeneratorAtomicity.fresh)))
+        body = tree.body[0].body
+        sites = [node for node in body if isinstance(node, ast.Expr)
+                 and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute)
+                 and node.value.func.attr == 'addCleanup']
+        self.assertEqual(len(sites), 1, 'one actual cleanup registration is required to seed this mutant')
+        tree.body[0].body = [node for node in body if node not in sites]
+        scope = {'shutil': shutil, 'Tree': Tree}
+        exec(compile(ast.fix_missing_locations(tree), '<cleanup-removal-mutant>', 'exec'), scope)
+        self.run_owner(lambda case: case.fresh('mutant'), scope['fresh'])
+        with self.assertRaisesRegex(AssertionError, 'owned clone survived case cleanup'):
+            self.assert_released(self.scratch / 'mutant')
+        self.assert_protected()
 
 
 if __name__ == '__main__':

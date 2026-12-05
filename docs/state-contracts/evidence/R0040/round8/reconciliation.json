@@ -1,0 +1,3688 @@
+{
+  "schema": "r0040-round8-reconciliation-v1",
+  "status": "AFTER_OFFLINE_SOURCE_PREPARATION_FINAL_QUALIFICATION_PENDING",
+  "order": "R0040",
+  "issue": 145,
+  "sourceMain": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "bodyUpdatedAt": "2026-11-30T00:28:26Z",
+  "bodySha256": "2bbc299e7154cf3dea755a266510fbae7e6ee1b37e91507edcd8b1880cdc167e",
+  "bodyLineCount": 524,
+  "inventoryProvenance": "NEW QUOTED RECONSTRUCTION. The old audit prose was chat-only and is not recovered. Same reporting-group sizes do not establish row-for-row historical identity outside the explicit G/J tables.",
+  "legacyAudit": {
+    "rowCount": 114,
+    "statusCounts": {
+      "MET": 21,
+      "MET_ON_UNMERGED_BRANCH": 2,
+      "PARTLY_MET": 64,
+      "NOT_MET": 19,
+      "NOT_APPLICABLE": 8
+    },
+    "orderedGroups": {
+      "A": [
+        "M",
+        "M",
+        "NA",
+        "P",
+        "M",
+        "P",
+        "P",
+        "P",
+        "M",
+        "P"
+      ],
+      "C": [
+        "N",
+        "N",
+        "N",
+        "P",
+        "M",
+        "P",
+        "P",
+        "P"
+      ],
+      "D": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "N"
+      ],
+      "U": [
+        "NA",
+        "P",
+        "P",
+        "P",
+        "NA",
+        "NA",
+        "NA",
+        "NA",
+        "P",
+        "NA",
+        "NA"
+      ],
+      "E": [
+        "P",
+        "P",
+        "P",
+        "U",
+        "P",
+        "P",
+        "P",
+        "U"
+      ],
+      "F": [
+        "P",
+        "P",
+        "M",
+        "M",
+        "M",
+        "P",
+        "M"
+      ],
+      "G": [
+        "P",
+        "P",
+        "P",
+        "M",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "N",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "N",
+        "N",
+        "P",
+        "P",
+        "N",
+        "N",
+        "N",
+        "P"
+      ],
+      "H": [
+        "P",
+        "M",
+        "P",
+        "M",
+        "P"
+      ],
+      "J": [
+        "P",
+        "N",
+        "M",
+        "P",
+        "M",
+        "M",
+        "M",
+        "N",
+        "M",
+        "N",
+        "N",
+        "M",
+        "M",
+        "M",
+        "P"
+      ],
+      "L": [
+        "P",
+        "P",
+        "P",
+        "P",
+        "P",
+        "N",
+        "N",
+        "N"
+      ],
+      "AG": [
+        "P",
+        "P",
+        "P",
+        "N",
+        "P",
+        "M",
+        "P",
+        "N"
+      ]
+    },
+    "AGroupSizeCorrection": 10,
+    "proseRecovered": false
+  },
+  "currentCheckpointCounts": {
+    "MET": 15,
+    "MET_ON_BRANCH": 8,
+    "NOT_APPLICABLE": 8,
+    "NOT_MET": 21,
+    "PARTLY_MET": 62
+  },
+  "finalAfterWorkCounts": {
+    "MET": 15,
+    "MET_ON_BRANCH": 8,
+    "NOT_APPLICABLE": 8,
+    "NOT_MET": 21,
+    "PARTLY_MET": 62
+  },
+  "resourceAmendment": "PROPOSED_NOT_EFFECTIVE",
+  "recordedPhase1Gates": [
+    "G-3",
+    "G-5",
+    "G-5b",
+    "G-6",
+    "G-8",
+    "G-11a",
+    "G-11b",
+    "G-11c"
+  ],
+  "rows": [
+    {
+      "id": "R8-A01",
+      "group": "A",
+      "title": "Separate authority for phase, production, merge, delivery and closure",
+      "source": "issue-body",
+      "sourceHeading": "Opening fields",
+      "lineStart": 23,
+      "lineEnd": 23,
+      "quote": "| Authorisation | Filing authorises nothing further. Each phase (§F), any production change, each gate (§J), merge to `main` (= GitHub Pages deploy), delivery readback and closure each need the owner's separate commission or decision. |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Round-8 authorizes this offline preparation; seven reserved choices and consequential production/merge/closure decisions are not supplied.",
+      "remainingKinds": [
+        "owner",
+        "delivery",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "owner",
+        "contract",
+        "closure"
+      ],
+      "remainingActions": [
+        "Record the seven outstanding gates and any separately required production/merge/closure commission; do not treat preparation as a gate decision."
+      ]
+    },
+    {
+      "id": "R8-A02",
+      "group": "A",
+      "title": "Phase 1 bounded correction scope and prior gate order",
+      "source": "issue-body",
+      "sourceHeading": "### A.1 Obligation",
+      "lineStart": 30,
+      "lineEnd": 31,
+      "quote": "1. Phase 1: correct the defects of §B.1 against declared targets (§D.5), each behind its failing-on-main control,\n   without choosing a new depiction; gates G-3, G-5, G-5b, G-6, G-8 and G-11a–c are decided first.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Eight prerequisite decisions remain recorded on main. Literal D3 source coverage is complete on this branch; native rows and the filed D5 discrepancy remain open.",
+      "remainingKinds": [
+        "owner",
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "d3",
+        "lean",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Resolve D5 without substituting a criterion, then qualify every required phase-1 scene and control on the reviewed candidate."
+      ]
+    },
+    {
+      "id": "R8-A03",
+      "group": "A",
+      "title": "Phase 2 controlled instruments and reporting",
+      "source": "issue-body",
+      "sourceHeading": "### A.1 Obligation",
+      "lineStart": 32,
+      "lineEnd": 33,
+      "quote": "2. Phase 2: build the instruments — fixture-controlled real-time capture in three engines with one time reference,\n   the human evaluation protocol including a moonless-night block, five-axis reporting, the parameter-class check.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Clock/held, media, paired-pixel, signed-pack, parameter and campaign instruments plus prospective human materials are prepared. Their source controls are separate from native qualification.",
+      "remainingKinds": [
+        "browser",
+        "physical_display",
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "live",
+        "media",
+        "pack",
+        "campaign",
+        "protocol",
+        "ledger",
+        "source-controls"
+      ],
+      "remainingActions": [
+        "Qualify the instruments on the exact candidate and acquire the required three-engine material with one declared time reference."
+      ]
+    },
+    {
+      "id": "R8-A04",
+      "group": "A",
+      "title": "Phase 3 qualified research and truthful negative outcome",
+      "source": "issue-body",
+      "sourceHeading": "### A.1 Obligation",
+      "lineStart": 34,
+      "lineEnd": 35,
+      "quote": "3. Phase 3: re-develop and qualify the candidate families of §E under one declared convention (G-1); run the human\n   evaluation with people (G-12); report \"no family qualifies\" if that is the result.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Earlier families have recorded failures; no candidate has been redeveloped or newly qualified. A prepared campaign does not turn unfinished research into a negative conclusion.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "device"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "history",
+        "volume",
+        "campaign",
+        "owner",
+        "protocol"
+      ],
+      "remainingActions": [
+        "Recover exact candidate assets, complete the commissioned model/redevelopment work under G1/G7/G9/G12, then acquire and judge all comparisons."
+      ]
+    },
+    {
+      "id": "R8-A05",
+      "group": "A",
+      "title": "Phase 4 only under a separate G10 commission",
+      "source": "issue-body",
+      "sourceHeading": "### A.1 Obligation",
+      "lineStart": 36,
+      "lineEnd": 36,
+      "quote": "4. Phase 4 (separate commission): carry out only what the owner decides under G-10.",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "No new production family is selected or separately commissioned. Phase 4 remains conditional on G10 and a production commission.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "owner",
+        "closure"
+      ],
+      "remainingActions": [
+        "If later commissioned, implement only the selected and qualified scope; current NOT_APPLICABLE is not a waiver of phases 0–3."
+      ]
+    },
+    {
+      "id": "R8-A06",
+      "group": "A",
+      "title": "Named non-goals including Sun D12 and cloud motion",
+      "source": "issue-body",
+      "sourceHeading": "### A.2 Non-goals",
+      "lineStart": 40,
+      "lineEnd": 43,
+      "quote": "Snow (§H.3); cloud motion and its camera awareness (issue 124, §H.2); lightning policy; the R002F expiry contract and\nits A2 candidate (coordinated, never modified from here, §H.1); aerosol optical depth and the visibility mapping\n(R003E); refined-sky identity (R0034); Sun body attenuation (§H.4); any new provider field, request or radar use;\ncard geometry, glass, header, footer, typography, Sun or Moon physics.",
+      "status": "MET",
+      "statusBasis": "The integrated branch changes tools/tests/documents; native/generated product bytes remain unchanged. D12 and the listed neighboring owners remain excluded.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "contract",
+        "registry",
+        "builds"
+      ],
+      "remainingActions": [
+        "Maintain these boundaries; any later expansion needs its actual owner and qualification."
+      ]
+    },
+    {
+      "id": "R8-A07",
+      "group": "A",
+      "title": "Investigation of bounded already-emitted trajectories",
+      "source": "issue-body",
+      "sourceHeading": "### A.3 Owner texts (binding; verbatim)",
+      "lineStart": 64,
+      "lineEnd": 66,
+      "quote": "> **Do not authorize newly emitted rain particles from an expired weather record.** However, investigate whether\n> already-emitted droplets can complete physically plausible, bounded trajectories rather than disappearing\n> unnaturally in one frame.",
+      "status": "PARTLY_MET",
+      "statusBasis": "The retained CSS mechanism and a finite-cohort research model are now investigated offline with fixed lifetimes, expiry-phase sweeps and killed birth/renewal/never-dead mutants. Physical plausibility and native naturalness remain unestablished; immediate withdrawal remains the policy.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "owner",
+        "live",
+        "history",
+        "inflight"
+      ],
+      "remainingActions": [
+        "Complete the physically justified trajectory/prototype and native comparison under an explicit research design; decide G4 separately, amending R002F only if bounded completion is selected."
+      ]
+    },
+    {
+      "id": "R8-A08",
+      "group": "A",
+      "title": "Physically justified invisibility is not an automatic failure",
+      "source": "issue-body",
+      "sourceHeading": "### A.3 Owner texts (binding; verbatim)",
+      "lineStart": 85,
+      "lineEnd": 87,
+      "quote": "> Importantly, do not classify physically justified invisibility as an automatic failure. Drizzle and moonless-night\n> precipitation may legitimately be invisible at this scale and illumination. Do not invent lighting, increase\n> unsupported rainfall rates or force contrast simply to satisfy recognition.",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "The prospective protocol and receiving records explicitly preserve justified absence and reject invented lighting/rates or automatic recognition success.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET_ON_BRANCH",
+      "evidenceRefs": [
+        "protocol",
+        "contract"
+      ],
+      "remainingActions": [
+        "Apply the same rule to later studies; no human or physical-visibility finding is claimed."
+      ]
+    },
+    {
+      "id": "R8-A09",
+      "group": "A",
+      "title": "Quantity, light and extinction hard boundaries",
+      "source": "issue-body",
+      "sourceHeading": "### A.4 Hard boundaries",
+      "lineStart": 118,
+      "lineEnd": 123,
+      "quote": "- **No unsupported intensity and no implied observation.** Particles, any rate-dependent element (rate-scaled veil,\n  rate-scaled streaks) or any wording that states a rate or an observation require an admitted supporting quantity.\n  A rain **category** from an eligible current model may be presented as a labelled model estimate with the amount\n  stated as unavailable (owner ruling); how it looks is G-5.\n- No invented light (a drop refracts its environment; it emits nothing).\n- No global fog or dimming; extinction only from the computed σ(R) over a declared path, separate from R003E.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Main quantity authority and label-only fallback are retained. Candidate extinction, illumination and local rate/population joins still lack full physical and native proof.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "literature",
+        "ledger",
+        "history"
+      ],
+      "remainingActions": [
+        "Resolve candidate physical conventions and source inputs before acquiring quantity/light/extinction evidence; preserve absence and authority boundaries."
+      ]
+    },
+    {
+      "id": "R8-A10",
+      "group": "A",
+      "title": "UI, motion and network boundaries",
+      "source": "issue-body",
+      "sourceHeading": "### A.4 Hard boundaries",
+      "lineStart": 124,
+      "lineEnd": 126,
+      "quote": "- 325×530 geometry, glass, header, footer, typography, prayer hierarchy unchanged; readability within G-7.\n- Reduced motion honoured; no network request added; every browser harness routes all requests before any page\n  exists and fails on any non-loopback escape.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Product bytes are unchanged and the prepared worker has loopback/motion/geometry checks. No native geometry, motion or network observation is inferred from these sources.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "worker",
+        "runbook",
+        "builds"
+      ],
+      "remainingActions": [
+        "Run exact-source route/geometry/motion controls and review all affected scenes; no external provider requests are added."
+      ]
+    },
+    {
+      "id": "R8-C01",
+      "group": "C",
+      "title": "Archive all three original packs, sealed keys and protocol",
+      "source": "issue-body",
+      "sourceHeading": "### C.1 Research evidence and custody",
+      "lineStart": 189,
+      "lineEnd": 190,
+      "quote": "**Phase 0 obligation:** the integrator archives all three packs, the keys (sealed) and the protocol under a retained-evidence\ntree excluded from Pages (R002B policy) or as a release asset, records the manifests above, and keeps the invalid pack",
+      "status": "NOT_MET",
+      "statusBasis": "A precise recovery and irrecoverability checklist exists; the three original packs, sealed keys and protocol were not obtained.",
+      "remainingKinds": [
+        "private_custody",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "custody",
+        "pack"
+      ],
+      "remainingActions": [
+        "Recover the original private objects locally and retain them under the excluded tree; if irrecoverable, record that fact and obtain an explicit owner disposition without fabricating recovery."
+      ]
+    },
+    {
+      "id": "R8-C02",
+      "group": "C",
+      "title": "Record original full manifests",
+      "source": "issue-body",
+      "sourceHeading": "### C.1 Research evidence and custody",
+      "lineStart": 190,
+      "lineEnd": 190,
+      "quote": "tree excluded from Pages (R002B policy) or as a release asset, records the manifests above, and keeps the invalid pack",
+      "status": "NOT_MET",
+      "statusBasis": "The body contains shortened manifest identities; no full original manifests have been inspected or joined to all original objects.",
+      "remainingKinds": [
+        "private_custody",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "custody"
+      ],
+      "remainingActions": [
+        "Recover full manifest bytes/digests, verify every original member and record exact private custody receipts."
+      ]
+    },
+    {
+      "id": "R8-C03",
+      "group": "C",
+      "title": "Preserve invalid pack unchanged through actual closure",
+      "source": "issue-body",
+      "sourceHeading": "### C.1 Research evidence and custody",
+      "lineStart": 190,
+      "lineEnd": 191,
+      "quote": "tree excluded from Pages (R002B policy) or as a release asset, records the manifests above, and keeps the invalid pack\n**unmodified with its limitation note until R0040 is closed**; deleting or editing it is an Andon stop. Every number",
+      "status": "NOT_MET",
+      "statusBasis": "The preservation rule and checklist are prepared. Unchanged custody of the original invalid pack through closure has not been observed.",
+      "remainingKinds": [
+        "private_custody",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "custody",
+        "closure"
+      ],
+      "remainingActions": [
+        "Preserve the invalid original and its limitation note unmodified until actual closure; any loss must be recorded as unresolved, not regenerated as an original."
+      ]
+    },
+    {
+      "id": "R8-C04",
+      "group": "C",
+      "title": "Remeasure research numbers before reliance",
+      "source": "issue-body",
+      "sourceHeading": "### C.1 Research evidence and custody",
+      "lineStart": 191,
+      "lineEnd": 192,
+      "quote": "**unmodified with its limitation note until R0040 is closed**; deleting or editing it is an Andon stop. Every number\nquoted from the research is to be re-measured under §G before reliance.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Literature reconciliation pins prior physics/volume statements as history and retains their failures. No historic capture statistic is promoted to a fresh candidate measurement.",
+      "remainingKinds": [
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "literature",
+        "history",
+        "volume",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Recover/qualify the exact candidate and remeasure every research number used for acceptance under the registered convention; do not repeat an unchanged failed experiment merely for familiarization."
+      ]
+    },
+    {
+      "id": "R8-C05",
+      "group": "C",
+      "title": "Provider field semantics from documentation and WX001 entry",
+      "source": "issue-body",
+      "sourceHeading": "### C.6 Not established (owner of each question)",
+      "lineStart": 289,
+      "lineEnd": 289,
+      "quote": "| Provider meaning of `rain`, `showers`, the 15-minute `precipitation` (inferred from the product's conversion only) | phase 2, documentation research without contacting the API; ISM-WX-001 entry |",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "Official backward-interval and rain/showers definitions are documented, with the named WX001 receiving note present on this branch; no provider API was contacted.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "literature",
+        "wx001"
+      ],
+      "remainingActions": [
+        "The documentation obligation is complete on this unmerged branch; runtime/provider-output observations remain outside this claim."
+      ]
+    },
+    {
+      "id": "R8-C06",
+      "group": "C",
+      "title": "Drizzle/convective drop-size literature verification",
+      "source": "issue-body",
+      "sourceHeading": "### C.6 Not established (owner of each question)",
+      "lineStart": 290,
+      "lineEnd": 290,
+      "quote": "| Drizzle and convective drop-size constants (recalled) | phase 2 literature verification; until then \"unverified\" |",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "Exact drizzle/thunderstorm tuples and units are corroborated in published agency tables. Original-page access and transfer to a local/model population remain explicitly limited, without adopting applicability.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "literature",
+        "ledger"
+      ],
+      "remainingActions": [
+        "Numeric literature sourcing is complete at the documented provenance level; any future population application still needs its own physical justification."
+      ]
+    },
+    {
+      "id": "R8-C07",
+      "group": "C",
+      "title": "Rain-bearing stratiform cloud-base applicability",
+      "source": "issue-body",
+      "sourceHeading": "### C.6 Not established (owner of each question)",
+      "lineStart": 291,
+      "lineEnd": 291,
+      "quote": "| Cloud-base height for rain-bearing stratiform cloud | phase 2 literature; until then the 125 m/°C approximation is \"unverified for rain\" |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The complete Romps manuscript establishes an approximate parcel LCL, not the actual stratiform rain-base/column depth; 125 m/K and the clamp remain unverified for that use.",
+      "remainingKinds": [
+        "prototype_source",
+        "offline",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "literature",
+        "ledger"
+      ],
+      "remainingActions": [
+        "If a candidate needs rain-base geometry, supply a justified layer model/profile evidence and uncertainty; do not turn the LCL shortcut into measured cloud-base truth."
+      ]
+    },
+    {
+      "id": "R8-C08",
+      "group": "C",
+      "title": "Lossy proxy is inadmissible for H1/H2",
+      "source": "issue-body",
+      "sourceHeading": "### C.1 Research evidence and custody",
+      "lineStart": 183,
+      "lineEnd": 188,
+      "quote": "**Limits of the current pack (it is a proxy, not the test material).** Its clips are a **second lossy encoding**: real-time\nscreencasts at 36–60 fps (1/60 s streaks) were resampled to 25 fps and encoded as WebP quality 80, and the 3 s clips were\ncut from those and re-encoded (WebP quality 85). That conflicts with §E's display-rate requirement: fine, short streaks\nare dropped or smeared and motion is sub-sampled. **R40-H1 and R40-H2 cannot be discharged on this pack**; a lossless\ndisplay-rate pack must be generated first (row R40-L1, NOT RUN). The no-rain control and the applied parameters are\n**author-asserted** (recorded in each scene's capture metadata, not embedded in or verifiable from the clips).",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "Protocol, media and signed-pack instruments explicitly reject the lossy proxy for H1/H2. No replacement pack or human result is implied.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET_ON_BRANCH",
+      "evidenceRefs": [
+        "protocol",
+        "media",
+        "pack"
+      ],
+      "remainingActions": [
+        "Generate the qualifying L1 material under its separate row; keep the old proxy limitation intact."
+      ]
+    },
+    {
+      "id": "R8-D01",
+      "group": "D",
+      "title": "Complete desired rain-machine dimensions",
+      "source": "issue-body",
+      "sourceHeading": "### D.1 Rain presentation machine (ISM-SKY-004, extended)",
+      "lineStart": 300,
+      "lineEnd": 303,
+      "quote": "Dimensions: **authority** {withheld, model-permitted (amount ≥ threshold), fixture-supported}; **amount state**\n{positive, zero, unavailable}, never collapsed; **regime** {none, drizzle, light, moderate, heavy, showers} from class +\nadmitted rate only; **emission** {emitting, stopped}; **reduced motion** {full, reduced}; **expiry policy** {immediate\n(current), in-flight completion (only under an amendment, G-4)}.",
+      "status": "PARTLY_MET",
+      "statusBasis": "The retained machine has partial authority/amount behavior. Its complete desired regime/emission dimensions and retained-product scope under adopt-none are not accepted.",
+      "remainingKinds": [
+        "owner",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "readout",
+        "owner"
+      ],
+      "remainingActions": [
+        "Adopt explicit regime/threshold and retained-machine scope, implement any commissioned product wiring/repairs, then qualify the full desired machine."
+      ]
+    },
+    {
+      "id": "R8-D02",
+      "group": "D",
+      "title": "Authority, own-interval parameters, no renewal and overhead cloud guard",
+      "source": "issue-body",
+      "sourceHeading": "### D.1 Rain presentation machine (ISM-SKY-004, extended)",
+      "lineStart": 305,
+      "lineEnd": 308,
+      "quote": "Guards: emission only while authority is model-permitted or fixture-supported; parameters only from the admitted rate\nconverted with the record's own interval; nothing renewed from an expired record (emission, intensity, label,\nevidence); element luminance only from the existing scene; no particle where no cloud lies overhead (restore the\nproduct's column gating, gate H). Effects: authority off → emission stops in that frame. Failure/recovery: a missing",
+      "status": "PARTLY_MET",
+      "statusBasis": "Main guards and source probes cover part of the contract. The one-clock native join, overhead-cloud effects and candidate source/light behavior are not established by the prepared instruments.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "phase1",
+        "live",
+        "worker"
+      ],
+      "remainingActions": [
+        "Finish any owner-gated candidate guard/model work and obtain the joined authority, emission and actual pixel evidence."
+      ]
+    },
+    {
+      "id": "R8-D03",
+      "group": "D",
+      "title": "Pure diagnostics expose amount, regime, emission and policy",
+      "source": "issue-body",
+      "sourceHeading": "### D.1 Rain presentation machine (ISM-SKY-004, extended)",
+      "lineStart": 309,
+      "lineEnd": 310,
+      "quote": "or invalid amount is \"unavailable\", never zero. Diagnostics: the decision exposes amount state, regime, emission and\npolicy (pure `qaState` readout, R0036 rules). Invariants: dry scenes draw no particle and are pixel-identical to",
+      "status": "PARTLY_MET",
+      "statusBasis": "A tested pure adapter exposes amount/regime/emission/expiry only from explicit PROPOSED policy inputs. It is not wired into qaState; current product diagnostics still lack the complete readout.",
+      "remainingKinds": [
+        "owner",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "readout",
+        "contract",
+        "source-controls"
+      ],
+      "remainingActions": [
+        "Adopt the exact policy/scope, wire the full pure readout in a separately reviewable product change, and verify its observed decisions without source/storage mutation."
+      ]
+    },
+    {
+      "id": "R8-D04",
+      "group": "D",
+      "title": "Dry, DOM and azimuth invariants",
+      "source": "issue-body",
+      "sourceHeading": "### D.1 Rain presentation machine (ISM-SKY-004, extended)",
+      "lineStart": 310,
+      "lineEnd": 311,
+      "quote": "policy (pure `qaState` readout, R0036 rules). Invariants: dry scenes draw no particle and are pixel-identical to\nmain; geometry and glass DOM-identical; lean follows §C.2 at every azimuth.",
+      "status": "PARTLY_MET",
+      "statusBasis": "The product is unchanged; prepared geometry/paired-pixel and dual-lean instruments expose the intended invariants. No complete native control corpus exists.",
+      "remainingKinds": [
+        "owner",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "paired",
+        "lean",
+        "worker"
+      ],
+      "remainingActions": [
+        "Resolve the lean target and acquire independently pinned main/candidate dry and DOM comparisons across all affected azimuths/scenes."
+      ]
+    },
+    {
+      "id": "R8-D05",
+      "group": "D",
+      "title": "Positive, unavailable and zero labels/looks with live-SIM agreement",
+      "source": "issue-body",
+      "sourceHeading": "### D.2 Evidence state (ISM-WX-002)",
+      "lineStart": 315,
+      "lineEnd": 325,
+      "quote": "| Amount | Presented (live and SIM must agree) |\n|---|---|\n| positive (≥ threshold) | category, label \"Model estimate: rain … mm/h interval average; not observed\", regime depiction |\n| unavailable | category as a model estimate, label \"Model estimate: rain — amount unavailable; not observed\"; **no particles, no rate-dependent element**; look per G-5 |\n| zero (a modelled or measured zero) | per G-5b |\n\nG-5 options: **T-A** category look = the class's categorical (rate-independent) icon, tint and accent; any veil kept\nonly if it is categorical (today's per-class veil is rate-independent) — T-A is not a rate claim because nothing in it\nvaries with or implies an amount; **T-B** the admitted cloud-cover look, icon still rain. A minimum-rate depiction is\nan unsupported rate and is excluded. The label is `title`/`aria-label` only (hover, assistive); a visible wording\nchange is a layout decision (G-5). G-6: the SIM lane must express \"unavailable\"; both lanes then follow G-5 and G-5b.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Main recorded amount/lane decisions and source probes remain. The new branch preserves explicit SIM 900 s; native labels, look and particle agreement are not supplied.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "phase1",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Run the positive/zero/unavailable live/SIM cells and non-precipitation negative control, retaining known fixture/source limitations."
+      ]
+    },
+    {
+      "id": "R8-D06",
+      "group": "D",
+      "title": "All parameters, stricter class and exact named UE permissions",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 329,
+      "lineEnd": 333,
+      "quote": "Every parameter of the prototypes (`E:tools/qa/precip_models.js`, object `P` and inline constants; declared-gain\noverrides `tools/qa/precip_declared_gain.json`). Class: **PJ** physically justified, **PC** perceptual convention\n(declared licence), **UE** unsupported effect; author / reviewer where they differ (phase 3 adopts the stricter unless a\nderivation is supplied). **Owner** = owner-selectable, with its gate; \"no\" = fixed by physics or geometry; \"by name\" = a\nUE that may enter a depiction only if the owner approves that exact parameter.",
+      "status": "PARTLY_MET",
+      "statusBasis": "All forty filed tuples, body/source bindings and three distinct gain quantities are checked. This is ledger coverage, not the complete numerical inventory of unavailable/redeveloped candidate code or named UE approval.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "ledger-code",
+        "owner",
+        "source-controls"
+      ],
+      "remainingActions": [
+        "Resolve C1 semantics and exact UE dispositions; inventory every actual candidate numeric constant and derive or reject unsupported effects before candidate qualification."
+      ]
+    },
+    {
+      "id": "R8-D07",
+      "group": "D",
+      "title": "Declared phase1 numeric targets",
+      "source": "issue-body",
+      "sourceHeading": "### D.5 Phase-1 targets (declared; reviewed before implementation)",
+      "lineStart": 385,
+      "lineEnd": 401,
+      "quote": "### D.5 Phase-1 targets (declared; reviewed before implementation)\n\n- **D-3 rate unit.** Input R = amount × 3600 / interval (mm/h). Target mapping: opacity = 0.42 + 0.6·clamp((R/4 − 0.1)/6),\n  which is byte-identical to main on the live 900 s lane and gives the preview (3600 s) lane the same opacity for the\n  same rate. Any other mapping is a depiction change (phase 3), not phase 1.\n- **D-4 sign.** u_⊥ = S·sin(a − θ) with the refined-sky camera azimuth a (default 180°); streak displacement in the\n  direction of u_⊥ (west wind → screen-left at a = 180°).\n- **D-5 class-aware lean.** tan φ = k·u_⊥ / v_t(D0), D0 = 3.67/Λ(R) (Marshall–Palmer; PJ), v_t from the Atlas fit; for\n  drizzle and showers v_t from the families of §D.3 (unverified). k (0.8 recalled vs 1.0 = the 10 m input) and any\n  display cap are **G-11a** and **G-11b**. Reference values at k = 0.8: 1.2 mm/h 23 / 47 / 65° at 2 / 5 / 10 m/s; 5 mm/h 18 / 40 / 59°;\n  12 mm/h 16 / 36 / 56° (k = 1.0: 28/53/69, 23/46/64, 20/42/61). Acceptance within ±3° of the declared table at the screen\n  centre, not ordering alone.\n- **D-6 gust.** No physically derived time series exists (gust is a maximum statistic). Options under **G-11c**: adopt\n  σ_u = k·(gust − wind)/3 with a declared scale (constants classed UE until derived), or record \"gust documented,\n  not used\". Phase 1 implements only the decided option.\n- **D-7 rotation**: streak axis = image velocity direction. **D-8**: remove or make effective each dead rule with no\n  other pixel change. **D-9**: per G-8. **D-10**: per G-3 (environment colour or none). **D-11**: §D.2 with G-5/G-5b/G-6.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Literal D3 cells and raw-amount mutant are complete on the branch. Both lean calculations expose the unresolved tilted-camera/filed-table discrepancy; remaining phase-1 native rows are not passed.",
+      "remainingKinds": [
+        "owner",
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "d3",
+        "lean",
+        "lean-tests",
+        "main",
+        "campaign"
+      ],
+      "remainingActions": [
+        "D5 is NOT_MET in R8-G03: obtain a justified repair or prospective target amendment, then qualify all declared targets under the unchanged/effective contract."
+      ]
+    },
+    {
+      "id": "R8-D08",
+      "group": "D",
+      "title": "Four registry entries including unchanged cloud camera note",
+      "source": "issue-body",
+      "sourceHeading": "### D.4 Proposed registry text (effective on acceptance; not achieved)",
+      "lineStart": 378,
+      "lineEnd": 383,
+      "quote": "### D.4 Proposed registry text (effective on acceptance; not achieved)\n\nISM-SKY-004: §D.1 dimensions, guards, reduced-motion and expiry states, parameter-table owner. ISM-SKY-032: rate\nconversion (interval → mm/h), the three-valued amount hand-off, gust as a declared lean input (if G-11c adopts it),\nthe parameter-class table. ISM-WX-002: §D.2 and the live/SIM agreement. ISM-SKY-003: record (no change) that cloud\ndrift ignores the camera azimuth; after the D-4 correction rain and clouds agree at az 180° only (issue 124).",
+      "status": "PARTLY_MET",
+      "statusBasis": "WX002/SKY004/SKY032 preparation notes and the unchanged SKY003 camera-awareness note are present. They remain PROPOSED with unchanged machine codes, not accepted full-machine registry text.",
+      "remainingKinds": [
+        "owner",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "registry",
+        "contract",
+        "owner"
+      ],
+      "remainingActions": [
+        "Complete the desired machine and evidence/owner decisions before applying effective registry dispositions; preserve the separate issue124 limitation."
+      ]
+    },
+    {
+      "id": "R8-U01",
+      "group": "U",
+      "title": "Named gust constants; decided unused",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 351,
+      "lineEnd": 351,
+      "quote": "| gustPeak / gustScaleS / normalisation | 3 / 8 / ×1.7 | — / s / — | peak factor recalled; others chosen | UE | G-11c by name |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "Recorded G11c selects unused; the unsupported gust time-series constants are not adopted.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "main",
+        "ledger"
+      ],
+      "remainingActions": [
+        "No present adoption task; an explicit future scope change would need derivation/named consent and requalification."
+      ]
+    },
+    {
+      "id": "R8-U02",
+      "group": "U",
+      "title": "Named structure constants",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 353,
+      "lineEnd": 353,
+      "quote": "| struct (M3/M5) | 0.05/0.1/0.2/0.45; 8/3.5; sheets 0.35 @ 2.5; thresholds 2.5/7.6 | —; s; —, s; mm/h | chosen | UE | by name |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The ledger identifies the exact structure constants; neither the parameter inventory nor blanket G1 is by-name permission.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "owner"
+      ],
+      "remainingActions": [
+        "For any actual candidate using them, derive each constant or obtain its exact consent; otherwise record its explicit omission."
+      ]
+    },
+    {
+      "id": "R8-U03",
+      "group": "U",
+      "title": "Field gate versus unsupported field constants",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 354,
+      "lineEnd": 354,
+      "quote": "| field | 65 columns; smoothing σ ≈ 4 columns; gate (d/max − 0.12)/0.3; spawn 5 tries ÷ 2.5 | — | chosen | PC (gate) / UE | gate: no (gate H); rest by name |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The ledger separates fixed gate-H obligations from other field constants. Full candidate-origin/gating implementation is not supplied by the inventory.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "owner",
+        "contract"
+      ],
+      "remainingActions": [
+        "Preserve gate H; give every used field constant its exact disposition and qualify actual cloud-origin behavior."
+      ]
+    },
+    {
+      "id": "R8-U04",
+      "group": "U",
+      "title": "Named shaft constants",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 355,
+      "lineEnd": 355,
+      "quote": "| shafts | peak > 0.55·max; width 3.2 columns; ρ ≥ 0.6; path 1.5; trail 0.21 (~12°) | —; —; —; km; — | chosen; trail from a recalled shear estimate | UE | by name |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The exact shaft constants are inventoried; no shaft redevelopment or blanket parameter consent has occurred.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "owner",
+        "history"
+      ],
+      "remainingActions": [
+        "Redevelop the conditional shaft candidate only under explicit scope and named dispositions, then qualify it; do not reinstate old failed shafts."
+      ]
+    },
+    {
+      "id": "R8-U05",
+      "group": "U",
+      "title": "M4 streak fraction",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 357,
+      "lineEnd": 357,
+      "quote": "| m4StreakFrac | 0.15 | — | chosen | UE | by name |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "M4/fibre depiction is excluded from the eligible candidate families.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "ledger",
+        "contract"
+      ],
+      "remainingActions": [
+        "No present task to approve its streak fraction; any future scope change is separate."
+      ]
+    },
+    {
+      "id": "R8-U06",
+      "group": "U",
+      "title": "Cloud-base fibre constants",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 358,
+      "lineEnd": 358,
+      "quote": "| fibres | 70; length log10(1+R)/1.7·60 + 10; width 2–5; colour ×0.8; path 0.6 | —; px; px; —; km | chosen | UE | by name |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "Cloud-base fibres remain excluded; their constants are inventoried without adoption.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "ledger",
+        "contract"
+      ],
+      "remainingActions": [
+        "No present task to approve this excluded family."
+      ]
+    },
+    {
+      "id": "R8-U07",
+      "group": "U",
+      "title": "Sun kernel",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 359,
+      "lineEnd": 359,
+      "quote": "| sunKernel | 0 (prototype clips: 0.55·sunamt·(1 − cloud²), σ 120 px) | — | shape ~ the drop's 30° neighbourhood; amplitude chosen; hidden gain up to ×29 | PC / **UE** | by name, only with a derived amplitude |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "The declared convention uses zero Sun kernel and the retained product gains no invented rain light.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "ledger",
+        "main"
+      ],
+      "remainingActions": [
+        "A future nonzero amplitude would require derivation, exact consent and scope resolution; none is assumed."
+      ]
+    },
+    {
+      "id": "R8-U08",
+      "group": "U",
+      "title": "Moon kernel",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 360,
+      "lineEnd": 360,
+      "quote": "| moonKernel | 0 (revision 1: 0.35, undeclared) | — | not derived | UE | G-3, only derived |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "The declared convention uses zero Moon kernel; current below-horizon label-only fallback remains controlling.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "ledger",
+        "main"
+      ],
+      "remainingActions": [
+        "No present adoption of an invented night-light kernel; any change needs its own derived basis and owner decision."
+      ]
+    },
+    {
+      "id": "R8-U09",
+      "group": "U",
+      "title": "Shaft colour and gradient",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 369,
+      "lineEnd": 369,
+      "quote": "| shaft colour / gradient | env at base × 0.86; stops 0 → α at 0.15 → 0.8α at 0.75 → 0 | —; fraction of height | chosen | UE | by name |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Shaft colour/gradient constants are inventoried; no redeveloped shaft or named consent is supplied.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "owner"
+      ],
+      "remainingActions": [
+        "Derive or obtain exact by-name disposition for every used shaft colour/gradient constant; omission remains explicit."
+      ]
+    },
+    {
+      "id": "R8-U10",
+      "group": "U",
+      "title": "Fibre gradient",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 370,
+      "lineEnd": 370,
+      "quote": "| fibre gradient | α at base → 0 at tip | — | chosen | UE | by name |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "Fibre gradient belongs to an excluded candidate family.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "ledger",
+        "contract"
+      ],
+      "remainingActions": [
+        "No present approval task for the excluded fibre gradient."
+      ]
+    },
+    {
+      "id": "R8-U11",
+      "group": "U",
+      "title": "Sun dimming scope",
+      "source": "issue-body",
+      "sourceHeading": "### D.3 Parameter integrity (ISM-SKY-032)",
+      "lineStart": 371,
+      "lineEnd": 371,
+      "quote": "| sunDim (M2, M4, M5) | Sun body and corona opacity × e^(−σ·H/sin(max(3°, e_sun))) | — | Beer–Lambert through rain to the base; **a residual non-declared effect in the clips**: it dims the Sun beyond the product's own treatment, overlapping a Sun work order (§H.4) | PJ-form / UE-scope | G-1 by name |",
+      "status": "NOT_APPLICABLE",
+      "statusBasis": "Sun attenuation is excluded and not reinstated; a PJ-shaped equation does not authorize a Sun-scope change.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_APPLICABLE",
+      "evidenceRefs": [
+        "ledger",
+        "main",
+        "registry"
+      ],
+      "remainingActions": [
+        "Keep D12/Sun ownership separate; a future exception would require explicit scope authority, not blanket G1."
+      ]
+    },
+    {
+      "id": "R8-E01",
+      "group": "E",
+      "title": "Five separately reported qualification axes",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 405,
+      "lineEnd": 407,
+      "quote": "Judged on five separate axes — physical correctness, perceptual naturalness, regime recognition, compositional\ncoherence (depth, coherence with the existing sky, natural motion, prayer readability), performance; **\"no family\nqualifies\" is a valid outcome.**",
+      "status": "PARTLY_MET",
+      "statusBasis": "The protocol, runbook and ledger separate physical, perceptual, recognition, composition and performance axes. Complete observed comparisons are absent.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "device"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "protocol",
+        "viewing",
+        "runbook",
+        "ledger"
+      ],
+      "remainingActions": [
+        "Complete candidate/model work, then report every axis independently and the composed scene verdict, including negative outcomes."
+      ]
+    },
+    {
+      "id": "R8-E02",
+      "group": "E",
+      "title": "Physical-streak family qualification",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 409,
+      "lineEnd": 412,
+      "quote": "**(a) Physical-streak family** (M1 lineage): per-drop DSD sampling; length, width, lean, speed from D, depth and\nwind; environment colour. Unproven: whether any declared G short of exaggeration is legible; physically it shows\nlittle by day and nothing without light. Cost ≤ 1.2 ms (≤ 4 ms at 4×). Risks: exaggerated streaks if G rises; needs\ncolumn gating.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Pinned physical-streak findings retain exposure/quantization, volume-law and D1 failures. The exact private implementation is unavailable and no redevelopment was completed here.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "history",
+        "volume",
+        "literature",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Recover or separately redevelop a fully declared physical candidate and qualify the registered controls; do not promote a historical hash or repaired arithmetic to a renderer result."
+      ]
+    },
+    {
+      "id": "R8-E03",
+      "group": "E",
+      "title": "Layered family and performance redesign precondition",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 414,
+      "lineEnd": 418,
+      "quote": "**(b) Layered texture with computed extinction** (M2 lineage; M5 field without fibres): near tail, mid texture,\nveil 1 − e^(−σ(R)·L) coloured from the local sky. Unproven: whether a texture with per-stroke angle/speed dispersion,\nindependent motion, no hidden per-stroke gain and column gating stops reading as hatching (R40-A1). Cost 3–6 ms (18–33\nat 4×), over a 16.7 ms frame on a slow device — a performance redesign is a precondition. Risks: fog-like veil (must\nstay computed), global dimming, readability (clock band 1.73 → 1.56–1.70 measured on the undeclared-gain clips, to be re-measured at the declared gain; judged under G-7).",
+      "status": "PARTLY_MET",
+      "statusBasis": "Layered hatching/column and performance questions remain unresolved. The prepared full factorial is an instrument plan, not a redeveloped layered model or a human explanation.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "device"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "history",
+        "campaign",
+        "owner",
+        "ledger"
+      ],
+      "remainingActions": [
+        "Recover/redevelop the layered arm, resolve physical/exposure conventions, and complete ablation, recognition/composition and software/real-device performance evidence."
+      ]
+    },
+    {
+      "id": "R8-E04",
+      "group": "E",
+      "title": "Shower shafts only after redevelopment",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 420,
+      "lineEnd": 421,
+      "quote": "**(c) Shower shafts, only if redeveloped** (M3 idea): rain under deck clusters travelling with the deck. As built\nit failed; a research direction, not a candidate to judge yet.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Old failed shafts remain historical; a new shaft candidate has not been redeveloped or included as qualified material.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "history",
+        "owner",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Redevelop and qualify shafts before any conditional comparison/adoption; do not substitute the old failed prototype."
+      ]
+    },
+    {
+      "id": "R8-E05",
+      "group": "E",
+      "title": "Excluded candidate families",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 423,
+      "lineEnd": 423,
+      "quote": "Not candidates: the product's canned ticks; cloud-base fibres; any minimum-rate depiction; any night light.",
+      "status": "MET",
+      "statusBasis": "The prepared presentation set excludes canned ticks/fibres/minimum-rate inventions; no excluded family is selected.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "contract",
+        "campaign",
+        "ledger"
+      ],
+      "remainingActions": [
+        "Maintain the exclusions through any later candidate commission."
+      ]
+    },
+    {
+      "id": "R8-E06",
+      "group": "E",
+      "title": "Native lossless three-engine per-family scene coverage",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 425,
+      "lineEnd": 427,
+      "quote": "Required of every family before owner review: native-size real-time clips at the display rate (day, twilight,\nmoonlit night, moonless night; calm and windy) in Chromium, Firefox, WebKit with lossless capture or canvas\nreadback (R40-X1); the parallel-versus-fanning and exposure comparisons carried forward (R40-A2); the human tests",
+      "status": "PARTLY_MET",
+      "statusBasis": "DPR1 acquisition, complete cell enumeration and signed-manifest machinery are prepared. Exact research assets and a qualifying all-engine corpus are absent.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "physical_display"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "media",
+        "pack",
+        "campaign",
+        "runbook"
+      ],
+      "remainingActions": [
+        "Supply qualified family assets, qualify acquisition, then capture every required family/block/condition with exact source/parameter/control binding."
+      ]
+    },
+    {
+      "id": "R8-E07",
+      "group": "E",
+      "title": "Human, readability, device and reduced-motion comparisons per family",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 427,
+      "lineEnd": 429,
+      "quote": "readback (R40-X1); the parallel-versus-fanning and exposure comparisons carried forward (R40-A2); the human tests\n(R40-H1/H2); per-row and clock-band readability; frame cost at 4× throttle and on a real low-end device; reduced\nmotion. A model classifier may be reported only as \"model frame analysis, not human perception\".",
+      "status": "PARTLY_MET",
+      "statusBasis": "Separate human answer sheets, readability metrics and viewing/device requirements exist prospectively. They contain no participant answers or native/device outcomes.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "device",
+        "physical_display"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "protocol",
+        "answers",
+        "viewing",
+        "runbook"
+      ],
+      "remainingActions": [
+        "Freeze G7/G9/G12 and the material population, then run all human/readability/performance/reduced-motion comparisons without pooling away failed strata."
+      ]
+    },
+    {
+      "id": "R8-E08",
+      "group": "E",
+      "title": "Model classifier must not be called human perception",
+      "source": "issue-body",
+      "sourceHeading": "## E. Candidate families for further qualified prototyping (unranked; none selected)",
+      "lineStart": 429,
+      "lineEnd": 429,
+      "quote": "motion. A model classifier may be reported only as \"model frame analysis, not human perception\".",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "The protocol, signed-pack interface and draft records reject AI/classifier/source-test substitution for human responses.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET_ON_BRANCH",
+      "evidenceRefs": [
+        "protocol",
+        "pack",
+        "closure"
+      ],
+      "remainingActions": [
+        "Apply the venue distinction to every later report; no human result is asserted."
+      ]
+    },
+    {
+      "id": "R8-F01",
+      "group": "F",
+      "title": "Phase gates and evidence order",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 433,
+      "lineEnd": 434,
+      "quote": "Phases as §A.1; gates G-3, G-5, G-5b, G-6, G-8, G-11a–c decided before phase 1; G-1, G-7, G-9, G-12 before phase 3; G-2,\nG-4, G-10 on phase-3 evidence. Phase 1 changes pixels only where a defect is corrected; every other scene is",
+      "status": "PARTLY_MET",
+      "statusBasis": "Eight phase-1 gates are recorded; G1/G7/G9/G12 before phase3 and G2/G4/G10 on phase3 evidence remain undecided.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "owner"
+      ],
+      "remainingActions": [
+        "Record the seven pending gates in their required evidence order; silence is no decision."
+      ]
+    },
+    {
+      "id": "R8-F02",
+      "group": "F",
+      "title": "No pixel change outside corrected phase1 defects",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 434,
+      "lineEnd": 435,
+      "quote": "G-4, G-10 on phase-3 evidence. Phase 1 changes pixels only where a defect is corrected; every other scene is\nbyte-identical to main. Build: `python tools/build_native.py` twice → clean tree; `python tools/verify_v1.py`;",
+      "status": "PARTLY_MET",
+      "statusBasis": "No native/generated product bytes changed in this preparation, and both worktree builds reported zero writes. This does not replace phase-1 whole-scene comparison evidence.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "builds",
+        "paired"
+      ],
+      "remainingActions": [
+        "Verify exact candidate/main identity and acquire any outstanding phase-1 scene evidence; separate future product repairs from this tools/docs branch."
+      ]
+    },
+    {
+      "id": "R8-F03",
+      "group": "F",
+      "title": "Build twice with clean tree",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 435,
+      "lineEnd": 435,
+      "quote": "byte-identical to main. Build: `python tools/build_native.py` twice → clean tree; `python tools/verify_v1.py`;",
+      "status": "PARTLY_MET",
+      "statusBasis": "Root observed two successful worktree builds, each written=0 and unchanged=117. The final clean exact-commit build receipt remains pending.",
+      "remainingKinds": [
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "builds"
+      ],
+      "remainingActions": [
+        "Bind both clean builds to the final candidate and retain their exact verdicts; do not relabel an uncommitted worktree as a clean reviewed head."
+      ]
+    },
+    {
+      "id": "R8-F04",
+      "group": "F",
+      "title": "Independent frozen V1 verification",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 435,
+      "lineEnd": 435,
+      "quote": "byte-identical to main. Build: `python tools/build_native.py` twice → clean tree; `python tools/verify_v1.py`;",
+      "status": "PARTLY_MET",
+      "statusBasis": "Root reports working-tree V1 including its negative control, Pages and pin coherence PASS after missing tracked evidence was restored. Final exact-commit receipts are still pending.",
+      "remainingKinds": [
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "v1"
+      ],
+      "remainingActions": [
+        "Run/retain final V1 and pin-coherence verdicts for the exact candidate; classify existing failures explicitly."
+      ]
+    },
+    {
+      "id": "R8-F05",
+      "group": "F",
+      "title": "Whole registered regression population",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 436,
+      "lineEnd": 436,
+      "quote": "registered population via `python tools/cp9/run_native_regressions.py`. Documents: `docs/state-contracts/R0040.md`,",
+      "status": "PARTLY_MET",
+      "statusBasis": "Focused source controls were executed and the integrated source population is prepared. The complete registered regression/ledger verdict is pending.",
+      "remainingKinds": [
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "source-controls",
+        "population"
+      ],
+      "remainingActions": [
+        "Run the complete registered population on the final candidate and report the literal adjudicated verdict, including all declared failures."
+      ]
+    },
+    {
+      "id": "R8-F06",
+      "group": "F",
+      "title": "State contract, registry and DESIGN documents",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 436,
+      "lineEnd": 437,
+      "quote": "registered population via `python tools/cp9/run_native_regressions.py`. Documents: `docs/state-contracts/R0040.md`,\n`IMPLICIT_STATES.md` (§D.4), `DESIGN.md` weather passages. Rollback: revert the phase's commits; the RED control of",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "Current R0040, DESIGN, HANDOFF and proposed IMPLICIT_STATES receiving notes describe this branch and its limits; registry codes remain unchanged.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "design",
+        "handoff",
+        "registry"
+      ],
+      "remainingActions": [
+        "The documentation deliverable is present on this unmerged branch; exact-candidate review is tracked separately in R8-L03."
+      ]
+    },
+    {
+      "id": "R8-F07",
+      "group": "F",
+      "title": "Phase rollback preserves and marks RED controls",
+      "source": "issue-body",
+      "sourceHeading": "## F. Execution and integration plan",
+      "lineStart": 437,
+      "lineEnd": 438,
+      "quote": "`IMPLICIT_STATES.md` (§D.4), `DESIGN.md` weather passages. Rollback: revert the phase's commits; the RED control of\nany reverted correction is kept and marked.",
+      "status": "MET",
+      "statusBasis": "The retained contract preserves RED controls and phase rollback scope; the preparation rollback removes its tools/tests/docs without reversing product behavior.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main",
+        "contract",
+        "phase1"
+      ],
+      "remainingActions": [
+        "Retain and mark any RED control if a later correction is reverted."
+      ]
+    },
+    {
+      "id": "R8-G01",
+      "group": "G",
+      "title": "R40-D3 — Rate unit",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 448,
+      "lineEnd": 448,
+      "quote": "| R40-D3 | 1 | Rate unit | 0.3/1.25/3 mm at 900 s and 3600 s | depiction input vs §D.5 | input = raw mm | §D.5 mapping; live byte-identical | 3600 s record | node test | PASS/FAIL |",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "All six literal amounts 0.3/1.25/3 at 900/3600 s are implemented and passed in the source probe; equal-rate parity remains, and the raw-mm mutant fails all three hourly cells.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D3",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "d3",
+        "phase1",
+        "source-controls"
+      ],
+      "remainingActions": [
+        "The node-test obligation is satisfied on this unmerged branch; full candidate population/hosted qualification remains separately pending."
+      ]
+    },
+    {
+      "id": "R8-G02",
+      "group": "G",
+      "title": "R40-D4 — Lean sign",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 449,
+      "lineEnd": 449,
+      "quote": "| R40-D4 | 1 | Lean sign | W/E/N/S × az 180, 90; calm | streak geometry + table test | W leans right at az 180 | §C.2 table at both azimuths | sign-flip mutant fails | test + clip | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Main sign logic and source controls exist; the native worker prepares W/E/N/S at azimuths 180/90 plus calm and sign-flip control. Required clip evidence is absent.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D4",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "phase1",
+        "campaign",
+        "worker"
+      ],
+      "remainingActions": [
+        "Acquire the registered streak-geometry clips and sign-flip refusal under the exact camera/fixture source."
+      ]
+    },
+    {
+      "id": "R8-G03",
+      "group": "G",
+      "title": "R40-D5 — Lean magnitude",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 450,
+      "lineEnd": 450,
+      "quote": "| R40-D5 | 1 | Lean magnitude | 1.2/5/12 mm/h × 2/5/10 m/s | centre lean | identical 32.5° at 10 m/s | within ±3° of the §D.5 table (k per G-11a, cap per G-11b) | ordinal-only mutant (correct order, wrong magnitude) fails | JSON | PASS/FAIL |",
+      "status": "NOT_MET",
+      "statusBasis": "The actual tilted-camera comparison disagrees with the filed centre targets beyond the unchanged ±3° criterion. Both comparisons and ordinal-only/ignored-tilt controls expose the mismatch; no amendment is effective.",
+      "remainingKinds": [
+        "owner",
+        "offline",
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D5",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "lean",
+        "lean-tests",
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Choose a physically justified repair that meets the filed target or prospectively amend the target, then rerun exact numeric/native controls. Do not call correct ordering a PASS."
+      ]
+    },
+    {
+      "id": "R8-G04",
+      "group": "G",
+      "title": "R40-D6 — Gust",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 451,
+      "lineEnd": 451,
+      "quote": "| R40-D6 | 1 | Gust | gust = wind vs ≫ wind | lean variance 30 s | identical | per G-11c: declared variance and scale, or documented unused | gust null → 0 | JSON | PASS/FAIL |",
+      "status": "MET",
+      "statusBasis": "G11c is recorded as gust documented/unused, the alternative expressly allowed by this row. No gust-derived variance/time-series implementation is adopted.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D6",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main",
+        "ledger",
+        "phase1"
+      ],
+      "remainingActions": [
+        "No new gust model is required under the recorded unused option; preserve null/nonuse semantics."
+      ]
+    },
+    {
+      "id": "R8-G05",
+      "group": "G",
+      "title": "R40-D7 — Orientation",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 452,
+      "lineEnd": 452,
+      "quote": "| R40-D7 | 1 | Orientation | 20 m/s | axis vs motion | vertical sticks | ≤ 5° difference | rotation-off mutant | crops | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Source rotation behavior and its source control exist; the 20 m/s worker cell is prepared. Required actual axis/motion crop comparison is not acquired.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D7",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "phase1",
+        "campaign",
+        "worker"
+      ],
+      "remainingActions": [
+        "Acquire axis-versus-motion crops and kill the rotation-off control; report the actual angular difference against ≤5°."
+      ]
+    },
+    {
+      "id": "R8-G06",
+      "group": "G",
+      "title": "R40-D8 — No dead rule",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 453,
+      "lineEnd": 453,
+      "quote": "| R40-D8 | 1 | No dead rule | drizzle, thunder | computed style | ineffective rules | none ineffective | — | test | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The retained correction and source probe remove/cover dead rain rules; actual-engine computed-style cells are prepared but unrun.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D8",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "phase1",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Record drizzle/thunder computed styles from the exact native candidate and retain the no-other-pixel-change boundary."
+      ]
+    },
+    {
+      "id": "R8-G07",
+      "group": "G",
+      "title": "R40-D9 — Reduced motion",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 454,
+      "lineEnd": 454,
+      "quote": "| R40-D9 | 1 | Reduced motion | every regime, OS reduce | stills | full-opacity comb | per G-8; no flash | `motion=full` animates | stills | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "G8 selects no reduced-motion particles. Every regime, OS-reduce and motion=full controls are prepared; required stills/no-flash/live-motion evidence is absent.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D9",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "campaign",
+        "viewing"
+      ],
+      "remainingActions": [
+        "Acquire full/reduced presentations, no-flash evidence and the motion=full negative control across every regime."
+      ]
+    },
+    {
+      "id": "R8-G08",
+      "group": "G",
+      "title": "R40-D10 — No invented light",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 455,
+      "lineEnd": 455,
+      "quote": "| R40-D10 | 1 | No invented light | moonless night, twilight | element luminance vs environment | luminous streaks | none brighter than its environment without a lit source | moonlit and lightning cells | crops + JSON | PASS/FAIL (Andon) |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The recorded G3 fallback suppresses below-horizon particles. Twilights, moonless/moonlit/lightning and both horizon paths are prepared, but actual luminance/crop and continuity findings are absent.",
+      "remainingKinds": [
+        "owner",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D10",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "campaign",
+        "worker",
+        "viewing"
+      ],
+      "remainingActions": [
+        "Acquire all lit/unlit and horizon-transition evidence and review whole-scene continuity; do not restore superseded night streaks or accept an abrupt transition from source tests."
+      ]
+    },
+    {
+      "id": "R8-G09",
+      "group": "G",
+      "title": "R40-D11 — Amount states",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 456,
+      "lineEnd": 456,
+      "quote": "| R40-D11 | 1 | Amount states | 63 × {positive, 0, null} × live/SIM | decision, label, look, particles | null ≡ 0; SIM cannot express null | §D.2 per G-5/G-5b/G-6; lanes agree | non-precip code + null stays \"unknown\" | test + JSON | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Recorded G5/G5b/G6 and source probes preserve positive/zero/unavailable behavior and explicit SIM 900 s. Required exact native look/label/particle comparisons remain unrun.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D11",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "phase1",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Run the full live/SIM amount matrix and non-precipitation null control, reporting decision and rendered state together."
+      ]
+    },
+    {
+      "id": "R8-G10",
+      "group": "G",
+      "title": "R40-T1 — No unsupported intensity or observation",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 457,
+      "lineEnd": 457,
+      "quote": "| R40-T1 | 1 | No unsupported intensity or observation | null, zero, expired, positive | particles, rate-dependent elements, wording | label \"→ overcast\" with rain category (incoherent) | none without a quantity; category per G-5 | positive shows rain | JSON | PASS/FAIL (Andon) |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Main quantity/wording guards and source probes remain; native null/zero/expired/positive cells and actual rate-dependent pixels have not been joined.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-T1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "phase1",
+        "live",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Acquire the quantity-authority and actual presented-pixel comparisons; positive must show the supported presentation and unavailable must not invent intensity."
+      ]
+    },
+    {
+      "id": "R8-G11",
+      "group": "G",
+      "title": "R40-T2 — Expiry",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 458,
+      "lineEnd": 458,
+      "quote": "| R40-T2 | 1 | Expiry | moderate, heavy, provider failure at the boundary | authority + pixels on ONE clock (50 ms polling, frame timestamps), claim frame marked | immediate | immediate: 0 drawn after the claim; amended only: ≤ declared bound, no emission, no renewal | after-expiry mutant fails | clip + JSON | PASS/FAIL |",
+      "status": "NOT_MET",
+      "statusBasis": "Original-clock and held-response producers plus source controls are prepared. No qualifying natural moderate/heavy/provider-failure expiry pair and complete authority/pixel join was acquired.",
+      "remainingKinds": [
+        "browser",
+        "physical_display",
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-T2",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "live",
+        "paired",
+        "worker",
+        "runbook"
+      ],
+      "remainingActions": [
+        "Capture each natural boundary with the original attempt clock, ≤50 ms authority polling and exact frame timestamps; mark the claim frame and kill after-expiry mutation. No new clock window or black-canvas surrogate."
+      ]
+    },
+    {
+      "id": "R8-G12",
+      "group": "G",
+      "title": "R40-G1 — Geometry, glass",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 459,
+      "lineEnd": 459,
+      "quote": "| R40-G1 | 1–3 | Geometry, glass | every cell | DOM boxes, backdrop filter | — | identical to main | — | JSON | PASS/FAIL (Andon) |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Product source/generated bytes remain unchanged; the worker can record DOM geometry/filter state. Complete independently pinned main comparisons for all cells are absent.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-G1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "worker",
+        "builds"
+      ],
+      "remainingActions": [
+        "Record card/glass DOM boxes and backdrop filter against pinned main for every required cell; no source-only geometry PASS."
+      ]
+    },
+    {
+      "id": "R8-G13",
+      "group": "G",
+      "title": "R40-G2 — No-rain control",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 460,
+      "lineEnd": 460,
+      "quote": "| R40-G2 | 1–3 | No-rain control | dry per block | full-card compare | — | identical to main | — | diff | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Paired-pixel software is prepared, including actual no-rain control checks. No complete first-generation dry-per-block native main comparison was acquired.",
+      "remainingKinds": [
+        "browser",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-G2",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "paired",
+        "media",
+        "worker"
+      ],
+      "remainingActions": [
+        "Acquire full-card dry controls and compare exact pixels to independently pinned main for every block."
+      ]
+    },
+    {
+      "id": "R8-G14",
+      "group": "G",
+      "title": "R40-C1 — Parameter integrity",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 461,
+      "lineEnd": 461,
+      "quote": "| R40-C1 | 2–3 | Parameter integrity | the depiction under test | §D.3 table complete, with effective gains | hidden gains (§C.4) | every number classed with value, unit, source and owner-selectability; no enhancement inside a PJ parameter; effective gain per layer equals the declared G | a re-introduced stroke rescale or width floor must be detected | table + script | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "All forty body-hash-bound tuples and current-source binding are checked, with restored floor/rescale/kernel controls and separate pre-cap/post-cap/extinction quantities. Literal C1 gain semantics and actual candidate inventories remain unresolved.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-C1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "ledger-code",
+        "owner",
+        "history",
+        "source-controls"
+      ],
+      "remainingActions": [
+        "Resolve the literal gain/cap/extinction interpretation without silently changing C1; inventory actual candidate code, bind effective parameters and qualify each layer/negative control."
+      ]
+    },
+    {
+      "id": "R8-G15",
+      "group": "G",
+      "title": "R40-X1 — Capture fidelity",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 462,
+      "lineEnd": 462,
+      "quote": "| R40-X1 | 2 | Capture fidelity | Firefox, WebKit | lossless capture or canvas readback | lossy video only | appearance rows decidable in 3E, else labelled execution-only | — | method note | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "FFV1/frame-log and real decoding/signature controls are prepared, but no Firefox/WebKit native corpus establishes appearance. Execution-only remains the maximum unsupported label.",
+      "remainingKinds": [
+        "browser",
+        "physical_display",
+        "qualification"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-X1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "media",
+        "pack",
+        "runbook"
+      ],
+      "remainingActions": [
+        "Qualify capture and review native appearance in all three engines; label any undecidable row execution-only rather than PASS."
+      ]
+    },
+    {
+      "id": "R8-G16",
+      "group": "G",
+      "title": "R40-N1 — Moonless-night block",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 463,
+      "lineEnd": 463,
+      "quote": "| R40-N1 | 2 | Moonless-night block | controlled pack | block present with no-rain control | absent in the 144-clip pack | present (research pack `4da9a3b0…` has it; re-made in phase 2 on the registered recipe) | — | manifest | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The research plan includes the moonless block and real no-rain arm. No registered replacement moonless pack has been acquired.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-N1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "campaign",
+        "media",
+        "pack"
+      ],
+      "remainingActions": [
+        "Supply qualified assets/gates and remake the controlled block under the frozen recipe with verified no-rain/source parameters."
+      ]
+    },
+    {
+      "id": "R8-G17",
+      "group": "G",
+      "title": "R40-A1 — Hatching ablation",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 464,
+      "lineEnd": 464,
+      "quote": "| R40-A1 | 3 | Hatching ablation | family (b) moderate/heavy | dispersion on/off × G × width floor × rescale | n/a (hypothesis) | the factor(s) that change the impression identified by human judgement; energy reported | full factorial vs baseline | clips + JSON | REPORT |",
+      "status": "PARTLY_MET",
+      "statusBasis": "The full-factorial source plan exists. No layered redevelopment, native ablation population, energy report or human causal judgment was completed.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-A1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "campaign",
+        "ledger",
+        "history",
+        "protocol"
+      ],
+      "remainingActions": [
+        "Resolve G1/G7/G9/G12, recover/redevelop the layered source and run all factorial arms; retain every energy/visibility result and independent human comparison."
+      ]
+    },
+    {
+      "id": "R8-G18",
+      "group": "G",
+      "title": "R40-A2 — Projection and exposure",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 465,
+      "lineEnd": 465,
+      "quote": "| R40-A2 | 3 | Projection and exposure | moderate 5 m/s cross | parallel vs fanning; 1/60 vs 1/15 s | n/a | human comparison recorded | — | answers | REPORT |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Parallel/fanning and 1/60-versus-1/15 comparison cells are prepared. The exact family assets, qualified projection/exposure model and human comparison are still absent.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-A2",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "campaign",
+        "lean",
+        "history",
+        "protocol"
+      ],
+      "remainingActions": [
+        "Complete candidate projection/exposure work and acquire both conventions with identical held scenes, then collect the prospectively specified human answers."
+      ]
+    },
+    {
+      "id": "R8-G19",
+      "group": "G",
+      "title": "R40-D1 — No fixed columns, no loop",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 466,
+      "lineEnd": 466,
+      "quote": "| R40-D1 | 3 | No fixed columns, no loop | 4 rates, 60 s | column histogram; mask correlation ≥ 0.4 s | 32 columns; 0.37–0.41 at 4.2 s | no column reuse beyond chance; < 0.1 | fixed-column mutant | JSON + clip | PASS/FAIL |",
+      "status": "NOT_MET",
+      "statusBasis": "Retained fixed-column behavior remains a phase-3 RED limitation. Pinned earlier physical/layered recurrence failures remain failures; no new model/redevelopment or qualifying 60 s population exists.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D1",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "phase1",
+        "history",
+        "campaign",
+        "owner"
+      ],
+      "remainingActions": [
+        "Recover/redevelop and qualify the candidate, then run four-rate 60 s recurrence/column controls without tuning seeds or relaxing the criterion. Resolve retained-product scope explicitly."
+      ]
+    },
+    {
+      "id": "R8-G20",
+      "group": "G",
+      "title": "R40-D2 — Intensity not by opacity alone",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 467,
+      "lineEnd": 467,
+      "quote": "| R40-D2 | 3 | Intensity not by opacity alone | light/moderate/heavy, same scene | count, length, width distributions | identical geometry | as the §C.3 physics predicts; no regime-specific gain | opacity-only mutant | JSON | PASS/FAIL |",
+      "status": "NOT_MET",
+      "statusBasis": "The retained renderer still uses fixed geometry with rate opacity; its phase-3 RED probe remains excluded from phase1. No physical count/length/width candidate has been redeveloped and qualified.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-D2",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "phase1",
+        "ledger",
+        "campaign",
+        "owner"
+      ],
+      "remainingActions": [
+        "Complete the declared physical intensity model and candidate source, then qualify count/length/width and the opacity-only mutant; no regime-specific gain."
+      ]
+    },
+    {
+      "id": "R8-G21",
+      "group": "G",
+      "title": "R40-P1 — Readability",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 468,
+      "lineEnd": 468,
+      "quote": "| R40-P1 | 3 | Readability | every regime × time | per-row and clock-band ratio vs main, dry drift subtracted | — | within G-7 | dry control | JSON | PASS/FAIL |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Per-row/clock-band paired calculations and scene coverage are prepared. G7 has no adopted threshold, and no complete candidate native measurement exists.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-P1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "owner",
+        "paired",
+        "campaign",
+        "viewing"
+      ],
+      "remainingActions": [
+        "Adopt exact metric/regions/bounds before capture, complete any candidate work, then measure every regime/time against main with dry drift subtracted."
+      ]
+    },
+    {
+      "id": "R8-G22",
+      "group": "G",
+      "title": "R40-P2 — Performance",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 469,
+      "lineEnd": 469,
+      "quote": "| R40-P2 | 3 | Performance | heaviest cell | mean/p95 ms at 1× and 4×; one real low-end device | — | ≤ G-9 | — | JSON | PASS/FAIL; device run **OUTSTANDING if no device is available** |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Scoped original-clock callback timing, mean/p95, actual Chromium 1×/4× and complete-census selection are prepared. They do not measure full-frame/draw/compose/worker/GPU cost. Six Firefox/WebKit 4× arms have no supported adapter. G9 budget/reference and actual candidate/native/low-end results are absent; P2 remains PARTLY_MET.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "device",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-P2",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "owner",
+        "campaign",
+        "viewing",
+        "performance"
+      ],
+      "remainingActions": [
+        "Adopt G-9 budget/reference and qualify a metric covering the filed cost and heaviest-cell scope; the prepared callback proxy cannot pass P2.",
+        "Provide actual 4× routes for unsupported engines or an explicit authorized disposition, execute the software arms and real low-end device, retaining device OUTSTANDING if unavailable."
+      ]
+    },
+    {
+      "id": "R8-G23",
+      "group": "G",
+      "title": "R40-L1 — Lossless display-rate test material",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 470,
+      "lineEnd": 470,
+      "quote": "| R40-L1 | 2 | Lossless display-rate test material | every block × condition × presentation | lossless frames at the display rate (≥ 60 fps) and no re-encoding below it; parameters and no-rain control embedded in a signed manifest | 25 fps lossy proxy only | pack exists and is verified frame-exact against its capture log | a re-encoded clip must fail the manifest | manifest | **NOT RUN — prerequisite of H1/H2** |",
+      "status": "NOT_MET",
+      "statusBasis": "First-generation lossless verification and Ed25519 pack custody are prepared and source-tested. No complete ≥60 fps source/control-bound native corpus or qualified physical viewing pack exists.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "physical_display",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-L1",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "media",
+        "pack",
+        "campaign",
+        "protocol",
+        "source-controls"
+      ],
+      "remainingActions": [
+        "Supply qualified assets and adopted design; acquire/seal the complete frame-exact corpus and fail altered/re-encoded media. Integrity seals alone cannot admit human study material."
+      ]
+    },
+    {
+      "id": "R8-G24",
+      "group": "G",
+      "title": "R40-H1 — **Human recognition**",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 471,
+      "lineEnd": 471,
+      "quote": "| R40-H1 | 3 | **Human recognition** | controlled pack incl. moonless night | protocol, ≥ 5 independent people (G-12) | — | thresholds fixed before unblinding | dry false-alarm rate | answer sheets | **OUTSTANDING until people have run it; no AI judgment substitutes; no wording may imply it is met** |",
+      "status": "NOT_MET",
+      "statusBasis": "A new protocol, exact proposed H1 denominators/thresholds and empty answer sheets are prepared. G12 is undecided and no five-person study ran.",
+      "remainingKinds": [
+        "owner",
+        "browser",
+        "physical_display",
+        "human",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-H1",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "protocol",
+        "answers",
+        "pack",
+        "owner"
+      ],
+      "remainingActions": [
+        "Adopt/freeze the full design before exposure, qualify L1/playback, run at least five independent people and lock responses before unblinding; report every stratum and exclusion."
+      ]
+    },
+    {
+      "id": "R8-G25",
+      "group": "G",
+      "title": "R40-H2 — **Human naturalness**",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 472,
+      "lineEnd": 472,
+      "quote": "| R40-H2 | 3 | **Human naturalness** | same | separate 1–5 question | — | owner threshold | — | answer sheets | **OUTSTANDING (as H1)** |",
+      "status": "NOT_MET",
+      "statusBasis": "A separate 1–5 naturalness question and proposed median≥4/5 rule are prepared. The historical H2 threshold is not recovered, no new threshold is adopted and no human rating exists.",
+      "remainingKinds": [
+        "owner",
+        "browser",
+        "physical_display",
+        "human",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-H2",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "protocol",
+        "answers",
+        "owner"
+      ],
+      "remainingActions": [
+        "Prospectively adopt H2 threshold/absence handling and collect the separate blinded ratings; no invented score for invisible rain."
+      ]
+    },
+    {
+      "id": "R8-G26",
+      "group": "G",
+      "title": "R40-O1 — Owner gates",
+      "source": "issue-body",
+      "sourceHeading": "## G. Verification and qualification: acceptance matrix (future recipes; nothing here executed for this body)",
+      "lineStart": 473,
+      "lineEnd": 473,
+      "quote": "| R40-O1 | 0–4 | Owner gates | §J | recorded decisions | — | recorded | — | comments | OWNER |",
+      "status": "PARTLY_MET",
+      "statusBasis": "Exactly eight phase-1 choices are recorded and seven gates remain undecided. Proposals, current permitted behavior and a no-adoption recommendation supply no missing decisions.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "acceptanceRow": "R40-O1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "owner",
+        "closure"
+      ],
+      "remainingActions": [
+        "Record G1/G2/G4/G7/G9/G10/G12 with exact choice, authority, effective scope and evidence; do not infer acceptance from silence."
+      ]
+    },
+    {
+      "id": "R8-H01",
+      "group": "H",
+      "title": "R002F owns expiry; one presented state, weight and clock",
+      "source": "issue-body",
+      "sourceHeading": "## H. Dependencies and overlap",
+      "lineStart": 477,
+      "lineEnd": 480,
+      "quote": "1. **R002F / A2** (issue 96): owns expiry and the bounded atmospheric hold (gate B1, an amendment for atmospheric\n   presentation only). The A2 candidate withdraws particles in the expiry frame; it has no rain-fade of particles.\n   R0040 supplies G-4 evidence only and never modifies A2. Any depiction keys on A2's presented-precipitation state,\n   with one weight and one clock.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Expiry ownership and immediate policy are preserved. The source/analytical finite-cohort investigation and clock/held instruments are prepared; physical trajectory and native one-state/clock evidence remain incomplete.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "live",
+        "owner",
+        "inflight"
+      ],
+      "remainingActions": [
+        "Qualify the physically justified R0040 trajectory investigation and native authority/clock join without changing R002F/A2; obtain its owner amendment only for a selected bounded-completion policy."
+      ]
+    },
+    {
+      "id": "R8-H02",
+      "group": "H",
+      "title": "Disclose camera mismatch; do not fix cloud motion here",
+      "source": "issue-body",
+      "sourceHeading": "## H. Dependencies and overlap",
+      "lineStart": 481,
+      "lineEnd": 483,
+      "quote": "2. **Issue 124** (cloud motion): cloud drift ignores the camera azimuth. After D-4, rain and clouds agree at az 180°\n   only; at any other `skyAz` an interim mismatch remains until issue 124 decides cloud camera awareness — stated, not\n   fixed here. Phase 1 may proceed with that disclosed mismatch.",
+      "status": "MET",
+      "statusBasis": "Main discloses the non-default camera/cloud mismatch; the current SKY003 note preserves issue124 and states no cloud-motion change.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main",
+        "registry"
+      ],
+      "remainingActions": [
+        "Keep the mismatch visible in any later non-default-camera comparison; do not close issue124 through rain work."
+      ]
+    },
+    {
+      "id": "R8-H03",
+      "group": "H",
+      "title": "Rain extinction separated from aerosols and provider visibility",
+      "source": "issue-body",
+      "sourceHeading": "## H. Dependencies and overlap",
+      "lineStart": 486,
+      "lineEnd": 487,
+      "quote": "4. **R003E**: rain extinction neutral, below the base, in the weather layer, not in the aerosol depth; never counted\n   twice with a rain-lowered provider visibility. **R0034**: no weather field in the refined identity.",
+      "status": "PARTLY_MET",
+      "statusBasis": "The ledger separates computed extinction from gain and provider visibility. Actual candidate extinction/path/cloud-base derivation remains incomplete.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "ledger",
+        "literature",
+        "history"
+      ],
+      "remainingActions": [
+        "Declare and justify the rain path/DSD/extinction and verify no aerosol/visibility double counting before native qualification."
+      ]
+    },
+    {
+      "id": "R8-H04",
+      "group": "H",
+      "title": "No weather field in refined identity",
+      "source": "issue-body",
+      "sourceHeading": "## H. Dependencies and overlap",
+      "lineStart": 487,
+      "lineEnd": 487,
+      "quote": "   twice with a rain-lowered provider visibility. **R0034**: no weather field in the refined identity.",
+      "status": "MET",
+      "statusBasis": "This integrated tools/tests/docs branch changes no refined-sky identity or weather-field membership.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "contract",
+        "builds"
+      ],
+      "remainingActions": [
+        "Preserve the identity boundary in any later product commission."
+      ]
+    },
+    {
+      "id": "R8-H05",
+      "group": "H",
+      "title": "Deck effects follow R003C/R003D; Sun D12 excluded",
+      "source": "issue-body",
+      "sourceHeading": "## H. Dependencies and overlap",
+      "lineStart": 488,
+      "lineEnd": 488,
+      "quote": "   **R003C/R003D**: anything on or under the deck follows their contracts. D-12 to a Sun work order.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Deck dependencies and Sun D12 exclusion are explicitly retained. No redeveloped candidate supplies affected peer-contract evidence.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "registry",
+        "ledger"
+      ],
+      "remainingActions": [
+        "For any later deck-affecting candidate, qualify R003C/R003D interactions; keep snow, solar optics and unrelated owners outside scope."
+      ]
+    },
+    {
+      "id": "R8-J01",
+      "group": "J",
+      "title": "G-1 — Depiction convention",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 503,
+      "lineEnd": 503,
+      "quote": "| G-1 | Depiction convention | declare T, G, shells once (with the effective gains of §C.4 made explicit and bounded), or no depiction beyond physics. Regime-specific gain excluded. |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-1",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Declare the exact T/G/shell convention and named UE dispositions, or no enhancement; resolve C1 semantics before research."
+      ]
+    },
+    {
+      "id": "R8-J02",
+      "group": "J",
+      "title": "G-2 — Drizzle",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 504,
+      "lineEnd": 504,
+      "quote": "| G-2 | Drizzle | nothing beyond the visibility path (physically justified); a declared stipple (a visibility aid, labelled); \"not depictable\" |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-2",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Decide drizzle from qualified phase-3 evidence; no visibility aid or stipple is adopted by a proposal."
+      ]
+    },
+    {
+      "id": "R8-J03",
+      "group": "J",
+      "title": "G-3 — Night",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 505,
+      "lineEnd": 505,
+      "quote": "| G-3 | Night | label only without a lit source; faint environment-coloured streaks only where a lit source exists (Moon, twilight, sky glow, lightning); whether D-10 lands in phase 1 |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: D10 in phase1, below-horizon label-only fallback. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-3",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J04",
+      "group": "J",
+      "title": "G-4 — Expiry",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 506,
+      "lineEnd": 506,
+      "quote": "| G-4 | Expiry | immediate withdrawal (current permitted behaviour, no amendment) or bounded in-flight completion (research alternative: 0.18–1.15 s of particles after the claim, measured; requires an explicit amendment of R002F's constraint by its owner). Neither accepted on present evidence. |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-4",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Decide immediate or bounded completion after the required investigation; bounded completion also needs the R002F owner amendment."
+      ]
+    },
+    {
+      "id": "R8-J05",
+      "group": "J",
+      "title": "G-5 — Amount unavailable",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 507,
+      "lineEnd": 507,
+      "quote": "| G-5 | Amount unavailable | T-A or T-B (§D.2); whether \"amount unavailable\" must become visible (layout decision) |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: T-B amount-unavailable appearance. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-5",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J06",
+      "group": "J",
+      "title": "G-5b — Amount zero (modelled/measured zero)",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 508,
+      "lineEnd": 508,
+      "quote": "| G-5b | Amount zero (modelled/measured zero) | present as dry (cover class), as SIM does today; or as the model category with \"no measurable amount\" and no particles |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: zero amount presents dry cover. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-5b",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J07",
+      "group": "J",
+      "title": "G-6 — Lanes",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 509,
+      "lineEnd": 509,
+      "quote": "| G-6 | Lanes | SIM expresses \"unavailable\"; both lanes follow G-5/G-5b |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: common live/preview amount decision, explicit SIM unavailable; SIM interval900 s. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-6",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J08",
+      "group": "J",
+      "title": "G-7 — Readability",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 510,
+      "lineEnd": 510,
+      "quote": "| G-7 | Readability | maximum clock-band and row change against main |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-7",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Adopt exact readability metric, regions and bounds before candidate capture/qualification."
+      ]
+    },
+    {
+      "id": "R8-J09",
+      "group": "J",
+      "title": "G-8 — Reduced motion",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 511,
+      "lineEnd": 511,
+      "quote": "| G-8 | Reduced motion | one frozen alpha-bounded frame, or no particles |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: no reduced-motion particles. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-8",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J10",
+      "group": "J",
+      "title": "G-9 — Performance",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 512,
+      "lineEnd": 512,
+      "quote": "| G-9 | Performance | ms/frame budget on the slow-device reference |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-9",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Name the physical reference and performance budget; a throttle or proposed16.7 ms threshold is not the decision."
+      ]
+    },
+    {
+      "id": "R8-J11",
+      "group": "J",
+      "title": "G-10 — Adoption",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 513,
+      "lineEnd": 513,
+      "quote": "| G-10 | Adoption | adopt a family, adopt none, or continue research; production is a separate commission |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-10",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "After required research/evidence or an effective bounded amendment, explicitly adopt a family, adopt none or continue research; production remains separately commissioned."
+      ]
+    },
+    {
+      "id": "R8-J12",
+      "group": "J",
+      "title": "G-11a — Eye-level wind factor",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 514,
+      "lineEnd": 514,
+      "quote": "| G-11a | Eye-level wind factor | k = 0.8 (recalled 1/7 law) or k = 1.0 (the admitted 10 m wind) |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: k=1, admitted 10 m wind. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-11a",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J13",
+      "group": "J",
+      "title": "G-11b — Lean display cap",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 515,
+      "lineEnd": 515,
+      "quote": "| G-11b | Lean display cap | none (pure tan φ = k·u/v_t) or a declared maximum angle, stated as a display limit |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: no lean display cap. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-11b",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J14",
+      "group": "J",
+      "title": "G-11c — Gust",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 516,
+      "lineEnd": 516,
+      "quote": "| G-11c | Gust | adopted with declared σ and time scale (UE constants, by name) or documented as unused |",
+      "status": "MET",
+      "statusBasis": "Recorded on pinned main: gust documented unused. No new decision is required merely because this branch prepares instruments.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-11c",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "main"
+      ],
+      "remainingActions": [
+        "Keep this recorded choice unless the owner explicitly supersedes it."
+      ]
+    },
+    {
+      "id": "R8-J15",
+      "group": "J",
+      "title": "G-12 — Human evaluation",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 517,
+      "lineEnd": 517,
+      "quote": "| G-12 | Human evaluation | who runs it (≥ 5 independent people), on which devices, with which thresholds |",
+      "status": "NOT_MET",
+      "statusBasis": "No effective owner decision is recorded. The proposal and any currently permitted behavior do not satisfy this gate.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "unambiguous_body_table_order",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "gate": "G-12",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "owner",
+        "main"
+      ],
+      "remainingActions": [
+        "Name coordinator, at least five independent people/device population and exact prospective protocol/thresholds, or explicitly adopt only the separately specified resource deferral."
+      ]
+    },
+    {
+      "id": "R8-L01",
+      "group": "L",
+      "title": "Implemented per commissioned phase",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 519,
+      "lineEnd": 519,
+      "quote": "**Closure.** Planned → implemented (per phase) → tested → independently reviewed → merged → delivered (public Pages",
+      "status": "PARTLY_MET",
+      "statusBasis": "Retained main corrections and branch instruments/docs exist. Private custody, owner-gated product/model work, candidate redevelopment and phases0–3 evidence remain incomplete.",
+      "remainingKinds": [
+        "owner",
+        "private_custody",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "device",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "custody",
+        "owner",
+        "campaign"
+      ],
+      "remainingActions": [
+        "Complete the outstanding commissioned implementation/research cells and preserve every blocked resource; no claim that only browser work remains."
+      ]
+    },
+    {
+      "id": "R8-L02",
+      "group": "L",
+      "title": "Tested with actual evidence",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 519,
+      "lineEnd": 519,
+      "quote": "**Closure.** Planned → implemented (per phase) → tested → independently reviewed → merged → delivered (public Pages",
+      "status": "PARTLY_MET",
+      "statusBasis": "Focused source controls and two unchanged builds were observed/reported; full candidate qualification and all native/human/physical tests remain separate and pending.",
+      "remainingKinds": [
+        "qualification",
+        "browser",
+        "physical_display",
+        "human",
+        "device",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "source-controls",
+        "builds",
+        "population",
+        "native",
+        "humans"
+      ],
+      "remainingActions": [
+        "Run the final registered gates and the required distinct evidence populations; retain literal verdicts and known failures."
+      ]
+    },
+    {
+      "id": "R8-L03",
+      "group": "L",
+      "title": "Independently reviewed",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 519,
+      "lineEnd": 519,
+      "quote": "**Closure.** Planned → implemented (per phase) → tested → independently reviewed → merged → delivered (public Pages",
+      "status": "PARTLY_MET",
+      "statusBasis": "The exact final candidate has not yet received its independent cold assessment. Prior reports and this authoring reconciliation provide no review credit for new bytes.",
+      "remainingKinds": [
+        "independent_review",
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "review"
+      ],
+      "remainingActions": [
+        "Freeze a digest-bound exact candidate, obtain a fresh independent assessment and resolve its findings before any claimed qualification."
+      ]
+    },
+    {
+      "id": "R8-L04",
+      "group": "L",
+      "title": "Merged",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 519,
+      "lineEnd": 519,
+      "quote": "**Closure.** Planned → implemented (per phase) → tested → independently reviewed → merged → delivered (public Pages",
+      "status": "PARTLY_MET",
+      "statusBasis": "Earlier phase-1 corrections are on main; this round-8 branch has not been merged. A draft PR or source PASS cannot supply merge identity.",
+      "remainingKinds": [
+        "owner",
+        "delivery",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "main",
+        "delivery",
+        "closure"
+      ],
+      "remainingActions": [
+        "Only after the required authority and gates, record the actual reviewed head, merge commit and tree."
+      ]
+    },
+    {
+      "id": "R8-L05",
+      "group": "L",
+      "title": "Delivered with public Pages byte readback",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 519,
+      "lineEnd": 520,
+      "quote": "**Closure.** Planned → implemented (per phase) → tested → independently reviewed → merged → delivered (public Pages\nbytes read back) → accepted and closed. Whole completion needs every phase-1 row PASS, phases 0–3 complete, R40-H1/H2",
+      "status": "PARTLY_MET",
+      "statusBasis": "No round-8 merge or exact-merge public Pages byte readback has occurred. Historical delivery cannot identify future merged bytes.",
+      "remainingKinds": [
+        "delivery",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "delivery",
+        "closure"
+      ],
+      "remainingActions": [
+        "After an authorized merge, run exact-commit delivery identity and retain the literal identical/mismatch/inconclusive verdict; only identical supports delivery."
+      ]
+    },
+    {
+      "id": "R8-L06",
+      "group": "L",
+      "title": "Owner accepted and closed",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 520,
+      "lineEnd": 520,
+      "quote": "bytes read back) → accepted and closed. Whole completion needs every phase-1 row PASS, phases 0–3 complete, R40-H1/H2",
+      "status": "NOT_MET",
+      "statusBasis": "No final owner acceptance, final certificate/comment or actual issue closure is supplied. Draft records retain placeholders.",
+      "remainingKinds": [
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "closure",
+        "owner"
+      ],
+      "remainingActions": [
+        "Obtain actual acceptance and publish the exact final certificate/index/portfolio records through the authorized closure pipeline."
+      ]
+    },
+    {
+      "id": "R8-L07",
+      "group": "L",
+      "title": "Whole completion includes all phase1, phases0-3, people and gates",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 520,
+      "lineEnd": 521,
+      "quote": "bytes read back) → accepted and closed. Whole completion needs every phase-1 row PASS, phases 0–3 complete, R40-H1/H2\nrun by people with recorded results, and every gate decided. Partial states, none of which is completion: \"phase 1",
+      "status": "NOT_MET",
+      "statusBasis": "Original requirements remain effective. Phase1 still includes D5 failure/native gaps; phases0–3, people/devices and seven gates are incomplete; resource proposal is not a waiver.",
+      "remainingKinds": [
+        "owner",
+        "private_custody",
+        "prototype_source",
+        "offline",
+        "browser",
+        "physical_display",
+        "human",
+        "device",
+        "qualification",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "contract",
+        "owner",
+        "custody",
+        "protocol",
+        "native",
+        "humans"
+      ],
+      "remainingActions": [
+        "Complete all unchanged obligations, or obtain an explicit bounded amendment with exact residual/re-entry terms; never silently relabel outstanding evidence as performed."
+      ]
+    },
+    {
+      "id": "R8-L08",
+      "group": "L",
+      "title": "No-adoption closure only by explicit G10 after required work",
+      "source": "issue-body",
+      "sourceHeading": "## J. Owner decision gates, acceptance and truthful closure",
+      "lineStart": 521,
+      "lineEnd": 523,
+      "quote": "run by people with recorded results, and every gate decided. Partial states, none of which is completion: \"phase 1\ncomplete\"; \"research complete, awaiting human data\". If no family qualifies, the corrections stand and the work order\ncloses with \"no depiction adopted\" only on the owner's explicit decision under G-10.",
+      "status": "NOT_MET",
+      "statusBasis": "No-depiction-adopted is a permitted eventual outcome, but unfinished redevelopment/research is not no-family-qualifies and no G10 decision exists.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "owner",
+        "closure",
+        "history"
+      ],
+      "remainingActions": [
+        "Complete required investigations and effective requirements, then obtain the owner's explicit G10 adopt-none choice and truthful closure text."
+      ]
+    },
+    {
+      "id": "R8-AG01",
+      "group": "AG",
+      "title": "Physical and experiential whole-scene verdicts",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Atmospheric coherence and perceptual fidelity (owner design standard)",
+      "lineStart": 89,
+      "lineEnd": 110,
+      "quote": "- **Two evaluation criteria, neither substituting for the other, and their composition.** *Physical fidelity:*\n  defensible inputs and\n  relationships, weather provenance, illumination, atmospheric behaviour, stated limitations. *Experiential\n  fidelity:* coherent tonal composition, convincing environmental mood, legible weather differentiation, spatial\n  and temporal continuity, absence of rendering artifacts, restrained motion, readable prayer information. The\n  final judgment is on how they compose: subsystems that each pass can still interact into an implausible or\n  artificial scene. No numerical aesthetic score replaces that judgment.\n- **Judge the whole experience** across representative times of day and weather conditions, INCLUDING\n  TRANSITIONS, from clips or frame sequences — not isolated effects or stills alone. A technically safe or\n  pixel-neutral result is not thereby the best result, and a jarring but defensible behaviour is not to be\n  recommended as a permanent residual when a proportionate correction exists. Clips add to the stills listed under\n  \"Evidence requirements\"; they do not replace them, and \"Screenshots override metrics\" applies to clips equally.\n- **Reduced motion.** Under `prefers-reduced-motion` gate M0 governs: transitions are reduced by default and\n  `motion=full` (in the URL fragment) overrides. The continuity requirement above is judged in the full-motion\n  presentation; the reduced presentation must still be truthful and must not flash.\n- **For workers.** State in the contract how the change affects the coherence of the whole scene, not only the\n  effect changed. Use day / twilight / night and clear / cloudy / precipitating conditions, and the transitions\n  the change can trigger, as the coverage guide: coverage is comprehensive but risk-proportionate — every\n  materially affected scene and transition is qualified; combinations a change cannot affect need not be.\n- **Fidelity verdicts.** For any change affecting sky, weather, clouds, Moon, solar optics or presentation,\n  reviewers and visual judges give separate verdicts on physical fidelity and on experiential fidelity, with\n  transition clips where motion or state transitions are involved.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Separate physical/experiential/whole-scene review forms and coverage are prepared. No complete native visual review or transition judgment occurred.",
+      "remainingKinds": [
+        "owner",
+        "prototype_source",
+        "offline",
+        "browser",
+        "human",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "viewing",
+        "campaign",
+        "history"
+      ],
+      "remainingActions": [
+        "Judge the fully qualified candidate and transitions on both axes and their composition; metrics or plausible physics cannot substitute for the experience."
+      ]
+    },
+    {
+      "id": "R8-AG02",
+      "group": "AG",
+      "title": "Rendered crop/clip evidence overrides metrics",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Golden rules",
+      "lineStart": 58,
+      "lineEnd": 59,
+      "quote": "- **Screenshots override metrics.** A passing `qaState()` number does not pass a cycle if the screenshot looks\n  wrong. Every visual claim needs a crop/clip.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Source controls and numerical comparisons are explicitly kept separate from rendered evidence. No missing crop/clip is filled by qaState output.",
+      "remainingKinds": [
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "viewing",
+        "native"
+      ],
+      "remainingActions": [
+        "Acquire and inspect the required native crops/clips; retain failures that disagree with metrics."
+      ]
+    },
+    {
+      "id": "R8-AG03",
+      "group": "AG",
+      "title": "All materially affected scenes and transitions",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Atmospheric coherence and perceptual fidelity (owner design standard)",
+      "lineStart": 96,
+      "lineEnd": 107,
+      "quote": "- **Judge the whole experience** across representative times of day and weather conditions, INCLUDING\n  TRANSITIONS, from clips or frame sequences — not isolated effects or stills alone. A technically safe or\n  pixel-neutral result is not thereby the best result, and a jarring but defensible behaviour is not to be\n  recommended as a permanent residual when a proportionate correction exists. Clips add to the stills listed under\n  \"Evidence requirements\"; they do not replace them, and \"Screenshots override metrics\" applies to clips equally.\n- **Reduced motion.** Under `prefers-reduced-motion` gate M0 governs: transitions are reduced by default and\n  `motion=full` (in the URL fragment) overrides. The continuity requirement above is judged in the full-motion\n  presentation; the reduced presentation must still be truthful and must not flash.\n- **For workers.** State in the contract how the change affects the coherence of the whole scene, not only the\n  effect changed. Use day / twilight / night and clear / cloudy / precipitating conditions, and the transitions\n  the change can trigger, as the coverage guide: coverage is comprehensive but risk-proportionate — every\n  materially affected scene and transition is qualified; combinations a change cannot affect need not be.",
+      "status": "PARTLY_MET",
+      "statusBasis": "Both horizon crossing directions and physical/fallback-altitude paths are prepared, alongside representative scenes. No native campaign or accepted continuity repair has occurred.",
+      "remainingKinds": [
+        "owner",
+        "offline",
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "campaign",
+        "worker",
+        "owner"
+      ],
+      "remainingActions": [
+        "Observe all affected transitions; decide and implement any proportionate continuity repair under explicit scope, then requalify. Abrupt horizon switching is not accepted by this preparation."
+      ]
+    },
+    {
+      "id": "R8-AG04",
+      "group": "AG",
+      "title": "At least five skeptical visual judges",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Subagent roles & what each reviews",
+      "lineStart": 148,
+      "lineEnd": 148,
+      "quote": "- **Skeptic visual panel (≥5)** — may FAIL any cycle; must list failures and residual approximations.",
+      "status": "NOT_MET",
+      "statusBasis": "No ≥5-person skeptic panel has run. The optional bounded resource proposal remains ineffective.",
+      "remainingKinds": [
+        "human",
+        "owner",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "NOT_MET",
+      "evidenceRefs": [
+        "viewing",
+        "owner",
+        "closure"
+      ],
+      "remainingActions": [
+        "Run the required independent panel and retain failures/residuals, or obtain the exact authorized deferral without claiming the panel occurred."
+      ]
+    },
+    {
+      "id": "R8-AG05",
+      "group": "AG",
+      "title": "Real live motion and reduced-motion evidence",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Required PASS/FAIL gates",
+      "lineStart": 183,
+      "lineEnd": 185,
+      "quote": "- **M0 (live motion) — the default real-time widget VISIBLY animates over 15–60s where the scene allows (clouds\n  drift/morph, stars scintillate, sky breathes). Proven by a real watch / `&debugMotion=1` Δ, NEVER the qaState\n  hash. Accessibility: `prefers-reduced-motion` reduces it by default; `&motion=full` overrides.**",
+      "status": "PARTLY_MET",
+      "statusBasis": "Real-time and reduced-motion cells are prepared; no 15–60 s native live watch, visible-motion result or no-flash verdict was acquired.",
+      "remainingKinds": [
+        "browser",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "campaign",
+        "worker",
+        "viewing"
+      ],
+      "remainingActions": [
+        "Record the actual full/reduced-motion presentation and visible motion where allowed, with source/clock binding; do not substitute a state hash."
+      ]
+    },
+    {
+      "id": "R8-AG06",
+      "group": "AG",
+      "title": "Interface identity and no unowned renderer/core changes",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Atmospheric coherence and perceptual fidelity (owner design standard)",
+      "lineStart": 116,
+      "lineEnd": 126,
+      "quote": "- **Interface identity is preserved; rendering defects are not.** Fixed: the 325×530 card geometry, glass and\n  translucent presentation, header and footer, drop shadow, typography and prayer hierarchy, established\n  interactions and accessibility. Not frozen: sky colours, atmospheric coefficients, approximations, transitions\n  or artifacts that are demonstrably deficient. Visual conservatism is risk management, not an aesthetic goal: do\n  not optimise for zero changed pixels when the existing pixels are the problem, and do not assume more effects,\n  complexity or contrast is better.\n- **Gates that stay in force.** No major renderer refactor or redesign; no vendored/copied-core change without owner\n  authority; owner\n  approval for production visual changes, scientific-core changes and anything a work order reserves to the\n  owner. Prayer correctness, weather truthfulness, source authority and privacy are hard constraints. Richness\n  comes from coherent rendering, accurate information and art direction, not visual complexity.",
+      "status": "MET",
+      "statusBasis": "Native/generated product bytes are unchanged in the integrated preparation; no unowned renderer, scientific core or interface change is introduced.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "MET",
+      "evidenceRefs": [
+        "contract",
+        "builds"
+      ],
+      "remainingActions": [
+        "Any later visual/scientific/product repair remains a separately scoped, reviewable change with the required owner choices."
+      ]
+    },
+    {
+      "id": "R8-AG07",
+      "group": "AG",
+      "title": "Current docs, high-value comments and honest approximations",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Required PASS/FAIL gates",
+      "lineStart": 186,
+      "lineEnd": 186,
+      "quote": "- K/L/M — DESIGN.md + AGENTS.md + HANDOFF.md current; high-value comments present; approximations stated honestly.",
+      "status": "MET_ON_BRANCH",
+      "statusBasis": "R0040, DESIGN, HANDOFF and proposed registry notes now describe the prepared instruments and limitations. No AGENTS exception, owner acceptance or hidden product change is asserted.",
+      "remainingKinds": [],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "contract",
+        "design",
+        "handoff",
+        "registry"
+      ],
+      "remainingActions": [
+        "The current-document obligation is prepared on the unmerged branch; exact-head independent review remains R8-L03."
+      ]
+    },
+    {
+      "id": "R8-AG08",
+      "group": "AG",
+      "title": "Exact qualification verdicts, delivery identity and retained evidence",
+      "source": "AGENTS.md",
+      "sourceHeading": "## Commit policy",
+      "lineStart": 245,
+      "lineEnd": 262,
+      "quote": "The qualification gate `.github/workflows/qualification.yml` (R002A, issue 91) runs on pull requests to `main`,\npushes to `main` and dispatch: build twice with a clean tree, the registered population under the exact ledger,\n`verify_v1` and pin coherence. It is **advisory** (owner decision DG-1(a)): no check is required, so it detects\nand cannot prevent a deploy. Quote each job's verdict string (for example `PASS_WITH_DECLARED_FAILURES (n)`),\nnever the check colour. After a merge, the delivery step reads the public bytes back with\n`tools/qualification/delivery_identity.py --commit <merge sha>` (workflow `delivery-identity.yml`); a\ncertificate cites that receipt, and only an `identical` verdict for the exact commit. The suites job installs\nexactly two hash-locked wheels (`numpy`, `scipy`, `tools/qualification/gate-requirements.txt`) that the vendor\nscientific suite imports; it is the gate's only network use beyond checkout and pinned actions. Declared counts are\nhost-conditional: the Linux runner declares three fewer entries (R28-L12/L14/L17, condition `symlink-unavailable`)\nthan a host that cannot create symlinks.\nSee `docs/state-contracts/R002A.md`.\n\nRetained evidence is kept in git but not published (R002B, owner decision DG-2(a)): `_config.yml` excludes\n`docs/real-sky/evidence`, `docs/rlgwo-execution`, `docs/state-contracts/evidence` and `docs/moon/evidence`\nfrom the Pages build. Cite evidence by commit-pinned github.com links, never github.io; put new evidence\nunder one of those trees, and measure the payload with `tools/pages_payload.py` (bound 1,000,000,000\nregular-file bytes; `docs/state-contracts/R002B.md`).",
+      "status": "PARTLY_MET",
+      "statusBasis": "New evidence stays in the excluded tree, with unchanged product builds observed. Final exact-candidate local/hosted verdicts, payload accounting, merge identity and delivery readback are still pending.",
+      "remainingKinds": [
+        "qualification",
+        "independent_review",
+        "hosted",
+        "delivery",
+        "record"
+      ],
+      "historicalRowIdentity": "reconstructed_not_recovered",
+      "afterCombinedQualification": "R0040_FINAL_ROW_DISPOSITION_PENDING",
+      "preparationCheckpointStatus": "PARTLY_MET",
+      "evidenceRefs": [
+        "builds",
+        "population",
+        "v1",
+        "review",
+        "hosted",
+        "delivery",
+        "closure"
+      ],
+      "remainingActions": [
+        "Retain the full registered ledger/verdicts, V1/pins, payload and exact-head review; after authorized merge obtain identical public-byte readback and truthful final records."
+      ]
+    }
+  ],
+  "snapshotAtUtc": "2026-12-01T17:32:38+00:00",
+  "candidateBinding": {
+    "kind": "INTEGRATED_WORKTREE",
+    "observedHead": "97c17add3ea395548de365fbc9f3313bd54775bd",
+    "reviewedCommit": "R0040_REVIEWED_COMMIT_PENDING",
+    "note": "Integrated offline repairs are prepared from the published checkpoint; the final reviewed commit and exact-head gates are recorded in draft PR191 after they occur. No final qualification is predicted."
+  },
+  "priorPreparationCheckpointCounts": {
+    "PARTLY_MET": 71,
+    "NOT_APPLICABLE": 8,
+    "MET": 15,
+    "MET_ON_BRANCH": 3,
+    "NOT_MET": 17
+  },
+  "finalCombinedQualificationCounts": "R0040_FINAL_COMBINED_RECONCILIATION_PENDING",
+  "statusDefinitions": {
+    "MET": "The bounded obligation is satisfied in the retained main record or unchanged scope; this does not certify the whole order.",
+    "MET_ON_BRANCH": "This individual source/document obligation is complete on the unmerged branch, with stated provenance; final whole-candidate qualification remains separate.",
+    "PARTLY_MET": "Some required work/evidence exists, with the explicitly named remaining work or resource.",
+    "NOT_MET": "Required decision/evidence is absent, or the filed criterion is known not to be met; preparation does not turn it into partial acceptance.",
+    "NOT_APPLICABLE": "Conditionally uncommissioned or explicitly excluded scope; does not waive other obligations."
+  },
+  "remainingKindDefinitions": {
+    "owner": "Unmade gate, threshold/policy/scope decision or specific consent.",
+    "offline": "Product/model/redevelopment/derivation work still required; not merely waiting for a browser.",
+    "prototype_source": "Exact original/research family source/assets absent or not yet qualified; pinned report/hash is insufficient.",
+    "private_custody": "Original private packs/keys/manifests/protocol and retention evidence.",
+    "browser": "Actual native engine observation/acquisition, separately from source tests.",
+    "physical_display": "Real first-generation display/playback and viewing qualification.",
+    "human": "Required independent people, naturalness/recognition responses or skeptic panel.",
+    "device": "Real low-end hardware and declared physical reference.",
+    "qualification": "Exact-candidate registered gates, clean builds, V1/pins/payload and bound receipts.",
+    "independent_review": "Fresh independent assessment of the frozen exact candidate.",
+    "hosted": "Exact-head hosted job verdicts, with literal strings.",
+    "delivery": "Authorized merge and exact-merge public-byte identity.",
+    "record": "Actual evidence/decision/certificate record still to be retained or finalized."
+  },
+  "evidenceCatalog": {
+    "main": {
+      "label": "pinned main contract",
+      "href": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0040.md",
+      "scope": "Recorded main phase-1 choices and retained-product limits; not new-branch qualification."
+    },
+    "contract": {
+      "label": "current R0040 receiving record",
+      "href": "../../../R0040.md",
+      "scope": "Unmerged source-preparation record; no native or owner acceptance."
+    },
+    "owner": {
+      "label": "PROPOSED owner sheet",
+      "href": "../../../R0040-owner-decisions-proposed.md",
+      "scope": "Prepared choices and named contradictions; no decision is inferred."
+    },
+    "custody": {
+      "label": "original-pack custody checklist",
+      "href": "original-pack-custody.md",
+      "scope": "Recovery/irrecoverability procedure only; original objects not obtained."
+    },
+    "literature": {
+      "label": "input/literature reconciliation",
+      "href": "../../../R0040-input-literature-reconciliation.md",
+      "scope": "Official/provider and published-table research; application and original-page limits retained."
+    },
+    "ledger": {
+      "label": "forty-entry parameter ledger",
+      "href": "../../../R0040-parameter-ledger.md",
+      "scope": "Source inventory and three gain quantities; not candidate C1 acceptance."
+    },
+    "ledger-code": {
+      "label": "ledger integrity controls",
+      "href": "../../../../../tests/r0040-parameter-ledger.cjs",
+      "scope": "Exact body hash/forty tuples, source binding and restored-enhancement rejection; source controls only."
+    },
+    "d3": {
+      "label": "D3 literal-cell controls",
+      "href": "../../../../../tests/r0040-d3-cells.cjs",
+      "scope": "Six literal amount/interval cells plus equal-rate controls and executed raw-amount mutant; no native claim."
+    },
+    "phase1": {
+      "label": "phase-1 source probes",
+      "href": "../../../../../tests/r0040-rain-red.cjs",
+      "scope": "Source-bound controls; D1/D2 remain explicit phase-3 RED probes and D12 is excluded."
+    },
+    "readout": {
+      "label": "pure readout proposal",
+      "href": "../../../R0040-retained-readout-proposed.md",
+      "scope": "Explicit-policy pure adapter, not wired into qaState and not an adopted classification policy."
+    },
+    "lean": {
+      "label": "both lean comparisons",
+      "href": "../../../../../tools/qa/r0040/lean-comparison.cjs",
+      "scope": "Filed table and tilted centre projection stay distinct; no substituted acceptance criterion."
+    },
+    "lean-tests": {
+      "label": "lean source controls",
+      "href": "../../../../../tests/r0040-lean-comparison.cjs",
+      "scope": "Independently derived numeric examples; ordinal-only and ignored-tilt mutations detected."
+    },
+    "live": {
+      "label": "original-clock/held producers",
+      "href": "../../../R0040-live-producers.md",
+      "scope": "Actual source lifecycles and original attempt clocks; no acquired browser/physical qualification."
+    },
+    "media": {
+      "label": "lossless acquisition instrument",
+      "href": "../../../R0040-lossless-acquisition.md",
+      "scope": "First-generation media/crop/frame-log verification software; synthetic controls are not display evidence."
+    },
+    "paired": {
+      "label": "paired-pixel verifier",
+      "href": "../../../../../tools/qa/r0040/paired-pixels.py",
+      "scope": "Source instrument for registered paired controls; no complete native population supplied."
+    },
+    "pack": {
+      "label": "signed research-pack instrument",
+      "href": "../../../R0040-research-pack.md",
+      "scope": "Real cryptographic/integrity controls; custody seal does not admit a proposed human study."
+    },
+    "campaign": {
+      "label": "campaign plan",
+      "href": "../../../../../tools/qa/r0040/campaign-plan.cjs",
+      "scope": "Prepared all-engine phase-1/research cells, including both horizon directions; not run receipts."
+    },
+    "worker": {
+      "label": "native worker source",
+      "href": "../../../../../tools/qa/r0040/campaign-native.cjs",
+      "scope": "Prepared worker; a browser-installed source file is not a browser execution."
+    },
+    "runbook": {
+      "label": "Windows acquisition runbook",
+      "href": "../../../R0040-campaign-runbook.md",
+      "scope": "Ordered instrument/phase-1/research procedure, DPR1 only; real assets and gates required."
+    },
+    "protocol": {
+      "label": "new H1/H2 preregistration",
+      "href": "human-preregistration-proposed.md",
+      "scope": "PROPOSED; exact thresholds, denominators, exclusions and strata require prospective adoption."
+    },
+    "answers": {
+      "label": "empty primary answer sheet",
+      "href": "human-answer-sheet-template.csv",
+      "scope": "Header-only template; no participant answer exists."
+    },
+    "viewing": {
+      "label": "viewing/device specification",
+      "href": "viewing-and-device-spec.md",
+      "scope": "DPR1 and physical/real-device requirements; no viewing or hardware result."
+    },
+    "closure": {
+      "label": "draft closure records",
+      "href": "closure-records-proposed.md",
+      "scope": "Draft placeholders only; no FINAL certificate, index row or owner acceptance."
+    },
+    "registry": {
+      "label": "current registry notes",
+      "href": "../../../../../IMPLICIT_STATES.md",
+      "scope": "Unmerged PROPOSED notes; machine D/I/V codes unchanged."
+    },
+    "wx001": {
+      "label": "WX001 receiving note",
+      "href": "../../../../../IMPLICIT_STATES.md#ism-wx-001",
+      "scope": "Documentation semantics recorded without a provider call or status-code promotion."
+    },
+    "design": {
+      "label": "current DESIGN",
+      "href": "../../../../../DESIGN.md",
+      "scope": "Unmerged current scope, diagnostic and visual-limit disclosure."
+    },
+    "handoff": {
+      "label": "current HANDOFF",
+      "href": "../../../../../HANDOFF.md",
+      "scope": "Unmerged receiving pointers and outstanding work; not an acceptance receipt."
+    },
+    "history": {
+      "label": "pinned prior physics findings",
+      "href": "https://github.com/theislampill/salah_widget/blob/d90d88704587d987ce47709f1d0801767d552fca/docs/state-contracts/R0040-physics-findings.md",
+      "scope": "Historical reported native/analytical results; underlying private source/capture pack unavailable here."
+    },
+    "volume": {
+      "label": "pinned prior volume sensitivity",
+      "href": "https://github.com/theislampill/salah_widget/blob/d90d88704587d987ce47709f1d0801767d552fca/docs/state-contracts/R0040-volume-law-sensitivity.md",
+      "scope": "Historical unchanged-law calculation; no new observation, calibration or rescale."
+    },
+    "source-controls": {
+      "label": "focused controls: receipt pending",
+      "href": "#receipt-focused-controls-pending",
+      "scope": "Root reports controls executed; consolidated exact-candidate receipt remains pending."
+    },
+    "builds": {
+      "label": "two builds: final receipt pending",
+      "href": "#receipt-clean-builds-pending",
+      "scope": "Root observed two successful worktree builds, each written=0/unchanged=117; clean exact-commit receipt pending."
+    },
+    "v1": {
+      "label": "V1/pins: pending",
+      "href": "#receipt-v1-and-pins-pending",
+      "scope": "Root reports working-tree V1 including its negative control, Pages and pins PASS after missing tracked evidence was materialized; final exact-commit receipts remain pending."
+    },
+    "population": {
+      "label": "full population: pending",
+      "href": "#receipt-full-population-pending",
+      "scope": "Focused source tests do not replace the full registered ledger adjudication."
+    },
+    "review": {
+      "label": "independent exact-head review: pending",
+      "href": "#receipt-independent-review-pending",
+      "scope": "No current exact-head independent assessment supplied."
+    },
+    "hosted": {
+      "label": "hosted exact-head verdicts: pending",
+      "href": "#receipt-hosted-qualification-pending",
+      "scope": "No final hosted verdict strings supplied."
+    },
+    "delivery": {
+      "label": "merge/readback: pending",
+      "href": "#receipt-merge-and-delivery-pending",
+      "scope": "No round-8 merge or exact-merge public-byte identical verdict."
+    },
+    "native": {
+      "label": "native corpus: not run",
+      "href": "#receipt-native-corpus-not-run",
+      "scope": "Prepared cells/instruments do not supply native pixels, physical display or a completed research corpus."
+    },
+    "humans": {
+      "label": "people/devices: not run",
+      "href": "#receipt-human-and-device-not-run",
+      "scope": "No H1/H2, skeptic panel, physical-display or real-low-end-device findings."
+    },
+    "inflight": {
+      "label": "bounded source/analytical investigation",
+      "href": "../../../R0040-inflight-investigation.md",
+      "scope": "Pinned retained CSS mechanism and finite-cohort sensitivity/control results; no physical/native G4 acceptance."
+    },
+    "performance": {
+      "label": "scoped performance instrument and remaining P2 obligations",
+      "href": "../../../R0040-performance-measurement.md",
+      "scope": "Source-qualified callback timing, actual Chromium throttle and bound selection only; native/full-frame/device/G-9 results absent."
+    },
+    "qualification-history": {
+      "label": "retained qualification failures and countermeasures",
+      "href": "../../../R0040-qualification-preparation.md",
+      "scope": "Earlier failed exact-head runs and source/environment repairs; final-candidate gates are separately pending."
+    }
+  },
+  "pendingReceipts": [
+    {
+      "id": "focused-controls-pending",
+      "heading": "Receipt focused controls pending",
+      "state": "SOURCE_CONTROLS_RECORDED_FINAL_GATE_PENDING",
+      "record": "The offline-authoring-receipt.json records selected failing-before and passing-after source controls, log digests and exact input inventory. The controlled results include D3, parameter integrity, request-plan/resume history, source-pose cleanup and real HTTP producer behavior. The separate media/worker documentation bounds synthetic and adapter controls. Final full-population and independent exact-candidate qualification remain separate.",
+      "receipt": "R0040_FOCUSED_SOURCE_RECEIPT_PENDING"
+    },
+    {
+      "id": "clean-builds-pending",
+      "heading": "Receipt clean builds pending",
+      "state": "TWO_UNCHANGED_WORKTREE_BUILDS_OBSERVED_FINAL_RECEIPT_PENDING",
+      "record": "Root observed two successful build_native.py runs: written=0, unchanged=117 for each. Final clean exact-commit qualification receipt remains pending.",
+      "receipt": "R0040_EXACT_CANDIDATE_BUILD_RECEIPT_PENDING"
+    },
+    {
+      "id": "v1-and-pins-pending",
+      "heading": "Receipt V1 and pins pending",
+      "state": "WORKTREE_V1_PAGES_PINS_PASS_FINAL_RECEIPTS_PENDING",
+      "record": "Root reports working-tree verify_v1 including its negative control, Pages and pin coherence PASS after missing tracked evidence was materialized. This is not the final exact-commit receipt and does not change R8-F04 to MET.",
+      "receipt": "R0040_V1_PIN_RECEIPTS_PENDING"
+    },
+    {
+      "id": "full-population-pending",
+      "heading": "Receipt full population pending",
+      "state": "EARLIER_LOCAL_AND_HOSTED_FAIL_FINAL_GATE_PENDING",
+      "record": "The full local ef4fc4fd run ended FAIL after2,490.027 seconds; the same-tree published97c17add hosted run46717736891 ended FAIL after1,464.953 seconds. Tracked-input restoration, no-bytecode startup, assertion-preserving bounded partition and pinned media setup address observed causes. Every earlier verdict is retained in qualification-remediation-history.json. The amended final candidate still requires the complete registered verdict.",
+      "receipt": "R0040_REGISTERED_POPULATION_RECEIPT_PENDING"
+    },
+    {
+      "id": "independent-review-pending",
+      "heading": "Receipt independent review pending",
+      "state": "EARLIER_CHECKPOINT_REVIEW_RETAINED_NEW_CANDIDATE_PENDING",
+      "record": "The repaired ef4fc4fd checkpoint received a bounded independent source PASS and97c17add received a full-tree object comparison. New performance, media setup and partition changes require a fresh digest-bound assessment of the actual new candidate; earlier work supplies no final currentness credit.",
+      "receipt": "R0040_INDEPENDENT_REVIEW_RECEIPT_PENDING"
+    },
+    {
+      "id": "hosted-qualification-pending",
+      "heading": "Receipt hosted qualification pending",
+      "state": "EARLIER_CHECKPOINT_J1_J4_J5_PASS_SUITES_FAIL_FINAL_PENDING",
+      "record": "Published97c17add run46717736891 records J1 PASS, J4 PASS, J5 PASS and J2+J3 FAIL because ffmpeg was missing. The explicit pinned setup is prepared; its actual hosted admission and all final-head job verdicts remain pending.",
+      "receipt": "R0040_HOSTED_VERDICT_RECEIPTS_PENDING"
+    },
+    {
+      "id": "merge-and-delivery-pending",
+      "heading": "Receipt merge and delivery pending",
+      "state": "NOT_MERGED_NOT_DELIVERED",
+      "record": "Round8 has no merge or exact-merge public Pages byte readback; no identical verdict or final acceptance/comment identifier is fabricated.",
+      "receipt": "R0040_MERGE_DELIVERY_RECEIPTS_PENDING"
+    },
+    {
+      "id": "native-corpus-not-run",
+      "heading": "Receipt native corpus not run",
+      "state": "NOT_RUN",
+      "record": "No native three-engine, physical-display, natural-expiry or completed research acquisition is supplied. Qualified family assets/owner choices/model work precede the gated research campaign.",
+      "receipt": "R0040_NATIVE_CORPUS_NOT_OBTAINED"
+    },
+    {
+      "id": "human-and-device-not-run",
+      "heading": "Receipt human and device not run",
+      "state": "NOT_RUN",
+      "record": "No H1/H2 participant response, ≥5-person skeptic panel, physical viewing or real low-end device result exists; the resource proposal remains NOT EFFECTIVE.",
+      "receipt": "R0040_HUMAN_DEVICE_RESULTS_NOT_OBTAINED"
+    }
+  ],
+  "outstandingOwnerGates": [
+    "G-1",
+    "G-2",
+    "G-4",
+    "G-7",
+    "G-9",
+    "G-10",
+    "G-12"
+  ],
+  "publicationReceiptPolicy": "This committed source-preparation checkpoint predates exact-head review and hosted execution. Their actual results and any resulting F03/F04/F05 row promotions are recorded in the associated draft pull request body, bound to the immutable reviewed commit, without amending owner/native/human requirements.",
+  "qualificationSupplement744": {
+    "record": "qualification-generator-remediation-744cc428.json",
+    "parentCommit": "744cc428e77af71a8520c0758c4360401f3079ba",
+    "parentSourceAssessment": "PASS, exact offline source only",
+    "parentFullLocalVerdict": "FAIL",
+    "parentFullLocalGroups": 99,
+    "parentJ2": "PASS_WITH_DECLARED_FAILURES (9)",
+    "parentJ3": "FAIL",
+    "parentHosted": "PENDING_PUBLICATION",
+    "patchedTmpfsGenerator": "FAIL:21/22; no registration census in this attempt",
+    "patchedDiskFocused": "PASS:46 registration +22 generator cases; source unchanged",
+    "scope": "Original12 generator test bodies and assertions preserved. Focused working-tree evidence cannot qualify the replacement exact commit. Earlier source assessment does not assess later patch.",
+    "matrixChanged": false,
+    "F03F04F05Promoted": false,
+    "ownerAmendmentEffective": false,
+    "replacementQualification": "PENDING_EXACT_SOURCE_LOCAL_AND_HOSTED_GATES"
+  }
+}

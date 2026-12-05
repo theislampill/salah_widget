@@ -1,0 +1,155 @@
+{
+  "schema": "r0040-source-review-remediation-v2",
+  "scope": "Linux source controls only; no browser, native, physical, human, device or owner qualification",
+  "blockedCheckpoint": {
+    "commit": "80ade99550fa7b67474532b251b21d821df0024e",
+    "tree": "76d40297d03659551a1bfc28451f75d41f8b64c0",
+    "verdict": "BLOCKED",
+    "independentReportSha256": "ddb2f4479abb131393a2d2024e0a533b659e6950f475575927b117827dd92171",
+    "packetSha256": "1c73a6bfcf50e63117c52a41312b7439ef762d047b0c5612e62d808df1252950",
+    "findings": [
+      {
+        "id": "80ade995-B1",
+        "finding": "A current raw timing binding admits a stale inner throttle binding and unrelated calibration clock/scope into the scoped summary and full scoped census.",
+        "owner": "tools/qa/r0040/performance.cjs",
+        "evidence": "48 retained source-control cells entered COMPLETE_SCOPED_METRIC_CENSUS; no full-frame or native PASS was claimed.",
+        "requiredCountermeasure": "Join the exact emitted throttle identity to the current timing binding; validate the actual emitted calibration clock/scope for every paired batch, while preserving explicit research 1x NOT PERFORMED calibration."
+      },
+      {
+        "id": "80ade995-B2",
+        "finding": "The real early L1 crop clock validator can reject a slow complete research acquisition before its separately usable scoped timing is retained.",
+        "owner": "tools/qa/r0040/campaign-native.cjs",
+        "evidence": "Actual Python clock validation rejected a complete 60-second 20Hz acquisition with positive 30ms callback timing; no timing files survived the worker path.",
+        "requiredCountermeasure": "Retain complete original-clock timing before every recorder stop/crop/L1 gate, keep the subsequent media gate unchanged, and verify equality to the later media interval when available."
+      },
+      {
+        "id": "80ade995-B3",
+        "finding": "An isolation failure observed by environment.finish waits behind asynchronous server close before it reaches the failure journal; a held CONNECT socket produces NOT RUN with no terminal journal.",
+        "owner": "tools/qa/r0040/campaign-native.cjs",
+        "evidence": "A real held loopback CONNECT resource reproduced the 5-second cleanup timeout. The ordinary closed-resource positive control retained FAIL.",
+        "requiredCountermeasure": "Make immediate bound failure recording part of the shared environment-disposal boundary, before any asynchronous close, including late acquired resources. This is a structural failure-retention repair."
+      },
+      {
+        "id": "80ade995-B4",
+        "finding": "Custody trusts PASS aggregates while matching current/terminal acceptance rows contain FAIL or REVIEW REQUIRED, losing their required effect on failure counts and study admission.",
+        "owner": "tools/qa/r0040/research-pack.cjs",
+        "evidence": "Real manifest hashing/signing reproduced cell PASS and retainedFailureCount zero for a FAIL leaf; a REVIEW REQUIRED leaf lost the required admission reason. Media reading was explicitly stubbed; this is source custody evidence only.",
+        "requiredCountermeasure": "Validate current and historical row identities, statuses, exact declared populations and conservative aggregate ordering; preserve genuine negative history and valid legacy id/row forms."
+      },
+      {
+        "id": "80ade995-B5",
+        "finding": "A documented fresh pack output nested inside an attempt enters its own inventory only during verification, making an unchanged just-sealed pack fail verification.",
+        "owner": "tools/qa/r0040/research-pack.cjs",
+        "evidence": "Root output sealed and verified; fresh nested output sealed then failed MANIFEST_CONTENT_CHANGED.",
+        "requiredCountermeasure": "Sign the exact envelope-relative path and exclude only that newly created envelope from recollection, keeping all pre-existing and unrelated files in custody."
+      }
+    ]
+  },
+  "counterexamples": [
+    {
+      "finding": "B1",
+      "label": "stale-throttle.cjs",
+      "sha256": "587aeb7dc786d3a6fb156c6c35c842497f70a4786c5bd4b96da480ec908f019c"
+    },
+    {
+      "finding": "B2",
+      "label": "slow-research-loss.cjs",
+      "sha256": "045a791c5b7572d1c3d8681de7bb68055825d0a614e1957ffebe5e125222a5a1"
+    },
+    {
+      "finding": "B3",
+      "label": "isolation-cleanup-loss.cjs",
+      "sha256": "72c32883dbd509df1733fd3124fb892219f07335e755f60b18793e072e43f3c5"
+    },
+    {
+      "finding": "B4/B5",
+      "label": "pack-counterexample.cjs",
+      "sha256": "c9145c0912be33462754bfe6656f579e6f8f685cceb5bad34299af920a52672f"
+    }
+  ],
+  "repairReceipts": [
+    {
+      "findings": [
+        "80ade995-B1",
+        "80ade995-B2",
+        "80ade995-B3"
+      ],
+      "receipt": "b1-b2-b3-source-repair.json",
+      "receiptSha256": "a4461fcc0b05608976717e7e23707af67c19244647fcc10a021cdf99061ed824",
+      "tests": 100,
+      "passed": 100,
+      "skipped": 0,
+      "fullPopulationCredit": false
+    },
+    {
+      "findings": [
+        "80ade995-B4",
+        "80ade995-B5"
+      ],
+      "receipt": "b4-b5-source-repair.json",
+      "receiptSha256": "3eb6bf074fa7e8b7f8146fd369c1644a9c07b447d651d62d30b60572467d568d",
+      "tests": 36,
+      "passed": 36,
+      "skipped": 0,
+      "seededDefectsKilled": 5,
+      "fullPopulationCredit": false
+    }
+  ],
+  "changedAssertions": [
+    {
+      "files": [
+        "tests/r0040-performance.cjs",
+        "tests/r0040-performance-selection.cjs",
+        "tests/r0040-native-worker.cjs"
+      ],
+      "change": "Existing positive fixtures now supply the binding/calibration/plan relationships and completed-marker fields emitted by the actual producer. All existing84 assertions and thresholds remain.",
+      "newControls": 16,
+      "criterionWeakened": false
+    },
+    {
+      "files": [
+        "tests/r0040-research-pack.cjs",
+        "tests/r0040-research-pack-custody.cjs"
+      ],
+      "change": "All20 original media controls are byte-unchanged.36 new custody controls validate rows, conservative aggregates, exact envelope census and valid older envelope compatibility; five targeted mutants are killed.",
+      "criterionWeakened": false
+    }
+  ],
+  "exactReplacementCandidateAssessment": "PENDING_PR191_RECEIPTS",
+  "localAndHostedWholePopulation": "PENDING_PR191_RECEIPTS",
+  "nativeQualified": false,
+  "humanQualified": false,
+  "ownerAccepted": false,
+  "criteriaChanged": false,
+  "failureLedgerChanged": false,
+  "prePublicationCompatibilityCorrection": {
+    "observed": "The initial unmerged repair refused previously valid old envelopes only because they lacked the new envelope metadata.",
+    "red": {
+      "pass": 31,
+      "fail": 5
+    },
+    "countermeasure": "Fresh shared semantic validation with no file exclusion and an exact legacy metadata projection; new envelopes keep signed path.",
+    "green": {
+      "pass": 36,
+      "fail": 0
+    },
+    "actual80ade995SealerControl": "Old root/outside-attempt envelopes verify; old broken nested and stale-PASS envelopes remain refused.",
+    "oldSignedBytesRewritten": false
+  },
+  "integratedPreflight": {
+    "receipt": "integrated-repair-preflight-receipt.json",
+    "tests": 330,
+    "verdict": "PASS",
+    "sourceUnchanged": true,
+    "wholePopulationCredit": false
+  },
+  "replacementDisposition5ed493c1": {
+    "verdict": "BLOCKED",
+    "record": "source-review-remediation-5ed493c1.json",
+    "findings": [
+      "Independent isolation failure lost after a killed control",
+      "Valid old review-only terminal shape refused"
+    ],
+    "earlierFocusedPassDoesNotQualifyReplacement": true
+  }
+}

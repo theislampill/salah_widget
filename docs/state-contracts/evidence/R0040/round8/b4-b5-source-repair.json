@@ -1,0 +1,219 @@
+{
+  "schema": "r0040-pack-custody-repair-source-controls-v1",
+  "baseline": {
+    "commit": "80ade99550fa7b67474532b251b21d821df0024e",
+    "tree": "76d40297d03659551a1bfc28451f75d41f8b64c0",
+    "independentReviewSha256": "ddb2f4479abb131393a2d2024e0a533b659e6950f475575927b117827dd92171",
+    "independentVerdict": "BLOCKED; historical review retained"
+  },
+  "ownedFindings": [
+    "B4",
+    "B5"
+  ],
+  "scope": "isolated source controls; real Ed25519, filesystem census and SHA-256; explicit synthetic media-reader adapter; zero media subprocesses, browser, human or device observations",
+  "qualification": {
+    "nativeQualified": false,
+    "humanQualified": false,
+    "ownerAccepted": false,
+    "exactCandidateIndependentAssessment": "PENDING",
+    "wholePopulation": "NOT_RUN_BY_THIS_TASK"
+  },
+  "node": "24.14.0",
+  "environment": {
+    "NODE_USE_ENV_PROXY": "0",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUTF8": "1"
+  },
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r0040-research-pack-custody.cjs"
+  ],
+  "controls": [
+    {
+      "label": "pre-repair24",
+      "exitCode": 1,
+      "path": "red-custody-controls.log",
+      "sha256": "fde948b9bf23cbc15d4a7ec96d1d3fc001676b881066bc60273c06414db3fd5f",
+      "bytes": 22434,
+      "tests": 24,
+      "pass": 2,
+      "fail": 22,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "label": "same24-after-repair",
+      "exitCode": 0,
+      "path": "green-custody-attempt1.log",
+      "sha256": "b30958d03303e853bdc5bea02c8ee9425f6f99e3bbdc5753bb7a48ab66b08cc4",
+      "bytes": 5511,
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "label": "expanded31-with-five-seeded-defects",
+      "exitCode": 0,
+      "path": "green-custody-final.log",
+      "sha256": "e4126b45e61f1166119aef02ac7525c05eb706e78a9ab7e000d2e29e0c5303b4",
+      "bytes": 7110,
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "label": "compatibility-red36",
+      "exitCode": 1,
+      "path": "red-legacy-compatibility.log",
+      "sha256": "85eb94d9e247bb251e43b53aec1701327671fe78121f2da334a4c9bae1fe5c4e",
+      "bytes": 14979,
+      "tests": 36,
+      "pass": 31,
+      "fail": 5,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "label": "final36-with-legacy-compatibility-and-five-defect-controls",
+      "exitCode": 0,
+      "path": "green-legacy-compatibility.log",
+      "sha256": "53a08450591ea269aa52eec1118bdfef5eaf4ae5806b00c180e653ec44f9bce4",
+      "bytes": 8358,
+      "tests": 36,
+      "pass": 36,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  ],
+  "reproductions": {
+    "red": {
+      "path": "independent-red-reproduction.json",
+      "sha256": "29e6bb24a3ac370fe47494d8e8597e7e530b2b1636faeed0e6f0691fb4bfcf01",
+      "bytes": 4836
+    },
+    "originalScript": {
+      "path": "independent-counterexample-original.cjs",
+      "sha256": "c9145c0912be33462754bfe6656f579e6f8f685cceb5bad34299af920a52672f",
+      "bytes": 9574
+    },
+    "isolatedRedDriver": {
+      "path": "independent-counterexample-isolated.cjs",
+      "sha256": "0b7a8d7be59803841e44121df18e10c6bffdd3ec52a4cb52c4c975e211f3f1e3",
+      "bytes": 9615
+    },
+    "greenDriver": {
+      "path": "independent-green-reproduction.cjs",
+      "sha256": "1196f0f5755991482f665503a96712e2ded3fc6412f827deaa13fe05805fef32",
+      "bytes": 9458
+    },
+    "adaptations": "RED driver changes only repository constant to isolated exact source. GREEN driver retains the same fixtures/operations and catches/asserts the repaired B4 refusals so all four outcomes can be retained.",
+    "initialGreenHistorical": {
+      "path": "independent-green-reproduction.json",
+      "sha256": "dbd0cb153eb05ff0b5c595dc530b030e553090b07b1a1df5fa1a4d4a0f870b07",
+      "bytes": 2574
+    },
+    "actualPublished80aSealerCompatibility": {
+      "path": "actual-80a-legacy-compatibility.json",
+      "sha256": "ed8a094f5ea409a400ff4ef3e75be82a004432dade52b90c81d620bfa49a6652",
+      "bytes": 2469
+    },
+    "actualPublished80aSealerDriver": {
+      "path": "actual-80a-legacy-compatibility.cjs",
+      "sha256": "8a095a19e77dfaa83ad641d9ef77b4d9b98b414b11ac98efa0c48e051a63da39",
+      "bytes": 9790
+    }
+  },
+  "mutants": [
+    {
+      "defect": "aggregate severity check bypass",
+      "status": "KILLED_BY_BEHAVIORAL_CONTROL"
+    },
+    {
+      "defect": "historical review admission effect omitted",
+      "status": "KILLED_BY_BEHAVIORAL_CONTROL"
+    },
+    {
+      "defect": "current envelope included in its inventory",
+      "status": "KILLED_BY_BEHAVIORAL_CONTROL"
+    },
+    {
+      "defect": "basename-wide envelope exclusion",
+      "status": "KILLED_BY_BEHAVIORAL_CONTROL"
+    },
+    {
+      "defect": "signed envelope path check omitted",
+      "status": "KILLED_BY_BEHAVIORAL_CONTROL"
+    }
+  ],
+  "files": [
+    {
+      "path": "tools/qa/r0040/research-pack.cjs",
+      "sha256": "810b30212b1f47da03c53391dc0ea1a0ed6aee8bc863008453465b1b31c0894d",
+      "bytes": 34181
+    },
+    {
+      "path": "tests/r0040-research-pack-custody.cjs",
+      "sha256": "9211bdbadc2bd4fdc03a75ef0fd5303ef8eb7d7939dd244d96047ad8b8b0e321",
+      "bytes": 29654
+    }
+  ],
+  "legacyMediaTests": {
+    "path": "tests/r0040-research-pack.cjs",
+    "sha256": "26d86325b3b0d07211ef75ce42d0cb014ea9187095724d9825d5da24ba8ff2ee",
+    "changed": false,
+    "executed": false,
+    "reason": "existing20 real-media controls retained for root-owned gates; no FFmpeg run in this task"
+  },
+  "patch": {
+    "path": "research-pack-custody.patch",
+    "sha256": "0a6d9c7bf1e8098c079da5220f82302d13f40a656ca226e01f18248778ec1908",
+    "bytes": 46249
+  },
+  "handoff": [
+    {
+      "path": "input-contract-delta.md",
+      "sha256": "f71bfa32f0c436979364488b12d60363e720ad55187c0aea20b8b48ac8b5dcac",
+      "bytes": 7562
+    },
+    {
+      "path": "registration-proposed.json",
+      "sha256": "3a1262a1406c0a32095b4aecd1895527183d55db18957691a8d2e925a4c4740a",
+      "bytes": 323
+    }
+  ],
+  "legacyCompatibility": {
+    "reader": "same fresh semantic collection, no envelope exclusion, exact legacy metadata projection",
+    "oldSourceSha256": "fb1987b9f8f506204641ee46c8ba34993be2fbba6a75c49dc31ab6d27475b3e1",
+    "oldRoot": "VERIFIED_CUSTODY",
+    "oldOutsideAttempt": "VERIFIED_CUSTODY",
+    "oldBrokenNested": "REFUSED/MANIFEST_CONTENT_CHANGED",
+    "oldStaleFail": "REFUSED/ROW_RESULTS_AGGREGATE",
+    "oldStaleReview": "REFUSED/ROW_RESULTS_AGGREGATE",
+    "oldSignedBytesRewritten": false,
+    "controlPrivateKeyDeleted": true
+  },
+  "supersededHandoff": [
+    {
+      "path": "pre-legacy-compatibility/research-pack-custody.patch",
+      "sha256": "2ccec448295b3880d24bd411745431b7c7bc388f198838ade2945e5bc7a94188",
+      "bytes": 41683
+    },
+    {
+      "path": "pre-legacy-compatibility/source-controls-receipt.json",
+      "sha256": "3b5c47a5110907180c2ff9579fd55a659a0e10b0a5587431fece4da1af907e47",
+      "bytes": 4970
+    },
+    {
+      "path": "pre-legacy-compatibility/input-contract-delta.md",
+      "sha256": "3ce298b6f2b947fc4c0f6a50ee56e8d0e93b73e1b6c8ecc10d07725a4d00c746",
+      "bytes": 5914
+    }
+  ]
+}

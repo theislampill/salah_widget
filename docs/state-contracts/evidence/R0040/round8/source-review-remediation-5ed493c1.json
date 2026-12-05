@@ -1,0 +1,154 @@
+{
+  "schema": "r0040-source-review-remediation-v3",
+  "scope": "Linux source preparation only; no browser, Windows, native, physical, human, device, owner or delivery acceptance",
+  "blockedCheckpoint": {
+    "commit": "5ed493c14d540a774c290c55ade016ed1aafdc52",
+    "tree": "235b96124d4eeecaf1de5910d18a1053a63d654a",
+    "verdict": "BLOCKED",
+    "independentReportSha256": "d7b1d3ce40739eab5fff93ffbbb7b5ab2d3bef126b1fb4a21cd14602bc9431c5",
+    "packetSha256": "a8ac15f9d17e4530240bfdb98c18d904703de10481bdd02cb750614c7e51edc2",
+    "currentnessReceiptSha256": "9edd0fafa64797abbc8a756bad150456322ea9c6dfff3a2094369c19028b33bc",
+    "findings": [
+      {
+        "id": "5ed493c1-F1",
+        "class": "lost-required-failure / wrong-controller-verdict",
+        "finding": "A correctly killed negative control leaves mutation.killed on the shared report. A later independent isolation FAIL is rejected by the failure journal, and the actual controller returns NOT RUN.",
+        "owner": [
+          "tools/qa/r0040/failure-journal.cjs",
+          "tools/qa/r0040/campaign-native.cjs"
+        ],
+        "baselineArms": [
+          {
+            "case": "ordinary cell plus isolation",
+            "worker": "FAIL",
+            "journal": true,
+            "controller": "FAIL"
+          },
+          {
+            "case": "killed sign-flip control alone",
+            "worker": "PASS",
+            "journal": false,
+            "controller": "PASS"
+          },
+          {
+            "case": "same killed control plus isolation",
+            "worker": "FAIL",
+            "journal": false,
+            "controller": "NOT RUN"
+          }
+        ],
+        "systemicCause": "Expected control outcomes and independently observed required failures share ambient mutable report metadata. The journal mistakes control metadata for the cause of every later failure.",
+        "requiredCountermeasure": "Separate immutable expected-assessment facts from typed required-failure provenance across every producer, publisher and reader; retain synchronous first-failure dominance, exact request binding and valid v1 inputs. Parent termination and resume must consume the same validated provenance."
+      },
+      {
+        "id": "5ed493c1-F2",
+        "class": "refusal-of-valid-input",
+        "finding": "The common row validator wrongly requires acquisition completion on both the current REVIEW attempt and its terminal. Actual unchanged80ade995 accepts the documented attempt-only shape and signs it with review admission blocked; 5ed rejects the same signed bytes.",
+        "owner": [
+          "tools/qa/r0040/research-pack.cjs",
+          "tests/r0040-research-pack-custody.cjs"
+        ],
+        "systemicCause": "A shared row/aggregate validator also enforces an attempt-specific acquisition field for terminal records.",
+        "requiredCountermeasure": "Separate record-role completion rules from row/aggregate checks. Preserve optional terminal omission and reject explicit contradictory terminal claims; keep missing-attempt refusal, review blockers, adverse-history checks and exact signatures. No owner amendment is needed."
+      }
+    ]
+  },
+  "thirdRecurrence": {
+    "family": "required-failure-retention",
+    "checkpoints": [
+      "52dc033a0127e169aac84705e0a0af3984d9f3f3",
+      "80ade99550fa7b67474532b251b21d821df0024e",
+      "5ed493c14d540a774c290c55ade016ed1aafdc52"
+    ],
+    "ownerRule": "If the same family of defect returns a third time, stop patching and redesign.",
+    "response": "Qualification stopped; frozen counterexamples retained; explicit separation of expected control assessment and causal failure events designed before implementation. Clearing mutation.killed at a call site is not the countermeasure."
+  },
+  "counterexamples": [
+    {
+      "finding": "F1",
+      "script": "killed-control-isolation.cjs",
+      "scriptSha256": "ebb977b1080ba253eb0210aee0fb15cd819b5c85175f6b0a1cfa8e3e04b7b2b0",
+      "receipt": "killed-control-isolation-result.json",
+      "receiptSha256": "c933566bce268f72161cc5e644125ea4ed9fe43de48991967223890a21b6b7c6"
+    },
+    {
+      "finding": "F2",
+      "script": "compatibility-controls.cjs",
+      "scriptSha256": "2de510107e61a03984a01edffb04fd415f7593d4c859e5ca550698b3a2f672f7",
+      "receipt": "compatibility-result.json",
+      "receiptSha256": "674a2f0eafbb00829800be5ff1533ddb3bad6f583770cbd054613530ebaffb16"
+    }
+  ],
+  "repairReceipts": [
+    {
+      "findings": [
+        "5ed493c1-F1"
+      ],
+      "receipt": "f1-provenance-redesign-receipt.json",
+      "receiptSha256": "7ac478e8936f57038286c29d68d896016eebf833852580d2442e074d6bfe0df9",
+      "design": "f1-provenance-redesign-design.md",
+      "designSha256": "279165d9e04ae523f724176009bfd97e8253e30c043fbc36162171fa2c967a44",
+      "tests": 74,
+      "passed": 74,
+      "skipped": 0,
+      "newControls": 14,
+      "existingControlsUnchanged": 60,
+      "seededDefectsKilled": 4,
+      "wholePopulationCredit": false
+    },
+    {
+      "findings": [
+        "5ed493c1-F2"
+      ],
+      "receipt": "f2-pack-role-source-repair.json",
+      "receiptSha256": "b03fc27d26fc5fcc4aee78c5a51b49564db2ac12066215ee546b0ed86078df90",
+      "tests": 43,
+      "passed": 43,
+      "skipped": 0,
+      "newSeededDefectsKilled": 3,
+      "priorSeededDefectsRetained": 5,
+      "actualOldCompatibilityReceipt": "f2-old-pack-compatibility.json",
+      "actualOldCompatibilityReceiptSha256": "3cc35c576dd2bbade5a3c241ecf5c4cbdd45872e63397194819652a7f5dcfda1",
+      "wholePopulationCredit": false
+    }
+  ],
+  "changedAssertionInventory": [
+    {
+      "files": [
+        "tests/r0040-native-worker.cjs",
+        "tests/r0040-worker-boundaries.cjs",
+        "tests/r0040-campaign.cjs"
+      ],
+      "existingAssertionsChanged": 0,
+      "existingFixturesChanged": 0,
+      "newInstrument": "tests/r0040-failure-provenance.cjs",
+      "newControls": 14,
+      "disposition": "Existing tests remain byte-identical. New composition, independent literal reader, compatibility and mutation controls expose the causal distinction and preserve the original outcomes."
+    },
+    {
+      "file": "tests/r0040-research-pack-custody.cjs",
+      "before": "review requires completed current acquisition in both attempt and terminal",
+      "disposition": "DEFECT CORRECTION, no owner amendment: retain current-attempt completion refusal; replace unsupported missing-terminal refusal with valid review-only custody and its review admission blocker; explicit contradictory terminal claims refuse.",
+      "priorClaimCorrection": "The earlier source record said no criterion changed. The independent review showed that this newly introduced terminal requirement had no controlling basis; that claim does not establish acceptance."
+    },
+    {
+      "file": "tests/r0040-research-pack-custody.cjs",
+      "before": "valid published-v1 root and outside-attempt envelopes remain verifiable after fresh semantic checks",
+      "disposition": "EXPANDED without dropping original inputs: original declared-row/current spelling and undeclared/id spelling, PASS and attempt-only REVIEW, both output locations; original signed bytes retained."
+    }
+  ],
+  "replacementQualification": "PENDING_EXACT_CANDIDATE_INDEPENDENT_AND_LOCAL_HOSTED_RECEIPTS",
+  "nativeQualified": false,
+  "humanQualified": false,
+  "ownerAccepted": false,
+  "failureLedgerChanged": false,
+  "ownerCriteriaAmended": false,
+  "integratedPreflight": {
+    "receipt": "integrated-redesign-preflight-receipt.json",
+    "receiptSha256": "0d2ea5a200b9f073c95608cb7df88db0749b2187fcbe81b8c2ba695bea80766d",
+    "cases": 351,
+    "verdict": "PASS",
+    "sourceUnchanged": true,
+    "wholePopulationCredit": false
+  }
+}

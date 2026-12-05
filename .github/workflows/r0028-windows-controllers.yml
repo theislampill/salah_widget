@@ -84,6 +84,20 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r tools/cp9/windows-requirements.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Provision the verified Windows R0040 media tools
+        if: matrix.subject == 'candidate'
+        timeout-minutes: 5
+        run: |
+          ./tools/cp9/r0040_windows_media.ps1 -RunnerTemp $env:RUNNER_TEMP -PathFile $env:GITHUB_PATH
+      - name: Retain the Windows media prerequisite receipt
+        timeout-minutes: 5
+        if: always() && matrix.subject == 'candidate'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: r0040-windows-media-tools-${{ env.GATE_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r0040-media-evidence/
+          if-no-files-found: error
+          retention-days: 7
       - name: Run the full worktree population and compare its actual verdict
         timeout-minutes: 50
         env:

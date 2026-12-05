@@ -306,7 +306,8 @@ function mentions(name, tokens) {
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
       // R0042 stage 1 (issue 183): prayer and calendar withdrawal at authority boundaries.
       // R0042 completion: prayer publication recovery, marker metadata, progress, badge and restoration.
-      assert.equal(digest(body),"7253f8f139f6f372f6472c50d6fda732c198fbc16c7b5419bb6e8c80925c6b3b",'delegated native script changed');
+      // R0040 PR #191 reconciled with landed R0042 (#183) + owner-approved D01/D03 diagnostic rainPresentation readout.
+      assert.equal(digest(body),"e5ecd2d02e467c06ef8e119f0a36fa747d182084ddda45b5875f5c031d867dd4",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
@@ -314,7 +315,8 @@ function mentions(name, tokens) {
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
       // R0042 completion rebased onto landed R0041 (#143): rebuilt from the same authored entry + R0041 initial Moon bundle.
-      assert.equal(digest(source),"0ed375c37d8d54dc9304164dfc7f8cf1e01f096d81d79a3c9168bbe4244c7ec4",'delegated current generated entry changed');
+      // R0040 PR #191 reconciled with landed R0042 (#183) + owner-approved D01/D03 diagnostic rainPresentation readout.
+      assert.equal(digest(source),"cee50227621ac90011eb3c3a3fc2669695dae55c343fa313124421828f7b6558",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

@@ -787,8 +787,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         spec.loader.exec_module(self.module)
         entries = [e for e in json.loads((ROOT / 'tests/expected-failures.json').read_bytes())['entries']
                    if e['status'] == 'active']
-        names = sorted({e['command'] for e in entries} | set(_WINDOWS_COMPARISON_BASELINE_FAILURES))
-        names += ['synthetic-command-' + str(i) for i in range(92 - len(names))]
+        names = self.module.candidate_command_names()
         self.context = {'subjectHead': 'a' * 40, 'subjectTree': 'b' * 40,
                         'runnerSha256': 'c' * 64, 'populationSha256': 'd' * 64,
                         'ledgerSha256': 'e' * 64, 'expectedCommands': names,
@@ -846,7 +845,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
     def test_complete_candidate_is_admitted(self):
         result = self.compare()
         self.assertTrue(result['expectationMatched'], result)
-        self.assertEqual(result['expectedCommandCount'], 92)
+        self.assertEqual(result['expectedCommandCount'], 99)
         self.assertEqual(result['subjectVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
         self.assertEqual(result['comparisonProcessExitCode'], 0)
 
@@ -864,7 +863,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
                 self.assertFalse(self.compare()['expectationMatched'])
                 prep['paths'] = before
         self.rebind_scientific()
-        for name, role in [('synthetic-command-0', 'runtimeEvents'),
+        for name, role in [('native-runner-contract', 'runtimeEvents'),
                            ('vendor-scientific', 'scientificResultsDirectory')]:
             row = next(row for row in self.receipt['commands'] if row['name'] == name)
             before = copy.deepcopy(row['launchPreparation']['paths'])
@@ -890,9 +889,9 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         self.context['qualificationRole'] = 'baseline'
         self.context['ledgerBlob'] = '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'
         self.receipt['identity']['source']['head'] = self.context['subjectHead']
-        self.context['expectedCommands'].pop()
-        self.receipt['plannedCommands'].pop()
-        self.receipt['commands'].pop()
+        del self.context['expectedCommands'][91:]
+        del self.receipt['plannedCommands'][91:]
+        del self.receipt['commands'][91:]
         self.receipt.update(status='FAIL', verdict='FAIL')
         for row in self.receipt['commands']:
             if row['name'] in _WINDOWS_COMPARISON_BASELINE_FAILURES:
@@ -908,7 +907,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         self.assertEqual(result['subjectVerdict'], 'FAIL')
         self.assertEqual(result['comparisonProcessExitCode'], 1)
         self.assertEqual(result['expectedCommandCount'], 91)
-        self.receipt['commands'][-1]['status'] = 'FAIL'
+        next(row for row in self.receipt['commands'] if row['name'] == 'native-runner-contract')['status'] = 'FAIL'
         self.assertFalse(self.compare('baseline', 1)['expectationMatched'])
 
     def test_candidate_profile_cannot_borrow_the_baseline_count_or_ledger(self):
@@ -925,10 +924,16 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
                 self.receipt['identity']['source']['head'] = self.context['subjectHead']
                 self.assertFalse(self.compare()['expectationMatched'])
         self.context, self.receipt = original_context, original_receipt
-        self.context['expectedCommands'].pop()
-        self.receipt['plannedCommands'].pop()
-        self.receipt['commands'].pop()
-        self.assertFalse(self.compare()['expectationMatched'], 'a coordinated 91-row candidate is incomplete')
+        del self.context['expectedCommands'][92:]
+        del self.receipt['plannedCommands'][92:]
+        del self.receipt['commands'][92:]
+        self.assertFalse(self.compare()['expectationMatched'], 'the coordinated 92-row population omits the R0040 extension')
+
+    def test_candidate_cannot_substitute_an_unregistered_command_at_full_count(self):
+        self.context['expectedCommands'][-1] = 'substituted-command'
+        self.receipt['plannedCommands'][-1]['name'] = 'substituted-command'
+        self.receipt['commands'][-1]['name'] = 'substituted-command'
+        self.assertFalse(self.compare()['expectationMatched'])
 
     def test_integrated_owner_expectations_match_the_actual_union(self):
         path = ROOT / 'docs/state-contracts/R0028-windows-integrated-expected.json'
@@ -938,9 +943,12 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         with mock.patch.object(sys, 'path', [str(ROOT / 'tools/cp9'), *sys.path]):
             runner = runpy.run_path(str(ROOT / 'tools/cp9/run_native_regressions.py'))
         names = [row[0] for row in runner['build_plan'](ROOT, manifest=manifest)]
-        self.assertEqual([row['name'] for row in expected['commands']], names)
-        self.assertEqual(len(names), 92)
-        self.assertEqual(len(set(names)), 92)
+        integrated = [row['name'] for row in expected['commands']]
+        self.assertEqual(expected['commandCount'], len(integrated))
+        self.assertEqual(integrated + expected['r0040Extension']['commands'], names)
+        self.assertEqual(self.module.candidate_command_names(), names)
+        self.assertEqual(len(names), 99)
+        self.assertEqual(len(set(names)), 99)
         self.assertEqual(expected['ledgerBlob'], '1769bbf05cc2faff981d37974db6908392b33309')
         aureole = next(row for row in expected['commands'] if row['name'] == 'real-sky-r0022-aureole-diagnostic')
         self.assertEqual((aureole['status'], aureole['exitCode'], aureole['declaredIds']), ('PASS', 0, []))
@@ -966,7 +974,8 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
             'symlinks available': lambda r: r['ledger']['capabilities'].update({'symlink-unavailable': False}),
             'unexpected failure': lambda r: r['commands'][-1]['ledger']['unexpectedFail'].append({'case': 'x'}),
             'missing declaration': lambda r: r['ledger']['declared'].pop(),
-            'wrong declaration owner': lambda r: r['commands'][0]['ledger']['declaredNotExecuted'][0].update(case='other'),
+            'wrong declaration owner': lambda r: next(row['ledger']['declaredNotExecuted'][0]
+                    for row in r['commands'] if row['ledger']['declaredNotExecuted']).update(case='other'),
             'nonterminal row status': lambda r: r['commands'][-1].update(status='NOT_APPLICABLE'),
         }
         for label, edit in edits.items():

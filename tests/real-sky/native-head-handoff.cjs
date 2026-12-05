@@ -29,7 +29,7 @@ const cloudPublication=[
 const boot=section('async function boot(){','// SINGLE rAF render clock');
 function setup(){
  const r=rig({initial:true,deferWorker:true}),c=r.context;r.head();
- const card={classList:{add(){},remove(){}},style:{setProperty(){}}};
+ const card={dataset:{},classList:{add(){},remove(){}},style:{setProperty(){}}};
  Object.assign(c,{
   _runtimeGeneration:0,_cfgMode:'bare',QA:false,lat:28.5,lon:-81.4,CONFIG:null,_needsDetect:false,
   // This handoff fixture uses ordinary weather mode; the actual receipt owner reads it.

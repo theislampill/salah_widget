@@ -3,6 +3,29 @@
 Context for a fresh agent picking up this repo. The durable design/process docs already exist — read those first
 and don't expect this file to repeat them.
 
+## R0040 offline preparation (Refs #145)
+
+Start with [the round-8 receiving record](docs/state-contracts/R0040.md#round-8-offline-preparation-unmerged-no-acceptance),
+the [proposed owner sheet](docs/state-contracts/R0040-owner-decisions-proposed.md)
+and the [Windows campaign runbook](docs/state-contracts/R0040-campaign-runbook.md).
+This branch prepares tests, clocks/lifecycle producers, lossless acquisition,
+parameter checks, signed pack custody and future records; product bytes are
+unchanged. The eight phase-1 gates, below-horizon label-only fallback and explicit
+SIM 900 s interval remain in force. Resource deferral is proposed, not adopted.
+No native campaign, human study, real-device session, owner acceptance, merge,
+delivery or closure is asserted. Review exact source/test receipts separately
+from future observations. Run instrument qualification first, phase 1 next,
+gated research and its separate scoped performance follow-on next; preserve every failed attempt and do not turn DOM counts
+or a valid signature into pixel/human evidence.
+
+Qualification history matters: exact `744cc428` completed 99 local groups with
+FAIL. The subsequent generator fixture cleanup passed a bounded 46+22-case
+disk-backed preflight after still failing 21/22 on tmpfs. Read the
+[failure and countermeasure record](docs/state-contracts/evidence/R0040/round8/qualification-generator-remediation-744cc428.json)
+before repeating qualification; retain all original assertions and use adequate
+disk-backed temporary space. The replacement still needs its own exact-source
+assessment and complete local/hosted receipts.
+
 ## R0041 Moon lead direction and presence (issue 143)
 
 Read [the R0041 state contract](docs/state-contracts/R0041.md) before changing the Moon host, its presenter or the
