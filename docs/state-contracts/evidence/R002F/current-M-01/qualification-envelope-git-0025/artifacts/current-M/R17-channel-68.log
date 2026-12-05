@@ -1,0 +1,839 @@
+TAP version 13
+# Subtest: pausing an explicit forecast playback retains preview provenance instead of dropping its weather
+ok 1 - pausing an explicit forecast playback retains preview provenance instead of dropping its weather
+  ---
+  duration_ms: 298.377233
+  type: 'test'
+  ...
+# Subtest: loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record
+ok 2 - loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record
+  ---
+  duration_ms: 201.585356
+  type: 'test'
+  ...
+# WEATHER source <TMP>/native-checkout-de579e9-01/index.html SHA256 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031
+# WEATHER config source <TMP>/native-checkout-de579e9-01/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+# WEATHER request-owner SHA256 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031
+# Subtest: B13 M1 four-hour current cannot gain authority from new retrieval
+ok 3 - B13 M1 four-hour current cannot gain authority from new retrieval
+  ---
+  duration_ms: 123.6624
+  type: 'test'
+  ...
+# Subtest: B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval
+ok 4 - B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval
+  ---
+  duration_ms: 19.838571
+  type: 'test'
+  ...
+# Subtest: B13 weather source boundary 899999
+ok 5 - B13 weather source boundary 899999
+  ---
+  duration_ms: 56.691122
+  type: 'test'
+  ...
+# Subtest: B13 weather receipt boundary 899999
+ok 6 - B13 weather receipt boundary 899999
+  ---
+  duration_ms: 59.471762
+  type: 'test'
+  ...
+# Subtest: B13 weather source boundary 900000
+ok 7 - B13 weather source boundary 900000
+  ---
+  duration_ms: 58.732962
+  type: 'test'
+  ...
+# Subtest: B13 weather receipt boundary 900000
+ok 8 - B13 weather receipt boundary 900000
+  ---
+  duration_ms: 72.614721
+  type: 'test'
+  ...
+# Subtest: B13 weather source boundary 900001
+ok 9 - B13 weather source boundary 900001
+  ---
+  duration_ms: 62.032572
+  type: 'test'
+  ...
+# Subtest: B13 weather receipt boundary 900001
+ok 10 - B13 weather receipt boundary 900001
+  ---
+  duration_ms: 73.746043
+  type: 'test'
+  ...
+# WEATHER source <TMP>/native-checkout-de579e9-01/index.html SHA256 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031
+# WEATHER config source <TMP>/native-checkout-de579e9-01/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+# WEATHER request-owner SHA256 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031
+# Subtest: R000C HTTP 500 healthy-shaped body cannot mutate any admitted state
+ok 11 - R000C HTTP 500 healthy-shaped body cannot mutate any admitted state
+  ---
+  duration_ms: 37.674028
+  type: 'test'
+  ...
+# Subtest: R000C historical malformed 500 lookalike is rejected before mutation
+ok 12 - R000C historical malformed 500 lookalike is rejected before mutation
+  ---
+  duration_ms: 8.949265
+  type: 'test'
+  ...
+# Subtest: R000C invalid optional fields and elevation cannot poison drivers
+ok 13 - R000C invalid optional fields and elevation cannot poison drivers
+  ---
+  duration_ms: 61.210898
+  type: 'test'
+  ...
+# Subtest: control: field domain boundaries and negative elevation remain valid
+ok 14 - control: field domain boundaries and negative elevation remain valid
+  ---
+  duration_ms: 45.236074
+  type: 'test'
+  ...
+# WEATHER source <TMP>/native-checkout-de579e9-01/index.html SHA256 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031
+# WEATHER config source <TMP>/native-checkout-de579e9-01/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+# WEATHER request-owner SHA256 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031
+# Subtest: R000D weather headers is busy at 9999ms and released at 10000ms
+ok 15 - R000D weather headers is busy at 9999ms and released at 10000ms
+  ---
+  duration_ms: 44.706212
+  type: 'test'
+  ...
+# Subtest: R000D weather headers timeout permits healthy retry only after existing throttle
+ok 16 - R000D weather headers timeout permits healthy retry only after existing throttle
+  ---
+  duration_ms: 79.86915
+  type: 'test'
+  ...
+# Subtest: R000D weather body is busy at 9999ms and released at 10000ms
+ok 17 - R000D weather body is busy at 9999ms and released at 10000ms
+  ---
+  duration_ms: 15.703508
+  type: 'test'
+  ...
+# Subtest: R000D weather body timeout permits healthy retry only after existing throttle
+ok 18 - R000D weather body timeout permits healthy retry only after existing throttle
+  ---
+  duration_ms: 56.562353
+  type: 'test'
+  ...
+# Subtest: R000D radar headers is busy at 9999ms and released at 10000ms
+ok 19 - R000D radar headers is busy at 9999ms and released at 10000ms
+  ---
+  duration_ms: 6.577697
+  type: 'test'
+  ...
+# Subtest: R000D radar headers timeout permits healthy retry only after existing throttle
+ok 20 - R000D radar headers timeout permits healthy retry only after existing throttle
+  ---
+  duration_ms: 17.306117
+  type: 'test'
+  ...
+# Subtest: R000D radar body is busy at 9999ms and released at 10000ms
+ok 21 - R000D radar body is busy at 9999ms and released at 10000ms
+  ---
+  duration_ms: 6.611834
+  type: 'test'
+  ...
+# Subtest: R000D radar body timeout permits healthy retry only after existing throttle
+ok 22 - R000D radar body timeout permits healthy retry only after existing throttle
+  ---
+  duration_ms: 10.493257
+  type: 'test'
+  ...
+# Subtest: R000D delayed timer delivery cannot admit weather body after absolute elapsed deadline
+ok 23 - R000D delayed timer delivery cannot admit weather body after absolute elapsed deadline
+  ---
+  duration_ms: 6.790629
+  type: 'test'
+  ...
+# Subtest: R000D timeout reason cannot renew stale current, accepted timestamp or cache
+ok 24 - R000D timeout reason cannot renew stale current, accepted timestamp or cache
+  ---
+  duration_ms: 50.947618
+  type: 'test'
+  ...
+# Subtest: R000D saved old timeout after success cannot clear a new active weather owner
+ok 25 - R000D saved old timeout after success cannot clear a new active weather owner
+  ---
+  duration_ms: 57.488536
+  type: 'test'
+  ...
+# Subtest: R0003 old weather success cannot install or persist after target/unit replacement
+ok 26 - R0003 old weather success cannot install or persist after target/unit replacement
+  ---
+  duration_ms: 57.994994
+  type: 'test'
+  ...
+# Subtest: R2F-09 elapsed motion across renewal preserves identity and the independent phase integral
+ok 27 - R2F-09 elapsed motion across renewal preserves identity and the independent phase integral
+  ---
+  duration_ms: 804.190605
+  type: 'test'
+  ...
+# Subtest: R2F-09 reduced motion keeps phases still while actual renewal timing is preserved
+ok 28 - R2F-09 reduced motion keeps phases still while actual renewal timing is preserved
+  ---
+  duration_ms: 620.205299
+  type: 'test'
+  ...
+# Subtest: R2F-09 motion=full overrides reduced motion through the same renewal
+ok 29 - R2F-09 motion=full overrides reduced motion through the same renewal
+  ---
+  duration_ms: 732.515121
+  type: 'test'
+  ...
+# Subtest: R2F-09 renewal retains the existing hidden and missing-frame suspension rules
+ok 30 - R2F-09 renewal retains the existing hidden and missing-frame suspension rules
+  ---
+  duration_ms: 680.88717
+  type: 'test'
+  ...
+# Subtest: R2F-09 seeded renewal reseed is rejected by the continuity behavior
+ok 31 - R2F-09 seeded renewal reseed is rejected by the continuity behavior
+  ---
+  duration_ms: 671.507333
+  type: 'test'
+  ...
+# Subtest: R2F-09 seeded renewal reset is rejected by the continuity behavior
+ok 32 - R2F-09 seeded renewal reset is rejected by the continuity behavior
+  ---
+  duration_ms: 692.547768
+  type: 'test'
+  ...
+# Subtest: R2F-09 seeded renewal phase jump is rejected by the continuity behavior
+ok 33 - R2F-09 seeded renewal phase jump is rejected by the continuity behavior
+  ---
+  duration_ms: 806.12721
+  type: 'test'
+  ...
+# Subtest: R2F-09 seeded renewal duplicate advancement is rejected by the continuity behavior
+ok 34 - R2F-09 seeded renewal duplicate advancement is rejected by the continuity behavior
+  ---
+  duration_ms: 690.457009
+  type: 'test'
+  ...
+# Subtest: R2F-12 absent, empty and foreign-target tracks replace retained current weather with unavailable
+ok 35 - R2F-12 absent, empty and foreign-target tracks replace retained current weather with unavailable
+  ---
+  duration_ms: 500.496124
+  type: 'test'
+  ...
+# Subtest: R2F-12 losing an admitted track replaces the previous in-range preview object
+ok 36 - R2F-12 losing an admitted track replaces the previous in-range preview object
+  ---
+  duration_ms: 161.85576
+  type: 'test'
+  ...
+# Subtest: in-range preview handoff retains its consumed record target and unavailable-marker fences
+ok 37 - in-range preview handoff retains its consumed record target and unavailable-marker fences
+  ---
+  duration_ms: 155.329854
+  type: 'test'
+  ...
+# Subtest: R2F-12 live current and explicit synthetic weather remain available without an hourly track
+ok 38 - R2F-12 live current and explicit synthetic weather remain available without an hourly track
+  ---
+  duration_ms: 158.196764
+  type: 'test'
+  ...
+# Subtest: qualified explicit present fixture remains admitted; its expiry cannot revive no-track model fallback
+ok 39 - qualified explicit present fixture remains admitted; its expiry cannot revive no-track model fallback
+  ---
+  duration_ms: 204.094204
+  type: 'test'
+  ...
+# Subtest: R2F-12a no-track live return reloads cache and requests in the same call, including intervening current admission
+ok 40 - R2F-12a no-track live return reloads cache and requests in the same call, including intervening current admission
+  ---
+  duration_ms: 354.71707
+  type: 'test'
+  ...
+# Subtest: R2F-12b two minutes of current-only responses cannot publish weather in a frozen no-track preview
+ok 41 - R2F-12b two minutes of current-only responses cannot publish weather in a frozen no-track preview
+  ---
+  duration_ms: 5779.795528
+  type: 'test'
+  ...
+# Subtest: R2F-12 control kills restoration of the pure publisher no-track fallback
+ok 42 - R2F-12 control kills restoration of the pure publisher no-track fallback
+  ---
+  duration_ms: 735.278849
+  type: 'test'
+  ...
+# Subtest: R2F-08 units change during a held renewal body rejects old authority and protects successor cleanup
+ok 43 - R2F-08 units change during a held renewal body rejects old authority and protects successor cleanup
+  ---
+  duration_ms: 599.584594
+  type: 'test'
+  ...
+# Subtest: R2F-11 rate-only containment matches the full native loop at renewal and ordinary retry boundaries
+ok 44 - R2F-11 rate-only containment matches the full native loop at renewal and ordinary retry boundaries
+  ---
+  duration_ms: 1545.362315
+  type: 'test'
+  ...
+# Subtest: R2F-11 device five minutes behind: literal source/receipt sign and pure fallback diagnostics
+ok 45 - R2F-11 device five minutes behind: literal source/receipt sign and pure fallback diagnostics
+  ---
+  duration_ms: 124.568668
+  type: 'test'
+  ...
+# Subtest: R2F-11 device five minutes behind: actual loop spacing over the prescribed offset
+ok 46 - R2F-11 device five minutes behind: actual loop spacing over the prescribed offset
+  ---
+  duration_ms: 15738.019003
+  type: 'test'
+  ...
+# {"skewMs":-300000,"requests":[-3000000,-2920000,-2858000,-2796000,-2734000,-2672000,-1797000,-897000,3000],"exemptSteps":[]}
+# Subtest: R2F-11 device five minutes ahead: literal source/receipt sign and pure fallback diagnostics
+ok 47 - R2F-11 device five minutes ahead: literal source/receipt sign and pure fallback diagnostics
+  ---
+  duration_ms: 109.645108
+  type: 'test'
+  ...
+# Subtest: R2F-11 device five minutes ahead: actual loop spacing over the prescribed offset
+ok 48 - R2F-11 device five minutes ahead: actual loop spacing over the prescribed offset
+  ---
+  duration_ms: 12192.618946
+  type: 'test'
+  ...
+# {"skewMs":300000,"requests":[-3000000,-2697000,-2672000,-2610000,-2548000,-2486000,-2424000,-2362000,-1797000,-1773000,-1711000,-1649000,-1587000,-1525000,-1463000,-897000,-874000,-812000,-750000,-688000,-626000,-564000,3000,25000,87000,149000,211000,273000,335000],"exemptSteps":[1788896700000,1788897600000,1788898500000,1788899400000]}
+# Subtest: R2F-11 device three seconds behind: literal source/receipt sign and pure fallback diagnostics
+ok 49 - R2F-11 device three seconds behind: literal source/receipt sign and pure fallback diagnostics
+  ---
+  duration_ms: 267.039965
+  type: 'test'
+  ...
+# Subtest: R2F-11 device three seconds behind: actual loop spacing over the prescribed offset
+ok 50 - R2F-11 device three seconds behind: actual loop spacing over the prescribed offset
+  ---
+  duration_ms: 11250.802654
+  type: 'test'
+  ...
+# {"skewMs":-3000,"requests":[-3000000,-2697000,-1797000,-897000,3000],"exemptSteps":[]}
+# Subtest: R2F-08 seeded obsolete-cleanup defect is rejected while the successor body is pending
+ok 51 - R2F-08 seeded obsolete-cleanup defect is rejected while the successor body is pending
+  ---
+  duration_ms: 582.709212
+  type: 'test'
+  ...
+# Subtest: R2F-11 seeded reversed clock-disagreement sign is rejected by each literal receipt cell
+ok 52 - R2F-11 seeded reversed clock-disagreement sign is rejected by each literal receipt cell
+  ---
+  duration_ms: 399.183113
+  type: 'test'
+  ...
+# Subtest: R2F-11 seeded shorter retry interval is rejected at the ordinary poll boundary
+ok 53 - R2F-11 seeded shorter retry interval is rejected at the ordinary poll boundary
+  ---
+  duration_ms: 467.329717
+  type: 'test'
+  ...
+# Subtest: R2F-12 in-range preview publishes track retrieval instant and age in diagnostics and accessible information
+ok 54 - R2F-12 in-range preview publishes track retrieval instant and age in diagnostics and accessible information
+  ---
+  duration_ms: 211.563255
+  type: 'test'
+  ...
+# Subtest: R2F-12 both endpoints are inside; outside weather is unavailable but track age remains disclosed
+ok 55 - R2F-12 both endpoints are inside; outside weather is unavailable but track age remains disclosed
+  ---
+  duration_ms: 624.4069
+  type: 'test'
+  ...
+# Subtest: R2F-12 three-day-old in-range track stays eligible under explicit simulated time
+ok 56 - R2F-12 three-day-old in-range track stays eligible under explicit simulated time
+  ---
+  duration_ms: 146.831443
+  type: 'test'
+  ...
+# Subtest: R2F-12 missing and future retrieval metadata are disclosed without invented zero age
+ok 57 - R2F-12 missing and future retrieval metadata are disclosed without invented zero age
+  ---
+  duration_ms: 324.503984
+  type: 'test'
+  ...
+# Subtest: R2F-12 absent, empty and foreign-target tracks disclose unavailable provenance rather than current receipt age
+ok 58 - R2F-12 absent, empty and foreign-target tracks disclose unavailable provenance rather than current receipt age
+  ---
+  duration_ms: 447.102668
+  type: 'test'
+  ...
+# Subtest: R2F-12 retrieval age advances with real time while simulated time stays frozen
+ok 59 - R2F-12 retrieval age advances with real time while simulated time stays frozen
+  ---
+  duration_ms: 134.716078
+  type: 'test'
+  ...
+# Subtest: R2F-12 diagnostic age reads publish, request, store and adopt nothing
+ok 60 - R2F-12 diagnostic age reads publish, request, store and adopt nothing
+  ---
+  duration_ms: 148.721435
+  type: 'test'
+  ...
+# Subtest: live and explicit simulated weather do not inherit forecast-preview track metadata
+ok 61 - live and explicit simulated weather do not inherit forecast-preview track metadata
+  ---
+  duration_ms: 241.472529
+  type: 'test'
+  ...
+# Subtest: R2F preview fallback information names the actual forecast or synthetic producer; ordinary live stays current
+ok 62 - R2F preview fallback information names the actual forecast or synthetic producer; ordinary live stays current
+  ---
+  duration_ms: 944.917733
+  type: 'test'
+  ...
+# Subtest: R2F producer-provenance control rejects the former hard-coded current-model label
+ok 63 - R2F producer-provenance control rejects the former hard-coded current-model label
+  ---
+  duration_ms: 270.24768
+  type: 'test'
+  ...
+# Subtest: track-age controls kill wrong clock, omitted disclosure, and an invented age cutoff
+ok 64 - track-age controls kill wrong clock, omitted disclosure, and an invented age cutoff
+  ---
+  duration_ms: 540.900126
+  type: 'test'
+  ...
+# Subtest: F01 repeated captures and final checks retain A without a producer, timestamp or easing mutation
+ok 65 - F01 repeated captures and final checks retain A without a producer, timestamp or easing mutation
+  ---
+  duration_ms: 202.876009
+  type: 'test'
+  ...
+# Subtest: F01 fresh B cannot retain A after the genuine model becomes unavailable
+ok 66 - F01 fresh B cannot retain A after the genuine model becomes unavailable
+  ---
+  duration_ms: 141.329708
+  type: 'test'
+  ...
+# Subtest: F01 successive fresh B/C records do not renew A or its cached decision lifetime
+ok 67 - F01 successive fresh B/C records do not renew A or its cached decision lifetime
+  ---
+  duration_ms: 127.438795
+  type: 'test'
+  ...
+# Subtest: F02 no-model same-record replacement stays withheld until genuine full publication
+ok 68 - F02 no-model same-record replacement stays withheld until genuine full publication
+  ---
+  duration_ms: 104.136803
+  type: 'test'
+  ...
+# Subtest: F01 full-motion missing model revokes A while its completed deck withdraws within eight seconds
+ok 69 - F01 full-motion missing model revokes A while its completed deck withdraws within eight seconds
+  ---
+  duration_ms: 223.176668
+  type: 'test'
+  ...
+# Subtest: F01 full-motion already-withdrawn deck cannot regain authority from availability alone
+ok 70 - F01 full-motion already-withdrawn deck cannot regain authority from availability alone
+  ---
+  duration_ms: 142.551382
+  type: 'test'
+  ...
+# Subtest: F01 full-motion simulation turnover with missing model withdraws only its visual deck
+ok 71 - F01 full-motion simulation turnover with missing model withdraws only its visual deck
+  ---
+  duration_ms: 81.488494
+  type: 'test'
+  ...
+# Subtest: F02 full-motion no-model same-record replacement stays factually withheld through visual withdrawal
+ok 72 - F02 full-motion no-model same-record replacement stays factually withheld through visual withdrawal
+  ---
+  duration_ms: 106.391269
+  type: 'test'
+  ...
+# Subtest: F01 full-motion successive fresh B/C records do not renew A or its cached decision lifetime
+ok 73 - F01 full-motion successive fresh B/C records do not renew A or its cached decision lifetime
+  ---
+  duration_ms: 155.422592
+  type: 'test'
+  ...
+# R000B authored source <TMP>/native-checkout-de579e9-01/src/native/index.html SHA256 67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12
+# Subtest: healthy current model establishes the actual cloud deck and full-model expiry still withdraws
+ok 74 - healthy current model establishes the actual cloud deck and full-model expiry still withdraws
+  ---
+  duration_ms: 210.735469
+  type: 'test'
+  ...
+# Subtest: midnight missing timetable at 901s withdraws joined cloud state and retained raster before another painter
+ok 75 - midnight missing timetable at 901s withdraws joined cloud state and retained raster before another painter
+  ---
+  duration_ms: 105.326176
+  type: 'test'
+  ...
+# Subtest: actual loop painter at 900077ms withdraws after inclusive expiry within the same rendered second
+ok 76 - actual loop painter at 900077ms withdraws after inclusive expiry within the same rendered second
+  ---
+  duration_ms: 115.804395
+  type: 'test'
+  ...
+# Subtest: warm exact-record fresh no-model retains; cold and fresh replacement no-model withhold until real prayer recovery
+ok 77 - warm exact-record fresh no-model retains; cold and fresh replacement no-model withhold until real prayer recovery
+  ---
+  duration_ms: 236.349456
+  type: 'test'
+  ...
+# Subtest: consumed cloud and effect diagnostics stay honest without repairing state or adopting a pending candidate
+ok 78 - consumed cloud and effect diagnostics stay honest without repairing state or adopting a pending candidate
+  ---
+  duration_ms: 94.140771
+  type: 'test'
+  ...
+# Subtest: repeated expired render and paint are idempotent for authority, population, axes and retained resources
+ok 79 - repeated expired render and paint are idempotent for authority, population, axes and retained resources
+  ---
+  duration_ms: 222.306029
+  type: 'test'
+  ...
+# Subtest: same coordinates in a new generation and A-to-B-to-A cannot retain old coverage
+ok 80 - same coordinates in a new generation and A-to-B-to-A cannot retain old coverage
+  ---
+  duration_ms: 111.074708
+  type: 'test'
+  ...
+# Subtest: unknown weather cannot become an observed clear condition and gated overlays withdraw
+ok 81 - unknown weather cannot become an observed clear condition and gated overlays withdraw
+  ---
+  duration_ms: 101.742556
+  type: 'test'
+  ...
+# Subtest: R3A-01 no-timetable celestial paint withdraws crepuscular and anticrepuscular optics even when the effects withdrawal fails
+ok 82 - R3A-01 no-timetable celestial paint withdraws crepuscular and anticrepuscular optics even when the effects withdrawal fails
+  ---
+  duration_ms: 102.930285
+  type: 'test'
+  ...
+# Subtest: R3A-01 the healthy no-timetable sequence writes only zero solar optics, never transient light
+ok 83 - R3A-01 the healthy no-timetable sequence writes only zero solar optics, never transient light
+  ---
+  duration_ms: 97.219043
+  type: 'test'
+  ...
+# Subtest: R3A-01.1 the faults stay recorded under their stages and no scene reset is involved
+ok 84 - R3A-01.1 the faults stay recorded under their stages and no scene reset is involved
+  ---
+  duration_ms: 87.901736
+  type: 'test'
+  ...
+# Subtest: R3A-01.2 with the fault kept for five loop frames the shafts stay withdrawn on every frame
+ok 85 - R3A-01.2 with the fault kept for five loop frames the shafts stay withdrawn on every frame
+  ---
+  duration_ms: 117.111064
+  type: 'test'
+  ...
+# Subtest: R3A-01 a healthy timetable scene keeps its computed crepuscular and anticrepuscular values
+ok 86 - R3A-01 a healthy timetable scene keeps its computed crepuscular and anticrepuscular values
+  ---
+  duration_ms: 142.075479
+  type: 'test'
+  ...
+# Subtest: R3A-01 the no-timetable reset zeroes exactly the listed optics and leaves the solar presentation intact
+ok 87 - R3A-01 the no-timetable reset zeroes exactly the listed optics and leaves the solar presentation intact
+  ---
+  duration_ms: 110.344903
+  type: 'test'
+  ...
+# Subtest: R3A-01 a rendered timetable never enters the no-timetable celestial painter
+ok 88 - R3A-01 a rendered timetable never enters the no-timetable celestial painter
+  ---
+  duration_ms: 159.828543
+  type: 'test'
+  ...
+# Subtest: R2F-12 inside the track: the substitute is wxAt's interpolation, unchanged and presented
+ok 89 - R2F-12 inside the track: the substitute is wxAt's interpolation, unchanged and presented
+  ---
+  duration_ms: 1864.7803
+  type: 'test'
+  ...
+# Subtest: R2F-12 outside the track: before-first and after-last are unavailable and preview clouds withdraw
+ok 90 - R2F-12 outside the track: before-first and after-last are unavailable and preview clouds withdraw
+  ---
+  duration_ms: 1826.124624
+  type: 'test'
+  ...
+# Subtest: R2F-12 a running fast-forward that passes the track end becomes unavailable instead of holding the last hour
+ok 91 - R2F-12 a running fast-forward that passes the track end becomes unavailable instead of holding the last hour
+  ---
+  duration_ms: 1581.949087
+  type: 'test'
+  ...
+# Subtest: R2F-12a explicit live return from an out-of-track preview reloads the cache and requests in the same call
+ok 92 - R2F-12a explicit live return from an out-of-track preview reloads the cache and requests in the same call
+  ---
+  duration_ms: 3160.15639
+  type: 'test'
+  ...
+# Subtest: R2F-12b frozen out-of-track preview: no frame presents a condition for 2 min while live records are fetched
+ok 93 - R2F-12b frozen out-of-track preview: no frame presents a condition for 2 min while live records are fetched
+  ---
+  duration_ms: 4387.038916
+  type: 'test'
+  ...
+# Subtest: preview-lane fresh-data shortcut (retryGate line): out-of-track frozen preview requests nothing while the track is fresh, <= 1/60 s when stale
+ok 94 - preview-lane fresh-data shortcut (retryGate line): out-of-track frozen preview requests nothing while the track is fresh, <= 1/60 s when stale
+  ---
+  duration_ms: 16126.688566
+  type: 'test'
+  ...
+# Subtest: mutation: removing the preview-lane shortcut line is detected
+ok 95 - mutation: removing the preview-lane shortcut line is detected
+  ---
+  duration_ms: 7927.149696
+  type: 'test'
+  ...
+# Subtest: R2F-15e mutation: restoring the endpoint hold in the preview lane is detected
+ok 96 - R2F-15e mutation: restoring the endpoint hold in the preview lane is detected
+  ---
+  duration_ms: 3043.037116
+  type: 'test'
+  ...
+# Subtest: miss -> the next ordinary poll proceeds and succeeds; the miss record is never presented
+ok 97 - miss -> the next ordinary poll proceeds and succeeds; the miss record is never presented
+  ---
+  duration_ms: 8837.872787
+  type: 'test'
+  ...
+# Subtest: provider that never advances: miss, then old steps at R000D spacing — bounded over two simulated hours
+ok 98 - provider that never advances: miss, then old steps at R000D spacing — bounded over two simulated hours
+  ---
+  duration_ms: 33528.930691
+  type: 'test'
+  ...
+# Subtest: genuine failure at renewal keeps the 60 s spacing (HTTP 503 at B + m)
+ok 99 - genuine failure at renewal keeps the 60 s spacing (HTTP 503 at B + m)
+  ---
+  duration_ms: 8784.545484
+  type: 'test'
+  ...
+# Subtest: only one exemption per provider step: after a miss the stage stays early-renewal-miss and renews nothing more
+ok 100 - only one exemption per provider step: after a miss the stage stays early-renewal-miss and renews nothing more
+  ---
+  duration_ms: 8642.550229
+  type: 'test'
+  ...
+# Subtest: hidden card: a step that ends while hidden makes no renewal request; resume uses the ordinary poll
+ok 101 - hidden card: a step that ends while hidden makes no renewal request; resume uses the ordinary poll
+  ---
+  duration_ms: 6351.050499
+  type: 'test'
+  ...
+# Subtest: generation/target change between a miss and the poll: no exemption carries over
+ok 102 - generation/target change between a miss and the poll: no exemption carries over
+  ---
+  duration_ms: 5745.573411
+  type: 'test'
+  ...
+# Subtest: rate bound: a provider that never advances allows at most 2 requests within 60 s (miss + ordinary poll), never 3
+ok 103 - rate bound: a provider that never advances allows at most 2 requests within 60 s (miss + ordinary poll), never 3
+  ---
+  duration_ms: 97689.59164
+  type: 'test'
+  ...
+# Subtest: genuine failure at renewal keeps the 60 s spacing and takes no exemption: malformed body
+ok 104 - genuine failure at renewal keeps the 60 s spacing and takes no exemption: malformed body
+  ---
+  duration_ms: 6338.361591
+  type: 'test'
+  ...
+# Subtest: genuine failure at renewal keeps the 60 s spacing and takes no exemption: JSON body throws
+ok 105 - genuine failure at renewal keeps the 60 s spacing and takes no exemption: JSON body throws
+  ---
+  duration_ms: 6678.449735
+  type: 'test'
+  ...
+# Subtest: genuine failure at renewal keeps the 60 s spacing and takes no exemption: unit mismatch
+ok 106 - genuine failure at renewal keeps the 60 s spacing and takes no exemption: unit mismatch
+  ---
+  duration_ms: 6430.52459
+  type: 'test'
+  ...
+# Subtest: genuine failure at renewal keeps the 60 s spacing and takes no exemption: timezone mismatch
+ok 107 - genuine failure at renewal keeps the 60 s spacing and takes no exemption: timezone mismatch
+  ---
+  duration_ms: 6199.157832
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation a remove the renewal condition
+ok 108 - R2F-15 mutation a remove the renewal condition
+  ---
+  duration_ms: 16429.856451
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation b renewal due while still selected
+ok 109 - R2F-15 mutation b renewal due while still selected
+  ---
+  duration_ms: 17475.066757
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation c margin 0 with the device 1 s ahead
+ok 110 - R2F-15 mutation c margin 0 with the device 1 s ahead
+  ---
+  duration_ms: 19197.826135
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation d accept sourceAge <= TTL + m
+ok 111 - R2F-15 mutation d accept sourceAge <= TTL + m
+  ---
+  duration_ms: 19974.926281
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation g exemption applied to failures
+ok 112 - R2F-15 mutation g exemption applied to failures
+  ---
+  duration_ms: 13614.876366
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation h exemption more than once per step
+ok 113 - R2F-15 mutation h exemption more than once per step
+  ---
+  duration_ms: 12322.533914
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation i miss treated as acquisition
+ok 114 - R2F-15 mutation i miss treated as acquisition
+  ---
+  duration_ms: 11316.485372
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation j stale record published after a miss
+ok 115 - R2F-15 mutation j stale record published after a miss
+  ---
+  duration_ms: 10289.603285
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation k renewal evaluated in preview
+ok 116 - R2F-15 mutation k renewal evaluated in preview
+  ---
+  duration_ms: 8076.241959
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation l renewal ignores the busy slot
+ok 117 - R2F-15 mutation l renewal ignores the busy slot
+  ---
+  duration_ms: 11569.733356
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation n6 a failed renewal (no admitted current: unit mismatch) treated as a miss
+ok 118 - R2F-15 mutation n6 a failed renewal (no admitted current: unit mismatch) treated as a miss
+  ---
+  duration_ms: 19467.695597
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation f renewal through a timer
+ok 119 - R2F-15 mutation f renewal through a timer
+  ---
+  duration_ms: 7.80383
+  type: 'test'
+  ...
+# Subtest: R2F-15 mutation f2 renewal timer inside the weather owner
+ok 120 - R2F-15 mutation f2 renewal timer inside the weather owner
+  ---
+  duration_ms: 2.919424
+  type: 'test'
+  ...
+# Subtest: R2F-02/03 renewal at the boundary: poll phase 1 s, zero lag — gap <= m + 2 frames, one request
+ok 121 - R2F-02/03 renewal at the boundary: poll phase 1 s, zero lag — gap <= m + 2 frames, one request
+  ---
+  duration_ms: 9954.506615
+  type: 'test'
+  ...
+# Subtest: R2F-02/03 renewal at the boundary: poll phase 10 s, zero lag — gap <= m + 2 frames, one request
+ok 122 - R2F-02/03 renewal at the boundary: poll phase 10 s, zero lag — gap <= m + 2 frames, one request
+  ---
+  duration_ms: 9107.571914
+  type: 'test'
+  ...
+# Subtest: R2F-02/03 renewal at the boundary: poll phase 25 s, zero lag — gap <= m + 2 frames, one request
+ok 123 - R2F-02/03 renewal at the boundary: poll phase 25 s, zero lag — gap <= m + 2 frames, one request
+  ---
+  duration_ms: 8202.304788
+  type: 'test'
+  ...
+# Subtest: R2F-03 freshness unchanged: 900 000 ms selected, 900 001 ms not; a +1 ms future record is ineligible
+ok 124 - R2F-03 freshness unchanged: 900 000 ms selected, 900 001 ms not; a +1 ms future record is ineligible
+  ---
+  duration_ms: 120.455442
+  type: 'test'
+  ...
+# Subtest: R2F-04 lag or device-ahead skew below m: one request, gap <= m + 2 frames
+ok 125 - R2F-04 lag or device-ahead skew below m: one request, gap <= m + 2 frames
+  ---
+  duration_ms: 25450.440186
+  type: 'test'
+  ...
+# Subtest: R2F-04 lag or device-ahead skew above m: early-renewal miss, then the ordinary poll proceeds (owner option D)
+ok 126 - R2F-04 lag or device-ahead skew above m: early-renewal miss, then the ordinary poll proceeds (owner option D)
+  ---
+  duration_ms: 17139.665158
+  type: 'test'
+  ...
+# Subtest: R2F-05 provider step contract guard: interval 3600 or an off-grid current.time falls back to the baseline poll
+ok 127 - R2F-05 provider step contract guard: interval 3600 or an off-grid current.time falls back to the baseline poll
+  ---
+  duration_ms: 9172.788708
+  type: 'test'
+  ...
+# Subtest: R2F-06 hidden card: no renewal request while hidden; one request on resume, not one per missed boundary
+ok 128 - R2F-06 hidden card: no renewal request while hidden; one request on resume, not one per missed boundary
+  ---
+  duration_ms: 4958.721786
+  type: 'test'
+  ...
+# Subtest: R2F-06 reduced motion: same renewal timing
+ok 129 - R2F-06 reduced motion: same renewal timing
+  ---
+  duration_ms: 5570.594077
+  type: 'test'
+  ...
+# Subtest: R2F-07 SIM weather: renewal suppressed, zero renewal requests
+ok 130 - R2F-07 SIM weather: renewal suppressed, zero renewal requests
+  ---
+  duration_ms: 3701.905873
+  type: 'test'
+  ...
+# Subtest: R2F-07 fast-forward preview: renewal suppressed, zero renewal requests
+ok 131 - R2F-07 fast-forward preview: renewal suppressed, zero renewal requests
+  ---
+  duration_ms: 3725.734987
+  type: 'test'
+  ...
+# Subtest: R2F-07 frozen clock preview: renewal suppressed, zero renewal requests
+ok 132 - R2F-07 frozen clock preview: renewal suppressed, zero renewal requests
+  ---
+  duration_ms: 3777.61143
+  type: 'test'
+  ...
+# Subtest: R2F-08 location change while a renewal is in flight: late body rejected; the new generation starts without a due renewal
+ok 133 - R2F-08 location change while a renewal is in flight: late body rejected; the new generation starts without a due renewal
+  ---
+  duration_ms: 4061.519645
+  type: 'test'
+  ...
+# Subtest: R2F-09 continuity of identity: cloud field seed, population and scene identity equal before and after the blink
+ok 134 - R2F-09 continuity of identity: cloud field seed, population and scene identity equal before and after the blink
+  ---
+  duration_ms: 8545.705633
+  type: 'test'
+  ...
+# Subtest: R2F-11 (D-2F-3 option A) clock disagreement is diagnosed by sign; renewal adds no request; spacing stays R000D
+ok 135 - R2F-11 (D-2F-3 option A) clock disagreement is diagnosed by sign; renewal adds no request; spacing stays R000D
+  ---
+  duration_ms: 78813.136005
+  type: 'test'
+  ...
+# Subtest: diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read
+ok 136 - diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read
+  ---
+  duration_ms: 181.035585
+  type: 'test'
+  ...
+1..136
+# tests 136
+# suites 0
+# pass 136
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 655190.265298

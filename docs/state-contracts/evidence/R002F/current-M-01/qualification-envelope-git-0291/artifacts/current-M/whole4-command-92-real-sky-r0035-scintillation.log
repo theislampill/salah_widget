@@ -1,0 +1,454 @@
+TAP version 13
+# Subtest: ES35-i-01 gating table: reduced motion, paused, frozen/accelerated clock, cadence, horizon, catalogue, Moon disc, detectability
+ok 1 - ES35-i-01 gating table: reduced motion, paused, frozen/accelerated clock, cadence, horizon, catalogue, Moon disc, detectability
+  ---
+  duration_ms: 20.053167
+  type: 'test'
+  ...
+# Subtest: ES35-i-01 positive: a live clear-night layer modulates exactly the eligible stars
+ok 2 - ES35-i-01 positive: a live clear-night layer modulates exactly the eligible stars
+  ---
+  duration_ms: 21.650876
+  type: 'test'
+  ...
+# Subtest: ES35-i-01 daylight/undetectable stars are never modulated
+ok 3 - ES35-i-01 daylight/undetectable stars are never modulated
+  ---
+  duration_ms: 3.385701
+  type: 'test'
+  ...
+# Subtest: ES35-i-02 determinism: same id and time give the same factor; seeds differ per star
+ok 4 - ES35-i-02 determinism: same id and time give the same factor; seeds differ per star
+  ---
+  duration_ms: 0.574689
+  type: 'test'
+  ...
+# Subtest: ES35-i-02 zero mean over 60 s and the declared bound (|f-1| <= 0.3)
+ok 5 - ES35-i-02 zero mean over 60 s and the declared bound (|f-1| <= 0.3)
+  ---
+  duration_ms: 146.02232
+  type: 'test'
+  ...
+# Subtest: ES35-i-02 amplitude constants (owner licence 2026-11-30): .08 / .20 / .3, saturation below .20, factor in [0.7, 1.3]
+ok 6 - ES35-i-02 amplitude constants (owner licence 2026-11-30): .08 / .20 / .3, saturation below .20, factor in [0.7, 1.3]
+  ---
+  duration_ms: 46.523055
+  type: 'test'
+  ...
+# Subtest: ES35-i-02 amplitude and empirical variance increase toward the horizon; zero at and below it
+ok 7 - ES35-i-02 amplitude and empirical variance increase toward the horizon; zero at and below it
+  ---
+  duration_ms: 36.812019
+  type: 'test'
+  ...
+# Subtest: ES35-i-03 cadence: 100/101 ms boundary, irregular timing, pause and UTC resume
+ok 8 - ES35-i-03 cadence: 100/101 ms boundary, irregular timing, pause and UTC resume
+  ---
+  duration_ms: 6.508947
+  type: 'test'
+  ...
+# Subtest: carried rectangles retire after restore and do not accumulate across publications
+ok 9 - carried rectangles retire after restore and do not accumulate across publications
+  ---
+  duration_ms: 6.315844
+  type: 'test'
+  ...
+# Subtest: carry is bounded to the previous publication and retires after restore
+ok 10 - carry is bounded to the previous publication and retires after restore
+  ---
+  duration_ms: 7.633179
+  type: 'test'
+  ...
+# Subtest: a failed first canvas write is still restored
+ok 11 - a failed first canvas write is still restored
+  ---
+  duration_ms: 2.935695
+  type: 'test'
+  ...
+# Subtest: an isolated refused interval holds; sustained refusal restores base once; resumption
+ok 12 - an isolated refused interval holds; sustained refusal restores base once; resumption
+  ---
+  duration_ms: 2.805146
+  type: 'test'
+  ...
+# Subtest: host driver: same-turn publication modulation, gate before plan, failure latch and repaint
+ok 13 - host driver: same-turn publication modulation, gate before plan, failure latch and repaint
+  ---
+  duration_ms: 3.004831
+  type: 'test'
+  ...
+# Subtest: a patch whose corner reaches the presented disc is excluded
+ok 14 - a patch whose corner reaches the presented disc is excluded
+  ---
+  duration_ms: 0.245844
+  type: 'test'
+  ...
+# Subtest: a persistent drawing failure costs a bounded number of repaints and re-arms on a new scene
+ok 15 - a persistent drawing failure costs a bounded number of repaints and re-arms on a new scene
+  ---
+  duration_ms: 5.50817
+  type: 'test'
+  ...
+# Subtest: hosts run the driver at their publication sites and never clear the sky on a scintillation failure
+ok 16 - hosts run the driver at their publication sites and never clear the sky on a scintillation failure
+  ---
+  duration_ms: 0.433862
+  type: 'test'
+  ...
+# Subtest: a fault before a successor plan reports unresolved carry (the host repaints)
+ok 17 - a fault before a successor plan reports unresolved carry (the host repaints)
+  ---
+  duration_ms: 2.063937
+  type: 'test'
+  ...
+# Subtest: refined pixels at gain 1 are byte-identical to the composed display (with and without cloud)
+ok 18 - refined pixels at gain 1 are byte-identical to the composed display (with and without cloud)
+  ---
+  duration_ms: 3.368296
+  type: 'test'
+  ...
+# Subtest: ES35-i-04 Moon opacity: no star light inside the opaque calendar disc at any phase or gain
+ok 19 - ES35-i-04 Moon opacity: no star light inside the opaque calendar disc at any phase or gain
+  ---
+  duration_ms: 17.05375
+  type: 'test'
+  ...
+# Subtest: ineligible stars keep their exact displayed bytes
+ok 20 - ineligible stars keep their exact displayed bytes
+  ---
+  duration_ms: 8.742032
+  type: 'test'
+  ...
+# Subtest: stars below the foreground rows scintillate through the raw-frame tail
+ok 21 - stars below the foreground rows scintillate through the raw-frame tail
+  ---
+  duration_ms: 6.011502
+  type: 'test'
+  ...
+# Subtest: restore/withdrawal returns every patch to unmodulated bytes
+ok 22 - restore/withdrawal returns every patch to unmodulated bytes
+  ---
+  duration_ms: 4.2789
+  type: 'test'
+  ...
+# Subtest: frame-budget guard: hysteresis fades the depth out and in without a step, suspending only while over budget
+ok 23 - frame-budget guard: hysteresis fades the depth out and in without a step, suspending only while over budget
+  ---
+  duration_ms: 7.047162
+  type: 'test'
+  ...
+# Subtest: frame-budget guard on a persistently slow device: back-off grows, no periodic blinking
+ok 24 - frame-budget guard on a persistently slow device: back-off grows, no periodic blinking
+  ---
+  duration_ms: 16.743352
+  type: 'test'
+  ...
+# Subtest: aperiodic series: no repeating pattern over 5-300 s lags
+ok 25 - aperiodic series: no repeating pattern over 5-300 s lags
+  ---
+  duration_ms: 28.700951
+  type: 'test'
+  ...
+# Subtest: changed-rectangle writes are byte-identical to full writes, draw only patch rectangles, and nothing when unchanged
+ok 26 - changed-rectangle writes are byte-identical to full writes, draw only patch rectangles, and nothing when unchanged
+  ---
+  duration_ms: 11.682608
+  type: 'test'
+  ...
+# Subtest: R0036 purity: diagnostic reads of the producer change no state, phase, gate or plan
+ok 27 - R0036 purity: diagnostic reads of the producer change no state, phase, gate or plan
+  ---
+  duration_ms: 4.536175
+  type: 'test'
+  ...
+# Subtest: presented Moon disc (also device-resolution Moon) and frosted glass exclude stars
+ok 28 - presented Moon disc (also device-resolution Moon) and frosted glass exclude stars
+  ---
+  duration_ms: 0.46631
+  type: 'test'
+  ...
+# Subtest: a superseded plan modulated patches are rewritten unmodulated (no stale twinkle after a transition)
+ok 29 - a superseded plan modulated patches are rewritten unmodulated (no stale twinkle after a transition)
+  ---
+  duration_ms: 3.030225
+  type: 'test'
+  ...
+# Subtest: preview pixels at gain 1 are byte-identical and keep the Moon disc gain-independent; same ids as refined
+ok 30 - preview pixels at gain 1 are byte-identical and keep the Moon disc gain-independent; same ids as refined
+  ---
+  duration_ms: 91.790473
+  type: 'test'
+  ...
+# Subtest: CP9-F007 preserved: the worker contract keeps strength 0 and the vendored factor stays exactly 1
+ok 31 - CP9-F007 preserved: the worker contract keeps strength 0 and the vendored factor stays exactly 1
+  ---
+  duration_ms: 0.667295
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by gating: ignores reduced motion
+ok 32 - R0035 mutant killed by gating: ignores reduced motion
+  ---
+  duration_ms: 8.624016
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by gating: ignores the frozen/accelerated clock
+ok 33 - R0035 mutant killed by gating: ignores the frozen/accelerated clock
+  ---
+  duration_ms: 11.900047
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by cadence: admits cadence above 100 ms
+ok 34 - R0035 mutant killed by cadence: admits cadence above 100 ms
+  ---
+  duration_ms: 8.884969
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by moon: drops the Moon-disc star gate
+ok 35 - R0035 mutant killed by moon: drops the Moon-disc star gate
+  ---
+  duration_ms: 24.848594
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by daylight: drops the detectability gate
+ok 36 - R0035 mutant killed by daylight: drops the detectability gate
+  ---
+  duration_ms: 19.199429
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by moon: modulates outside the calendar mask
+ok 37 - R0035 mutant killed by moon: modulates outside the calendar mask
+  ---
+  duration_ms: 26.714677
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by horizon: amplitude grows with altitude
+ok 38 - R0035 mutant killed by horizon: amplitude grows with altitude
+  ---
+  duration_ms: 41.033532
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by meanAndBound: saturation raised and clamp removed
+ok 39 - R0035 mutant killed by meanAndBound: saturation raised and clamp removed
+  ---
+  duration_ms: 289.348851
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by meanAndBound: biased series (nonzero mean)
+ok 40 - R0035 mutant killed by meanAndBound: biased series (nonzero mean)
+  ---
+  duration_ms: 292.5016
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by amplitude: earlier restrained amplitude (2 % / 10 %)
+ok 41 - R0035 mutant killed by amplitude: earlier restrained amplitude (2 % / 10 %)
+  ---
+  duration_ms: 48.315264
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by determinism: nondeterministic phase
+ok 42 - R0035 mutant killed by determinism: nondeterministic phase
+  ---
+  duration_ms: 4.808187
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by tail: tail ignores the gain
+ok 43 - R0035 mutant killed by tail: tail ignores the gain
+  ---
+  duration_ms: 43.587546
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by ineligibleUntouched: modulates ineligible owners
+ok 44 - R0035 mutant killed by ineligibleUntouched: modulates ineligible owners
+  ---
+  duration_ms: 63.298343
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by exactRefined: gain-1 base not reproduced (stellar double-counted)
+ok 45 - R0035 mutant killed by exactRefined: gain-1 base not reproduced (stellar double-counted)
+  ---
+  duration_ms: 38.747347
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by restore: restore leaves modulated bytes
+ok 46 - R0035 mutant killed by restore: restore leaves modulated bytes
+  ---
+  duration_ms: 14.236266
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by presented: ignores the presented disc
+ok 47 - R0035 mutant killed by presented: ignores the presented disc
+  ---
+  duration_ms: 3.318275
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by patchDisc: centre-distance disc test (patch corner can touch the disc)
+ok 48 - R0035 mutant killed by patchDisc: centre-distance disc test (patch corner can touch the disc)
+  ---
+  duration_ms: 3.513582
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by refusalHold: isolated refusal snaps to base
+ok 49 - R0035 mutant killed by refusalHold: isolated refusal snaps to base
+  ---
+  duration_ms: 9.366997
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by refusalHold: sustained refusal never restores
+ok 50 - R0035 mutant killed by refusalHold: sustained refusal never restores
+  ---
+  duration_ms: 10.624401
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by driver: publication not modulated in the same turn
+ok 51 - R0035 mutant killed by driver: publication not modulated in the same turn
+  ---
+  duration_ms: 10.031969
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by driver: republish counts as a cadence sample
+ok 52 - R0035 mutant killed by driver: republish counts as a cadence sample
+  ---
+  duration_ms: 10.982733
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by driver: frame gate evaluated after prepare
+ok 53 - R0035 mutant killed by driver: frame gate evaluated after prepare
+  ---
+  duration_ms: 7.34843
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by driver: failure restores the previous plan
+ok 54 - R0035 mutant killed by driver: failure restores the previous plan
+  ---
+  duration_ms: 9.865027
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by persistentFailure: persistent failure never disabled (unbounded repaints)
+ok 55 - R0035 mutant killed by persistentFailure: persistent failure never disabled (unbounded repaints)
+  ---
+  duration_ms: 12.401093
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by persistentFailure: repaint publication clears the latch
+ok 56 - R0035 mutant killed by persistentFailure: repaint publication clears the latch
+  ---
+  duration_ms: 10.793591
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by driver: failure retried every tick
+ok 57 - R0035 mutant killed by driver: failure retried every tick
+  ---
+  duration_ms: 9.804691
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by driver: error report never cleared
+ok 58 - R0035 mutant killed by driver: error report never cleared
+  ---
+  duration_ms: 10.063287
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by presented: ignores frosted glass
+ok 59 - R0035 mutant killed by presented: ignores frosted glass
+  ---
+  duration_ms: 3.116067
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by gating: ignores the settings overlay
+ok 60 - R0035 mutant killed by gating: ignores the settings overlay
+  ---
+  duration_ms: 5.952091
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by budget: frame-budget guard removed
+ok 61 - R0035 mutant killed by budget: frame-budget guard removed
+  ---
+  duration_ms: 66.510453
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by budget: hard suspend without a fade
+ok 62 - R0035 mutant killed by budget: hard suspend without a fade
+  ---
+  duration_ms: 13.900559
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by slowDevice: no exponential back-off
+ok 63 - R0035 mutant killed by slowDevice: no exponential back-off
+  ---
+  duration_ms: 115.243006
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by rectsEquivalent: skips a changed rectangle
+ok 64 - R0035 mutant killed by rectsEquivalent: skips a changed rectangle
+  ---
+  duration_ms: 30.9035
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by rectsEquivalent: writes against a stale reference
+ok 65 - R0035 mutant killed by rectsEquivalent: writes against a stale reference
+  ---
+  duration_ms: 36.42468
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by rectsEquivalent: merges rectangles into one region (over the Moon)
+ok 66 - R0035 mutant killed by rectsEquivalent: merges rectangles into one region (over the Moon)
+  ---
+  duration_ms: 36.789931
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by aperiodic: periodic series (no phase wander)
+ok 67 - R0035 mutant killed by aperiodic: periodic series (no phase wander)
+  ---
+  duration_ms: 25.211797
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by carry: drops the carried patches of a superseded plan
+ok 68 - R0035 mutant killed by carry: drops the carried patches of a superseded plan
+  ---
+  duration_ms: 10.937733
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by carryBounded: re-carries rectangles a plan was itself carrying
+ok 69 - R0035 mutant killed by carryBounded: re-carries rectangles a plan was itself carrying
+  ---
+  duration_ms: 13.225466
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by carryBounded: carries restored rectangles
+ok 70 - R0035 mutant killed by carryBounded: carries restored rectangles
+  ---
+  duration_ms: 14.524323
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by partialWrite: forgets a failed canvas write
+ok 71 - R0035 mutant killed by partialWrite: forgets a failed canvas write
+  ---
+  duration_ms: 6.867948
+  type: 'test'
+  ...
+# Subtest: R0035 mutant killed by beforePlanFault: mistakes unplanned carry for a safe restore
+ok 72 - R0035 mutant killed by beforePlanFault: mistakes unplanned carry for a safe restore
+  ---
+  duration_ms: 7.011341
+  type: 'test'
+  ...
+# Subtest: R0035 host mutation classifier refuses the nonphysical signed-leak RangeError
+ok 73 - R0035 host mutation classifier refuses the nonphysical signed-leak RangeError
+  ---
+  duration_ms: 16.947008
+  type: 'test'
+  ...
+# Subtest: R0035 host mutation classifier refuses unrelated assertion failures
+ok 74 - R0035 host mutation classifier refuses unrelated assertion failures
+  ---
+  duration_ms: 0.628557
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 74
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2127.128068

@@ -1,0 +1,249 @@
+"""Exact265 private vote receiving and separate structural-tool source review."""
+from pathlib import Path
+import collections
+import copy
+import hashlib
+import json
+
+E = Path('<EVIDENCE>')
+D = E / 'records/final-row-adjudications-v1'
+M = E / 'packaging/selection07-custody-census-01/metadata/observed-producers'
+HERE = Path(__file__).parent
+readbacks, edges = [], []
+
+
+def read(path, expected=None):
+    path = Path(path); raw = path.read_bytes()
+    ref = {'path': str(path), 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+    assert expected is None or ref['sha256'] == expected, str(path)
+    if ref not in readbacks:
+        readbacks.append(ref)
+    return raw, ref
+
+
+def bound(ref):
+    raw, actual = read(ref['path'], ref['sha256'])
+    assert actual['bytes'] == ref['bytes']
+    return raw
+
+
+def obj(path, expected=None):
+    raw, ref = read(path, expected)
+    return json.loads(raw), ref
+
+
+def pointer(document, path):
+    value = document
+    for part in path.strip('/').split('/'):
+        if part:
+            part = part.replace('~1', '/').replace('~0', '~')
+            value = value[int(part)] if isinstance(value, list) else value[part]
+    return value
+
+
+def process(stem, expected):
+    doc, ref = obj(M / (stem + '.receipt.json'))
+    assert doc['actualProducerExitCode'] == expected and doc.get('producerSignal') is None
+    assert doc['sourceInputsBefore'] == doc['sourceInputsAfter']
+    for source in doc['sourceInputsBefore']:
+        bound(source)
+    for channel, stream in doc['streams'].items():
+        bound(stream)
+        edges.append({'receipt': ref, 'pointer': '/streams/' + channel, 'target': stream,
+            'scope': 'Actual original metadata child channel; preserved status is not inferred from a successful output file.'})
+    return ref
+
+
+votes, votes_ref = obj(D / 'actual03/row-adjudications.json', '18fbe70455378dcb81fcf07748f89ca0cf97c75a1ee277a77dc0deaa021c2c87')
+proposal, proposal_ref = obj(D / 'actual03/guarded-row-proposal.json', 'd01c106a7a659bb21d3222ab8e2d8b11d26cf75aa28ebb9892c2c6eca84247c2')
+author, author_ref = obj(D / 'actual03/result.private.json', '49f7eeda83734bc9797867992019f26ad3e07d2fd71c173ec32d327e63fc68c8')
+old_votes, old_votes_ref = obj(D / 'actual02/row-adjudications.json', '55f6db83689f05e71b9e189a08f4ec6612d155c800990b2c7fc224d4e13f4690')
+old_proposal, old_proposal_ref = obj(D / 'actual02/guarded-row-proposal.json', '4fe73485fca6d24793bc4478b0a37cb722c2db1408e083f7b435e2d014fe3ca2')
+for binding in votes['inputs'].values():
+    bound(binding)
+bound(votes['producerSource'])
+assert votes['producerSource']['sha256'] == '5eb4d3903003abb12af92fb60a21d71046897d8c15764532c4601226ba18f393'
+bound(old_votes['producerSource'])
+proposer_source, proposer_ref = read(E / 'records/final-currentness-v3/propose_row_currentness_v4.py', '1dc6c5e2173b97c90f3b85c09af9880138470b6852cf2ab38620fb5ad5e6bd50')
+plan = json.loads(bound(votes['inputs']['plan']))
+semantics = json.loads(bound(votes['inputs']['semanticReview']))
+duties = json.loads(bound(votes['inputs']['currentDutyReview']))
+index = json.loads(bound(votes['inputs']['index']))
+matrix = json.loads(bound(votes['originalTMatrix']))
+assert author['inputsBefore'] == author['inputsAfter'] == votes['inputs']
+assert author['output'] == votes_ref
+assert votes['testedSubject'] == 'de579e9dcfb9f282744c0edf49c9da7fd792d7ab'
+assert votes['actualRecordSubject'] == 'd6eae22503ab3650d3d235935b562985f4617afc'
+assert votes['proofIndexSha256'] == 'c6127b34011df1967599b8ea8e9d99d95153cfe292348b6f8fa518bc5f67d85b'
+assert len(author['actualReadOnlyGitCalls']) == 5
+for i, call in enumerate(author['actualReadOnlyGitCalls']):
+    assert call['actualExitCode'] == 0
+    for channel in ('stdout', 'stderr'):
+        bound(call[channel])
+        edges.append({'receipt': author_ref, 'pointer': '/actualReadOnlyGitCalls/' + str(i) + '/' + channel,
+            'target': call[channel], 'scope': 'Actual source-bound read-only Git child channel; distinct from the vote writer.'})
+
+by_plan = {r['id']: r for r in plan['rows']}
+by_vote = {r['id']: r for r in votes['rows']}
+by_old_vote = {r['id']: r for r in old_votes['rows']}
+canonical = {r['id']: r for family in ('existingCreditRowReviews', 'conditionalNominationReviews') for r in semantics[family]}
+assert len(by_vote) == len(canonical) == 265 and set(by_vote) == set(canonical)
+assert len(by_plan) == 396 and set(by_plan) == {r['id'] for r in matrix['originalAtomicRows']}
+rerun_ids = {'R2F-17.rerun', 'R2F-17.evidence-1', 'J-COMPLETION-STATES.4'}
+row_reviews = []
+record_targets = []
+for key, record in votes['records'].items():
+    assert record['observationStatus'] == 'OBSERVED'
+    assert 'Future M/public/affected/native/owner/delivery is not observed' in record['qualificationBoundary']
+    for ref in record['artifacts']:
+        raw = bound(ref)
+        if ref.get('pointer'):
+            pointer(json.loads(raw), ref['pointer'])
+        record_targets.append({'record': key, 'artifact': ref, 'pointerResolved': bool(ref.get('pointer'))})
+assert len(votes['records']) == 29
+assert votes['records']['FINAL_RECORD_SEMANTICS']['futureFinalRecordObserved'] is False
+assert votes['records']['FINAL_RECORD_SEMANTICS']['commonFinalDutiesRetained'] == votes['commonFinalDutiesRetained']
+for id, vote in by_vote.items():
+    p, review, before = by_plan[id], canonical[id], by_old_vote[id]
+    for field in ('heading', 'quote', 'immutableAuditFieldsSha256'):
+        assert vote[field] == p[field] == review[field], (id, field)
+    assert vote['exactProofPointers'] == ['/proofIndex/' + k for k in p['requiredExactCaseProofRefs']]
+    assert vote['separateObservationKeys'] == [k for k in dict.fromkeys(p['requiredSeparateProofRefs'] + p['requiredRecordOrReviewDuties']) if k != 'ROW_SEMANTIC_REVIEW']
+    assert vote['proposedStatusAfterScopedProof'] == p['proposedAfterStatusOnlyIfEveryScopedDutyObserved']
+    expected_kinds = list(p['remainingKindsAfterAllScopedConditions'])
+    if vote['proposedStatusAfterScopedProof'] == 'MET ON AN UNMERGED BRANCH' and 'DELIVERY' not in expected_kinds:
+        expected_kinds.append('DELIVERY')
+    assert vote['remainingKinds'] == expected_kinds
+    for ref in p['requiredExactCaseProofRefs']:
+        assert index['proofIndex'][ref]['offlineExecutionProofReadyForSemanticReview'] is True
+    assert vote['rowReview']['ownerOrNativeAcceptance'] is False and vote['sharedApplication'] is False
+    assert vote['rowReview']['actualProofIndexSha256'] == votes['proofIndexSha256']
+    for ref in vote['rowReview']['artifacts']:
+        raw = bound(ref)
+        if ref.get('pointer'):
+            pointer(json.loads(raw), ref['pointer'])
+    comparable = copy.deepcopy(vote)
+    historical = comparable['rowReview'].pop('supersededHistoricalFinding')
+    if id in rerun_ids:
+        assert historical['state'] == 'SUPERSEDED_PRE_REPLAY_FINDING; NOT_CURRENT_PENDING_WORK'
+        assert historical['exactValue'] == before['rowReview']['observation']
+        assert historical['supersedingActualObservation'] == votes['inputs']['independentReplay']
+        assert vote['remainingKinds'] == ['BROWSER', 'RECORD'] and vote['proposedStatusAfterScopedProof'] == 'PARTLY MET'
+        assert 'all136 required named Node cases passed exactly once' in vote['rowReview']['observation']
+        assert 'complete71-case documentation command passed' in vote['rowReview']['observation']
+        assert 'Keep OFFLINE+BROWSER+RECORD' not in vote['remainingText']
+        assert 'current independent R2F02–15 offline execution and the separate native clips/crops/full review remain pending' not in vote['remainingText']
+        comparable['rowReview']['observation'] = before['rowReview']['observation']
+        comparable['remainingText'] = before['remainingText']
+    else:
+        assert historical is None
+    assert comparable == before, id
+    row_reviews.append({'id': id, 'quotedAtomSha256': vote['immutableAuditFieldsSha256'],
+        'canonicalIndividualSemanticPointer': vote['individualSemanticReviewPointer'],
+        'actualVotePointer': '/rows/' + str(next(i for i, r in enumerate(votes['rows']) if r['id'] == id)),
+        'reviewedStatusCeiling': vote['proposedStatusAfterScopedProof'], 'reviewedRemainingKinds': vote['remainingKinds'],
+        'actualExactProofPointers': vote['exactProofPointers'], 'separateScopedObservationKeys': vote['separateObservationKeys'],
+        'currentFindingIsCorrectedAfterActualReplay': id in rerun_ids,
+        'disposition': 'CONCUR_WITH_EXACT_PRIVATE_SCOPED_INPUT; FINAL_SHARED_M_AND_PUBLIC_AFFECTED_RECEIVING_REMAIN'})
+
+original_rows = {r['id']: r for r in matrix['originalAtomicRows']}
+reconstructed = copy.deepcopy(original_rows)
+seen_fields = set()
+for operation in proposal['fieldOperations']:
+    assert operation['selector']['list'] == 'originalAtomicRows'
+    id, field = operation['selector']['id'], operation['field']
+    assert id in by_vote and (id, field) not in seen_fields
+    seen_fields.add((id, field))
+    assert reconstructed[id].get(field) == operation['old']
+    assert operation['preconditionImmutableAuditFieldsSha256'] == by_plan[id]['immutableAuditFieldsSha256']
+    reconstructed[id][field] = operation['new']
+assert len(proposal['fieldOperations']) == 1536
+for id, vote in by_vote.items():
+    after = reconstructed[id]
+    assert after['afterWorkStatus'] == vote['proposedStatusAfterScopedProof']
+    assert after['remainingKinds'] == vote['remainingKinds'] and after['remaining'] == vote['remainingText']
+    assert after['afterWorkEvidence'][:-1] == original_rows[id]['afterWorkEvidence']
+    evidence = after['afterWorkEvidence'][-1]
+    assert evidence['rowReview'] == vote['rowReview']
+    assert evidence['proofIndex']['sha256'] == votes['proofIndexSha256']
+    assert evidence['exactProofRefs'] == by_plan[id]['requiredExactCaseProofRefs']
+    assert evidence['nativeWindowsOwnerDeliveryAcceptedRecordCredit'] is False
+    for ref, cases in evidence['caseLocators'].items():
+        expected = {name: [{'id': hit['id'], 'command': hit['command'], 'state': hit['parsedCase']['state'],
+            'logSha256': hit['logSha256'], 'actualCommandExit': hit['recordedExit']} for hit in hits]
+            for name, hits in index['proofIndex'][ref]['namedCases'].items()}
+        assert cases == expected
+for id in set(original_rows) - set(by_vote):
+    assert reconstructed[id] == original_rows[id]
+assert dict(collections.Counter(r['afterWorkStatus'] for r in reconstructed.values())) == proposal['countsIfThisActuallyReviewedProposalIsApplied']
+assert sum(r['readyForScopedProposal'] for r in proposal['rows']) == 265
+assert sum(r['decision'] == 'PENDING' for r in proposal['rows']) == 131
+assert len(matrix['campaignCells']) == 90 and all(r['status'] == 'NOT RUN' for r in matrix['campaignCells'])
+assert proposal['originalNotApplicable'] == sum(r['auditStatus'] == 'NOT APPLICABLE' for r in original_rows.values()) == 19
+assert sum(r['afterWorkStatus'] == 'NOT APPLICABLE' for r in original_rows.values()) == 20
+assert not ({'A-NONGOALS-OWNERS.3', 'D1-09-I3-I5.1'} & set(by_vote))
+assert all(by_vote[id]['proposedStatusAfterScopedProof'] == 'PARTLY MET' for id in ('F1-E.1', 'R2F-00.1'))
+process_refs = {
+    'initialAuthorSyntaxFailure': process('actual265-row-votes01', 1),
+    'predecessorWriter': process('actual265-row-votes02', 0),
+    'predecessorProposer': process('actual265-row-proposal01', 0),
+    'correctedWriter': process('actual265-row-votes03', 0),
+    'correctedProposer': process('actual265-row-proposal02', 0),
+}
+
+freeze, freeze_ref = obj(E / 'packaging/structural-index-parts-v1/SOURCE-FREEZE-01.private.json', '116345af979876d3a79c3d6c0da5128e2bf2ba1a9ea48443241151c0552f514b')
+for ref in freeze['files']:
+    bound(ref)
+tool_raw, tool_ref = read(E / 'packaging/structural-index-parts-v1/index_parts_r02.py', '3eed772b00ac49f27db00465d4915493ab15f0ca4ca9b3e67ce9f7697b78666f')
+qualifier_raw, qualifier_ref = read(E / 'packaging/structural-index-parts-v1/qualify_index_parts.py', 'c13b9f93aa0d099149a84e470eb449f1b2af7a940fddfc0b733505e8126e1f33')
+assert freeze['state'] == 'SOURCE_ONLY_NOT_EXECUTED'
+assert freeze['originalIndexRawDigest'] == votes['proofIndexSha256']
+assert len(index) == 23 and len(index['commands']) == 93 and len(index['caseInventory']) == 4440 and len(index['proofIndex']) == 91
+assert (json.dumps(index, ensure_ascii=False, indent=2) + '\n').encode() == bound(votes['inputs']['index'])
+expected_part_count = (len(index) - 3) + (len(index['commands']) + 19) // 20 + (len(index['caseInventory']) + 99) // 100 + (len(index['proofIndex']) + 9) // 10
+assert expected_part_count == 80
+
+result = {'schema': 'r002f-independent-current265-and-structural-source-review/1',
+    'actualPrivateRowReceiving': {
+        'verdict': 'NO_BLOCKING_FINDING_FOR_EXACT265_SCOPED_PRIVATE_INPUTS; FINAL_COMPOSITION_REMAINS',
+        'votes': votes_ref, 'guardedProposal': proposal_ref, 'source': votes['producerSource'], 'proposer': proposer_ref,
+        'actualWriterResult': author_ref, 'processes': process_refs,
+        'individualRowReviews': row_reviews, 'separateRecordArtifactPointers': record_targets,
+        'counts': {'scopedRows': 265, 'existingCredit': 147, 'conditionalNominees': 118, 'pendingOtherRows': 131, 'fieldOperations': 1536,
+            'branch': 154, 'met': 101, 'partly': 10, 'nativeCellsStillNotRun': 90},
+        'currentTProjectionCountsNotFinalM': proposal['countsIfThisActuallyReviewedProposalIsApplied'],
+        'originalAuditNotApplicable19DistinctFromTAfterWork20': True,
+        'correctedFinding': {'predecessor': old_votes_ref, 'predecessorProposal': old_proposal_ref,
+            'ids': sorted(rerun_ids),
+            'finding': 'The predecessor current row observations still said offline replay pending and KEEP OFFLINE while their remainder also said the replay was completed. The successor labels the exact old value as superseded historical text and supplies the actual136+71 receiving in the current observation. Membership/status/proofs are unchanged.',
+            'actualNewProductExecutionNeeded': False},
+        'mandatoryFinalCompositionBoundaries': [
+            'The guarded proposal uses exact T preimages. It is not directly applicable over R without composing actual R changes; preserve both OD7 NOT MET states and the two stage1 PARTLY downgrades.',
+            'All265 cases/source/limited record decisions are separately bound; aggregate whole PASS never substitutes for the individual semantic record.',
+            'The key FINAL_RECORD_SEMANTICS admits observed T/R inputs only and expressly denies future M observation. Final composed/public record receiving and precisely affected checks remain required.',
+            'Private references are still private. Exact public normalized/structural mapping, retention and final union must be received before final public delivery.',
+            'No native cell, Windows result, owner decision, registry promotion, merge, served bytes, FINAL certificate or issue closure is credited.'
+        ]},
+    'structuralToolSourceReview': {
+        'verdict': 'NO_SOURCE_BLOCKER_FOR_DECLARED_BOUNDED_CONTROLS_AND_EXACT_PREPARATION',
+        'freeze': freeze_ref, 'source': tool_ref, 'qualifier': qualifier_ref,
+        'reviewScope': 'Read full15,608-byte tool and9,159-byte qualifier without importing or executing either. Runtime receipts were not part of this source assessment.',
+        'expectedRealPopulation': {'topLevelKeys': 23, 'commands': 93, 'caseInventory': 4440, 'proofIndex': 91, 'parts': expected_part_count},
+        'findings': [
+            'Prepare enforces exact original digest and binder serialization, duplicate-key refusal, complete original selection occurrence, unchanged other descriptors, physical fresh task-owned output and pinned same-buffer literal-normalizer source.',
+            'All original top-level key order, dictionary member order, list item order, complete values and empty containers are retained. Splitting is representation only; no exit, case, source identity or evidence field is omitted.',
+            'Receive requires independently supplied authoritative raw and normalized whole digests, exact externally bound manifest and matching colocated manifest, complete part population, unique names/keys, contiguous ranges and exact part identities.',
+            'Actual raw or normalized received part bytes supply reconstructed values. The exact assembled binder serialization must equal the authoritative whole identity; mutable individual part hashes cannot legitimize a changed whole value.',
+            'Seven planned actual CLIs support the four bounded controls: healthy raw/actual V10-normalized receiving, missing-part refusal, changed value with updated part hash at whole-source refusal, and wrong range with updated part hash at range refusal.',
+            'The original raw index stays private and unchanged. Qualified parts plus manifest and exact normalized reassembly can supply lossless public transport; no monolithic V10 privacy PASS is claimed.',
+            'Complete parts plus other current artifacts, the finite exact literal catalogue, actual copy/receiving and final record/evidence union remain separately unobserved requirements.'
+        ],
+        'controlsExecutedByReviewer': 0, 'currentCorpusQualification': 'NOT_RECEIVED_BY_THIS_SOURCE_REVIEW'},
+    'readbacks': readbacks, 'originalProducerEdges': edges,
+    'newProductExecutions': 0, 'authorHelperExecutions': 0, 'newStructuralExecutions': 0,
+    'sharedWrites': 0, 'matrixStatusApplications': 0,
+    'scopeLimit': 'Exact current private decisions and one separate bounded source utility only; no final assembled release or whole-order acceptance.'}
+out = HERE / 'assessment.private.json'
+with out.open('x') as stream:
+    json.dump(result, stream, ensure_ascii=False, indent=2); stream.write('\n')
+print(json.dumps({'assessment': read(out)[1], 'rows': len(row_reviews), 'readbacks': len(readbacks), 'edges': len(edges)}))

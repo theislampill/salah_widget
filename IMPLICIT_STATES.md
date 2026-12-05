@@ -5288,3 +5288,54 @@ The merged `install.sh` and `install.ps1` were re-read for five transition class
 
 No transition was traced end to end that violates an accepted staging, ownership,
 transactional-publication or preview no-effect guarantee on the merged bytes.
+
+## PROPOSED — R002F round 8 reconciliation (2026-12-01)
+
+**PROPOSED addendum only. No accepted D / I / V cell, index count or sibling facet is changed. Refs #96.**
+
+The controlling candidate record is [R002F §12](docs/state-contracts/R002F.md#12-round-8-current-scope-and-documentation-reconciliation-2026-12-01), with the [396-atom reconciliation](docs/state-contracts/R002F-closure-reconciliation.md) and [proposed owner decisions](docs/state-contracts/R002F-owner-decisions-proposed.md). This addendum explicitly supersedes the *current applicability* of older R002F no-track retained-model and unconditional full-motion cloud-erasure descriptions, while retaining their historical text and evidence. It does not treat any earlier unmerged label or old-head test as a new candidate result.
+
+| Affected facet | Current proposed clarification | Evidence still required |
+|---|---|---|
+| ISM-WX-001 / WX-003 acquisition and renewal | Existing loop/gate/slot ownership, source/receipt limits and D-2F-2 option D remain. Units changes reject superseded in-flight bodies. Factual startup rAF/listener and worker failure timeouts are not provider schedulers. | Actual candidate units/offset/request-bound, bootstrap/disposal controls and full registered/independent receipts. |
+| ISM-WX-002 factual publication | No-track forecast selection is unavailable. Valid explicit synthetic authority stays separate; its expiry cannot revive a retained current-model preview. The factual candidate and `wxTruth`/header diagnostics carry `previewTrack {state,range,retrievedAt,retrievalAgeMs}`. | Native header/accessibility, missing/old/inside/outside disclosure, fault/recovery and terminal-currentness observations. |
+| ISM-WX-005 consumed authority | Immediate receipt/readiness/target and factual/effect withdrawal remains distinct from compatible bounded display-only appearance. Presentation supplies no weather authority. No-timetable establishment is preserved. | Current receipt/expiry/held-pair behavior, actual display evidence and concrete owner timing/visual acceptance. |
+| ISM-WX-009 range/age/live return | Before-first/after-last/no usable track → unavailable; never retained current substitution. Track age is informational, not a validity bound. Same-call live return and frozen non-flicker remain. R0034's churn interface is separate. | Actual inside-value parity, all unavailable cases, old-track disclosure, live-return/frozen controls and native crop. |
+| ISM-SKY-003 cloud population/display/motion | Population, identity and integrator continue with natural elapsed motion. The earlier cross-time phase-equality wording is superseded. Bounds on acknowledged display progression are separate from authority and motion. | Reseed/reset/jump/duplicate-advance mutant failures, current motion/crops and owner duration/failure/recovery verdicts. |
+| ISM-SKY-004 precipitation/profile | Already accepted max<2/absent/disqualified fallback remains; a qualifying strong profile uses the 0.16×max cutoff. Independent factual/effect/scene/receipt permissions never extend with a held sky. | Actual animation phase, masks/AX, recovery and current columns against an older held pair during decode. |
+| ISM-SKY-001 / SKY-017 / SKY-030 / SKY-036 display/lifecycle/Sun | Shared displayed state and matched cloud/mask publication require real restore/first-surface and repeated full/reduced Sun checks. A browser-held pre-hide surface is distinct from stale DOM paint. | Three-engine paired current controls, real lifecycle routes, first-frame markers, clip panel and explicit limitations. |
+| ISM-MOON-019 / MOON-020 affected restoration/selected-cloud facet | Preserve current geometry, opacity and material; the exact protected material-section scheduling delta is listed, not implicitly approved. No new physical authority is conferred by a selected cloud plane. | Exact-byte owner disposition, native geometry/opacity/material and selected-plane viewing; preserve unrelated accepted lunar facets. |
+
+The November 15 owner affirmation authorizes bounded atmospheric continuity subject to duration, failure-path, physical and visual gates; it expressly does not accept five seconds. Long-decode one-frame cloud removal, diffuse return pop and held stars remain unaccepted observations requiring evidence and disposition. Older proposed A2 architecture/campaign rows and missing 22-file historical custody are not silently imported, retired or declared satisfied.
+
+Use valid dimension vocabulary when acceptance eventually occurs: non-installer implementation facets use EEV/HRS as justified, not the original body's invalid blanket I=EIV. [The conditional registry proposals](docs/state-contracts/R002F-closure-records-proposed.md#proposed-registry-dispositions-no-accepted-cells-change-now) remain proposals. Browser, owner, merge, Pages and certificate/index readback evidence is pending; no status count changes through this addendum.
+
+## PROPOSED R002F round8 presentation and diagnostic follow-up (2026-12-01)
+
+Refs #96. Proposal only; no current D/I/V cell or accepted sibling facet changes.
+
+**PROPOSED — R002F/R0036 diagnostic attribution correction, 2026-12-01.** For the R002F renewal-diagnostic facet of ISM-WX-003, the historical phrase “R0036 audits purity later” is no longer an accurate description of implementation availability: the R0036 DIAG-READ wrapper, renewal-readout controls and attempt-outcome controls are already present on main `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3` and inherited by the round 8 candidate. Current offline evidence is `[ACTUAL_CURRENT_R0036_CASE_RECEIPT_PENDING]`, `[ACTUAL_CURRENT_MUTATION_RECEIPT_PENDING]`, and `[ACTUAL_FINAL_INDEPENDENT_OFFLINE_REVIEW_PENDING]`; its subject and limitations are recorded in R002F §12. The original paragraph remains as historical provenance. This proposed correction changes evidence attribution only: current D/I/V cells, other ISM-WX-003 facets, R0036’s native duties, and the acceptance state of either work order remain unchanged.
+
+A/B/C bounded source repairs now address paired cloud/Sun withdrawal, current stellar joins and current-only diffuse arrival with a completed-return late-reply fence. D gas progression and actual stellar/cache provenance are implemented in `ef0e859e091026e7dca1b82cf0fee0f78dca3659`; author and independent 27/27 results bind its exact frozen source bytes. This supplies scoped offline evidence only and changes no D/I/V cell or acceptance state. Affected facets include ISM-SKY-001/003/017/030/036 and ISM-MOON-019/020, plus the existing R002F weather facets. Final source, complete registered output, native observations and physical/experiential/composed-scene/owner acceptance are [FINAL_SCOPED_FACET_EVIDENCE_AND_AUTHORITY]. Existing historical proposals and accepted scopes remain intact.
+
+The target for a proven non-installer facet uses D/I/V codes EIV/EEV/EIV only where actual evidence supports each dimension. Do not mechanically copy the issue body's installer-only I=EIV, promote a whole machine from a narrow facet, or use this proposal as the accepted registry record.
+
+### Observed R002F dependency attribution on source T; accepted codes unchanged
+
+Refs #96. The earlier proposed correction and historical “R0036 audits purity
+later” wording remain preserved. On `de579e9dcfb9f282744c0edf49c9da7fd792d7ab`, tree `9934cf34aa7bf24986cc350eb649984e821b7263`, the complete current
+registered run actually passed `r0036-mutations` (28 reported control/mutation outcomes, exit 0;
+raw complete log SHA-256 `a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d`) and `r001d-diagnostics`
+(21 PASS lines, exit 0; raw log SHA-256 `cd1d560c1a124cfcdbefc1f783de6e43ef3457fa2a3cc885a3c5788acd706393`).
+The current source contains the DIAG-READ wrapper, renewal-readout controls
+and attempt-outcome controls; the exact individual R002F dependency cases are
+bound in the [offline checkpoint](docs/state-contracts/R002F-offline-qualification-de579e9.json)
+and its actual registered proof index. The complete independent R2F02–15
+offline replay is received as raw SHA-256 `3ed46292524db13f6fcea8dc885ab28e4110e8bf08d53800a3defc5c21e05460`.
+
+This appends current implementation/evidence attribution for the R002F
+renewal-diagnostic facet only. It does not certify R0036 whole-order acceptance,
+its historical landing sequence, native behavior, either issue's closure, or
+any new accepted D/I/V cell. Existing accepted siblings and the original
+proposal remain unchanged. Public normalized artifact association and the
+actual record-commit semantic readback remain separate required records.

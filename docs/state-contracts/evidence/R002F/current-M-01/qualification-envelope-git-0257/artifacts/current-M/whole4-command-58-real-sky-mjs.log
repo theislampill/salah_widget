@@ -1,0 +1,2726 @@
+TAP version 13
+# Subtest: display-byte quantization preserves the independent sRGB transfer at every code boundary
+ok 1 - display-byte quantization preserves the independent sRGB transfer at every code boundary
+  ---
+  duration_ms: 10.88912
+  type: 'test'
+  ...
+# Subtest: every byte-valued cloud colour and alpha matches the original bounded display join
+ok 2 - every byte-valued cloud colour and alpha matches the original bounded display join
+  ---
+  duration_ms: 4220.928802
+  type: 'test'
+  ...
+# Subtest: one-byte coloured cloud fringe cannot expand into a bright HDR spark
+ok 3 - one-byte coloured cloud fringe cannot expand into a bright HDR spark
+  ---
+  duration_ms: 3.825634
+  type: 'test'
+  ...
+# Subtest: cloud opacity is applied once in bounded display-linear light
+ok 4 - cloud opacity is applied once in bounded display-linear light
+  ---
+  duration_ms: 0.401507
+  type: 'test'
+  ...
+# Subtest: malformed cloud channels are rejected before publication
+ok 5 - malformed cloud channels are rejected before publication
+  ---
+  duration_ms: 0.427617
+  type: 'test'
+  ...
+# Subtest: preview cloud transfer agrees with independent display endpoints and the refined join
+ok 6 - preview cloud transfer agrees with independent display endpoints and the refined join
+  ---
+  duration_ms: 2.650285
+  type: 'test'
+  ...
+# Subtest: preview rejects incomplete, non-opaque base and malformed cloud buffers atomically
+ok 7 - preview rejects incomplete, non-opaque base and malformed cloud buffers atomically
+  ---
+  duration_ms: 0.210908
+  type: 'test'
+  ...
+# Subtest: preview opaque Moon preserves atmospheric pixels and agrees with the gas-aware refined join
+ok 8 - preview opaque Moon preserves atmospheric pixels and agrees with the gas-aware refined join
+  ---
+  duration_ms: 0.490236
+  type: 'test'
+  ...
+# Subtest: physical cloud direction reads accepted inputs without forcing solar presentation layout
+ok 9 - physical cloud direction reads accepted inputs without forcing solar presentation layout
+  ---
+  duration_ms: 3.740925
+  type: 'test'
+  ...
+# Subtest: native paint notification does not duplicate the preview animation-frame producer
+ok 10 - native paint notification does not duplicate the preview animation-frame producer
+  ---
+  duration_ms: 0.809446
+  type: 'test'
+  ...
+# Subtest: numerical currentness captures cannot force lunar layout or republish its texture
+ok 11 - numerical currentness captures cannot force lunar layout or republish its texture
+  ---
+  duration_ms: 1.044259
+  type: 'test'
+  ...
+# Subtest: CP9 F01 unowned old scalar is not an accepted elevation
+ok 12 - CP9 F01 unowned old scalar is not an accepted elevation
+  ---
+  duration_ms: 0.99804
+  type: 'test'
+  ...
+# Subtest: CP9 F01 A to B with missing and simulated weather never inherits A height
+ok 13 - CP9 F01 A to B with missing and simulated weather never inherits A height
+  ---
+  duration_ms: 1.21026
+  type: 'test'
+  ...
+# Subtest: CP9 F01 A to B to A requires new-generation elevation even at same coordinates
+ok 14 - CP9 F01 A to B to A requires new-generation elevation even at same coordinates
+  ---
+  duration_ms: 1.202076
+  type: 'test'
+  ...
+# Subtest: CP9 F01 late A callback cannot replace legitimate B elevation
+ok 15 - CP9 F01 late A callback cannot replace legitimate B elevation
+  ---
+  duration_ms: 1.028203
+  type: 'test'
+  ...
+# Subtest: CP9 F01 legitimate accepted zero is distinguished from unknown zero
+ok 16 - CP9 F01 legitimate accepted zero is distinguished from unknown zero
+  ---
+  duration_ms: 1.162711
+  type: 'test'
+  ...
+# Subtest: CP9 F01 invalid height and mismatched longitude refused
+ok 17 - CP9 F01 invalid height and mismatched longitude refused
+  ---
+  duration_ms: 6.94508
+  type: 'test'
+  ...
+# Subtest: CP9 F01 ineligible weather withdraws bound height; eligible same-target restoration retains provenance
+ok 18 - CP9 F01 ineligible weather withdraws bound height; eligible same-target restoration retains provenance
+  ---
+  duration_ms: 1.285059
+  type: 'test'
+  ...
+# Subtest: CP9 F01 subsequent B adoption reaches geometry and atmosphere once
+ok 19 - CP9 F01 subsequent B adoption reaches geometry and atmosphere once
+  ---
+  duration_ms: 0.939178
+  type: 'test'
+  ...
+# Subtest: CP9 Moon mask reads each native matrix coefficient once, not per raster sample
+ok 20 - CP9 Moon mask reads each native matrix coefficient once, not per raster sample
+  ---
+  duration_ms: 14.103214
+  type: 'test'
+  ...
+# Subtest: CP9 hoisted mask is bit-identical to the CP8.3 equation across affine transforms and display scales
+ok 21 - CP9 hoisted mask is bit-identical to the CP8.3 equation across affine transforms and display scales
+  ---
+  duration_ms: 250.207698
+  type: 'test'
+  ...
+# Subtest: CP9 mask hoisting does not cache across moved Moon transforms or swallow singular input
+ok 22 - CP9 mask hoisting does not cache across moved Moon transforms or swallow singular input
+  ---
+  duration_ms: 0.871424
+  type: 'test'
+  ...
+# Subtest: native QA gains a real-sky summary without replacing any original owner fields
+ok 23 - native QA gains a real-sky summary without replacing any original owner fields
+  ---
+  duration_ms: 2.216994
+  type: 'test'
+  ...
+# Subtest: optional sky diagnostics cannot make native QA throw
+ok 24 - optional sky diagnostics cannot make native QA throw
+  ---
+  duration_ms: 1.841667
+  type: 'test'
+  ...
+# Subtest: CP9 currentness adopts donor 30 second ceiling, inclusive boundary, no 60 second stale admission
+ok 25 - CP9 currentness adopts donor 30 second ceiling, inclusive boundary, no 60 second stale admission
+  ---
+  duration_ms: 1.26822
+  type: 'test'
+  ...
+# Subtest: CP9 native worker refuses a second cloud transmission owner
+ok 26 - CP9 native worker refuses a second cloud transmission owner
+  ---
+  duration_ms: 254.696698
+  type: 'test'
+  ...
+# Subtest: CP9 native worker refuses an added physical cloud glow; accepted local light keeps its existing owner
+ok 27 - CP9 native worker refuses an added physical cloud glow; accepted local light keeps its existing owner
+  ---
+  duration_ms: 196.505271
+  type: 'test'
+  ...
+# Subtest: page suspension aborts acquisition and fences its late result
+ok 28 - page suspension aborts acquisition and fences its late result
+  ---
+  duration_ms: 1.903656
+  type: 'test'
+  ...
+# Subtest: return resumes once with a new asset generation, not old work
+ok 29 - return resumes once with a new asset generation, not old work
+  ---
+  duration_ms: 0.662294
+  type: 'test'
+  ...
+# Subtest: permanent dispose cannot be reversed by a page return
+ok 30 - permanent dispose cannot be reversed by a page return
+  ---
+  duration_ms: 0.17169
+  type: 'test'
+  ...
+# Subtest: host lifecycle wires paired pagehide/pageshow and removes both on explicit dispose
+ok 31 - host lifecycle wires paired pagehide/pageshow and removes both on explicit dispose
+  ---
+  duration_ms: 0.523718
+  type: 'test'
+  ...
+# Subtest: CP9 exact same worker frame, geometry and native pixel bytes permit a redundant presentation skip
+ok 32 - CP9 exact same worker frame, geometry and native pixel bytes permit a redundant presentation skip
+  ---
+  duration_ms: 1.05686
+  type: 'test'
+  ...
+# Subtest: CP9 new physical frame is never skipped even when the native foreground matches
+ok 33 - CP9 new physical frame is never skipped even when the native foreground matches
+  ---
+  duration_ms: 0.16934
+  type: 'test'
+  ...
+# Subtest: CP9 changed native cloud opacity or colour is never skipped
+ok 34 - CP9 changed native cloud opacity or colour is never skipped
+  ---
+  duration_ms: 0.290664
+  type: 'test'
+  ...
+# Subtest: CP9 changed PBR pixel or phase opacity is never skipped
+ok 35 - CP9 changed PBR pixel or phase opacity is never skipped
+  ---
+  duration_ms: 0.264609
+  type: 'test'
+  ...
+# Subtest: CP9 moved calendar cutout and changed support rows invalidate the exact presentation cache
+ok 36 - CP9 moved calendar cutout and changed support rows invalidate the exact presentation cache
+  ---
+  duration_ms: 0.178813
+  type: 'test'
+  ...
+# Subtest: CP9 absent prior presentation and changed capture length are never reused
+ok 37 - CP9 absent prior presentation and changed capture length are never reused
+  ---
+  duration_ms: 0.118386
+  type: 'test'
+  ...
+# Subtest: native disabled scintillation uses the real strength contract, not an ignored enabled flag
+ok 38 - native disabled scintillation uses the real strength contract, not an ignored enabled flag
+  ---
+  duration_ms: 2.030529
+  type: 'test'
+  ...
+# Subtest: CP9 F03 worker loss withdraws optional physical sky instead of executing synchronous physics
+ok 39 - CP9 F03 worker loss withdraws optional physical sky instead of executing synchronous physics
+  ---
+  duration_ms: 1.356367
+  type: 'test'
+  ...
+# Subtest: CP9 F03 native host uses mandatory worker policy; no NativeSkyEngine main-thread fallback
+ok 40 - CP9 F03 native host uses mandatory worker policy; no NativeSkyEngine main-thread fallback
+  ---
+  duration_ms: 0.806484
+  type: 'test'
+  ...
+# Subtest: CP9 lifecycle fixture passes Moon protocol through without treating it as a sky job
+ok 41 - CP9 lifecycle fixture passes Moon protocol through without treating it as a sky job
+  ---
+  duration_ms: 2.751289
+  type: 'test'
+  ...
+# Subtest: CP9 worker hold and failure controls remain active on their own worker
+ok 42 - CP9 worker hold and failure controls remain active on their own worker
+  ---
+  duration_ms: 1.441299
+  type: 'test'
+  ...
+# Subtest: slow optional asset stays loading until it is admitted
+ok 43 - slow optional asset stays loading until it is admitted
+  ---
+  duration_ms: 3.175228
+  type: 'test'
+  ...
+# Subtest: missing data is explicit unavailable and permits successful retry
+ok 44 - missing data is explicit unavailable and permits successful retry
+  ---
+  duration_ms: 1.308808
+  type: 'test'
+  ...
+# Subtest: corrupt decoder/start cannot become ready
+ok 45 - corrupt decoder/start cannot become ready
+  ---
+  duration_ms: 0.462248
+  type: 'test'
+  ...
+# Subtest: late A completion cannot replace B after retry
+ok 46 - late A completion cannot replace B after retry
+  ---
+  duration_ms: 0.40837
+  type: 'test'
+  ...
+# Subtest: late obsolete rejection cannot erase successful recovery
+ok 47 - late obsolete rejection cannot erase successful recovery
+  ---
+  duration_ms: 0.252949
+  type: 'test'
+  ...
+# Subtest: hung load has a bounded timeout and abort
+ok 48 - hung load has a bounded timeout and abort
+  ---
+  duration_ms: 6.834934
+  type: 'test'
+  ...
+# Subtest: disposal prevents resurrection by any obsolete completion
+ok 49 - disposal prevents resurrection by any obsolete completion
+  ---
+  duration_ms: 0.489451
+  type: 'test'
+  ...
+# Subtest: retry supplies a distinct generation to the request factory so pending script requests cannot coalesce
+ok 50 - retry supplies a distinct generation to the request factory so pending script requests cannot coalesce
+  ---
+  duration_ms: 0.296746
+  type: 'test'
+  ...
+# Subtest: optional full pack yields a first presentation opportunity and deferred start is revocable
+ok 51 - optional full pack yields a first presentation opportunity and deferred start is revocable
+  ---
+  duration_ms: 3.351893
+  type: 'test'
+  ...
+# Subtest: real bright sources can be admitted without requesting or parsing the full pack
+ok 52 - real bright sources can be admitted without requesting or parsing the full pack
+  ---
+  duration_ms: 24.781609
+  type: 'test'
+  ...
+# Subtest: bootstrap uses exactly the approved preview photons for independent observer/time controls
+ok 53 - bootstrap uses exactly the approved preview photons for independent observer/time controls
+  ---
+  duration_ms: 880.875734
+  type: 'test'
+  ...
+# Subtest: independent bootstrap refuses tampering, wrong ancestry, empty and nonfinite records
+ok 54 - independent bootstrap refuses tampering, wrong ancestry, empty and nonfinite records
+  ---
+  duration_ms: 19.063828
+  type: 'test'
+  ...
+# Subtest: known celestial scene publishes independently of absent prayer data
+ok 55 - known celestial scene publishes independently of absent prayer data
+  ---
+  duration_ms: 3.268371
+  type: 'test'
+  ...
+# Subtest: unknown observer or nonfinite Sun cannot authorize initial celestial publication
+ok 56 - unknown observer or nonfinite Sun cannot authorize initial celestial publication
+  ---
+  duration_ms: 1.468429
+  type: 'test'
+  ...
+# Subtest: initial lunar body and moonlight keep the ordinary physical permission expressions
+ok 57 - initial lunar body and moonlight keep the ordinary physical permission expressions
+  ---
+  duration_ms: 1.572866
+  type: 'test'
+  ...
+# Subtest: blocked storage getter leaves optional cloud lighting unavailable during manual recovery
+ok 58 - blocked storage getter leaves optional cloud lighting unavailable during manual recovery
+  ---
+  duration_ms: 4.50664
+  type: 'test'
+  ...
+# Subtest: denied reads and invalid saved records do not require an astronomical observer
+ok 59 - denied reads and invalid saved records do not require an astronomical observer
+  ---
+  duration_ms: 4.524609
+  type: 'test'
+  ...
+# Subtest: either missing coordinate withdraws optional lighting without coercion
+ok 60 - either missing coordinate withdraws optional lighting without coercion
+  ---
+  duration_ms: 3.895691
+  type: 'test'
+  ...
+# Subtest: valid native observer still reaches the unchanged physical lighting owner
+ok 61 - valid native observer still reaches the unchanged physical lighting owner
+  ---
+  duration_ms: 4.037454
+  type: 'test'
+  ...
+# Subtest: numeric invalid coordinates retain strict native validation
+ok 62 - numeric invalid coordinates retain strict native validation
+  ---
+  duration_ms: 4.660692
+  type: 'test'
+  ...
+# Subtest: invalid native clock and camera remain errors for a resolved observer
+ok 63 - invalid native clock and camera remain errors for a resolved observer
+  ---
+  duration_ms: 1.924869
+  type: 'test'
+  ...
+# Subtest: manual coordinate recovery recaptures the accepted target
+ok 64 - manual coordinate recovery recaptures the accepted target
+  ---
+  duration_ms: 1.569846
+  type: 'test'
+  ...
+# Subtest: missing optional lighting module still returns unavailable
+ok 65 - missing optional lighting module still returns unavailable
+  ---
+  duration_ms: 0.818391
+  type: 'test'
+  ...
+# Subtest: native linear composition module exists
+ok 66 - native linear composition module exists
+  ---
+  duration_ms: 1.381184
+  type: 'test'
+  ...
+# Subtest: solar obstruction shares cloud coverage without a second cloud colour
+ok 67 - solar obstruction shares cloud coverage without a second cloud colour
+  ---
+  duration_ms: 3.507698
+  type: 'test'
+  ...
+# Subtest: actual native alpha attenuates direct light once, not twice
+ok 68 - actual native alpha attenuates direct light once, not twice
+  ---
+  duration_ms: 0.613541
+  type: 'test'
+  ...
+# Subtest: zero-alpha native cloud leaves physical sky byte-identical
+ok 69 - zero-alpha native cloud leaves physical sky byte-identical
+  ---
+  duration_ms: 0.369433
+  type: 'test'
+  ...
+# Subtest: fully opaque native colour appears once at the shared exposure
+ok 70 - fully opaque native colour appears once at the shared exposure
+  ---
+  duration_ms: 0.54685
+  type: 'test'
+  ...
+# Subtest: native PBR material is in front of stars but behind the cloud screen
+ok 71 - native PBR material is in front of stars but behind the cloud screen
+  ---
+  duration_ms: 0.464411
+  type: 'test'
+  ...
+# Subtest: cloud colour is not multiplied by a second source-alpha factor
+ok 72 - cloud colour is not multiplied by a second source-alpha factor
+  ---
+  duration_ms: 0.209045
+  type: 'test'
+  ...
+# Subtest: native cloud vertical mask reproduces the existing support, not a whole-card veil
+ok 73 - native cloud vertical mask reproduces the existing support, not a whole-card veil
+  ---
+  duration_ms: 0.213327
+  type: 'test'
+  ...
+# Subtest: invalid foreground buffers or exposures are rejected
+ok 74 - invalid foreground buffers or exposures are rejected
+  ---
+  duration_ms: 0.293625
+  type: 'test'
+  ...
+# Subtest: PBR transparent edge does not punch a dark halo in the physical sky
+ok 75 - PBR transparent edge does not punch a dark halo in the physical sky
+  ---
+  duration_ms: 0.350647
+  type: 'test'
+  ...
+# Subtest: opaque dark lunar material cannot occult foreground atmospheric radiance
+ok 76 - opaque dark lunar material cannot occult foreground atmospheric radiance
+  ---
+  duration_ms: 0.267287
+  type: 'test'
+  ...
+# Subtest: region calendar join is exactly the corresponding full-frame prefix
+ok 77 - region calendar join is exactly the corresponding full-frame prefix
+  ---
+  duration_ms: 0.404072
+  type: 'test'
+  ...
+# Subtest: foreground region includes current and previous Moon extents, with whole-frame bound
+ok 78 - foreground region includes current and previous Moon extents, with whole-frame bound
+  ---
+  duration_ms: 0.194043
+  type: 'test'
+  ...
+# Subtest: regional foreground retains identical encoded pixel values
+ok 79 - regional foreground retains identical encoded pixel values
+  ---
+  duration_ms: 0.309295
+  type: 'test'
+  ...
+# Subtest: ES21-03 healthy construction reaches pending/active with exactly one owned resource set
+ok 80 - ES21-03 healthy construction reaches pending/active with exactly one owned resource set
+  ---
+  duration_ms: 42.417815
+  type: 'test'
+  ...
+# Subtest: ES21-01 failed context leaves no candidate canvas; repeated failures still none; retry yields one
+ok 81 - ES21-01 failed context leaves no candidate canvas; repeated failures still none; retry yields one
+  ---
+  duration_ms: 53.155026
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at context releases exactly the candidate's resources and touches no unrelated DOM
+ok 82 - ES21-02 failure at context releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 31.776269
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at badge releases exactly the candidate's resources and touches no unrelated DOM
+ok 83 - ES21-02 failure at badge releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 39.926021
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at foreground releases exactly the candidate's resources and touches no unrelated DOM
+ok 84 - ES21-02 failure at foreground releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 25.758816
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at worker releases exactly the candidate's resources and touches no unrelated DOM
+ok 85 - ES21-02 failure at worker releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 26.151052
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at interval releases exactly the candidate's resources and touches no unrelated DOM
+ok 86 - ES21-02 failure at interval releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 27.396385
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at raf releases exactly the candidate's resources and touches no unrelated DOM
+ok 87 - ES21-02 failure at raf releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 25.7935
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at listener releases exactly the candidate's resources and touches no unrelated DOM
+ok 88 - ES21-02 failure at listener releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 26.618781
+  type: 'test'
+  ...
+# Subtest: ES21-02 failure at registered releases exactly the candidate's resources and touches no unrelated DOM
+ok 89 - ES21-02 failure at registered releases exactly the candidate's resources and touches no unrelated DOM
+  ---
+  duration_ms: 32.228119
+  type: 'test'
+  ...
+# Subtest: ES21-07 dispose is idempotent and late callbacks of a disposed instance cannot republish
+ok 90 - ES21-07 dispose is idempotent and late callbacks of a disposed instance cannot republish
+  ---
+  duration_ms: 31.37643
+  type: 'test'
+  ...
+# Subtest: ES21-07 an exception during retirement still releases every owned resource and settles disposed
+ok 91 - ES21-07 an exception during retirement still releases every owned resource and settles disposed
+  ---
+  duration_ms: 27.367433
+  type: 'test'
+  ...
+# Subtest: ES21-04 retirement is instance-owned: a stale owner cannot affect its successor
+ok 92 - ES21-04 retirement is instance-owned: a stale owner cannot affect its successor
+  ---
+  duration_ms: 34.963726
+  type: 'test'
+  ...
+# Subtest: ES21-08 declared policy: a failed replacement fully cleans the candidate after disposing the predecessor; preview remains
+ok 93 - ES21-08 declared policy: a failed replacement fully cleans the candidate after disposing the predecessor; preview remains
+  ---
+  duration_ms: 53.407812
+  type: 'test'
+  ...
+# Subtest: failed refined installation preserves the shared preview worker and state at foreground
+ok 94 - failed refined installation preserves the shared preview worker and state at foreground
+  ---
+  duration_ms: 17.25645
+  type: 'test'
+  ...
+# Subtest: failed refined installation preserves the shared preview worker and state at interval
+ok 95 - failed refined installation preserves the shared preview worker and state at interval
+  ---
+  duration_ms: 17.940928
+  type: 'test'
+  ...
+# Subtest: failed refined installation preserves the shared preview worker and state at registered
+ok 96 - failed refined installation preserves the shared preview worker and state at registered
+  ---
+  duration_ms: 16.389664
+  type: 'test'
+  ...
+# Subtest: shared-worker ownership probe kills constructor-time display upgrade
+ok 97 - shared-worker ownership probe kills constructor-time display upgrade
+  ---
+  duration_ms: 23.73307
+  type: 'test'
+  ...
+# Subtest: asset pagehide retires the refined owner without issuing a preview mask
+ok 98 - asset pagehide retires the refined owner without issuing a preview mask
+  ---
+  duration_ms: 51.127297
+  type: 'test'
+  ...
+# Subtest: asset dispose retires the refined owner without issuing a preview mask
+ok 99 - asset dispose retires the refined owner without issuing a preview mask
+  ---
+  duration_ms: 25.546974
+  type: 'test'
+  ...
+# Subtest: pagehide cancels a pending stale preview mask without replacement or late publication
+ok 100 - pagehide cancels a pending stale preview mask without replacement or late publication
+  ---
+  duration_ms: 36.891003
+  type: 'test'
+  ...
+# Subtest: live invalidation still initiates its same-turn preview handoff regardless of diagnostic reason
+ok 101 - live invalidation still initiates its same-turn preview handoff regardless of diagnostic reason
+  ---
+  duration_ms: 50.126516
+  type: 'test'
+  ...
+# Subtest: active asset retry preserves its immediate preview handoff and usable successor
+ok 102 - active asset retry preserves its immediate preview handoff and usable successor
+  ---
+  duration_ms: 50.203345
+  type: 'test'
+  ...
+# Subtest: default direct disposal retains the same-turn handoff before any successor exists
+ok 103 - default direct disposal retains the same-turn handoff before any successor exists
+  ---
+  duration_ms: 46.05946
+  type: 'test'
+  ...
+# Subtest: direct refined replacement preserves the default live handoff
+ok 104 - direct refined replacement preserves the default live handoff
+  ---
+  duration_ms: 52.968429
+  type: 'test'
+  ...
+# Subtest: live invalidation preserves the already current preview and its exact decoded pair
+ok 105 - live invalidation preserves the already current preview and its exact decoded pair
+  ---
+  duration_ms: 24.755758
+  type: 'test'
+  ...
+# Subtest: active retry preserves the already current preview and its exact decoded pair
+ok 106 - active retry preserves the already current preview and its exact decoded pair
+  ---
+  duration_ms: 22.927867
+  type: 'test'
+  ...
+# Subtest: direct disposal preserves the already current preview and its exact decoded pair
+ok 107 - direct disposal preserves the already current preview and its exact decoded pair
+  ---
+  duration_ms: 25.427322
+  type: 'test'
+  ...
+# Subtest: direct replacement preserves the already current preview and its exact decoded pair
+ok 108 - direct replacement preserves the already current preview and its exact decoded pair
+  ---
+  duration_ms: 27.914536
+  type: 'test'
+  ...
+# Subtest: hidden invalidation preserves the already current preview and its exact decoded pair
+ok 109 - hidden invalidation preserves the already current preview and its exact decoded pair
+  ---
+  duration_ms: 22.883907
+  type: 'test'
+  ...
+# Subtest: preview construction failure at preview-context leaves no orphan canvas or partial owner; retry yields one
+ok 110 - preview construction failure at preview-context leaves no orphan canvas or partial owner; retry yields one
+  ---
+  duration_ms: 22.738316
+  type: 'test'
+  ...
+# Subtest: preview construction failure at preview-foreground leaves no orphan canvas or partial owner; retry yields one
+ok 111 - preview construction failure at preview-foreground leaves no orphan canvas or partial owner; retry yields one
+  ---
+  duration_ms: 17.965769
+  type: 'test'
+  ...
+# Subtest: preview construction failure at raf leaves no orphan canvas or partial owner; retry yields one
+ok 112 - preview construction failure at raf leaves no orphan canvas or partial owner; retry yields one
+  ---
+  duration_ms: 23.392301
+  type: 'test'
+  ...
+# Subtest: preview construction failure at preview-update leaves no orphan canvas or partial owner; retry yields one
+ok 113 - preview construction failure at preview-update leaves no orphan canvas or partial owner; retry yields one
+  ---
+  duration_ms: 15.608493
+  type: 'test'
+  ...
+# Subtest: a healthy preview construction is unchanged: one canvas, registered, ready
+ok 114 - a healthy preview construction is unchanged: one canvas, registered, ready
+  ---
+  duration_ms: 18.609559
+  type: 'test'
+  ...
+# Subtest: source-slice anchors used by sibling harnesses remain present and unique
+ok 115 - source-slice anchors used by sibling harnesses remain present and unique
+  ---
+  duration_ms: 1.153794
+  type: 'test'
+  ...
+# Subtest: normal-operation presentation trace (compare across source revisions)
+ok 116 - normal-operation presentation trace (compare across source revisions)
+  ---
+  duration_ms: 35.885021
+  type: 'test'
+  ...
+# r0021-presentation-trace d8a2491ce6b2cd2431ddda19c3b63195ab0c1135b5e91946082caaf1f86ffe86 uploads=5 styles=2 issued=2
+# Subtest: ES21-02 a release that throws during unwind keeps the primary cause and still releases the rest, in reverse order
+ok 117 - ES21-02 a release that throws during unwind keeps the primary cause and still releases the rest, in reverse order
+  ---
+  duration_ms: 23.786731
+  type: 'test'
+  ...
+# Subtest: ES21-02 reverse order on disposal: render client before its blob URL, canvas last
+ok 118 - ES21-02 reverse order on disposal: render client before its blob URL, canvas last
+  ---
+  duration_ms: 24.84506
+  type: 'test'
+  ...
+# Subtest: handoff is not suppressed for a live instance while the document is hidden or after a resumed loader
+ok 119 - handoff is not suppressed for a live instance while the document is hidden or after a resumed loader
+  ---
+  duration_ms: 74.722131
+  type: 'test'
+  ...
+# Subtest: ES21-04 retirement never clears a registry slot held by another owner
+ok 120 - ES21-04 retirement never clears a registry slot held by another owner
+  ---
+  duration_ms: 43.77677
+  type: 'test'
+  ...
+# Subtest: native contract is implemented
+ok 121 - native contract is implemented
+  ---
+  duration_ms: 1.149504
+  type: 'test'
+  ...
+# Subtest: accepted UTC and generation are retained exactly
+ok 122 - accepted UTC and generation are retained exactly
+  ---
+  duration_ms: 0.545885
+  type: 'test'
+  ...
+# Subtest: invalid/missing observer or scene is not coerced to a valid sky
+ok 123 - invalid/missing observer or scene is not coerced to a valid sky
+  ---
+  duration_ms: 0.423143
+  type: 'test'
+  ...
+# Subtest: weather and camera change invalidate a target even at the same coordinates
+ok 124 - weather and camera change invalidate a target even at the same coordinates
+  ---
+  duration_ms: 0.204941
+  type: 'test'
+  ...
+# Subtest: new target rejects a late prior-generation result
+ok 125 - new target rejects a late prior-generation result
+  ---
+  duration_ms: 0.243543
+  type: 'test'
+  ...
+# Subtest: diffuse mode replaces natural night budget and preserves source estimates
+ok 126 - diffuse mode replaces natural night budget and preserves source estimates
+  ---
+  duration_ms: 0.188921
+  type: 'test'
+  ...
+# Subtest: actual widget no longer constructs the fictitious stellar population
+ok 127 - actual widget no longer constructs the fictitious stellar population
+  ---
+  duration_ms: 9.098829
+  type: 'test'
+  ...
+# Subtest: native visibility assumption actually reaches the CP7 aerosol owner
+ok 128 - native visibility assumption actually reaches the CP7 aerosol owner
+  ---
+  duration_ms: 0.380927
+  type: 'test'
+  ...
+# Subtest: calendar transform includes native CSS scaling and card placement
+ok 129 - calendar transform includes native CSS scaling and card placement
+  ---
+  duration_ms: 0.454776
+  type: 'test'
+  ...
+# Subtest: calendar cutout changes direct light only, not sky or exposure
+ok 130 - calendar cutout changes direct light only, not sky or exposure
+  ---
+  duration_ms: 2.349292
+  type: 'test'
+  ...
+# Subtest: estimate-support selection is a distinct render identity
+ok 131 - estimate-support selection is a distinct render identity
+  ---
+  duration_ms: 0.312279
+  type: 'test'
+  ...
+# Subtest: display-geometry memo is activated by the real Sun path (precondition)
+ok 132 - display-geometry memo is activated by the real Sun path (precondition)
+  ---
+  duration_ms: 18.739456
+  type: 'test'
+  ...
+# Subtest: display-geometry memo evicts its oldest view and retains at most four
+ok 133 - display-geometry memo evicts its oldest view and retains at most four
+  ---
+  duration_ms: 7.155095
+  type: 'test'
+  ...
+# Subtest: a repeated view returns the memoised geometry object, not a rebuilt one
+ok 134 - a repeated view returns the memoised geometry object, not a rebuilt one
+  ---
+  duration_ms: 5.635798
+  type: 'test'
+  ...
+# Subtest: removing the actual eviction fails the same resource-bound discriminator
+ok 135 - removing the actual eviction fails the same resource-bound discriminator
+  ---
+  duration_ms: 10.91975
+  type: 'test'
+  ...
+# Subtest: removing the cache hit fails the identity discriminator
+ok 136 - removing the cache hit fails the identity discriminator
+  ---
+  duration_ms: 9.782487
+  type: 'test'
+  ...
+# Subtest: views that differ only in roll are distinct cache keys
+ok 137 - views that differ only in roll are distinct cache keys
+  ---
+  duration_ms: 5.806546
+  type: 'test'
+  ...
+# Subtest: dropping roll from the key fails the roll discriminator
+ok 138 - dropping roll from the key fails the roll discriminator
+  ---
+  duration_ms: 3.936927
+  type: 'test'
+  ...
+# Subtest: unavailable display worker fails without main-thread catalogue access
+ok 139 - unavailable display worker fails without main-thread catalogue access
+  ---
+  duration_ms: 7.407644
+  type: 'test'
+  ...
+# Subtest: actual worker thread returns exact full direct stars with live source UTC
+ok 140 - actual worker thread returns exact full direct stars with live source UTC
+  ---
+  duration_ms: 4480.952941
+  type: 'test'
+  ...
+# Subtest: gas eases in display light while current target diffuse is never cross-faded
+ok 141 - gas eases in display light while current target diffuse is never cross-faded
+  ---
+  duration_ms: 249.705542
+  type: 'test'
+  ...
+# Subtest: encoded preview gas remains exact at both endpoints and carries truthful bright quality
+ok 142 - encoded preview gas remains exact at both endpoints and carries truthful bright quality
+  ---
+  duration_ms: 237.238898
+  type: 'test'
+  ...
+# Subtest: stellar cache respects sampled atmosphere, actual UTC, buckets and publication floor
+ok 143 - stellar cache respects sampled atmosphere, actual UTC, buckets and publication floor
+  ---
+  duration_ms: 512.006957
+  type: 'test'
+  ...
+# Subtest: latest-only replacement, epoch cancellation and disposal fence actual worker results
+ok 144 - latest-only replacement, epoch cancellation and disposal fence actual worker results
+  ---
+  duration_ms: 1660.445151
+  type: 'test'
+  ...
+# Subtest: catalogue upgrade cancels old worker and admits full stars without clearing caller records
+ok 145 - catalogue upgrade cancels old worker and admits full stars without clearing caller records
+  ---
+  duration_ms: 1346.651026
+  type: 'test'
+  ...
+# Subtest: endpoint churn sends only flat current replacements and does not reclone every gas step
+ok 146 - endpoint churn sends only flat current replacements and does not reclone every gas step
+  ---
+  duration_ms: 614.154855
+  type: 'test'
+  ...
+# Subtest: a worker calculation error reports failure and the next current request can recover
+ok 147 - a worker calculation error reports failure and the next current request can recover
+  ---
+  duration_ms: 389.592553
+  type: 'test'
+  ...
+# Subtest: malformed endpoint replacement leaves the preceding client epoch usable
+ok 148 - malformed endpoint replacement leaves the preceding client epoch usable
+  ---
+  duration_ms: 320.944731
+  type: 'test'
+  ...
+# Subtest: a ready mask admits fresh colour/scalars while another decode is pending, with its own fresh deadline
+ok 149 - a ready mask admits fresh colour/scalars while another decode is pending, with its own fresh deadline
+  ---
+  duration_ms: 3.780886
+  type: 'test'
+  ...
+# Subtest: display owner: unavailable worker truthfully settles a changed-weather target at fixed UTC
+ok 150 - display owner: unavailable worker truthfully settles a changed-weather target at fixed UTC
+  ---
+  duration_ms: 7.753563
+  type: 'test'
+  ...
+# Subtest: display owner: preparation error truthfully settles a changed-weather target at fixed UTC
+ok 151 - display owner: preparation error truthfully settles a changed-weather target at fixed UTC
+  ---
+  duration_ms: 2.763807
+  type: 'test'
+  ...
+# Subtest: display owner: failed preparation cannot restore a complete target behind the stellar floor
+ok 152 - display owner: failed preparation cannot restore a complete target behind the stellar floor
+  ---
+  duration_ms: 3.732972
+  type: 'test'
+  ...
+# Subtest: display owner: an old revision failure cannot degrade its current successor
+ok 153 - display owner: an old revision failure cannot degrade its current successor
+  ---
+  duration_ms: 1.180107
+  type: 'test'
+  ...
+# Subtest: defect seed: ignoring settled worker failure is detected at fixed UTC
+ok 154 - defect seed: ignoring settled worker failure is detected at fixed UTC
+  ---
+  duration_ms: 2.213819
+  type: 'test'
+  ...
+# Subtest: display owner: a presenter handover starts from the actually committed endpoint
+ok 155 - display owner: a presenter handover starts from the actually committed endpoint
+  ---
+  duration_ms: 2.339733
+  type: 'test'
+  ...
+# Subtest: display owner: a same-goal retarget preserves progress and its original completion time
+ok 156 - display owner: a same-goal retarget preserves progress and its original completion time
+  ---
+  duration_ms: 1.071461
+  type: 'test'
+  ...
+# Subtest: display owner: completed easing cannot restore older actual stellar data
+ok 157 - display owner: completed easing cannot restore older actual stellar data
+  ---
+  duration_ms: 1.077986
+  type: 'test'
+  ...
+# Subtest: display owner: routine accepted jobs cannot renew the held-pair deadline
+ok 158 - display owner: routine accepted jobs cannot renew the held-pair deadline
+  ---
+  duration_ms: 4.167391
+  type: 'test'
+  ...
+# Subtest: display owner: a current job cannot re-date an old outgoing gas component
+ok 159 - display owner: a current job cannot re-date an old outgoing gas component
+  ---
+  duration_ms: 0.779252
+  type: 'test'
+  ...
+# Subtest: display owner: the selected pair deadline is enforced again at final publication
+ok 160 - display owner: the selected pair deadline is enforced again at final publication
+  ---
+  duration_ms: 0.427903
+  type: 'test'
+  ...
+# Subtest: display owner: M0 receipt revocation is enforced again at final publication
+ok 161 - display owner: M0 receipt revocation is enforced again at final publication
+  ---
+  duration_ms: 0.210278
+  type: 'test'
+  ...
+# Subtest: display owner: interruption history does not retain a raster ancestry chain
+ok 162 - display owner: interruption history does not retain a raster ancestry chain
+  ---
+  duration_ms: 14.679197
+  type: 'test'
+  ...
+# Subtest: display owner: short resume can ease changed gas with unchanged weather identity
+ok 163 - display owner: short resume can ease changed gas with unchanged weather identity
+  ---
+  duration_ms: 0.58733
+  type: 'test'
+  ...
+# Subtest: display owner: incompatible scene reset rejects an earlier prepared response
+ok 164 - display owner: incompatible scene reset rejects an earlier prepared response
+  ---
+  duration_ms: 0.639281
+  type: 'test'
+  ...
+# Subtest: display owner: a current scene replacement can publish over a clear pair while its new mask decodes
+ok 165 - display owner: a current scene replacement can publish over a clear pair while its new mask decodes
+  ---
+  duration_ms: 0.651884
+  type: 'test'
+  ...
+# Subtest: display owner: late successful publication starts a complete ease without extending the original gas or pair lifetime
+ok 166 - display owner: late successful publication starts a complete ease without extending the original gas or pair lifetime
+  ---
+  duration_ms: 1.839928
+  type: 'test'
+  ...
+# Subtest: display owner: easing never makes the old weather job authoritative
+ok 167 - display owner: easing never makes the old weather job authoritative
+  ---
+  duration_ms: 0.244233
+  type: 'test'
+  ...
+# Subtest: display owner: prepared planes do not materialize overwritten lazy producer planes on the presentation path
+ok 168 - display owner: prepared planes do not materialize overwritten lazy producer planes on the presentation path
+  ---
+  duration_ms: 0.518575
+  type: 'test'
+  ...
+# Subtest: defect seed: using the target as the outgoing handover endpoint is detected
+ok 169 - defect seed: using the target as the outgoing handover endpoint is detected
+  ---
+  duration_ms: 1.513635
+  type: 'test'
+  ...
+# Subtest: defect seed: renewing the pair deadline on each read is detected
+ok 170 - defect seed: renewing the pair deadline on each read is detected
+  ---
+  duration_ms: 0.674066
+  type: 'test'
+  ...
+# Subtest: defect seed: bypassing the final candidate-pair permission is detected at both boundaries
+ok 171 - defect seed: bypassing the final candidate-pair permission is detected at both boundaries
+  ---
+  duration_ms: 0.772446
+  type: 'test'
+  ...
+# Subtest: defect seed: restoring worker stars after completion is detected
+ok 172 - defect seed: restoring worker stars after completion is detected
+  ---
+  duration_ms: 1.007007
+  type: 'test'
+  ...
+# Subtest: defect seed: re-dating the committed gas endpoint is detected
+ok 173 - defect seed: re-dating the committed gas endpoint is detected
+  ---
+  duration_ms: 1.01826
+  type: 'test'
+  ...
+# Subtest: defect seed: retaining prior displayed frames as ancestors is detected
+ok 174 - defect seed: retaining prior displayed frames as ancestors is detected
+  ---
+  duration_ms: 1.842744
+  type: 'test'
+  ...
+# Subtest: native encoder exactly matches all 255 quantization boundaries and adjacent doubles
+ok 175 - native encoder exactly matches all 255 quantization boundaries and adjacent doubles
+  ---
+  duration_ms: 7.64118
+  type: 'test'
+  ...
+# Subtest: native encoder matches the oracle across exposures, negative channels, saturation and random doubles
+ok 176 - native encoder matches the oracle across exposures, negative channels, saturation and random doubles
+  ---
+  duration_ms: 79.974812
+  type: 'test'
+  ...
+# Subtest: native encoder keeps boundary equality after rounded exposure multiplication
+ok 177 - native encoder keeps boundary equality after rounded exposure multiplication
+  ---
+  duration_ms: 5.62102
+  type: 'test'
+  ...
+# Subtest: native encoder retains invalid-buffer/channel/exposure rejection
+ok 178 - native encoder retains invalid-buffer/channel/exposure rejection
+  ---
+  duration_ms: 0.584057
+  type: 'test'
+  ...
+# Subtest: native engine renders only the admitted actual catalogue
+ok 179 - native engine renders only the admitted actual catalogue
+  ---
+  duration_ms: 1639.331067
+  type: 'test'
+  ...
+# Subtest: same-length corrupt catalogue is rejected before native rendering
+ok 180 - same-length corrupt catalogue is rejected before native rendering
+  ---
+  duration_ms: 402.901009
+  type: 'test'
+  ...
+# Subtest: wrong manifest is rejected rather than repaired or replaced
+ok 181 - wrong manifest is rejected rather than repaired or replaced
+  ---
+  duration_ms: 0.540994
+  type: 'test'
+  ...
+# Subtest: native geometry changes with accepted time and observer
+ok 182 - native geometry changes with accepted time and observer
+  ---
+  duration_ms: 1958.35811
+  type: 'test'
+  ...
+# Subtest: native physical mode admits the retained real diffuse source with gas-only worker transport
+ok 183 - native physical mode admits the retained real diffuse source with gas-only worker transport
+  ---
+  duration_ms: 2697.980336
+  type: 'test'
+  ...
+# Subtest: missing native map yields fresh explicitly labelled CP6 sky at current native UTC
+ok 184 - missing native map yields fresh explicitly labelled CP6 sky at current native UTC
+  ---
+  duration_ms: 514.357322
+  type: 'test'
+  ...
+# Subtest: same-byte-count corrupt map is not displayed or silently replaced
+ok 185 - same-byte-count corrupt map is not displayed or silently replaced
+  ---
+  duration_ms: 696.523578
+  type: 'test'
+  ...
+# Subtest: rejecting map estimates keeps incomplete exposure explicit in native mode
+ok 186 - rejecting map estimates keeps incomplete exposure explicit in native mode
+  ---
+  duration_ms: 2343.655235
+  type: 'test'
+  ...
+# Subtest: head presentation accepts only a resolved site and native ordinary wall time
+ok 187 - head presentation accepts only a resolved site and native ordinary wall time
+  ---
+  duration_ms: 756.910258
+  type: 'test'
+  ...
+# Subtest: boot republishes the accepted preview after native scene invalidation before yielding to prayer transport
+ok 188 - boot republishes the accepted preview after native scene invalidation before yielding to prayer transport
+  ---
+  duration_ms: 5.501005
+  type: 'test'
+  ...
+# Subtest: cached prayer bootstrap cannot expose a cleared daytime preview
+ok 189 - cached prayer bootstrap cannot expose a cleared daytime preview
+  ---
+  duration_ms: 3.86721
+  type: 'test'
+  ...
+# Subtest: network prayer bootstrap cannot expose a cleared daytime preview
+ok 190 - network prayer bootstrap cannot expose a cleared daytime preview
+  ---
+  duration_ms: 2.551823
+  type: 'test'
+  ...
+# Subtest: ES34-11 a blank or invalid camera parameter installs no head, as the native snapshot refuses it
+ok 191 - ES34-11 a blank or invalid camera parameter installs no head, as the native snapshot refuses it
+  ---
+  duration_ms: 2.673684
+  type: 'test'
+  ...
+# Subtest: ES34-11 numeric camera values equal the native parse
+ok 192 - ES34-11 numeric camera values equal the native parse
+  ---
+  duration_ms: 879.374465
+  type: 'test'
+  ...
+# Subtest: ES34-11 temporal exclusion keys cover the native temporal owners (simTime, timeScale); simDate stays head-less pending G1
+ok 193 - ES34-11 temporal exclusion keys cover the native temporal owners (simTime, timeScale); simDate stays head-less pending G1
+  ---
+  duration_ms: 219.779105
+  type: 'test'
+  ...
+# Subtest: ES34-11 scene identity and reduced motion equal the native owners for default and non-default zones
+ok 194 - ES34-11 scene identity and reduced motion equal the native owners for default and non-default zones
+  ---
+  duration_ms: 4425.800474
+  type: 'test'
+  ...
+# Subtest: ES34-12 card geometry is 325x530 in the native source
+ok 195 - ES34-12 card geometry is 325x530 in the native source
+  ---
+  duration_ms: 3.832278
+  type: 'test'
+  ...
+# Subtest: ES34-12 every renderer geometry literal agrees with the card (pinned census)
+ok 196 - ES34-12 every renderer geometry literal agrees with the card (pinned census)
+  ---
+  duration_ms: 5.928867
+  type: 'test'
+  ...
+# Subtest: ES34-12 no near-miss card dimension literal exists in renderer modules
+ok 197 - ES34-12 no near-miss card dimension literal exists in renderer modules
+  ---
+  duration_ms: 2.575529
+  type: 'test'
+  ...
+# Subtest: default bottom horizon follows the authoritative inverse projection
+ok 198 - default bottom horizon follows the authoritative inverse projection
+  ---
+  duration_ms: 2.272564
+  type: 'test'
+  ...
+# Subtest: camera predicate agrees with inverse projection across rotations and boundary rays
+ok 199 - camera predicate agrees with inverse projection across rotations and boundary rays
+  ---
+  duration_ms: 4.335794
+  type: 'test'
+  ...
+# Subtest: bright sky retains radiance to the bottom pixel without altering projection or exposure policy
+ok 200 - bright sky retains radiance to the bottom pixel without altering projection or exposure policy
+  ---
+  duration_ms: 92.089966
+  type: 'test'
+  ...
+# Subtest: new complete sky publishes through the bounded displayed pair while its replacement mask is pending
+ok 201 - new complete sky publishes through the bounded displayed pair while its replacement mask is pending
+  ---
+  duration_ms: 170.04426
+  type: 'test'
+  ...
+# Subtest: failed first refined detail cannot publish its background or withdraw the preview class
+ok 202 - failed first refined detail cannot publish its background or withdraw the preview class
+  ---
+  duration_ms: 105.161163
+  type: 'test'
+  ...
+# Subtest: failed replacement detail retains the original complete refined pixels and identity
+ok 203 - failed replacement detail retains the original complete refined pixels and identity
+  ---
+  duration_ms: 166.923491
+  type: 'test'
+  ...
+# Subtest: refined detail cannot spend the original accepted-job fence before background commit
+ok 204 - refined detail cannot spend the original accepted-job fence before background commit
+  ---
+  duration_ms: 129.285249
+  type: 'test'
+  ...
+# Subtest: refined host encodes each final pixel once and preserves composed bytes: 183
+ok 205 - refined host encodes each final pixel once and preserves composed bytes: 183
+  ---
+  duration_ms: 107.62833
+  type: 'test'
+  ...
+# Subtest: refined host encodes each final pixel once and preserves composed bytes: 284
+ok 206 - refined host encodes each final pixel once and preserves composed bytes: 284
+  ---
+  duration_ms: 119.45924
+  type: 'test'
+  ...
+# Subtest: refined host encodes each final pixel once and preserves composed bytes: 530
+ok 207 - refined host encodes each final pixel once and preserves composed bytes: 530
+  ---
+  duration_ms: 222.748699
+  type: 'test'
+  ...
+# Subtest: refined host never publishes an expired or failed prepared update
+ok 208 - refined host never publishes an expired or failed prepared update
+  ---
+  duration_ms: 217.885404
+  type: 'test'
+  ...
+# Subtest: skipped raw prefix and encoded tail retain nonfinite rejection
+ok 209 - skipped raw prefix and encoded tail retain nonfinite rejection
+  ---
+  duration_ms: 139.257819
+  type: 'test'
+  ...
+# Subtest: new accepted frame with exact cloud alpha reuses only published solar mask
+ok 210 - new accepted frame with exact cloud alpha reuses only published solar mask
+  ---
+  duration_ms: 262.570422
+  type: 'test'
+  ...
+# Subtest: failed publication leaves solar reuse state unpublished
+ok 211 - failed publication leaves solar reuse state unpublished
+  ---
+  duration_ms: 80.560995
+  type: 'test'
+  ...
+# Subtest: refined publication keeps matching immutable foreground private until mask readiness
+ok 212 - refined publication keeps matching immutable foreground private until mask readiness
+  ---
+  duration_ms: 76.267652
+  type: 'test'
+  ...
+# Subtest: late mask readiness joins the newest complete frame without restoring its captured numerical job
+ok 213 - late mask readiness joins the newest complete frame without restoring its captured numerical job
+  ---
+  duration_ms: 108.780892
+  type: 'test'
+  ...
+# Subtest: late mask readiness cannot publish across changed factual identity, expiry, pause or disposal
+ok 214 - late mask readiness cannot publish across changed factual identity, expiry, pause or disposal
+  ---
+  duration_ms: 467.169384
+  type: 'test'
+  ...
+# Subtest: solar mask comparator validates types, lengths and every alpha boundary
+ok 215 - solar mask comparator validates types, lengths and every alpha boundary
+  ---
+  duration_ms: 1.210384
+  type: 'test'
+  ...
+# Subtest: actual host clear withdraws the mask cache along with the previous presentation
+ok 216 - actual host clear withdraws the mask cache along with the previous presentation
+  ---
+  duration_ms: 78.165285
+  type: 'test'
+  ...
+# Subtest: worker failure retains original current pixels while a stale preview and changed mask await replacement
+ok 217 - worker failure retains original current pixels while a stale preview and changed mask await replacement
+  ---
+  duration_ms: 103.394914
+  type: 'test'
+  ...
+# Subtest: ignoring the final alpha difference is killed by the same exact mask discriminator
+ok 218 - ignoring the final alpha difference is killed by the same exact mask discriminator
+  ---
+  duration_ms: 3.216962
+  type: 'test'
+  ...
+# Subtest: real refined publication retains coherent pixels and releases owned masks on clear
+ok 219 - real refined publication retains coherent pixels and releases owned masks on clear
+  ---
+  duration_ms: 159.480101
+  type: 'test'
+  ...
+# Subtest: real refined publication retains coherent pixels and releases owned masks on dispose
+ok 220 - real refined publication retains coherent pixels and releases owned masks on dispose
+  ---
+  duration_ms: 187.037017
+  type: 'test'
+  ...
+# Subtest: host encoding preserves every oracle transition and surrounding binary64 values
+ok 221 - host encoding preserves every oracle transition and surrounding binary64 values
+  ---
+  duration_ms: 34.270727
+  type: 'test'
+  ...
+# Subtest: host buckets retain exact codes on both sides of every search boundary
+ok 222 - host buckets retain exact codes on both sides of every search boundary
+  ---
+  duration_ms: 16.278037
+  type: 'test'
+  ...
+# Subtest: host encoder rejects each invalid channel and exposure before publication
+ok 223 - host encoder rejects each invalid channel and exposure before publication
+  ---
+  duration_ms: 0.651243
+  type: 'test'
+  ...
+# Subtest: per-call intervals cross all oracle edges forwards/backwards after repeated hits
+ok 224 - per-call intervals cross all oracle edges forwards/backwards after repeated hits
+  ---
+  duration_ms: 21.006974
+  type: 'test'
+  ...
+# Subtest: private destination writes only its declared region and preserves exact return identity
+ok 225 - private destination writes only its declared region and preserves exact return identity
+  ---
+  duration_ms: 1.856899
+  type: 'test'
+  ...
+# Subtest: finite-product overflow saturation and neutral channels survive an interval hit
+ok 226 - finite-product overflow saturation and neutral channels survive an interval hit
+  ---
+  duration_ms: 0.320911
+  type: 'test'
+  ...
+# Subtest: invalid channels after an interval hit still reject without a successful result
+ok 227 - invalid channels after an interval hit still reject without a successful result
+  ---
+  duration_ms: 1.316985
+  type: 'test'
+  ...
+# Subtest: destination alignment/range/type and invalid exposure/dimension reject
+ok 228 - destination alignment/range/type and invalid exposure/dimension reject
+  ---
+  duration_ms: 0.521895
+  type: 'test'
+  ...
+# Subtest: boundary comparison and destination-offset mutations are killed by exact controls
+ok 229 - boundary comparison and destination-offset mutations are killed by exact controls
+  ---
+  duration_ms: 20.876404
+  type: 'test'
+  ...
+# Subtest: ES34-01 interpolated unconsumed weather fields do not starve refinement: equal to the constant-weather control in every cell
+ok 230 - ES34-01 interpolated unconsumed weather fields do not starve refinement: equal to the constant-weather control in every cell
+  ---
+  duration_ms: 71.854692
+  type: 'test'
+  ...
+# Subtest: ES34-02 identity completeness: each consumed input changing alone changes identity and the job
+ok 231 - ES34-02 identity completeness: each consumed input changing alone changes identity and the job
+  ---
+  duration_ms: 0.917993
+  type: 'test'
+  ...
+# Subtest: ES34-03 identity minimality: rh, cloud, code or wind alone leave identity, currentness, epoch and displayed unchanged
+ok 232 - ES34-03 identity minimality: rh, cloud, code or wind alone leave identity, currentness, epoch and displayed unchanged
+  ---
+  duration_ms: 0.872937
+  type: 'test'
+  ...
+# Subtest: ES34-04 residual churn of a consumed input is reported within two drops, never as refining, and clears on acceptance
+ok 233 - ES34-04 residual churn of a consumed input is reported within two drops, never as refining, and clears on acceptance
+  ---
+  duration_ms: 10.817359
+  type: 'test'
+  ...
+# Subtest: ES34-04 badge: churn shows a truthful unavailable string, never "refining…"
+ok 234 - ES34-04 badge: churn shows a truthful unavailable string, never "refining…"
+  ---
+  duration_ms: 3.804904
+  type: 'test'
+  ...
+# Subtest: ES34-05 no false churn: constant inputs for 300 s at 1x; 120x constant still reports rate-throughput, not churn
+ok 235 - ES34-05 no false churn: constant inputs for 300 s at 1x; 120x constant still reports rate-throughput, not churn
+  ---
+  duration_ms: 50.097292
+  type: 'test'
+  ...
+# Subtest: ES34-05 guards: another scene, a paused owner or a disposed lifecycle never report churn
+ok 236 - ES34-05 guards: another scene, a paused owner or a disposed lifecycle never report churn
+  ---
+  duration_ms: 0.624491
+  type: 'test'
+  ...
+# Subtest: churn threshold is exactly two drops: one rejected completion never reports, the second does
+ok 237 - churn threshold is exactly two drops: one rejected completion never reports, the second does
+  ---
+  duration_ms: 0.91814
+  type: 'test'
+  ...
+# Subtest: an unchanged scene cannot admit a frame two minutes out of date
+ok 238 - an unchanged scene cannot admit a frame two minutes out of date
+  ---
+  duration_ms: 1.760849
+  type: 'test'
+  ...
+# Subtest: ordinary short worker latency remains eligible
+ok 239 - ordinary short worker latency remains eligible
+  ---
+  duration_ms: 0.249397
+  type: 'test'
+  ...
+# Subtest: frozen preview result at the exact accepted time is eligible
+ok 240 - frozen preview result at the exact accepted time is eligible
+  ---
+  duration_ms: 0.152393
+  type: 'test'
+  ...
+# Subtest: initial request renders once and retains captured input
+ok 241 - initial request renders once and retains captured input
+  ---
+  duration_ms: 1.31516
+  type: 'test'
+  ...
+# Subtest: A→B obsolete successful completion cannot paint A
+ok 242 - A→B obsolete successful completion cannot paint A
+  ---
+  duration_ms: 0.741942
+  type: 'test'
+  ...
+# Subtest: A→B→A coalesces to newest A generation without painting first A
+ok 243 - A→B→A coalesces to newest A generation without painting first A
+  ---
+  duration_ms: 0.947833
+  type: 'test'
+  ...
+# Subtest: obsolete rejection cannot report error over newer target
+ok 244 - obsolete rejection cannot report error over newer target
+  ---
+  duration_ms: 1.292202
+  type: 'test'
+  ...
+# Subtest: explicit invalidation fences a pending completion even when identity is reused
+ok 245 - explicit invalidation fences a pending completion even when identity is reused
+  ---
+  duration_ms: 1.684617
+  type: 'test'
+  ...
+# Subtest: wall-clock forward discontinuity fences late completion with same scene identity
+ok 246 - wall-clock forward discontinuity fences late completion with same scene identity
+  ---
+  duration_ms: 0.53412
+  type: 'test'
+  ...
+# Subtest: wall-clock backward discontinuity is caught even without a timer poll
+ok 247 - wall-clock backward discontinuity is caught even without a timer poll
+  ---
+  duration_ms: 3.67079
+  type: 'test'
+  ...
+# Subtest: short explicit seek changing native anchor also fences
+ok 248 - short explicit seek changing native anchor also fences
+  ---
+  duration_ms: 0.358138
+  type: 'test'
+  ...
+# Subtest: normal wall time and monotonic time advancement does not repeatedly supersede slow job
+ok 249 - normal wall time and monotonic time advancement does not repeatedly supersede slow job
+  ---
+  duration_ms: 0.394255
+  type: 'test'
+  ...
+# Subtest: invalid input clears and cannot retain old diagnostic authority
+ok 250 - invalid input clears and cannot retain old diagnostic authority
+  ---
+  duration_ms: 0.605806
+  type: 'test'
+  ...
+# Subtest: hidden state refuses forced work and obsolete completions
+ok 251 - hidden state refuses forced work and obsolete completions
+  ---
+  duration_ms: 0.387974
+  type: 'test'
+  ...
+# Subtest: reduced motion invalidates but does not freeze accepted astronomical time
+ok 252 - reduced motion invalidates but does not freeze accepted astronomical time
+  ---
+  duration_ms: 0.329317
+  type: 'test'
+  ...
+# Subtest: timezone-only update invalidates even with unchanged coordinates
+ok 253 - timezone-only update invalidates even with unchanged coordinates
+  ---
+  duration_ms: 0.229506
+  type: 'test'
+  ...
+# Subtest: expired accepted frame clears before a refresh
+ok 254 - expired accepted frame clears before a refresh
+  ---
+  duration_ms: 0.352845
+  type: 'test'
+  ...
+# Subtest: dispose fences all callbacks and never restarts
+ok 255 - dispose fences all callbacks and never restarts
+  ---
+  duration_ms: 0.215567
+  type: 'test'
+  ...
+# Subtest: actual lunar geometry cache evicts its oldest key and retains at most four finite geometries
+ok 256 - actual lunar geometry cache evicts its oldest key and retains at most four finite geometries
+  ---
+  duration_ms: 393.074084
+  type: 'test'
+  ...
+# Subtest: removing actual eviction fails the same resource-bound discriminator
+ok 257 - removing actual eviction fails the same resource-bound discriminator
+  ---
+  duration_ms: 288.311191
+  type: 'test'
+  ...
+# Subtest: lunar-only decomposition retains complete-model field: 2026-09-25T02:00:00Z
+ok 258 - lunar-only decomposition retains complete-model field: 2026-09-25T02:00:00Z
+  ---
+  duration_ms: 87.61825
+  type: 'test'
+  ...
+# Subtest: lunar-only decomposition retains complete-model field: 2026-09-18T07:00:00Z
+ok 259 - lunar-only decomposition retains complete-model field: 2026-09-18T07:00:00Z
+  ---
+  duration_ms: 88.463943
+  type: 'test'
+  ...
+# Subtest: lunar-only decomposition retains complete-model field: 2026-09-25T10:00:00Z
+ok 260 - lunar-only decomposition retains complete-model field: 2026-09-25T10:00:00Z
+  ---
+  duration_ms: 103.838859
+  type: 'test'
+  ...
+# Subtest: actual refined admission preserves fields across solar-zero boundary: -20.0001
+ok 261 - actual refined admission preserves fields across solar-zero boundary: -20.0001
+  ---
+  duration_ms: 516.672359
+  type: 'test'
+  ...
+# Subtest: actual refined admission preserves fields across solar-zero boundary: -20
+ok 262 - actual refined admission preserves fields across solar-zero boundary: -20
+  ---
+  duration_ms: 502.493311
+  type: 'test'
+  ...
+# Subtest: actual refined admission preserves fields across solar-zero boundary: -19.9999
+ok 263 - actual refined admission preserves fields across solar-zero boundary: -19.9999
+  ---
+  duration_ms: 847.140255
+  type: 'test'
+  ...
+# Subtest: lunar display preserves distinct positive stellar/diffuse contributions and raw ownership
+ok 264 - lunar display preserves distinct positive stellar/diffuse contributions and raw ownership
+  ---
+  duration_ms: 32.575883
+  type: 'test'
+  ...
+# Subtest: approved H1 acts on actual lunar atmosphere, retains every raw sample and angular order
+ok 265 - approved H1 acts on actual lunar atmosphere, retains every raw sample and angular order
+  ---
+  duration_ms: 22.424547
+  type: 'test'
+  ...
+# Subtest: low-energy lunar contribution is identity; zero lunar input cannot dim another channel
+ok 266 - low-energy lunar contribution is identity; zero lunar input cannot dim another channel
+  ---
+  duration_ms: 7.716497
+  type: 'test'
+  ...
+# Subtest: actual twilight/day raw channels and no intervention above -12: 2026-09-25T10:00:00Z
+ok 267 - actual twilight/day raw channels and no intervention above -12: 2026-09-25T10:00:00Z
+  ---
+  duration_ms: 59.04662
+  type: 'test'
+  ...
+# Subtest: actual twilight/day raw channels and no intervention above -12: 2026-09-25T10:40:00Z
+ok 268 - actual twilight/day raw channels and no intervention above -12: 2026-09-25T10:40:00Z
+  ---
+  duration_ms: 61.593322
+  type: 'test'
+  ...
+# Subtest: actual twilight/day raw channels and no intervention above -12: 2026-09-25T11:30:00Z
+ok 269 - actual twilight/day raw channels and no intervention above -12: 2026-09-25T11:30:00Z
+  ---
+  duration_ms: 80.291665
+  type: 'test'
+  ...
+# Subtest: actual twilight/day raw channels and no intervention above -12: 2026-09-25T12:00:00Z
+ok 270 - actual twilight/day raw channels and no intervention above -12: 2026-09-25T12:00:00Z
+  ---
+  duration_ms: 48.681385
+  type: 'test'
+  ...
+# Subtest: actual twilight/day raw channels and no intervention above -12: 2026-09-25T17:00:00Z
+ok 271 - actual twilight/day raw channels and no intervention above -12: 2026-09-25T17:00:00Z
+  ---
+  duration_ms: 70.843726
+  type: 'test'
+  ...
+# Subtest: ordinary and fast native preview both consume H1 with their actual reference-pixel flux normalization
+ok 272 - ordinary and fast native preview both consume H1 with their actual reference-pixel flux normalization
+  ---
+  duration_ms: 53.016443
+  type: 'test'
+  ...
+# Subtest: fused admission retains exact fields through geometry keys, eviction and current physical changes
+ok 273 - fused admission retains exact fields through geometry keys, eviction and current physical changes
+  ---
+  duration_ms: 903.869766
+  type: 'test'
+  ...
+# Subtest: fused admission refuses invalid geometry, raw fields and solar domain
+ok 274 - fused admission refuses invalid geometry, raw fields and solar domain
+  ---
+  duration_ms: 28.185344
+  type: 'test'
+  ...
+# Subtest: foreground bridge cannot substitute the legacy canvas for absent current terrain
+ok 275 - foreground bridge cannot substitute the legacy canvas for absent current terrain
+  ---
+  duration_ms: 2.247286
+  type: 'test'
+  ...
+# Subtest: native cutout and SVG admit exactly the same current terrain surface
+ok 276 - native cutout and SVG admit exactly the same current terrain surface
+  ---
+  duration_ms: 4.026359
+  type: 'test'
+  ...
+# Subtest: generated timetable CSS and geometry equal the authored native owner
+ok 277 - generated timetable CSS and geometry equal the authored native owner
+  ---
+  duration_ms: 3.758292
+  type: 'test'
+  ...
+# Subtest: native contrast normal meets the original white-stress 4.5 criterion
+ok 278 - native contrast normal meets the original white-stress 4.5 criterion
+  ---
+  duration_ms: 1.300679
+  type: 'test'
+  ...
+# Subtest: native contrast past meets the original white-stress 4.5 criterion
+ok 279 - native contrast past meets the original white-stress 4.5 criterion
+  ---
+  duration_ms: 0.459875
+  type: 'test'
+  ...
+# Subtest: native contrast on meets the original white-stress 4.5 criterion
+ok 280 - native contrast on meets the original white-stress 4.5 criterion
+  ---
+  duration_ms: 0.710254
+  type: 'test'
+  ...
+# Subtest: native contrast now meets the original white-stress 4.5 criterion
+ok 281 - native contrast now meets the original white-stress 4.5 criterion
+  ---
+  duration_ms: 0.318703
+  type: 'test'
+  ...
+# Subtest: default glass composition is generated from the exact authored policy
+ok 282 - default glass composition is generated from the exact authored policy
+  ---
+  duration_ms: 1.267418
+  type: 'test'
+  ...
+# Subtest: native High Contrast past loss mutation is detected
+ok 283 - native High Contrast past loss mutation is detected
+  ---
+  duration_ms: 8.704318
+  type: 'test'
+  ...
+# Subtest: native High Contrast contrast-base loss mutation is detected
+ok 284 - native High Contrast contrast-base loss mutation is detected
+  ---
+  duration_ms: 2.992261
+  type: 'test'
+  ...
+# Subtest: native High Contrast on loss mutation is detected
+ok 285 - native High Contrast on loss mutation is detected
+  ---
+  duration_ms: 3.822035
+  type: 'test'
+  ...
+# Subtest: native config and builder preserved byte for byte
+ok 286 - native config and builder preserved byte for byte
+  ---
+  duration_ms: 2.546878
+  type: 'test'
+  ...
+# Subtest: native PBR maps, phase, Earthshine, material and calendar renderer unchanged
+ok 287 - native PBR maps, phase, Earthshine, material and calendar renderer unchanged
+  ---
+  duration_ms: 4.826221
+  type: 'test'
+  ...
+# Subtest: native weather admission/cloud painting and atmosphere derivation unchanged
+ok 288 - native weather admission/cloud painting and atmosphere derivation unchanged
+  ---
+  duration_ms: 1.678317
+  type: 'test'
+  ...
+# Subtest: native prayer fetching, accepted clock and settings source unchanged
+ok 289 - native prayer fetching, accepted clock and settings source unchanged
+  ---
+  duration_ms: 1.408912
+  type: 'test'
+  ...
+# Subtest: failed changed-mask decode cannot retain a preview after the owner pauses
+ok 290 - failed changed-mask decode cannot retain a preview after the owner pauses
+  ---
+  duration_ms: 13.870892
+  type: 'test'
+  ...
+# Subtest: failed preview mask decode retains a current initial head and later publishes a complete retry
+ok 291 - failed preview mask decode retains a current initial head and later publishes a complete retry
+  ---
+  duration_ms: 3.820598
+  type: 'test'
+  ...
+# Subtest: failed preview preparation retains only a current unpaused initial head
+ok 292 - failed preview preparation retains only a current unpaused initial head
+  ---
+  duration_ms: 5.776455
+  type: 'test'
+  ...
+# Subtest: preview waits for its mask and rejects readiness after owner transfer, clear and disposal
+ok 293 - preview waits for its mask and rejects readiness after owner transfer, clear and disposal
+  ---
+  duration_ms: 11.342572
+  type: 'test'
+  ...
+# Subtest: near-expiry preview cannot remove first paint and wait for a second decode after writing
+ok 294 - near-expiry preview cannot remove first paint and wait for a second decode after writing
+  ---
+  duration_ms: 5.052952
+  type: 'test'
+  ...
+# Subtest: an unresolved preview resource can join a fresh producer after its original sky expires
+ok 295 - an unresolved preview resource can join a fresh producer after its original sky expires
+  ---
+  duration_ms: 7.726926
+  type: 'test'
+  ...
+# Subtest: a pending mask may retain only a current initial head, never its expired CSS background
+ok 296 - a pending mask may retain only a current initial head, never its expired CSS background
+  ---
+  duration_ms: 4.21017
+  type: 'test'
+  ...
+# Subtest: revoked initial pixels are replaced in the same turn when captured clouds are exactly clear
+ok 297 - revoked initial pixels are replaced in the same turn when captured clouds are exactly clear
+  ---
+  duration_ms: 5.394447
+  type: 'test'
+  ...
+# Subtest: foreground preparation cannot consume the new astronomical calculation age budget
+ok 298 - foreground preparation cannot consume the new astronomical calculation age budget
+  ---
+  duration_ms: 3.103481
+  type: 'test'
+  ...
+# Subtest: already native-size pixels need no canvas round trip; smaller fast-clock raster still resamples
+ok 299 - already native-size pixels need no canvas round trip; smaller fast-clock raster still resamples
+  ---
+  duration_ms: 8.135855
+  type: 'test'
+  ...
+# Subtest: a near-expiry preview cannot be published without consumer callback headroom
+ok 300 - a near-expiry preview cannot be published without consumer callback headroom
+  ---
+  duration_ms: 4.844093
+  type: 'test'
+  ...
+# Subtest: deadline recovery is bounded and cannot turn a persistently slow calculation into a current frame
+ok 301 - deadline recovery is bounded and cannot turn a persistently slow calculation into a current frame
+  ---
+  duration_ms: 6.050657
+  type: 'test'
+  ...
+# Subtest: a throwing detail compositor cannot bypass publication headroom through retained-frame recovery
+ok 302 - a throwing detail compositor cannot bypass publication headroom through retained-frame recovery
+  ---
+  duration_ms: 5.568139
+  type: 'test'
+  ...
+# Subtest: failed first detail composition cannot claim a ready retained preview that was never visible
+ok 303 - failed first detail composition cannot claim a ready retained preview that was never visible
+  ---
+  duration_ms: 3.275579
+  type: 'test'
+  ...
+# Subtest: failed replacement detail preserves the displayed preview pixels and identity until a complete retry
+ok 304 - failed replacement detail preserves the displayed preview pixels and identity until a complete retry
+  ---
+  duration_ms: 11.183318
+  type: 'test'
+  ...
+# Subtest: failed replacement detail cannot retain a numerically current preview beyond its decoded pair deadline
+ok 305 - failed replacement detail cannot retain a numerically current preview beyond its decoded pair deadline
+  ---
+  duration_ms: 7.51886
+  type: 'test'
+  ...
+# Subtest: a failed handoff cannot retain an old covered preview using a newer refined record age
+ok 306 - a failed handoff cannot retain an old covered preview using a newer refined record age
+  ---
+  duration_ms: 4.572215
+  type: 'test'
+  ...
+# Subtest: a delayed rAF timestamp never skips the accepted-clock expiry check
+ok 307 - a delayed rAF timestamp never skips the accepted-clock expiry check
+  ---
+  duration_ms: 9.004157
+  type: 'test'
+  ...
+# Subtest: native presentation handoff stops the duplicate loop and timestamps after native painting
+ok 308 - native presentation handoff stops the duplicate loop and timestamps after native painting
+  ---
+  duration_ms: 4.361355
+  type: 'test'
+  ...
+# Subtest: catalogue admission preserves the current atmosphere and defers first stellar paint to a separate native turn
+ok 309 - catalogue admission preserves the current atmosphere and defers first stellar paint to a separate native turn
+  ---
+  duration_ms: 3.851824
+  type: 'test'
+  ...
+# Subtest: invalid catalogue cannot become the displayed identity or defer currentness validation
+ok 310 - invalid catalogue cannot become the displayed identity or defer currentness validation
+  ---
+  duration_ms: 3.118796
+  type: 'test'
+  ...
+# Subtest: late catalogue hash completion cannot resurrect a revoked asset admission
+ok 311 - late catalogue hash completion cannot resurrect a revoked asset admission
+  ---
+  duration_ms: 4.043183
+  type: 'test'
+  ...
+# Subtest: ordinary presentation republishes a fresh preview after weather withdrawal
+ok 312 - ordinary presentation republishes a fresh preview after weather withdrawal
+  ---
+  duration_ms: 4.498781
+  type: 'test'
+  ...
+# Subtest: refined withdrawal publishes the replacement preview in the same turn without waiting for native paint
+ok 313 - refined withdrawal publishes the replacement preview in the same turn without waiting for native paint
+  ---
+  duration_ms: 5.820162
+  type: 'test'
+  ...
+# Subtest: same-turn withdrawal cannot fabricate a preview when accepted input is absent
+ok 314 - same-turn withdrawal cannot fabricate a preview when accepted input is absent
+  ---
+  duration_ms: 9.861861
+  type: 'test'
+  ...
+# Subtest: a still-current preview recomposes lunar detail before withdrawal returns without relabelling its UTC
+ok 315 - a still-current preview recomposes lunar detail before withdrawal returns without relabelling its UTC
+  ---
+  duration_ms: 4.670253
+  type: 'test'
+  ...
+# Subtest: withdrawal preserves already-current preview-owned detail and pixels
+ok 316 - withdrawal preserves already-current preview-owned detail and pixels
+  ---
+  duration_ms: 7.406381
+  type: 'test'
+  ...
+# Subtest: first frame and full-pack reset/failure retain the independent same-catalogue bootstrap
+ok 317 - first frame and full-pack reset/failure retain the independent same-catalogue bootstrap
+  ---
+  duration_ms: 8.458198
+  type: 'test'
+  ...
+# Subtest: resetting an unchanged bootstrap cancels admission without rebuilding its sky
+ok 318 - resetting an unchanged bootstrap cancels admission without rebuilding its sky
+  ---
+  duration_ms: 4.868305
+  type: 'test'
+  ...
+# Subtest: ES34-08 awaiting-input runs its withdrawal once over 120 frames
+ok 319 - ES34-08 awaiting-input runs its withdrawal once over 120 frames
+  ---
+  duration_ms: 5.262754
+  type: 'test'
+  ...
+# Subtest: ES34-08 a cloud publication or Moon-detail change during awaiting-input still gets its reconcile/clear
+ok 320 - ES34-08 a cloud publication or Moon-detail change during awaiting-input still gets its reconcile/clear
+  ---
+  duration_ms: 1.31896
+  type: 'test'
+  ...
+# Subtest: ES34-08 leaving awaiting-input on coordinates restores normal preview; re-entry withdraws again
+ok 321 - ES34-08 leaving awaiting-input on coordinates restores normal preview; re-entry withdraws again
+  ---
+  duration_ms: 6.985616
+  type: 'test'
+  ...
+# Subtest: ES34-10 no preview work while paused: 120 present calls cause zero renders and publishes
+ok 322 - ES34-10 no preview work while paused: 120 present calls cause zero renders and publishes
+  ---
+  duration_ms: 2.496926
+  type: 'test'
+  ...
+# Subtest: ES34-09 dispose releases its registry slot only while registered, is idempotent and never touches a successor
+ok 323 - ES34-09 dispose releases its registry slot only while registered, is idempotent and never touches a successor
+  ---
+  duration_ms: 4.260727
+  type: 'test'
+  ...
+# Subtest: R0034 review: no consumer reads SalahFirstPaint.error; a refused first paint (record undefined) boots the preview normally
+ok 324 - R0034 review: no consumer reads SalahFirstPaint.error; a refused first paint (record undefined) boots the preview normally
+  ---
+  duration_ms: 6.108938
+  type: 'test'
+  ...
+# Subtest: ordinary solar progression reuses exact rigid camera rays instead of retracing every display pixel
+ok 325 - ordinary solar progression reuses exact rigid camera rays instead of retracing every display pixel
+  ---
+  duration_ms: 21.938677
+  type: 'test'
+  ...
+# Subtest: rigid ray reuse preserves direct projection and rejects reuse across each camera degree of freedom
+ok 326 - rigid ray reuse preserves direct projection and rejects reuse across each camera degree of freedom
+  ---
+  duration_ms: 2.025319
+  type: 'test'
+  ...
+# Subtest: accepted daytime preview is blue and readable before catalogue/worker readiness
+ok 327 - accepted daytime preview is blue and readable before catalogue/worker readiness
+  ---
+  duration_ms: 505.208889
+  type: 'test'
+  ...
+# Subtest: preview and refined atmosphere share daylight identity within a display-code bound
+ok 328 - preview and refined atmosphere share daylight identity within a display-code bound
+  ---
+  duration_ms: 1794.359794
+  type: 'test'
+  ...
+# Subtest: detached physical solar aerosol lobe is registered to visible Sun
+ok 329 - detached physical solar aerosol lobe is registered to visible Sun
+  ---
+  duration_ms: 297.391411
+  type: 'test'
+  ...
+# Subtest: solar display registration leaves the non-forward atmospheric wing in camera space
+ok 330 - solar display registration leaves the non-forward atmospheric wing in camera space
+  ---
+  duration_ms: 370.80074
+  type: 'test'
+  ...
+# Subtest: uniform directional daylight is not vignetted by perspective pixel solid angle
+ok 331 - uniform directional daylight is not vignetted by perspective pixel solid angle
+  ---
+  duration_ms: 1.324435
+  type: 'test'
+  ...
+# Subtest: moving the decorative solar aureole cannot reset the atmospheric exposure meter
+ok 332 - moving the decorative solar aureole cannot reset the atmospheric exposure meter
+  ---
+  duration_ms: 635.225959
+  type: 'test'
+  ...
+# Subtest: night display and scientific arrays are preserved; neutral daylight stays neutral
+ok 333 - night display and scientific arrays are preserved; neutral daylight stays neutral
+  ---
+  duration_ms: 49.979431
+  type: 'test'
+  ...
+# Subtest: preview refuses missing native identity and invalid accepted geometry
+ok 334 - preview refuses missing native identity and invalid accepted geometry
+  ---
+  duration_ms: 0.673552
+  type: 'test'
+  ...
+# Subtest: twilight atmosphere retains physical direction independently of decorative body presence or placement
+ok 335 - twilight atmosphere retains physical direction independently of decorative body presence or placement
+  ---
+  duration_ms: 0.83529
+  type: 'test'
+  ...
+# Subtest: low-Sun aerosol field cannot be reanchored by moving the decorative disc
+ok 336 - low-Sun aerosol field cannot be reanchored by moving the decorative disc
+  ---
+  duration_ms: 0.577291
+  type: 'test'
+  ...
+# Subtest: cloud lighting follows physical camera direction, including off-camera Sun and azimuth wrap
+ok 337 - cloud lighting follows physical camera direction, including off-camera Sun and azimuth wrap
+  ---
+  duration_ms: 2.117547
+  type: 'test'
+  ...
+# Subtest: twilight exposure does not normalize a hundredfold radiance fall into the same bright card
+ok 338 - twilight exposure does not normalize a hundredfold radiance fall into the same bright card
+  ---
+  duration_ms: 0.813297
+  type: 'test'
+  ...
+# Subtest: twilight display retains a readable blue component at the published zero B-V civil-twilight reference
+ok 339 - twilight display retains a readable blue component at the published zero B-V civil-twilight reference
+  ---
+  duration_ms: 244.627464
+  type: 'test'
+  ...
+# Subtest: late twilight horizon highlights remain subordinate without darkening open sky
+ok 340 - late twilight horizon highlights remain subordinate without darkening open sky
+  ---
+  duration_ms: 219.573209
+  type: 'test'
+  ...
+# Subtest: reported -8.64 degree off-solar horizon crop has no isolated amber display pool
+ok 341 - reported -8.64 degree off-solar horizon crop has no isolated amber display pool
+  ---
+  duration_ms: 257.795391
+  type: 'test'
+  ...
+# Subtest: late dusk night adaptation cannot resurrect the raw solar highlight
+ok 342 - late dusk night adaptation cannot resurrect the raw solar highlight
+  ---
+  duration_ms: 7158.058155
+  type: 'test'
+  ...
+# Subtest: reported evening spatial highlight remains within one display stop of neighbouring sky
+ok 343 - reported evening spatial highlight remains within one display stop of neighbouring sky
+  ---
+  duration_ms: 154.432389
+  type: 'test'
+  ...
+# Subtest: twilight shoulder preserves non-solar background and does not affect daylight
+ok 344 - twilight shoulder preserves non-solar background and does not affect daylight
+  ---
+  duration_ms: 1.857214
+  type: 'test'
+  ...
+# Subtest: solar aerosol presentation stays continuous when the physical Sun crosses the camera edge
+ok 345 - solar aerosol presentation stays continuous when the physical Sun crosses the camera edge
+  ---
+  duration_ms: 1196.57463
+  type: 'test'
+  ...
+# Subtest: fast-clock atmospheric preview stays within 8 codes at p99 and 20 maximum of higher spatial sampling
+ok 346 - fast-clock atmospheric preview stays within 8 codes at p99 and 20 maximum of higher spatial sampling
+  ---
+  duration_ms: 4042.709242
+  type: 'test'
+  ...
+# Subtest: 10x cadence refreshes before the accepted frame exhausts its thirty-second age budget
+ok 347 - 10x cadence refreshes before the accepted frame exhausts its thirty-second age budget
+  ---
+  duration_ms: 6.564446
+  type: 'test'
+  ...
+# Subtest: a completed frame outside the rate envelope reports finite unavailability and never publishes
+ok 348 - a completed frame outside the rate envelope reports finite unavailability and never publishes
+  ---
+  duration_ms: 0.496477
+  type: 'test'
+  ...
+# Subtest: expiration of the displayed frame does not invalidate a newer current refresh
+ok 349 - expiration of the displayed frame does not invalidate a newer current refresh
+  ---
+  duration_ms: 0.651152
+  type: 'test'
+  ...
+# Subtest: repeated force notifications coalesce identical in-flight UTC instead of starving completion
+ok 350 - repeated force notifications coalesce identical in-flight UTC instead of starving completion
+  ---
+  duration_ms: 0.464793
+  type: 'test'
+  ...
+# Subtest: an unsupported moving rate recovers at frozen time with fresh identity and no stale error
+ok 351 - an unsupported moving rate recovers at frozen time with fresh identity and no stale error
+  ---
+  duration_ms: 0.714458
+  type: 'test'
+  ...
+# Subtest: A to B to A during a rate change admits only the new generation
+ok 352 - A to B to A during a rate change admits only the new generation
+  ---
+  duration_ms: 1.062299
+  type: 'test'
+  ...
+# Subtest: a backward seek without generation change clears rate diagnostics and fences completion
+ok 353 - a backward seek without generation change clears rate diagnostics and fences completion
+  ---
+  duration_ms: 2.01607
+  type: 'test'
+  ...
+# Subtest: source reload during acceleration disposes the old queue before successor acceptance
+ok 354 - source reload during acceleration disposes the old queue before successor acceptance
+  ---
+  duration_ms: 0.425024
+  type: 'test'
+  ...
+# Subtest: stable publication callbacks receive their original context across decode, cached reuse, failure and cancellation
+ok 355 - stable publication callbacks receive their original context across decode, cached reuse, failure and cancellation
+  ---
+  duration_ms: 2.101851
+  type: 'test'
+  ...
+# Subtest: reentrant replacement owns its displayed resource after old commit returns
+ok 356 - reentrant replacement owns its displayed resource after old commit returns
+  ---
+  duration_ms: 0.40503
+  type: 'test'
+  ...
+# Subtest: reentrant replacement owns its displayed resource after old commit throws
+ok 357 - reentrant replacement owns its displayed resource after old commit throws
+  ---
+  duration_ms: 0.458033
+  type: 'test'
+  ...
+# Subtest: changing solar mask cannot expose an undecoded frame; CSS anonymous request mode is required
+ok 358 - changing solar mask cannot expose an undecoded frame; CSS anonymous request mode is required
+  ---
+  duration_ms: 0.389639
+  type: 'test'
+  ...
+# Subtest: one pending decode bounds work; cancellation fences late A after B and disposal
+ok 359 - one pending decode bounds work; cancellation fences late A after B and disposal
+  ---
+  duration_ms: 0.605344
+  type: 'test'
+  ...
+# Subtest: decoded bytes can be reused after a rejected scene, but failed and cancelled decodes never enter the cache
+ok 360 - decoded bytes can be reused after a rejected scene, but failed and cancelled decodes never enter the cache
+  ---
+  duration_ms: 0.370034
+  type: 'test'
+  ...
+# Subtest: exactly transparent captured clouds need no encoded solar mask; one alpha code still does
+ok 361 - exactly transparent captured clouds need no encoded solar mask; one alpha code still does
+  ---
+  duration_ms: 0.988855
+  type: 'test'
+  ...
+# Subtest: full transmission publishes synchronously through the same commit guard
+ok 362 - full transmission publishes synchronously through the same commit guard
+  ---
+  duration_ms: 0.195802
+  type: 'test'
+  ...
+# Subtest: clear/cloud/clear transition retains decode and cancellation fences
+ok 363 - clear/cloud/clear transition retains decode and cancellation fences
+  ---
+  duration_ms: 1.460809
+  type: 'test'
+  ...
+# Subtest: asynchronous catalogue admission keeps exact pinned sources and rejects equal-length tampering
+ok 364 - asynchronous catalogue admission keeps exact pinned sources and rejects equal-length tampering
+  ---
+  duration_ms: 754.100784
+  type: 'test'
+  ...
+# Subtest: separable preview PSF preserves every reference linear sample, including fractional and clipped sources
+ok 365 - separable preview PSF preserves every reference linear sample, including fractional and clipped sources
+  ---
+  duration_ms: 88.960285
+  type: 'test'
+  ...
+# Subtest: current bright-catalogue stars return through apparent contrast, without a solar/prayer switch
+ok 366 - current bright-catalogue stars return through apparent contrast, without a solar/prayer switch
+  ---
+  duration_ms: 1708.038809
+  type: 'test'
+  ...
+# Subtest: preview rejects corrupt catalogue and preserves opaque lunar cutout plus once-only clouds
+ok 367 - preview rejects corrupt catalogue and preserves opaque lunar cutout plus once-only clouds
+  ---
+  duration_ms: 546.583788
+  type: 'test'
+  ...
+# Subtest: sparse preview encoding and moving lunar mask equal the full linear compositor byte for byte
+ok 368 - sparse preview encoding and moving lunar mask equal the full linear compositor byte for byte
+  ---
+  duration_ms: 1229.117846
+  type: 'test'
+  ...
+# Subtest: daylight work culling uses an encoded contrast bound and preserves the exact displayed result
+ok 369 - daylight work culling uses an encoded contrast bound and preserves the exact displayed result
+  ---
+  duration_ms: 1413.288269
+  type: 'test'
+  ...
+# Subtest: display preparation does not allocate unused full raw sky planes
+ok 370 - display preparation does not allocate unused full raw sky planes
+  ---
+  duration_ms: 583.993916
+  type: 'test'
+  ...
+# Subtest: prepared sky owns its source bytes and stars; later inputs cannot alter lunar masks or raw fields
+ok 371 - prepared sky owns its source bytes and stars; later inputs cannot alter lunar masks or raw fields
+  ---
+  duration_ms: 699.789324
+  type: 'test'
+  ...
+# Subtest: unused malformed stellar tail is rejected before any displayed frame can be prepared
+ok 372 - unused malformed stellar tail is rejected before any displayed frame can be prepared
+  ---
+  duration_ms: 316.918181
+  type: 'test'
+  ...
+# Subtest: prayer-name fitting snapshots one unchanged arc transform per fit
+ok 373 - prayer-name fitting snapshots one unchanged arc transform per fit
+  ---
+  duration_ms: 6.71955
+  type: 'test'
+  ...
+# Subtest: native civil projection reuses only the formatter, never UTC or time-zone results
+ok 374 - native civil projection reuses only the formatter, never UTC or time-zone results
+  ---
+  duration_ms: 19.21421
+  type: 'test'
+  ...
+# Subtest: optional remote font CSS cannot block the native bootstrap
+ok 375 - optional remote font CSS cannot block the native bootstrap
+  ---
+  duration_ms: 1.191998
+  type: 'test'
+  ...
+# Subtest: cached fallback fitting responds once to relevant native font completion
+ok 376 - cached fallback fitting responds once to relevant native font completion
+  ---
+  duration_ms: 3.658207
+  type: 'test'
+  ...
+# Subtest: individual font arrival refits before the other family settles
+ok 377 - individual font arrival refits before the other family settles
+  ---
+  duration_ms: 3.560344
+  type: 'test'
+  ...
+# Subtest: V5 ownership prevents discarded legacy-map GPU readback at startup
+ok 378 - V5 ownership prevents discarded legacy-map GPU readback at startup
+  ---
+  duration_ms: 2.462497
+  type: 'test'
+  ...
+# Subtest: initial foreground is composed after native geometry and only once before provider wait
+ok 379 - initial foreground is composed after native geometry and only once before provider wait
+  ---
+  duration_ms: 3.475834
+  type: 'test'
+  ...
+# Subtest: actual foreground capture withdraws expired cloud state before reading raster when render and painter have not run
+ok 380 - actual foreground capture withdraws expired cloud state before reading raster when render and painter have not run
+  ---
+  duration_ms: 155.257417
+  type: 'test'
+  ...
+# Subtest: full-motion foreground capture withdraws authority immediately and clears its bounded visual owner by eight seconds
+ok 381 - full-motion foreground capture withdraws authority immediately and clears its bounded visual owner by eight seconds
+  ---
+  duration_ms: 183.615946
+  type: 'test'
+  ...
+# Subtest: captured authority is serializable and final-currentness read rejects expiry without repairing cloud state, reduced=false
+ok 382 - captured authority is serializable and final-currentness read rejects expiry without repairing cloud state, reduced=false
+  ---
+  duration_ms: 121.124797
+  type: 'test'
+  ...
+# Subtest: captured authority is serializable and final-currentness read rejects expiry without repairing cloud state, reduced=true
+ok 383 - captured authority is serializable and final-currentness read rejects expiry without repairing cloud state, reduced=true
+  ---
+  duration_ms: 108.054353
+  type: 'test'
+  ...
+# Subtest: refined rejects an old cloud capture and publishes clear successor at next opportunity
+ok 384 - refined rejects an old cloud capture and publishes clear successor at next opportunity
+  ---
+  duration_ms: 254.479714
+  type: 'test'
+  ...
+# Subtest: refined rejects an old cloud capture and publishes clear successor at decode completion
+ok 385 - refined rejects an old cloud capture and publishes clear successor at decode completion
+  ---
+  duration_ms: 242.486993
+  type: 'test'
+  ...
+# Subtest: preview rejects an old cloud capture and publishes clear successor at next opportunity
+ok 386 - preview rejects an old cloud capture and publishes clear successor at next opportunity
+  ---
+  duration_ms: 156.141377
+  type: 'test'
+  ...
+# Subtest: preview rejects an old cloud capture and publishes clear successor at decode completion
+ok 387 - preview rejects an old cloud capture and publishes clear successor at decode completion
+  ---
+  duration_ms: 147.426407
+  type: 'test'
+  ...
+# Subtest: refined checks cloud authority again after detail composition
+ok 388 - refined checks cloud authority again after detail composition
+  ---
+  duration_ms: 162.027756
+  type: 'test'
+  ...
+# Subtest: preview checks cloud authority again after detail composition
+ok 389 - preview checks cloud authority again after detail composition
+  ---
+  duration_ms: 141.221428
+  type: 'test'
+  ...
+# Subtest: refined retains eligible consumed A through a healthy post-detail replacement, reduced=false
+ok 390 - refined retains eligible consumed A through a healthy post-detail replacement, reduced=false
+  ---
+  duration_ms: 123.430914
+  type: 'test'
+  ...
+# Subtest: preview retains eligible consumed A through a healthy post-detail replacement, reduced=false
+ok 391 - preview retains eligible consumed A through a healthy post-detail replacement, reduced=false
+  ---
+  duration_ms: 102.726924
+  type: 'test'
+  ...
+# Subtest: refined retains eligible consumed A through a healthy post-detail replacement, reduced=true
+ok 392 - refined retains eligible consumed A through a healthy post-detail replacement, reduced=true
+  ---
+  duration_ms: 122.691125
+  type: 'test'
+  ...
+# Subtest: preview retains eligible consumed A through a healthy post-detail replacement, reduced=true
+ok 393 - preview retains eligible consumed A through a healthy post-detail replacement, reduced=true
+  ---
+  duration_ms: 108.013941
+  type: 'test'
+  ...
+# Subtest: refined pending successor decode keeps only a permitted pair, reduced=false
+ok 394 - refined pending successor decode keeps only a permitted pair, reduced=false
+  ---
+  duration_ms: 198.574914
+  type: 'test'
+  ...
+# Subtest: preview pending successor decode keeps only a permitted pair, reduced=false
+ok 395 - preview pending successor decode keeps only a permitted pair, reduced=false
+  ---
+  duration_ms: 138.777853
+  type: 'test'
+  ...
+# Subtest: refined pending successor decode keeps only a permitted pair, reduced=true
+ok 396 - refined pending successor decode keeps only a permitted pair, reduced=true
+  ---
+  duration_ms: 202.079975
+  type: 'test'
+  ...
+# Subtest: preview pending successor decode keeps only a permitted pair, reduced=true
+ok 397 - preview pending successor decode keeps only a permitted pair, reduced=true
+  ---
+  duration_ms: 115.732017
+  type: 'test'
+  ...
+# Subtest: refined final held-pair admission rechecks pair deadline after successful detail composition
+ok 398 - refined final held-pair admission rechecks pair deadline after successful detail composition
+  ---
+  duration_ms: 141.795541
+  type: 'test'
+  ...
+# Subtest: refined final held-pair admission rechecks M0 receipt after successful detail composition
+ok 399 - refined final held-pair admission rechecks M0 receipt after successful detail composition
+  ---
+  duration_ms: 160.479761
+  type: 'test'
+  ...
+# Subtest: preview final held-pair admission rechecks pair deadline after successful detail composition
+ok 400 - preview final held-pair admission rechecks pair deadline after successful detail composition
+  ---
+  duration_ms: 96.078405
+  type: 'test'
+  ...
+# Subtest: preview final held-pair admission rechecks M0 receipt after successful detail composition
+ok 401 - preview final held-pair admission rechecks M0 receipt after successful detail composition
+  ---
+  duration_ms: 115.460914
+  type: 'test'
+  ...
+# Subtest: same-byte refined reuse retains eligible A during a healthy replacement without an extra draw
+ok 402 - same-byte refined reuse retains eligible A during a healthy replacement without an extra draw
+  ---
+  duration_ms: 118.34924
+  type: 'test'
+  ...
+# Subtest: pending solar context is bounded and released without adding owner references to decoded cache
+ok 403 - pending solar context is bounded and released without adding owner references to decoded cache
+  ---
+  duration_ms: 0.407567
+  type: 'test'
+  ...
+# Subtest: same-byte refined reuse still checks consumed cloud authority after detail
+ok 404 - same-byte refined reuse still checks consumed cloud authority after detail
+  ---
+  duration_ms: 220.781157
+  type: 'test'
+  ...
+# Subtest: native failure handoff revokes the raw cloud raster before removing refined ownership
+ok 405 - native failure handoff revokes the raw cloud raster before removing refined ownership
+  ---
+  duration_ms: 169.054423
+  type: 'test'
+  ...
+# Subtest: refined worker failure cannot retain a revoked decoded pair past its independent five-second deadline
+ok 406 - refined worker failure cannot retain a revoked decoded pair past its independent five-second deadline
+  ---
+  duration_ms: 172.462799
+  type: 'test'
+  ...
+# Subtest: refined detail failure cannot retain a revoked decoded pair past its independent five-second deadline
+ok 407 - refined detail failure cannot retain a revoked decoded pair past its independent five-second deadline
+  ---
+  duration_ms: 186.567367
+  type: 'test'
+  ...
+# Subtest: preview detail failure cannot retain a revoked decoded pair past its independent five-second deadline
+ok 408 - preview detail failure cannot retain a revoked decoded pair past its independent five-second deadline
+  ---
+  duration_ms: 160.914951
+  type: 'test'
+  ...
+# Subtest: refined failed detail cannot retain revoked displayed cloud coverage
+ok 409 - refined failed detail cannot retain revoked displayed cloud coverage
+  ---
+  duration_ms: 198.09941
+  type: 'test'
+  ...
+# Subtest: preview failed detail cannot retain revoked displayed cloud coverage
+ok 410 - preview failed detail cannot retain revoked displayed cloud coverage
+  ---
+  duration_ms: 224.231019
+  type: 'test'
+  ...
+# Subtest: preview direct withdrawal clears the revoked raw cloud raster before releasing its layer
+ok 411 - preview direct withdrawal clears the revoked raw cloud raster before releasing its layer
+  ---
+  duration_ms: 142.915054
+  type: 'test'
+  ...
+# Subtest: existing sky worker supplies bit-identical H1 lunar presentation and moves every output buffer
+ok 412 - existing sky worker supplies bit-identical H1 lunar presentation and moves every output buffer
+  ---
+  duration_ms: 5315.87374
+  type: 'test'
+  ...
+# Subtest: deep-night acceptance rejects an unprepared result instead of silently restoring expensive UI work
+ok 413 - deep-night acceptance rejects an unprepared result instead of silently restoring expensive UI work
+  ---
+  duration_ms: 1.945662
+  type: 'test'
+  ...
+# Subtest: ES27-11 every generated bundle carries exactly the generated spectral module text and compiles
+ok 414 - ES27-11 every generated bundle carries exactly the generated spectral module text and compiles
+  ---
+  duration_ms: 592.099328
+  type: 'test'
+  ...
+# Subtest: ES27-01/06 the real generated worker bundle is bounded when executed
+ok 415 - ES27-01/06 the real generated worker bundle is bounded when executed
+  ---
+  duration_ms: 3983.136584
+  type: 'test'
+  ...
+# {"n":1,"size":12000,"same":true,"outer":12000,"first":-0.26988295312500005}
+# Subtest: ES27-14 old vs new generated worker bundle: first-paint preview and refined worker outputs are byte-identical (cold / hit / recomputed)
+ok 416 - ES27-14 old vs new generated worker bundle: first-paint preview and refined worker outputs are byte-identical (cold / hit / recomputed)
+  ---
+  duration_ms: 95546.393898
+  type: 'test'
+  ...
+# scenes=6 bytesCompared=1084652340 newInnerRetained=12000 oldInnerRetained=1399 oldBundleSha256=7ddc6d6ba84944d323905724f9b176483e574d13492a22a051a883a5fa3ddb3c newBundleSha256=1c7b5ebfea5650b0f8d25e84f4bb99e0c3beebfa83e58ade4c9824f5690631e7
+# Subtest: ES27-09/10/11/12 Python generator contract and its mutation controls pass (executed from the integration route)
+ok 417 - ES27-09/10/11/12 Python generator contract and its mutation controls pass (executed from the integration route)
+  ---
+  duration_ms: 484.968226
+  type: 'test'
+  ...
+# Subtest: ES27 fixture RPC lifetime: successful payloads leave no listeners
+ok 418 - ES27 fixture RPC lifetime: successful payloads leave no listeners
+  ---
+  duration_ms: 55.689123
+  type: 'test'
+  ...
+# {"path":"success","requests":16,"listeners":{"message":0,"error":0,"exit":0}}
+# Subtest: ES27 fixture RPC lifetime: application error reply leaves no listeners
+ok 419 - ES27 fixture RPC lifetime: application error reply leaves no listeners
+  ---
+  duration_ms: 30.980352
+  type: 'test'
+  ...
+# {"path":"application-error","listeners":{"message":0,"error":0,"exit":0}}
+# Subtest: ES27 fixture RPC lifetime: synchronous clone refusal leaves no listeners
+ok 420 - ES27 fixture RPC lifetime: synchronous clone refusal leaves no listeners
+  ---
+  duration_ms: 7.150596
+  type: 'test'
+  ...
+# {"path":"clone-refusal","listeners":{"message":0,"error":0,"exit":0}}
+# Subtest: ES27 fixture RPC lifetime: actual worker error leaves no listeners
+ok 421 - ES27 fixture RPC lifetime: actual worker error leaves no listeners
+  ---
+  duration_ms: 37.099715
+  type: 'test'
+  ...
+# {"path":"worker-error","listeners":{"message":0,"error":0,"exit":0}}
+# Subtest: ES27 fixture RPC lifetime: actual worker exit rejects pending request
+ok 422 - ES27 fixture RPC lifetime: actual worker exit rejects pending request
+  ---
+  duration_ms: 30.60977
+  type: 'test'
+  ...
+# {"path":"worker-exit","code":7,"listeners":{"message":0,"error":0,"exit":0}}
+# Subtest: healthy generated module passes every discriminator
+ok 423 - healthy generated module passes every discriminator
+  ---
+  duration_ms: 17577.143847
+  type: 'test'
+  ...
+# Subtest: R0027 mutation discriminator: m1 no eviction (numbers right, entries leak)
+ok 424 - R0027 mutation discriminator: m1 no eviction (numbers right, entries leak)
+  ---
+  duration_ms: 3981.975116
+  type: 'test'
+  ...
+# killed by boundary: capacity+1: retained count stays at capacity
+# Subtest: R0027 mutation discriminator: m2a capacity 11,999
+ok 425 - R0027 mutation discriminator: m2a capacity 11,999
+  ---
+  duration_ms: 4018.387234
+  type: 'test'
+  ...
+# killed by boundary: exactly capacity distinct fits retained at capacity
+# Subtest: R0027 mutation discriminator: m2b capacity 12,001
+ok 426 - R0027 mutation discriminator: m2b capacity 12,001
+  ---
+  duration_ms: 3853.309365
+  type: 'test'
+  ...
+# killed by boundary: capacity+1: retained count stays at capacity
+# Subtest: R0027 mutation discriminator: m2c comparison off by one (> for >=)
+ok 427 - R0027 mutation discriminator: m2c comparison off by one (> for >=)
+  ---
+  duration_ms: 3995.933772
+  type: 'test'
+  ...
+# killed by boundary: capacity+1: retained count stays at capacity
+# Subtest: R0027 mutation discriminator: omit capacity guard (evict unconditionally)
+ok 428 - R0027 mutation discriminator: omit capacity guard (evict unconditionally)
+  ---
+  duration_ms: 3873.038969
+  type: 'test'
+  ...
+# killed by boundary: capacity-1 distinct fits are all retained
+# Subtest: R0027 mutation discriminator: m3 LRU instead of FIFO
+ok 429 - R0027 mutation discriminator: m3 LRU instead of FIFO
+  ---
+  duration_ms: 3936.236597
+  type: 'test'
+  ...
+# killed by fifo: a hit does not refit
+# Subtest: R0027 mutation discriminator: m4 evicts the newest
+ok 430 - R0027 mutation discriminator: m4 evicts the newest
+  ---
+  duration_ms: 4159.803007
+  type: 'test'
+  ...
+# killed by fifo: the oldest inserted key is evicted even though it was just hit
+# Subtest: R0027 mutation discriminator: m5 clears the whole map at capacity
+ok 431 - R0027 mutation discriminator: m5 clears the whole map at capacity
+  ---
+  duration_ms: 3842.184663
+  type: 'test'
+  ...
+# killed by boundary: capacity+1: retained count stays at capacity
+# Subtest: R0027 mutation discriminator: m6 bounds the outer map too
+ok 432 - R0027 mutation discriminator: m6 bounds the outer map too
+  ---
+  duration_ms: 3867.699333
+  type: 'test'
+  ...
+# killed by outerUnchanged: outer map never evicts
+# Subtest: R0027 mutation discriminator: m9a fit iterations 48 -> 47 (counts right, numbers wrong)
+ok 433 - R0027 mutation discriminator: m9a fit iterations 48 -> 47 (counts right, numbers wrong)
+  ---
+  duration_ms: 3926.78609
+  type: 'test'
+  ...
+# killed by smallOracle: bv -0.2736: samples differ bit-for-bit
+# Subtest: R0027 mutation discriminator: m9b reordered temperature arithmetic
+ok 434 - R0027 mutation discriminator: m9b reordered temperature arithmetic
+  ---
+  duration_ms: 3898.641594
+  type: 'test'
+  ...
+# killed by smallOracle: bv -0.2736: samples differ bit-for-bit
+# Subtest: R0027 mutation discriminator: round B-V key
+ok 435 - R0027 mutation discriminator: round B-V key
+  ---
+  duration_ms: 42.962208
+  type: 'test'
+  ...
+# killed by smallOracle: bv 0.65000001: samples differ bit-for-bit
+# Subtest: R0027 mutation discriminator: m11 mutate shared returned samples on eviction
+ok 436 - R0027 mutation discriminator: m11 mutate shared returned samples on eviction
+  ---
+  duration_ms: 3696.553597
+  type: 'test'
+  ...
+# killed by callerRetained: returned value and samples stay frozen
+# Subtest: ES27-03 cold / hit / evicted / recomputed selectSpectrum, passband and XYZ are bit-identical to the vendor oracle across >= 3x capacity keys
+ok 437 - ES27-03 cold / hit / evicted / recomputed selectSpectrum, passband and XYZ are bit-identical to the vendor oracle across >= 3x capacity keys
+  ---
+  duration_ms: 68929.786303
+  type: 'test'
+  ...
+# distinctKeys=40247 comparisons=60941 cold=40113 hit=4113 recomputed=16292 fallback=423 fits=56406 evictions=44406 retained=12000
+# Subtest: ES27-03 catalogue star colours (spectralStarFlux over all records) are bit-identical to the vendor oracle
+ok 438 - ES27-03 catalogue star colours (spectralStarFlux over all records) are bit-identical to the vendor oracle
+  ---
+  duration_ms: 3526.466927
+  type: 'test'
+  ...
+# starComparisons=17842 candidateInner=1881 oracleInner=1881
+# Subtest: ES27-06/14 actual callers (createSkyModel, first-paint preview, refined renderPhysicalSky) cold / hit / recomputed are bit-identical to the oracle graph
+ok 439 - ES27-06/14 actual callers (createSkyModel, first-paint preview, refined renderPhysicalSky) cold / hit / recomputed are bit-identical to the oracle graph
+  ---
+  duration_ms: 33414.896172
+  type: 'test'
+  ...
+# scenes=6 twilightScenesWithFits=6 bytesCompared=591852384 retainedInner=12000
+# Subtest: ES27-01 capacity-1 / capacity / capacity+1 / +2: inner fit retention never exceeds 12,000
+ok 440 - ES27-01 capacity-1 / capacity / capacity+1 / +2: inner fit retention never exceeds 12,000
+  ---
+  duration_ms: 4019.168691
+  type: 'test'
+  ...
+# Subtest: ES27-01/03 FIFO: hit neither refits nor reorders; oldest evicted first; evicted key refits bit-identically
+ok 441 - ES27-01/03 FIFO: hit neither refits nor reorders; oldest evicted first; evicted key refits bit-identically
+  ---
+  duration_ms: 3974.66497
+  type: 'test'
+  ...
+# Subtest: ES27-02 outer selection cache keeps its unchanged admission bound, reported separately
+ok 442 - ES27-02 outer selection cache keeps its unchanged admission bound, reported separately
+  ---
+  duration_ms: 3869.084987
+  type: 'test'
+  ...
+# outer=12000 inner=12000 innerSets=12051 innerDeletes=51
+# Subtest: ES27-04 caller-held returned samples stay frozen and bit-identical after their fit is evicted
+ok 443 - ES27-04 caller-held returned samples stay frozen and bit-identical after their fit is evicted
+  ---
+  duration_ms: 4157.905289
+  type: 'test'
+  ...
+# Subtest: ES27-05 invalid / out-of-fit / fallback inputs at capacity: unchanged results, no insertion, no eviction
+ok 444 - ES27-05 invalid / out-of-fit / fallback inputs at capacity: unchanged results, no insertion, no eviction
+  ---
+  duration_ms: 3978.24117
+  type: 'test'
+  ...
+# Subtest: ES27-07 exact keys: 1-ulp neighbours are distinct entries; +0/-0 share the Map key exactly as before
+ok 445 - ES27-07 exact keys: 1-ulp neighbours are distinct entries; +0/-0 share the Map key exactly as before
+  ---
+  duration_ms: 18.537808
+  type: 'test'
+  ...
+# Subtest: ES27-08 union of retained references: outer may still hold samples whose inner fit was evicted
+ok 446 - ES27-08 union of retained references: outer may still hold samples whose inner fit was evicted
+  ---
+  duration_ms: 7737.474177
+  type: 'test'
+  ...
+# inner=12000 outer=12000 distinctSampleArrays=24000 outerOnly=12000
+# Subtest: ES27-06 actual physical caller: createSkyModel over continuous twilight altitudes is bounded
+ok 447 - ES27-06 actual physical caller: createSkyModel over continuous twilight altitudes is bounded
+  ---
+  duration_ms: 4128.853578
+  type: 'test'
+  ...
+# altitudes=12600 distinctTwilightBV=12600 inFitDomain=12486 neutralFallbacks=114 fits=12486 retainedInner=12000 outer=12000 evictions=486
+# Subtest: ES27-06 actual preview caller: renderNativeBackgroundPreview at twilight inserts through the bounded map
+ok 448 - ES27-06 actual preview caller: renderNativeBackgroundPreview at twilight inserts through the bounded map
+  ---
+  duration_ms: 4490.712413
+  type: 'test'
+  ...
+# previews=30 withTwilightDisplay=30 newFits=50 evictions=50 retained=12000
+1..448
+# tests 448
+# suites 0
+# pass 448
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 389186.88268

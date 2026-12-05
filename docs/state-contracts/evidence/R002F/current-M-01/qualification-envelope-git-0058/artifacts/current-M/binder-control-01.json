@@ -1,0 +1,69 @@
+{
+  "schema": "r002f-binder-v5-control-process/1",
+  "label": "short-command-tuple",
+  "command": [
+    "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+    "-I",
+    "<EVIDENCE>/records/binder-schema-successor-v1/control_case.py",
+    "--case",
+    "short-command-tuple"
+  ],
+  "actualProducerExitCode": 2,
+  "producerSignal": null,
+  "executionState": "exited",
+  "elapsedSeconds": 0.08041257799777668,
+  "expectedExitCode": 2,
+  "requiredFailedCheck": "REGISTERED_COMMAND_SCHEMA",
+  "actualFailedCheck": "REGISTERED_COMMAND_SCHEMA",
+  "fullStreams": {
+    "stdout": {
+      "path": "<EVIDENCE>/records/binder-schema-successor-v1/controls-01/short-command-tuple.stdout.log",
+      "bytes": 1681,
+      "sha256": "6ddf9ff27aab7ac62999aaff64a36a34fc1c7b50626c9086f9e1d3dc35fee4d2"
+    },
+    "stderr": {
+      "path": "<EVIDENCE>/records/binder-schema-successor-v1/controls-01/short-command-tuple.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "inputSource": {
+    "path": "<EVIDENCE>/records/binder-schema-successor-v1/control_case.py",
+    "bytes": 9013,
+    "sha256": "bfca9aec8f44d3d664c1f75874fae0a5dd05a86073e7279fe2260ca863b317ee"
+  },
+  "timeoutOrLaunchScope": null,
+  "parsedChildResult": {
+    "schema": "r002f-binder-v5-focused-interface-control/1",
+    "case": "short-command-tuple",
+    "sourceBindings": {
+      "<EVIDENCE>/records/final-currentness-v3/bind_final_registered_proofs_v5.py": {
+        "path": "<EVIDENCE>/records/final-currentness-v3/bind_final_registered_proofs_v5.py",
+        "bytes": 28210,
+        "sha256": "d0554528591c1227f17e6317b82d09a339bcfc74837b34794879db031aa19526"
+      },
+      "<TMP>/native-checkout-de579e9-01/tools/cp9/run_native_regressions.py": {
+        "path": "<TMP>/native-checkout-de579e9-01/tools/cp9/run_native_regressions.py",
+        "bytes": 64180,
+        "sha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+      },
+      "<TMP>/final-whole-de579e9-native-768-02-output/results.json": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/results.json",
+        "bytes": 540361,
+        "sha256": "d65f0773984344d78a0f5e1927cbf9e8df6a308bc55a9f95901af708fe883e9c"
+      }
+    },
+    "scope": "Fresh control process over exact original metadata/logs and explicitly synthetic row/tuple copies; no new product or whole execution.",
+    "mutatesActualSourceOrReceipt": false,
+    "syntheticWholeReceiptCreated": false,
+    "result": "REFUSED_SYNTHETIC_COMMAND_SCHEMA",
+    "failedCheck": "REGISTERED_COMMAND_SCHEMA",
+    "originalName": "native-runner-contract",
+    "originalFieldCount": 5,
+    "syntheticFieldCount": 4,
+    "actualRefusal": "REGISTERED_COMMAND_SCHEMA: expected five fields or six fields with options",
+    "originalHealthySchemaAccepted": true,
+    "originalSourceAndResultUnchanged": true
+  },
+  "intendedOutcomeObserved": true
+}

@@ -3,7 +3,7 @@ import {renderNativeBackgroundPreview} from './native-preview.mjs';
 import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask} from './native-composition.mjs';
 import {encodeNativeFrame} from './native-encoding.mjs';
 import {nativeCloudDisplayFrame} from './native-cloud-transfer.mjs';
-import {NativeStarPreview,joinNativeStarPreview,registerNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
+import {NativeStarPreview,joinNativeStarPreview,registerNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewSample,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
 import {NativeScintillationLayer,NativeScintillationDriver} from './native-scintillation.mjs';
 import {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS} from './native-displayed-state.mjs';
 
@@ -122,7 +122,7 @@ export function startNativeSkyPreview(){
   displayViews.set(shown,view);return view;
  }
  function selectedPresentation(s,resume=false){
-  const now=performance.now(),shown=display.offer('preview',value,value.job,s,now,{resume});if(!shown)return null;
+  const now=performance.now(),shown=display.offer('preview',value,value.job,s,now,{resume,stellarSample:nativeStarPreviewSample(value)});if(!shown)return null;
   if(!resume)return {shown,view:displayView(shown)};
   // One bounded bright-catalogue sample on return. Geometry comes from this
   // restoring task; extinction and gas come from the actual displayed owner.
@@ -135,7 +135,7 @@ export function startNativeSkyPreview(){
    const stars=catalogue.render(opticalJob,value.raster.physicalState,{background:gas,exposure:E},atmosphere);
    joined=joinNativeStarPreview(pre,gas,stars);
   }
-  const projected=display.reproject(shown,joined,value.job,s,performance.now());
+  const projected=display.reproject(shown,joined,value.job,s,performance.now(),nativeStarPreviewSample(joined));
   return projected?{shown:projected,view:displayView(projected)}:null;
  }
  function preparePublication(presentation,prepared,{resume=false,held=false,pair=null,retried=false}={}){
@@ -145,6 +145,8 @@ export function startNativeSkyPreview(){
   // catalogue was unavailable. Its calendar mask still belongs to this paint.
   const mask=!catalogue&&stellar?discMask(rows):prepared.mask;
   let capture=prepared.capture;
+  const contribution=pair?.contribution??display.contribution(host.capture(false),performance.now());
+  const cloudGain=contribution.gain;
   if(pair){
    const cloudRGBA=new Uint8ClampedArray(325*rows*4);
    cloudRGBA.set(pair.cloudRGBA.subarray(0,Math.min(pair.cloudRGBA.length,cloudRGBA.length)));
@@ -158,10 +160,10 @@ export function startNativeSkyPreview(){
   // original encoded-byte shortcut and its ordinary publication cadence.
   if(r.diffusePhysicalLinear)region=encodeNativeFrame(nativeCalendarRegion(r,mask,rows),r.effectiveExposure);
   else if(stellar)region=nativeStarPreviewRegion(next,mask,rows);
-  const image=new ImageData(nativeCloudDisplayFrame(region,capture.cloudRGBA,capture.moonRGBA),325,rows);
+  const image=new ImageData(nativeCloudDisplayFrame(region,capture.cloudRGBA,capture.moonRGBA,cloudGain),325,rows);
   const pixels=shownPreview?.shown===shown&&baseBytes===base?null:new ImageData(base,325,530);
   return {...prepared,next,shown,producer:value,job:next.job,pixels,base,image,bottom,rows,capture,mask,capturedAt:pair?.capturedAt??prepared.capturedAt,
-   revision:catalogueRevision,retried,resume,held,detailClouds:!!pair,pairDeadline:pair?.deadline??null,pairCloudAuthority:pair?.cloudAuthority??capture.cloudAuthority};
+   revision:catalogueRevision,retried,resume,held,detailClouds:!!pair,cloudGain,cloudContribution:contribution,pairDeadline:pair?.deadline??null,pairCloudAuthority:pair?.cloudAuthority??capture.cloudAuthority};
  }
  function retryPreview(retried,resume=false){if(!retried){status.deadlineRetries++;update(true,resume);}else clear(status.deadlineMisses.at(-1)?.reason??'preview deadline');return false;}
  function paintFailed(e,next,retried){
@@ -182,7 +184,7 @@ export function startNativeSkyPreview(){
   const presentation=selectedPresentation(current,resume);if(!presentation)return false;
   return bridge(presentation,prepareForeground(resume,false),resume,retried,true);
  }
- function publishPreview(solarMask,prepared,resource){
+ function publishPreview(baseSolarMask,prepared,resource){
   const {next,shown,job,pixels,base,image,revision,retried,bottom,rows,capture,mask,resume,held}=prepared;
   if(disposed||card.classList.contains('real-sky-composed')||catalogueRevision!==revision)return false;
   const accepted=host.capture(false);
@@ -192,14 +194,15 @@ export function startNativeSkyPreview(){
   }
   const pair={cloudRGBA:capture.cloudRGBA,resource,cloudAuthority:prepared.pairCloudAuthority??capture.cloudAuthority,
    cloudVisual:capture.cloudVisual,cloudStats:{maxCloudAlpha:capture.native.maxCloudAlpha,meanCloudAlpha:capture.native.meanCloudAlpha},
-   capturedAt:prepared.capturedAt,deadline:prepared.pairDeadline??undefined};
+   capturedAt:prepared.capturedAt,deadline:prepared.pairDeadline??undefined,gain:prepared.cloudGain,contribution:prepared.cloudContribution};
   if(!display.pairAdmissible(pair,accepted,performance.now(),{held}))return replaceInvalidPair(accepted,resume,retried);
+  const solarMask=display.solarMask(pair);
   // Complete every fallible foreground/detail operation before publishing.
   // The shared commit uses this final guarded sample in the same synchronous
   // task, after the actual canvas and matching mask have both been installed.
   const nextFrame={preview:true,raster:next.raster,current:()=>display.admissible(shown,job,host.capture(false),performance.now())};
-  const detailClouds=held||prepared.detailClouds||capture.cloudVisual&&capture.cloudVisual!==host.cloudVisual?.()?
-   {rgba:capture.cloudRGBA,width:canvas.width,height:canvas.height,rows}:undefined;
+  const detailClouds=held||prepared.detailClouds||prepared.cloudGain!==1||capture.cloudVisual&&capture.cloudVisual!==host.cloudVisual?.()?
+   {rgba:capture.cloudRGBA,width:canvas.width,height:canvas.height,rows,gain:prepared.cloudGain}:undefined;
   window.SalahMoonDetail?.compose(nextFrame,encodeNativeFrame,detailClouds);
   const published=host.capture(false),at=performance.now();
   if(!!published.presentationDeferred!==!!resume)return false;
@@ -216,11 +219,13 @@ export function startNativeSkyPreview(){
   if(!display.commit('preview',shown,job,pair,published,at,{held}))return false;
   solarPublication.acknowledge(resource);
   previousMoonBottom=bottom;previewFrame=nextFrame;baseBytes=base;if(pixels)paintedCatalogueRevision=revision;
-  shownPreview={shown,value:next,job,mask,rows,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA,resource};
+  shownPreview={shown,value:next,job,mask,rows,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA,resource,cloudGain:prepared.cloudGain};
   Object.assign(status,nextStatus);
   canvas.style.visibility='visible';retireFirstPaint();card.classList.add('real-sky-preview-ready');
   status.publication={utcMs:published.utcMs,ageMs:published.utcMs-next.utcMs,at};
-  status.composition={...capture.native,cloudAuthority:capture.cloudAuthority,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1,heldCloudCapture:!!held,resumeBridge:!!resume};
+  status.composition={...capture.native,cloudAuthority:capture.cloudAuthority,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1,heldCloudCapture:!!held,resumeBridge:!!resume,
+   cloudGain:prepared.cloudGain,baseMaxCloudAlpha:capture.native.maxCloudAlpha,baseMeanCloudAlpha:capture.native.meanCloudAlpha,
+   maxCloudAlpha:capture.native.maxCloudAlpha*prepared.cloudGain,meanCloudAlpha:capture.native.meanCloudAlpha*prepared.cloudGain};
   status.displayed={utcMs:next.utcMs,stellarUtcMs,gasOriginUtcMs:shown.nativeDisplay?.gasOriginUtcMs??next.utcMs};
   status.draws++;lastPaint=at;
   scintillationDriver?.published({...published,overlay:card.classList.contains('settings-open')},at);
@@ -248,7 +253,7 @@ export function startNativeSkyPreview(){
   if(value===prepared.producer&&prepared.shown===value&&!value.nativeDisplay?.prepared&&
      performance.now()-prepared.capturedAt<NATIVE_DISPLAY_PAIR_MS&&publishable(value,current)&&
      display.admissible(prepared.shown,prepared.job,current,performance.now())&&
-     display.pairAdmissible({...prepared.capture,resource,capturedAt:prepared.capturedAt},current,performance.now()))return publishPreview(solarMask,prepared,resource);
+     display.pairAdmissible({...prepared.capture,resource,capturedAt:prepared.capturedAt,gain:prepared.cloudGain,contribution:prepared.cloudContribution},current,performance.now()))return publishPreview(solarMask,prepared,resource);
   if(!value||!publishable(value,current)){missed(prepared.next,'preview producer refreshed during mask decode',current);return retryPreview(prepared.retried);}
   // The decoded resource proves its own scene and cloud receipt. A routine
   // producer replacement never invalidates it by pointer identity. Join it to

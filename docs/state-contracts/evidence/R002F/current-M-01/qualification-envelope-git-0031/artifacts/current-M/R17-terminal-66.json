@@ -1,0 +1,348 @@
+{
+  "schema": "r002f-observed-process/1",
+  "command": [
+    "<PYTHON_RUNTIME>/dependencies/node/bin/node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "--test-name-pattern=^(?:B13 M1 four-hour current cannot gain authority from new retrieval|B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval|B13 weather receipt boundary 899999|B13 weather receipt boundary 900000|B13 weather receipt boundary 900001|B13 weather source boundary 899999|B13 weather source boundary 900000|B13 weather source boundary 900001|F01 fresh B cannot retain A after the genuine model becomes unavailable|F01 full-motion already-withdrawn deck cannot regain authority from availability alone|F01 full-motion missing model revokes A while its completed deck withdraws within eight seconds|F01 full-motion simulation turnover with missing model withdraws only its visual deck|F01 full-motion successive fresh B/C records do not renew A or its cached decision lifetime|F01 repeated captures and final checks retain A without a producer, timestamp or easing mutation|F01 successive fresh B/C records do not renew A or its cached decision lifetime|F02 full-motion no-model same-record replacement stays factually withheld through visual withdrawal|F02 no-model same-record replacement stays withheld until genuine full publication|R0003 old weather success cannot install or persist after target/unit replacement|R000C HTTP 500 healthy-shaped body cannot mutate any admitted state|R000C historical malformed 500 lookalike is rejected before mutation|R000C invalid optional fields and elevation cannot poison drivers|R000D delayed timer delivery cannot admit weather body after absolute elapsed deadline|R000D radar body is busy at 9999ms and released at 10000ms|R000D radar body timeout permits healthy retry only after existing throttle|R000D radar headers is busy at 9999ms and released at 10000ms|R000D radar headers timeout permits healthy retry only after existing throttle|R000D saved old timeout after success cannot clear a new active weather owner|R000D timeout reason cannot renew stale current, accepted timestamp or cache|R000D weather body is busy at 9999ms and released at 10000ms|R000D weather body timeout permits healthy retry only after existing throttle|R000D weather headers is busy at 9999ms and released at 10000ms|R000D weather headers timeout permits healthy retry only after existing throttle|R2F preview fallback information names the actual forecast or synthetic producer; ordinary live stays current|R2F producer-provenance control rejects the former hard-coded current-model label|R2F-02/03 renewal at the boundary: poll phase 1 s, zero lag \u2014 gap <= m \\+ 2 frames, one request|R2F-02/03 renewal at the boundary: poll phase 10 s, zero lag \u2014 gap <= m \\+ 2 frames, one request|R2F-02/03 renewal at the boundary: poll phase 25 s, zero lag \u2014 gap <= m \\+ 2 frames, one request|R2F-03 freshness unchanged: 900 000 ms selected, 900 001 ms not; a \\+1 ms future record is ineligible|R2F-04 lag or device-ahead skew above m: early-renewal miss, then the ordinary poll proceeds \\(owner option D\\)|R2F-04 lag or device-ahead skew below m: one request, gap <= m \\+ 2 frames|R2F-05 provider step contract guard: interval 3600 or an off-grid current\\.time falls back to the baseline poll|R2F-06 hidden card: no renewal request while hidden; one request on resume, not one per missed boundary|R2F-06 reduced motion: same renewal timing|R2F-07 SIM weather: renewal suppressed, zero renewal requests|R2F-07 fast-forward preview: renewal suppressed, zero renewal requests|R2F-07 frozen clock preview: renewal suppressed, zero renewal requests|R2F-08 location change while a renewal is in flight: late body rejected; the new generation starts without a due renewal|R2F-08 seeded obsolete-cleanup defect is rejected while the successor body is pending|R2F-08 units change during a held renewal body rejects old authority and protects successor cleanup|R2F-09 continuity of identity: cloud field seed, population and scene identity equal before and after the blink|R2F-09 elapsed motion across renewal preserves identity and the independent phase integral|R2F-09 motion=full overrides reduced motion through the same renewal|R2F-09 reduced motion keeps phases still while actual renewal timing is preserved|R2F-09 renewal retains the existing hidden and missing-frame suspension rules|R2F-09 seeded renewal duplicate advancement is rejected by the continuity behavior|R2F-09 seeded renewal phase jump is rejected by the continuity behavior|R2F-09 seeded renewal reseed is rejected by the continuity behavior|R2F-09 seeded renewal reset is rejected by the continuity behavior|R2F-11 \\(D-2F-3 option A\\) clock disagreement is diagnosed by sign; renewal adds no request; spacing stays R000D|R2F-11 device five minutes ahead: actual loop spacing over the prescribed offset|R2F-11 device five minutes ahead: literal source/receipt sign and pure fallback diagnostics|R2F-11 device five minutes behind: actual loop spacing over the prescribed offset|R2F-11 device five minutes behind: literal source/receipt sign and pure fallback diagnostics|R2F-11 device three seconds behind: actual loop spacing over the prescribed offset|R2F-11 device three seconds behind: literal source/receipt sign and pure fallback diagnostics|R2F-11 rate-only containment matches the full native loop at renewal and ordinary retry boundaries|R2F-11 seeded reversed clock-disagreement sign is rejected by each literal receipt cell|R2F-11 seeded shorter retry interval is rejected at the ordinary poll boundary|R2F-12 a running fast-forward that passes the track end becomes unavailable instead of holding the last hour|R2F-12 absent, empty and foreign-target tracks disclose unavailable provenance rather than current receipt age|R2F-12 absent, empty and foreign-target tracks replace retained current weather with unavailable|R2F-12 both endpoints are inside; outside weather is unavailable but track age remains disclosed|R2F-12 control kills restoration of the pure publisher no-track fallback|R2F-12 diagnostic age reads publish, request, store and adopt nothing|R2F-12 in-range preview publishes track retrieval instant and age in diagnostics and accessible information|R2F-12 inside the track: the substitute is wxAt's interpolation, unchanged and presented|R2F-12 live current and explicit synthetic weather remain available without an hourly track|R2F-12 losing an admitted track replaces the previous in-range preview object|R2F-12 missing and future retrieval metadata are disclosed without invented zero age|R2F-12 outside the track: before-first and after-last are unavailable and preview clouds withdraw|R2F-12 retrieval age advances with real time while simulated time stays frozen|R2F-12 three-day-old in-range track stays eligible under explicit simulated time|R2F-12a explicit live return from an out-of-track preview reloads the cache and requests in the same call|R2F-12a no-track live return reloads cache and requests in the same call, including intervening current admission|R2F-12b frozen out-of-track preview: no frame presents a condition for 2 min while live records are fetched|R2F-12b two minutes of current-only responses cannot publish weather in a frozen no-track preview|R2F-15 mutation a remove the renewal condition|R2F-15 mutation b renewal due while still selected|R2F-15 mutation c margin 0 with the device 1 s ahead|R2F-15 mutation d accept sourceAge <= TTL \\+ m|R2F-15 mutation f renewal through a timer|R2F-15 mutation f2 renewal timer inside the weather owner|R2F-15 mutation g exemption applied to failures|R2F-15 mutation h exemption more than once per step|R2F-15 mutation i miss treated as acquisition|R2F-15 mutation j stale record published after a miss|R2F-15 mutation k renewal evaluated in preview|R2F-15 mutation l renewal ignores the busy slot|R2F-15 mutation n6 a failed renewal \\(no admitted current: unit mismatch\\) treated as a miss|R2F-15e mutation: restoring the endpoint hold in the preview lane is detected|R3A-01 a healthy timetable scene keeps its computed crepuscular and anticrepuscular values|R3A-01 a rendered timetable never enters the no-timetable celestial painter|R3A-01 no-timetable celestial paint withdraws crepuscular and anticrepuscular optics even when the effects withdrawal fails|R3A-01 the healthy no-timetable sequence writes only zero solar optics, never transient light|R3A-01 the no-timetable reset zeroes exactly the listed optics and leaves the solar presentation intact|R3A-01\\.1 the faults stay recorded under their stages and no scene reset is involved|R3A-01\\.2 with the fault kept for five loop frames the shafts stay withdrawn on every frame|actual loop painter at 900077ms withdraws after inclusive expiry within the same rendered second|consumed cloud and effect diagnostics stay honest without repairing state or adopting a pending candidate|control: field domain boundaries and negative elevation remain valid|diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read|generation/target change between a miss and the poll: no exemption carries over|genuine failure at renewal keeps the 60 s spacing \\(HTTP 503 at B \\+ m\\)|genuine failure at renewal keeps the 60 s spacing and takes no exemption: JSON body throws|genuine failure at renewal keeps the 60 s spacing and takes no exemption: malformed body|genuine failure at renewal keeps the 60 s spacing and takes no exemption: timezone mismatch|genuine failure at renewal keeps the 60 s spacing and takes no exemption: unit mismatch|healthy current model establishes the actual cloud deck and full-model expiry still withdraws|hidden card: a step that ends while hidden makes no renewal request; resume uses the ordinary poll|in-range preview handoff retains its consumed record target and unavailable-marker fences|live and explicit simulated weather do not inherit forecast-preview track metadata|loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record|midnight missing timetable at 901s withdraws joined cloud state and retained raster before another painter|miss -> the next ordinary poll proceeds and succeeds; the miss record is never presented|mutation: removing the preview-lane shortcut line is detected|only one exemption per provider step: after a miss the stage stays early-renewal-miss and renews nothing more|pausing an explicit forecast playback retains preview provenance instead of dropping its weather|preview-lane fresh-data shortcut \\(retryGate line\\): out-of-track frozen preview requests nothing while the track is fresh, <= 1/60 s when stale|provider that never advances: miss, then old steps at R000D spacing \u2014 bounded over two simulated hours|qualified explicit present fixture remains admitted; its expiry cannot revive no-track model fallback|rate bound: a provider that never advances allows at most 2 requests within 60 s \\(miss \\+ ordinary poll\\), never 3|repeated expired render and paint are idempotent for authority, population, axes and retained resources|same coordinates in a new generation and A-to-B-to-A cannot retain old coverage|track-age controls kill wrong clock, omitted disclosure, and an invented age cutoff|unknown weather cannot become an observed clear condition and gated overlays withdraw|warm exact-record fresh no-model retains; cold and fresh replacement no-model withhold until real prayer recovery)$",
+    "tests/hotfix-prayer-weather.test.cjs",
+    "tests/r000b-remaining.test.cjs",
+    "tests/r000c-weather.test.cjs",
+    "tests/r000d-weather.test.cjs",
+    "tests/r002f-closure-phase.test.cjs",
+    "tests/r002f-closure-preview.test.cjs",
+    "tests/r002f-closure-renewal.test.cjs",
+    "tests/r002f-closure-track-age.test.cjs",
+    "tests/weather-no-timetable-handoff.test.cjs",
+    "tests/weather-no-timetable-withdrawal.test.cjs",
+    "tests/weather-preview-range.test.cjs",
+    "tests/weather-renewal-miss.test.cjs",
+    "tests/weather-renewal-mutations.test.cjs",
+    "tests/weather-renewal-state.test.cjs"
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "node": "v24.22.3",
+  "nodeOptions": "--max-old-space-size=768",
+  "nodeUseEnvProxy": "0",
+  "selectedEnvironment": {
+    "R2F_CLOSURE_SOURCE": null,
+    "R2FA2_ROOT": null,
+    "SALAH_WITHDRAWAL_SOURCE": null,
+    "TMPDIR": "<TMP>/r2f17-independent-de579e9-node136-01-tmp",
+    "TMP": null,
+    "TEMP": null
+  },
+  "before": {
+    "head": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+    "tree": "9934cf34aa7bf24986cc350eb649984e821b7263",
+    "inputs": {
+      "AGENTS.md": {
+        "bytes": 28051,
+        "sha256": "ef61d38a5513ebff556b33fbd1e82884216fe622186e40a4186dd89d7563759d"
+      },
+      "ARCHITECTURE.md": {
+        "bytes": 21648,
+        "sha256": "76b33f2002ff4f4dbda3dc147f3dee237b541cd3e07b0e05d8adbd381be9db54"
+      },
+      "DESIGN.md": {
+        "bytes": 95051,
+        "sha256": "bef06efd24660665f4833ce47ef27feb4a2f892bdc5dfa9e37b6ca38d31f703d"
+      },
+      "HANDOFF.md": {
+        "bytes": 28059,
+        "sha256": "5d8ad404938473ba6e79d338d569231c8c211d35cf50f3c26ffcdbb0a5c5e219"
+      },
+      "OPTICS.md": {
+        "bytes": 16479,
+        "sha256": "0d7dfd29a6c080bd4e550ea19ad79e57f1fb122014ed2ec93e57f1e3595580a4"
+      },
+      "README.md": {
+        "bytes": 51833,
+        "sha256": "b343e5e01d16328e5636aeae62f13aa055bcb5f76a76a569e77e06e4170d0a41"
+      },
+      "config.js": {
+        "bytes": 30388,
+        "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+      },
+      "index.html": {
+        "bytes": 2094483,
+        "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+      },
+      "src/native/config.js": {
+        "bytes": 30388,
+        "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+      },
+      "src/native/index.html": {
+        "bytes": 500402,
+        "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+      },
+      "tests/expected-failures.json": {
+        "bytes": 14522,
+        "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968"
+      },
+      "tests/hotfix-prayer-weather.test.cjs": {
+        "bytes": 16237,
+        "sha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2"
+      },
+      "tests/native-inline-runtime.cjs": {
+        "bytes": 748,
+        "sha256": "f73ee21f6e745f0e4a60ea8732caaefa5e2e367be1048affba5abed81258c5db"
+      },
+      "tests/native-script-contract.js": {
+        "bytes": 55673,
+        "sha256": "7224021d7ff671cff77c9b9006b7568e862d306bf58723c321b483ce17fdbad9"
+      },
+      "tests/r000b-remaining.test.cjs": {
+        "bytes": 12803,
+        "sha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9"
+      },
+      "tests/r000c-weather.test.cjs": {
+        "bytes": 40374,
+        "sha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923"
+      },
+      "tests/r000d-weather.test.cjs": {
+        "bytes": 12403,
+        "sha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152"
+      },
+      "tests/r001d-harness.cjs": {
+        "bytes": 11517,
+        "sha256": "597f2439de069dbe448a7fde69e30b4639c7dec4581d3a91ed2aeaa9e5c4b2bb"
+      },
+      "tests/r002f-closure-phase.test.cjs": {
+        "bytes": 7412,
+        "sha256": "e2f33fb5d488b353f2982740993ca3a98ca18ecb02196d243de32b377508c90a"
+      },
+      "tests/r002f-closure-preview.test.cjs": {
+        "bytes": 7816,
+        "sha256": "62a057b35e985b74c31e8aa42cd4e98cb0081f984f496021b7bf8f497ed18458"
+      },
+      "tests/r002f-closure-renewal.test.cjs": {
+        "bytes": 17060,
+        "sha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a"
+      },
+      "tests/r002f-closure-track-age.test.cjs": {
+        "bytes": 11378,
+        "sha256": "0a10ae13c2ee8a41c3cf8218844c8cdd5d3d9a2c6a5ded84d1e7626480d9bf5d"
+      },
+      "tests/r0033-presented-surface.cjs": {
+        "bytes": 1431,
+        "sha256": "57af92761db81e280d545a2f69140d3a2577387c9058c51b7ffcbf4a13bbb170"
+      },
+      "tests/regression-population.json": {
+        "bytes": 77223,
+        "sha256": "da761113de6e399c8622c4d070ed288156947d186ca63e4ef6aaf842e44cf2e6"
+      },
+      "tests/rlgwo-docs-contract.cjs": {
+        "bytes": 48092,
+        "sha256": "f267999f8bbeefca0aeeef6473f223df698a67b810735d14edbcb7af415571c9"
+      },
+      "tests/weather-forecast-fixture.js": {
+        "bytes": 2899,
+        "sha256": "b93a5b7fc60e6e489c6eb038b3aaab746fa969a0b77d9b30c25d253106600ea8"
+      },
+      "tests/weather-no-timetable-fixture.cjs": {
+        "bytes": 8530,
+        "sha256": "ff0bb03cb9099858e38b489ee2ab9fff34679b73a9be2569eab6ec7e8fe67924"
+      },
+      "tests/weather-no-timetable-handoff.test.cjs": {
+        "bytes": 32305,
+        "sha256": "3ace309151acc8b93811c9f6f933d90bcc8280e34afa98f84f7ed71023e120b1"
+      },
+      "tests/weather-no-timetable-withdrawal.test.cjs": {
+        "bytes": 16691,
+        "sha256": "474c1f1de4cd845607e2f6428772d3d846c88d034e2afd09f6d2910f72f8ff2c"
+      },
+      "tests/weather-preview-range.test.cjs": {
+        "bytes": 7812,
+        "sha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb"
+      },
+      "tests/weather-remaining-fixture.cjs": {
+        "bytes": 3285,
+        "sha256": "ab33a4c047c932f1bb7fbc333b7239a49e0801175a44846d4564115205a46779"
+      },
+      "tests/weather-renewal-fixture.cjs": {
+        "bytes": 6085,
+        "sha256": "b437ca9ba72ca0d331c64c822180a8ef81e37abd63081620bb5a99aa086d329e"
+      },
+      "tests/weather-renewal-miss.test.cjs": {
+        "bytes": 8011,
+        "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+      },
+      "tests/weather-renewal-mutations.test.cjs": {
+        "bytes": 8083,
+        "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+      },
+      "tests/weather-renewal-state.test.cjs": {
+        "bytes": 12364,
+        "sha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610"
+      },
+      "tools/cp9/run_native_regressions.py": {
+        "bytes": 64180,
+        "sha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+      }
+    }
+  },
+  "startedUtc": "2026-12-02T07:49:42Z",
+  "scope": "actual local subprocess; no browser/Windows claim",
+  "exitCode": 0,
+  "elapsedSeconds": 655.304,
+  "finishedUtc": "2026-12-02T08:00:37Z",
+  "after": {
+    "head": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+    "tree": "9934cf34aa7bf24986cc350eb649984e821b7263",
+    "inputs": {
+      "AGENTS.md": {
+        "bytes": 28051,
+        "sha256": "ef61d38a5513ebff556b33fbd1e82884216fe622186e40a4186dd89d7563759d"
+      },
+      "ARCHITECTURE.md": {
+        "bytes": 21648,
+        "sha256": "76b33f2002ff4f4dbda3dc147f3dee237b541cd3e07b0e05d8adbd381be9db54"
+      },
+      "DESIGN.md": {
+        "bytes": 95051,
+        "sha256": "bef06efd24660665f4833ce47ef27feb4a2f892bdc5dfa9e37b6ca38d31f703d"
+      },
+      "HANDOFF.md": {
+        "bytes": 28059,
+        "sha256": "5d8ad404938473ba6e79d338d569231c8c211d35cf50f3c26ffcdbb0a5c5e219"
+      },
+      "OPTICS.md": {
+        "bytes": 16479,
+        "sha256": "0d7dfd29a6c080bd4e550ea19ad79e57f1fb122014ed2ec93e57f1e3595580a4"
+      },
+      "README.md": {
+        "bytes": 51833,
+        "sha256": "b343e5e01d16328e5636aeae62f13aa055bcb5f76a76a569e77e06e4170d0a41"
+      },
+      "config.js": {
+        "bytes": 30388,
+        "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+      },
+      "index.html": {
+        "bytes": 2094483,
+        "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+      },
+      "src/native/config.js": {
+        "bytes": 30388,
+        "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+      },
+      "src/native/index.html": {
+        "bytes": 500402,
+        "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+      },
+      "tests/expected-failures.json": {
+        "bytes": 14522,
+        "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968"
+      },
+      "tests/hotfix-prayer-weather.test.cjs": {
+        "bytes": 16237,
+        "sha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2"
+      },
+      "tests/native-inline-runtime.cjs": {
+        "bytes": 748,
+        "sha256": "f73ee21f6e745f0e4a60ea8732caaefa5e2e367be1048affba5abed81258c5db"
+      },
+      "tests/native-script-contract.js": {
+        "bytes": 55673,
+        "sha256": "7224021d7ff671cff77c9b9006b7568e862d306bf58723c321b483ce17fdbad9"
+      },
+      "tests/r000b-remaining.test.cjs": {
+        "bytes": 12803,
+        "sha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9"
+      },
+      "tests/r000c-weather.test.cjs": {
+        "bytes": 40374,
+        "sha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923"
+      },
+      "tests/r000d-weather.test.cjs": {
+        "bytes": 12403,
+        "sha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152"
+      },
+      "tests/r001d-harness.cjs": {
+        "bytes": 11517,
+        "sha256": "597f2439de069dbe448a7fde69e30b4639c7dec4581d3a91ed2aeaa9e5c4b2bb"
+      },
+      "tests/r002f-closure-phase.test.cjs": {
+        "bytes": 7412,
+        "sha256": "e2f33fb5d488b353f2982740993ca3a98ca18ecb02196d243de32b377508c90a"
+      },
+      "tests/r002f-closure-preview.test.cjs": {
+        "bytes": 7816,
+        "sha256": "62a057b35e985b74c31e8aa42cd4e98cb0081f984f496021b7bf8f497ed18458"
+      },
+      "tests/r002f-closure-renewal.test.cjs": {
+        "bytes": 17060,
+        "sha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a"
+      },
+      "tests/r002f-closure-track-age.test.cjs": {
+        "bytes": 11378,
+        "sha256": "0a10ae13c2ee8a41c3cf8218844c8cdd5d3d9a2c6a5ded84d1e7626480d9bf5d"
+      },
+      "tests/r0033-presented-surface.cjs": {
+        "bytes": 1431,
+        "sha256": "57af92761db81e280d545a2f69140d3a2577387c9058c51b7ffcbf4a13bbb170"
+      },
+      "tests/regression-population.json": {
+        "bytes": 77223,
+        "sha256": "da761113de6e399c8622c4d070ed288156947d186ca63e4ef6aaf842e44cf2e6"
+      },
+      "tests/rlgwo-docs-contract.cjs": {
+        "bytes": 48092,
+        "sha256": "f267999f8bbeefca0aeeef6473f223df698a67b810735d14edbcb7af415571c9"
+      },
+      "tests/weather-forecast-fixture.js": {
+        "bytes": 2899,
+        "sha256": "b93a5b7fc60e6e489c6eb038b3aaab746fa969a0b77d9b30c25d253106600ea8"
+      },
+      "tests/weather-no-timetable-fixture.cjs": {
+        "bytes": 8530,
+        "sha256": "ff0bb03cb9099858e38b489ee2ab9fff34679b73a9be2569eab6ec7e8fe67924"
+      },
+      "tests/weather-no-timetable-handoff.test.cjs": {
+        "bytes": 32305,
+        "sha256": "3ace309151acc8b93811c9f6f933d90bcc8280e34afa98f84f7ed71023e120b1"
+      },
+      "tests/weather-no-timetable-withdrawal.test.cjs": {
+        "bytes": 16691,
+        "sha256": "474c1f1de4cd845607e2f6428772d3d846c88d034e2afd09f6d2910f72f8ff2c"
+      },
+      "tests/weather-preview-range.test.cjs": {
+        "bytes": 7812,
+        "sha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb"
+      },
+      "tests/weather-remaining-fixture.cjs": {
+        "bytes": 3285,
+        "sha256": "ab33a4c047c932f1bb7fbc333b7239a49e0801175a44846d4564115205a46779"
+      },
+      "tests/weather-renewal-fixture.cjs": {
+        "bytes": 6085,
+        "sha256": "b437ca9ba72ca0d331c64c822180a8ef81e37abd63081620bb5a99aa086d329e"
+      },
+      "tests/weather-renewal-miss.test.cjs": {
+        "bytes": 8011,
+        "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+      },
+      "tests/weather-renewal-mutations.test.cjs": {
+        "bytes": 8083,
+        "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+      },
+      "tests/weather-renewal-state.test.cjs": {
+        "bytes": 12364,
+        "sha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610"
+      },
+      "tools/cp9/run_native_regressions.py": {
+        "bytes": 64180,
+        "sha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+      }
+    }
+  },
+  "log": {
+    "file": "r2f17-independent-de579e9-node136-01-observed.log",
+    "bytes": 34656,
+    "sha256": "2a32db3ddef0ebc180857e21f2f535b4b4b789d899dd6b805e6c182095827b7b"
+  },
+  "testedInputsUnchanged": true
+}

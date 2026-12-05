@@ -7,7 +7,7 @@
 // Run: node --test tests/real-sky/r0035-scintillation.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import fs from 'node:fs';import {fileURLToPath as hostMutationFilePath} from 'node:url';
 import {nativeForeground,nativeCalendarRegion} from '../../real-sky/native-composition.mjs';
 import {nativeCloudDisplayFrame} from '../../real-sky/native-cloud-transfer.mjs';
 import {encodeNativeDisplay} from '../../real-sky/native-host.mjs';
@@ -470,6 +470,36 @@ test('CP9-F007 preserved: the worker contract keeps strength 0 and the vendored 
 });
 
 // ---- mutation controls (in-memory; never written to disk) ----
+// Extracted-host mutants must fail at an unchanged behavioral assertion, not an
+// upstream radiance/constructor failure or an unrelated setup assertion.
+const hostMutationSource=fs.readFileSync(new URL(import.meta.url),'utf8');
+const hostMutationPredicates={"moon":["assert.equal(data[4*p+k],shown[4*p+k],'disc pixel '+p+' unchanged');","assert.equal(b[4*j+k],shown[4*p+k]);"],"exactRefined":["assert.deepEqual(px(all(W*H),new Float64Array(W*H).fill(1)),displayed(f),'gain 1 reproduces the displayed refined bytes (clouds '+clouds+')');"],"tail":["assert(new Set(r.puts.map(x=>x[4][4*p])).size>2,'a star below the foreground rows also scintillates');"]};
+function hostMutationStackAt(frame,sourceURL,line,column){
+ const url=new URL(sourceURL);if(url.protocol!=='file:')return false;
+ const windows=!!url.hostname||/^\/[A-Za-z]:\//.test(url.pathname);
+ const native=hostMutationFilePath(url,{windows}),origins=[url.href,native];
+ if(windows)origins.push(native.replaceAll('\\','/'));
+ const text=frame.trim();return origins.some(origin=>{
+  const location=origin+':'+line+':'+column;
+  if(text==='at '+location)return true;
+  const suffix=' ('+location+')';
+  return text.endsWith(suffix)&&/^at [^()\r\n]+$/.test(text.slice(0,-suffix.length));
+ });
+}
+function isHostMutationAssertion(kill,error){
+ const predicates=hostMutationPredicates[kill];
+ if(!predicates||error?.code!=='ERR_ASSERTION'||typeof error.stack!=='string')return false;
+ const method=D[kill].toString(),owner=hostMutationSource.indexOf(method);
+ if(owner<0||hostMutationSource.indexOf(method,owner+method.length)>=0)return false;
+ const firstFrame=error.stack.split('\n').find(line=>/^\s+at\s/.test(line));
+ if(!firstFrame)return false;
+ return predicates.some(predicate=>{
+  const at=method.indexOf(predicate);if(at<0||method.indexOf(predicate,at+predicate.length)>=0)return false;
+  const offset=owner+at+(predicate.startsWith('assert.')?'assert.'.length:0);
+  const line=hostMutationSource.slice(0,offset).split('\n').length,column=offset-hostMutationSource.lastIndexOf('\n',offset);
+  return hostMutationStackAt(firstFrame,import.meta.url,line,column);
+ });
+}
 const mutants=[
  // [name, file, from, to, killing discriminator]
  ['ignores reduced motion','scint',"if(reducedMotion!==false)return 'reduced-motion';",'','gating'],
@@ -477,7 +507,7 @@ const mutants=[
  ['admits cadence above 100 ms','scint','maxCadenceMs:100','maxCadenceMs:101','cadence'],
  ['drops the Moon-disc star gate','scint',"if(!(moonMask>=1))return 'moon-disc';",'','moon'],
  ['drops the detectability gate','scint',"if(!(contrastCodes>=scintModel.contrastCodes))return 'undetectable';",'','daylight'],
- ['modulates outside the calendar mask','host','base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;','base[3*h+k]=sky[i]+(stellar[i]+(diffuse?.[i]??0))*m+(g-1)*stellar[i];','moon'],
+ ['modulates outside the calendar mask','host','base[3*h+k]=sky[i]+(stellar[i]*g+diffuseGain*(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];','base[3*h+k]=sky[i]+(stellar[i]*g+diffuseGain*(diffuse?.[i]??0))*m+Math.max(0,g-1)*stellar[i]*(1-m);gas[3*h+k]=sky[i]+Math.max(0,g-1)*stellar[i]*(1-m);','moon'],
  ['amplitude grows with altitude','scint','return 1/(Math.sin(h*scintDeg)+','return 1/(Math.cos(h*scintDeg)+','horizon'],
  ['saturation raised and clamp removed','scint','return Math.max(1-scintModel.bound,Math.min(1+scintModel.bound,f));','return 1+(f-1)*2;','meanAndBound'],
  ['biased series (nonzero mean)','scint','return s*Math.sqrt(2/scintModel.modes);','return s*Math.sqrt(2/scintModel.modes)+.3;','meanAndBound'],
@@ -485,7 +515,7 @@ const mutants=[
  ['nondeterministic phase','scint','phase:2*Math.PI*next()','phase:2*Math.PI*Math.random()','determinism'],
  ['tail ignores the gain','host','tail[3*t+k]=raw[i]+(g-1)*stellar[i];','tail[3*t+k]=raw[i];','tail'],
  ['modulates ineligible owners','scint','o>=0&&plan.eligibleOwner[o]?factors[o]:1','o>=0?(factors[o]===1?1.25:factors[o]):1','ineligibleUntouched'],
- ['gain-1 base not reproduced (stellar double-counted)','host','base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;','base[3*h+k]=sky[i]+(stellar[i]*g+stellar[i]*.02+(diffuse?.[i]??0))*m;','exactRefined'],
+ ['gain-1 base not reproduced (stellar double-counted)','host','base[3*h+k]=sky[i]+(stellar[i]*g+diffuseGain*(diffuse?.[i]??0))*m;','base[3*h+k]=sky[i]+(stellar[i]*g+stellar[i]*.02+diffuseGain*(diffuse?.[i]??0))*m;','exactRefined'],
  ['restore leaves modulated bytes','scint','this.write(plan.base);this.modulated=false;return true;','this.modulated=false;return true;','restore'],
  ['ignores the presented disc','scint','disc&&scintRectCircleDistance(rect,disc)<disc.r+1.5?0:1','1','presented'],
  ['centre-distance disc test (patch corner can touch the disc)','scint','disc&&scintRectCircleDistance(rect,disc)<disc.r+1.5?0:1','disc&&Math.hypot(s.x-disc.cx,s.y-disc.cy)<disc.r+5+1.5?0:1','patchDisc'],
@@ -517,7 +547,25 @@ const mutants=[
 for(const [name,file,from,to,kill] of mutants)test('R0035 mutant killed by '+kill+': '+name,async()=>{
  const src=file==='scint'?scintSource:refinedSource;assert.equal(src.split(from).length,2,'one declared mutation location: '+from);
  const mutated=src.replace(from,to),m=file==='scint'?{...(await loadScint(mutated)),refined}:{...real,refined:loadRefined(mutated)};
- await assert.rejects(()=>D[kill](m),'mutant survives '+kill);
+ if(file==='host')await assert.rejects(()=>D[kill](m),error=>isHostMutationAssertion(kill,error),'host mutant must reach its original '+kill+' pixel assertion');
+ else await assert.rejects(()=>D[kill](m),'mutant survives '+kill);
  // Its discriminator is green on the real module.
  await D[kill](realModule);
+});
+
+
+// Permanent discrimination regressions for the observed generic-rejection false kill.
+test('R0035 host mutation classifier refuses the nonphysical signed-leak RangeError',async()=>{
+ const anchor='base[3*h+k]=sky[i]+(stellar[i]*g+diffuseGain*(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];';
+ const invalid='base[3*h+k]=sky[i]+(stellar[i]+diffuseGain*(diffuse?.[i]??0))*m+(g-1)*stellar[i];gas[3*h+k]=sky[i];';
+ assert.equal(refinedSource.split(anchor).length,2,'exact signed-leak refusal input');
+ const m={...real,refined:loadRefined(refinedSource.replace(anchor,invalid))};let observed;
+ try{await D.moon(m);}catch(error){observed=error;}
+ assert(observed instanceof RangeError);assert.equal(observed.message,'Nonphysical native base channel');
+ assert.equal(isHostMutationAssertion('moon',observed),false,'a radiance guard rejection is not a Moon pixel assertion');
+});
+test('R0035 host mutation classifier refuses unrelated assertion failures',()=>{
+ let observed;try{assert.equal(0,1,'deliberate unrelated setup assertion');}catch(error){observed=error;}
+ assert.equal(observed?.code,'ERR_ASSERTION');
+ for(const kill of ['moon','tail','exactRefined'])assert.equal(isHostMutationAssertion(kill,observed),false,'an assertion outside the original '+kill+' pixel predicate is not a kill');
 });

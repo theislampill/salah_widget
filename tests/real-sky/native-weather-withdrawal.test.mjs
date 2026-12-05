@@ -10,6 +10,7 @@ const {encodeNativeDisplay,encodeNativeDisplayInto,sameNativeCloudAlpha}=await i
 const {encodeNativeFrame}=await import(nativeURL('native-encoding.mjs'));
 const {nativeJob,nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,nativeSkyEaseAllowed}=await import(nativeURL('native-contract.mjs'));
 const {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS}=await import(nativeURL('native-displayed-state.mjs'));
+const {nativeStarPreviewSample}=await import(nativeURL('native-star-preview.mjs'));
 const {nativeCloudDisplayFrame}=await import(nativeURL('native-cloud-transfer.mjs'));
 const require=createRequire(import.meta.url),{fixture,withdrawn}=require('../weather-no-timetable-fixture.cjs');
 const hooks=fs.readFileSync(nativeURL('native-host-hooks.js'),'utf8');
@@ -65,7 +66,7 @@ function refinedHost(b){
 }
 function previewHost(b){
  const s={window:b.window,document:b.document,Uint8ClampedArray,Float64Array,structuredClone,ImageData:b.ImageData,performance:{now:()=>b.h.clock.now},requestAnimationFrame:()=>1,cancelAnimationFrame(){},
-  NativeForegroundCapture,NativeSolarMaskPublication:b.Publication,nativeForegroundRows,nativeCloudDisplayFrame,encodeNativeFrame,nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS,nativeClearSolarMask,isNativeClearSolarMask,
+  NativeForegroundCapture,NativeSolarMaskPublication:b.Publication,nativeForegroundRows,nativeCloudDisplayFrame,encodeNativeFrame,nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS,nativeClearSolarMask,isNativeClearSolarMask,nativeStarPreviewSample,
   renderNativeBackgroundPreview(snapshot){const job=nativeJob(snapshot,true),linear=new Float64Array(325*530*3).fill(.02);return {job,utcMs:snapshot.utcMs,quality:'controlled independent numerical sky',raster:{width:325,height:530,linear,effectiveExposure:24,physicalState:{sun:{altDeg:-20}}}};}};
  vm.createContext(s);vm.runInContext(preview+'\nstartNativeSkyPreview();',s);return s.window.SalahSkyPreview;
 }

@@ -25,7 +25,10 @@ function remainingFixture(options = {}) {
     consume:raw=>{weatherSynthetic=admitWeatherFixture(raw,currentWeatherTarget(),Date.now());return weatherSynthetic;},
     setMode:mode=>{_cfgMode=mode;},
     readSynthetic:()=>weatherSynthetic,
-    snapshot:()=>{const decision=weatherDecision();const header=weatherHeader(decision,true);paintWeatherHeader(header);return {decision,header};}
+    // Keep the legacy evidence decision for the original reconciliation/identity
+    // assertions, but expect the header from the actual factual owner. The
+    // compatibility painter deliberately ignores a caller-supplied header.
+    snapshot:()=>{const decision=weatherDecision();const header=weatherFactsFromInputs(captureWeatherFactInputs()).header;paintWeatherHeader();return {decision,header};}
   };`, f.context);
   return Object.assign(f, f.context.remaining);
 }

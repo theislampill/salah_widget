@@ -1,0 +1,1935 @@
+{
+  "schema": "r002f-complete-index-structural-part/1",
+  "sourceRawSha256": "c6127b34011df1967599b8ea8e9d99d95153cfe292348b6f8fa518bc5f67d85b",
+  "sourceRawBytes": 3547831,
+  "topLevelKey": "proofIndex",
+  "containerKind": "dict",
+  "start": 10,
+  "end": 20,
+  "total": 91,
+  "value": {
+    "RN_DIAGNOSTICS": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-state.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read"
+        ],
+        "definitionLines": [
+          133
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-state.test.cjs",
+            "lines": [
+              136,
+              137,
+              138
+            ]
+          }
+        ],
+        "supportsOnly": "m, assumed/unverified basis, stage and dueAt; five qaState reads issue no request and adopt no record.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-state.test.cjs": {
+            "bytes": 12364,
+            "sha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read": [
+          {
+            "id": "native-test-glob:1755",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-state.test.cjs",
+          "expected": {
+            "bytes": 12364,
+            "sha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610"
+          },
+          "current": {
+            "available": true,
+            "bytes": 12364,
+            "sha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "MISS_ADOPTION": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-miss.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "miss -> the next ordinary poll proceeds and succeeds; the miss record is never presented"
+        ],
+        "definitionLines": [
+          12
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-miss.test.cjs",
+            "lines": [
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          }
+        ],
+        "supportsOnly": "Same-step miss does not adopt; next ordinary poll advances; stage resets for admitted next step.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-miss.test.cjs": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "miss -> the next ordinary poll proceeds and succeeds; the miss record is never presented": [
+          {
+            "id": "native-test-glob:1710",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "miss -> the next ordinary poll proceeds and succeeds; the miss record is never presented",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "expected": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "current": {
+            "available": true,
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "MISS_NEVER_ADVANCES": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-miss.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "provider that never advances: miss, then old steps at R000D spacing — bounded over two simulated hours",
+          "rate bound: a provider that never advances allows at most 2 requests within 60 s (miss + ordinary poll), never 3",
+          "only one exemption per provider step: after a miss the stage stays early-renewal-miss and renews nothing more"
+        ],
+        "definitionLines": [
+          20,
+          71,
+          33
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-miss.test.cjs",
+            "lines": [
+              22,
+              23,
+              24,
+              25,
+              35,
+              36,
+              38,
+              74,
+              75,
+              76,
+              77
+            ]
+          }
+        ],
+        "supportsOnly": "At most one restored spacing per step; 2-hour bounded count and at most two requests per 60-second window.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-miss.test.cjs": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "provider that never advances: miss, then old steps at R000D spacing — bounded over two simulated hours": [
+          {
+            "id": "native-test-glob:1711",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "provider that never advances: miss, then old steps at R000D spacing — bounded over two simulated hours",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "rate bound: a provider that never advances allows at most 2 requests within 60 s (miss + ordinary poll), never 3": [
+          {
+            "id": "native-test-glob:1718",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "rate bound: a provider that never advances allows at most 2 requests within 60 s (miss + ordinary poll), never 3",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "only one exemption per provider step: after a miss the stage stays early-renewal-miss and renews nothing more": [
+          {
+            "id": "native-test-glob:1713",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "only one exemption per provider step: after a miss the stage stays early-renewal-miss and renews nothing more",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "expected": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "current": {
+            "available": true,
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "MISS_FAILURES": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-miss.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "genuine failure at renewal keeps the 60 s spacing (HTTP 503 at B + m)",
+          "genuine failure at renewal keeps the 60 s spacing and takes no exemption: malformed body",
+          "genuine failure at renewal keeps the 60 s spacing and takes no exemption: JSON body throws",
+          "genuine failure at renewal keeps the 60 s spacing and takes no exemption: unit mismatch",
+          "genuine failure at renewal keeps the 60 s spacing and takes no exemption: timezone mismatch"
+        ],
+        "definitionLines": [
+          27,
+          93
+        ],
+        "parameterizedDeclarations": [
+          {
+            "line": 93,
+            "name": null,
+            "literalPrefix": "genuine failure at renewal keeps the 60 s spacing and takes no exemption: ",
+            "parameterized": true,
+            "disposition": "executable",
+            "declaration": "for(const name of Object.keys(failures)) test('genuine failure at renewal keeps the 60 s spacing and takes no exemption: '+name,async()=>failureSpacing(undefined,name));"
+          }
+        ],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-miss.test.cjs",
+            "lines": [
+              30,
+              31,
+              90,
+              91
+            ]
+          }
+        ],
+        "supportsOnly": "HTTP and admitted-body failure paths retain spacing and never take the miss exemption.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-miss.test.cjs": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "genuine failure at renewal keeps the 60 s spacing (HTTP 503 at B + m)": [
+          {
+            "id": "native-test-glob:1712",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "genuine failure at renewal keeps the 60 s spacing (HTTP 503 at B + m)",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "genuine failure at renewal keeps the 60 s spacing and takes no exemption: malformed body": [
+          {
+            "id": "native-test-glob:1719",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "genuine failure at renewal keeps the 60 s spacing and takes no exemption: malformed body",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "genuine failure at renewal keeps the 60 s spacing and takes no exemption: JSON body throws": [
+          {
+            "id": "native-test-glob:1720",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "genuine failure at renewal keeps the 60 s spacing and takes no exemption: JSON body throws",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "genuine failure at renewal keeps the 60 s spacing and takes no exemption: unit mismatch": [
+          {
+            "id": "native-test-glob:1721",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "genuine failure at renewal keeps the 60 s spacing and takes no exemption: unit mismatch",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "genuine failure at renewal keeps the 60 s spacing and takes no exemption: timezone mismatch": [
+          {
+            "id": "native-test-glob:1722",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "genuine failure at renewal keeps the 60 s spacing and takes no exemption: timezone mismatch",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "expected": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "current": {
+            "available": true,
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "MISS_HIDDEN_GENERATION": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-miss.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "hidden card: a step that ends while hidden makes no renewal request; resume uses the ordinary poll",
+          "generation/target change between a miss and the poll: no exemption carries over"
+        ],
+        "definitionLines": [
+          40,
+          45
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-miss.test.cjs",
+            "lines": [
+              42,
+              43,
+              47,
+              49,
+              50,
+              51
+            ]
+          }
+        ],
+        "supportsOnly": "Modelled hidden interval and target-generation change do not carry old exemption ownership.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-miss.test.cjs": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "hidden card: a step that ends while hidden makes no renewal request; resume uses the ordinary poll": [
+          {
+            "id": "native-test-glob:1714",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "hidden card: a step that ends while hidden makes no renewal request; resume uses the ordinary poll",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "generation/target change between a miss and the poll: no exemption carries over": [
+          {
+            "id": "native-test-glob:1715",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "generation/target change between a miss and the poll: no exemption carries over",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "expected": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "current": {
+            "available": true,
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "MISS_BUSY": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-miss.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "no duplicated in-flight acquisition: a pending renewal blocks the ordinary poll and further renewals",
+          "an ordinary poll in flight when the renewal becomes due: no second request and no renewal attributed"
+        ],
+        "definitionLines": [
+          53,
+          59
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-miss.test.cjs",
+            "lines": [
+              56,
+              57,
+              62,
+              63,
+              64
+            ]
+          }
+        ],
+        "supportsOnly": "Owned request slot prevents duplicate renewal/ordinary acquisition and false renewal attribution.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-miss.test.cjs": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "no duplicated in-flight acquisition: a pending renewal blocks the ordinary poll and further renewals": [
+          {
+            "id": "native-test-glob:1716",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "no duplicated in-flight acquisition: a pending renewal blocks the ordinary poll and further renewals",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "an ordinary poll in flight when the renewal becomes due: no second request and no renewal attributed": [
+          {
+            "id": "native-test-glob:1717",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "an ordinary poll in flight when the renewal becomes due: no second request and no renewal attributed",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "expected": {
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "current": {
+            "available": true,
+            "bytes": 8011,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "RN_MUTANTS": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-renewal-mutations.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "R2F-15 mutation a remove the renewal condition",
+          "R2F-15 mutation b renewal due while still selected",
+          "R2F-15 mutation c margin 0 with the device 1 s ahead",
+          "R2F-15 mutation d accept sourceAge <= TTL + m",
+          "R2F-15 mutation g exemption applied to failures",
+          "R2F-15 mutation h exemption more than once per step",
+          "R2F-15 mutation i miss treated as acquisition",
+          "R2F-15 mutation j stale record published after a miss",
+          "R2F-15 mutation k renewal evaluated in preview",
+          "R2F-15 mutation l renewal ignores the busy slot",
+          "R2F-15 mutation n6 a failed renewal (no admitted current: unit mismatch) treated as a miss",
+          "R2F-15 mutation f renewal through a timer",
+          "R2F-15 mutation f2 renewal timer inside the weather owner"
+        ],
+        "definitionLines": [
+          75
+        ],
+        "parameterizedDeclarations": [
+          {
+            "line": 75,
+            "name": null,
+            "literalPrefix": "R2F-15 mutation ",
+            "parameterized": true,
+            "disposition": "executable",
+            "declaration": "for(const [name,pairs,discriminator] of cases) test('R2F-15 mutation '+name,async()=>{"
+          }
+        ],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-renewal-mutations.test.cjs",
+            "lines": [
+              32,
+              33,
+              34,
+              37,
+              39,
+              43,
+              44,
+              45,
+              47,
+              49,
+              61,
+              64,
+              71,
+              78
+            ]
+          }
+        ],
+        "supportsOnly": "Named original renewal mutants a-d/f and existing g-j/k/l/n6/f2; actual AssertionError required, not setup failure.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-renewal-mutations.test.cjs": {
+            "bytes": 8083,
+            "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "R2F-15 mutation a remove the renewal condition": [
+          {
+            "id": "native-test-glob:1726",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation a remove the renewal condition",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation b renewal due while still selected": [
+          {
+            "id": "native-test-glob:1727",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation b renewal due while still selected",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation c margin 0 with the device 1 s ahead": [
+          {
+            "id": "native-test-glob:1728",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation c margin 0 with the device 1 s ahead",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation d accept sourceAge <= TTL + m": [
+          {
+            "id": "native-test-glob:1729",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation d accept sourceAge <= TTL + m",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation g exemption applied to failures": [
+          {
+            "id": "native-test-glob:1730",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation g exemption applied to failures",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation h exemption more than once per step": [
+          {
+            "id": "native-test-glob:1731",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation h exemption more than once per step",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation i miss treated as acquisition": [
+          {
+            "id": "native-test-glob:1732",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation i miss treated as acquisition",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation j stale record published after a miss": [
+          {
+            "id": "native-test-glob:1733",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation j stale record published after a miss",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation k renewal evaluated in preview": [
+          {
+            "id": "native-test-glob:1734",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation k renewal evaluated in preview",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation l renewal ignores the busy slot": [
+          {
+            "id": "native-test-glob:1735",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation l renewal ignores the busy slot",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation n6 a failed renewal (no admitted current: unit mismatch) treated as a miss": [
+          {
+            "id": "native-test-glob:1736",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation n6 a failed renewal (no admitted current: unit mismatch) treated as a miss",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation f renewal through a timer": [
+          {
+            "id": "native-test-glob:1737",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation f renewal through a timer",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "R2F-15 mutation f2 renewal timer inside the weather owner": [
+          {
+            "id": "native-test-glob:1738",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "R2F-15 mutation f2 renewal timer inside the weather owner",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-renewal-mutations.test.cjs",
+          "expected": {
+            "bytes": 8083,
+            "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+          },
+          "current": {
+            "available": true,
+            "bytes": 8083,
+            "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "RETRY_GUARDS": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-retry-clock-state.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "ES0D-15 diagnostics name the clock domain, elapsed stamps and reason, without inventing source time",
+          "ES0D-10 SIM and invalid-target suppression intact; acquisition adds no timer loop"
+        ],
+        "definitionLines": [
+          23,
+          41
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-retry-clock-state.test.cjs",
+            "lines": [
+              26,
+              27,
+              28,
+              31,
+              32,
+              33,
+              34,
+              36,
+              37,
+              38,
+              39,
+              42,
+              44,
+              47,
+              49,
+              50
+            ]
+          }
+        ],
+        "supportsOnly": "Gate vocabulary, independent retry ownership, SIM/target suppression and no acquisition scheduler.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-retry-clock-state.test.cjs": {
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "ES0D-15 diagnostics name the clock domain, elapsed stamps and reason, without inventing source time": [
+          {
+            "id": "native-test-glob:1786",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-15 diagnostics name the clock domain, elapsed stamps and reason, without inventing source time",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "ES0D-10 SIM and invalid-target suppression intact; acquisition adds no timer loop": [
+          {
+            "id": "native-test-glob:1787",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-10 SIM and invalid-target suppression intact; acquisition adds no timer loop",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-retry-clock-state.test.cjs",
+          "expected": {
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "current": {
+            "available": true,
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "RETRY_CLOCK": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-retry-clock-state.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "ES0D-07 forward wall jump: no early retry, no per-frame storm, one request per elapsed interval",
+          "ES0D-04 unset sentinel: first-ever acquisition is immediate and elapsed zero is a real attempt",
+          "ES0D-13 weather and radar retry records are independent",
+          "ES0D-06/09 ordinary cadence and healthy shortcut without clock steps"
+        ],
+        "definitionLines": [
+          14,
+          15,
+          16,
+          21
+        ],
+        "parameterizedDeclarations": [],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-retry-clock-state.test.cjs",
+            "lines": []
+          },
+          {
+            "file": "tests/weather-retry-clock-fixture.cjs",
+            "lines": [
+              116,
+              118,
+              120,
+              122,
+              123,
+              124,
+              125,
+              126,
+              131,
+              133,
+              134,
+              135,
+              136,
+              137,
+              143,
+              145,
+              146,
+              147,
+              148
+            ]
+          }
+        ],
+        "supportsOnly": "Elapsed retry boundaries and no retry storm; does not by itself exercise a multi-boundary jump through renewal.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-retry-clock-state.test.cjs": {
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "ES0D-07 forward wall jump: no early retry, no per-frame storm, one request per elapsed interval": [
+          {
+            "id": "native-test-glob:1778",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-07 forward wall jump: no early retry, no per-frame storm, one request per elapsed interval",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "ES0D-04 unset sentinel: first-ever acquisition is immediate and elapsed zero is a real attempt": [
+          {
+            "id": "native-test-glob:1779",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-04 unset sentinel: first-ever acquisition is immediate and elapsed zero is a real attempt",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "ES0D-13 weather and radar retry records are independent": [
+          {
+            "id": "native-test-glob:1780",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-13 weather and radar retry records are independent",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "ES0D-06/09 ordinary cadence and healthy shortcut without clock steps": [
+          {
+            "id": "native-test-glob:1785",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-06/09 ordinary cadence and healthy shortcut without clock steps",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-retry-clock-state.test.cjs",
+          "expected": {
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "current": {
+            "available": true,
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "RETRY_BACKWARD": {
+      "definition": {
+        "kind": "required_test_cases_not_observed",
+        "file": "tests/weather-retry-clock-state.test.cjs",
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "ES0D-01/05/14 weather: backward wall step 5 min still allows a replacement after 60 s elapsed",
+          "ES0D-01/05/14 weather: backward wall step 120 min still allows a replacement after 60 s elapsed"
+        ],
+        "definitionLines": [
+          9
+        ],
+        "parameterizedDeclarations": [
+          {
+            "line": 9,
+            "name": null,
+            "literalPrefix": "ES0D-01/05/14 weather: backward wall step ",
+            "parameterized": true,
+            "disposition": "executable",
+            "declaration": "test('ES0D-01/05/14 weather: backward wall step ' + S / 60000 + ' min still allows a replacement after 60 s elapsed', () => weatherRollback(base, S));"
+          }
+        ],
+        "assertionLocations": [
+          {
+            "file": "tests/weather-retry-clock-state.test.cjs",
+            "lines": []
+          },
+          {
+            "file": "tests/weather-retry-clock-fixture.cjs",
+            "lines": [
+              67,
+              68,
+              72,
+              73,
+              74,
+              76,
+              78,
+              80,
+              81,
+              82,
+              84
+            ]
+          }
+        ],
+        "supportsOnly": "Retained weather becomes future/ineligible after a backward step; elapsed retry preserves its own clock.",
+        "limitations": [
+          "Contained offline control; no provider, native presented-frame or owner-acceptance result."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tests/weather-retry-clock-state.test.cjs": {
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        }
+      },
+      "namedCases": {
+        "ES0D-01/05/14 weather: backward wall step 5 min still allows a replacement after 60 s elapsed": [
+          {
+            "id": "native-test-glob:1768",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-01/05/14 weather: backward wall step 5 min still allows a replacement after 60 s elapsed",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "ES0D-01/05/14 weather: backward wall step 120 min still allows a replacement after 60 s elapsed": [
+          {
+            "id": "native-test-glob:1770",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "ES0D-01/05/14 weather: backward wall step 120 min still allows a replacement after 60 s elapsed",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/weather-retry-clock-state.test.cjs",
+          "expected": {
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "current": {
+            "available": true,
+            "bytes": 7898,
+            "sha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    }
+  }
+}

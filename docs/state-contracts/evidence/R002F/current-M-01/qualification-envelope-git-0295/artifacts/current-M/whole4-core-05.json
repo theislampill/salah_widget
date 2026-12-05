@@ -1,0 +1,48 @@
+{
+  "schema": "r002f-native-whole4-shell-observation/1",
+  "observedAtUtc": "2026-12-02T07:47:52.365645+00:00",
+  "nativeWindowId": 10485763,
+  "sourceHead": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+  "sourceTree": "9934cf34aa7bf24986cc350eb649984e821b7263",
+  "observedShellExitCode": 3,
+  "nativeAction": "After observing the returned prompt and terminal route line, the first next native shell command was echo $? redirected to the separately retained raw file. No intervening shell command occurred.",
+  "shellCommand": "echo $? > <SCRATCH>/r002f-full-02-shell-exit.txt",
+  "rawShellFile": {
+    "path": "<SCRATCH>/r002f-full-02-shell-exit.txt",
+    "bytes": 2,
+    "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+  },
+  "retainedShellFile": {
+    "path": "<EVIDENCE>/native-whole4-shell-observation-v1/actual-shell-exit.txt",
+    "bytes": 2,
+    "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+  },
+  "terminalEvidence": {
+    "inner": {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02.json",
+      "bytes": 7485,
+      "sha256": "fb2f4459e142fd3ebdae99464217944e71c94093feeab452e83b0d3e7bd4528d"
+    },
+    "launcher": {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/result.private.json",
+      "bytes": 12879,
+      "sha256": "a03ba41f436ffc41b2df212e42eb80ebb0dc53819300a93f046ed7546e870729"
+    },
+    "resource": {
+      "path": "<TMP>/final-whole-de579e9-native-768-02-resource/result.private.json",
+      "bytes": 49041,
+      "sha256": "21b5cfeaa525d3e09fcab01b3ce6a17947797e05f36aaec71d445cbab953317e"
+    },
+    "results": {
+      "path": "<TMP>/final-whole-de579e9-native-768-02-output/results.json",
+      "bytes": 540361,
+      "sha256": "d65f0773984344d78a0f5e1927cbf9e8df6a308bc55a9f95901af708fe883e9c"
+    }
+  },
+  "actualInnerExitCode": 3,
+  "actualResourceProducerExitCode": 3,
+  "actualLauncherResourceExitCode": 3,
+  "noObserverInterventionOrObservedLiveDescendants": true,
+  "noWidgetBrowserWindowsOwnerOrDeliveryClaim": true,
+  "scope": "Actual native Linux shell/process custody. Separate complete-log/per-row independent receiving remains required."
+}

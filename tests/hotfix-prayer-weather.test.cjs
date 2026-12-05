@@ -154,16 +154,32 @@ test('native clock controls pause, seek, change rate and return to the live curr
  h.run('weather={...weather,src:"forecast"};SalahClock.set({live:true})');assert.equal(h.run('simNow()'),h.clock.wall);assert.equal(h.run('ADVANCING'),false);assert.equal(h.run('TIMESCALE'),1);assert.notEqual(h.run('selectedWeather()?.src'),'forecast');
  assert.throws(()=>h.run('SalahClock.set({rate:NaN})'));assert.equal(h.run('FOLLOW_WALL_CLOCK'),true);
 });
+function enterAdmittedForecast(h,code,precip){
+ h.ctx.__hourlyPreview={time:['2026-09-08T21:00','2026-09-08T23:00'],weather_code:[code,code],
+   temperature_2m:[24,24],precipitation:[precip,precip],cloud_cover:[95,95]};
+ h.run('weatherTrack=admitWeatherTrack(__hourlyPreview,{units,zone:tz,retrievedAt:Date.now(),target:currentWeatherTarget()});');
+ assert.equal(h.run('wxTrackRange(Date.now())'),'inside','forecast control has an admitted in-range hourly track');
+ h.run('SalahClock.set({utcMs:Date.now(),rate:60});render();');
+ assert.equal(h.run('selectedWeather()?.src'),'forecast');
+}
 test('pausing an explicit forecast playback retains preview provenance instead of dropping its weather',()=>{
- const h=make();h.run('SalahClock.set({rate:60});weather={code:63,temp:24,precip:2,target:currentWeatherTarget(),src:"forecast"};render();');
+ const h=make();enterAdmittedForecast(h,63,2);
  assert.equal(h.select('.c').dataset.fx,'rain');
  h.run('SalahClock.set({rate:0});');assert.equal(h.select('.c').dataset.fx,'rain');assert.equal(h.ctx.qaState().wxTruth.lane,'preview');assert.equal(h.ctx.qaState().wxTruth.observedPresent,false);
  h.run('SalahClock.set({live:true});');assert.notEqual(h.run('selectedWeather()?.src'),'forecast');
 });
 
 test('hourly thunder model in time-lapse does not invent lightning observations or flashes',()=>{
- const h=make();h.run('SalahClock.set({rate:60});weather={code:95,temp:24,precip:3,target:currentWeatherTarget(),src:"forecast"};render();');
+ const h=make();enterAdmittedForecast(h,95,3);
  assert.equal(h.select('.c').dataset.fx,'thunder');assert.equal(h.select('#wi').textContent,'⛈️');
  assert.equal(h.select('.c').dataset.precip,'on');assert.equal(h.select('.c').dataset.lightning,'off');
  assert.equal(h.ctx.qaState().wxTruth.permissions.lightning,false);assert.equal(h.ctx.qaState().wxTruth.observedPresent,false);
+});
+test('loss of the hourly track withdraws a paused forecast rather than presenting its retained forecast record',()=>{
+ const h=make();enterAdmittedForecast(h,63,2);h.run('SalahClock.set({rate:0})');
+ assert.equal(h.select('.c').dataset.fx,'rain');
+ h.run('weatherTrack=null;render()');
+ assert.equal(h.select('.c').dataset.fx,'unavailable');assert.equal(h.select('#wi').textContent,'—');
+ assert.equal(h.select('#wt').textContent,'');assert.equal(h.select('.c').dataset.precip,'off');
+ assert.equal(h.ctx.qaState().wxTruth.conditionState,'unavailable');
 });

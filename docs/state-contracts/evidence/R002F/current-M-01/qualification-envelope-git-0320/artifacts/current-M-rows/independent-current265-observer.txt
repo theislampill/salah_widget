@@ -1,0 +1,31 @@
+"""Retain the real receiving metadata process exit and full channels."""
+from pathlib import Path
+import datetime
+import hashlib
+import json
+import subprocess
+import sys
+import time
+
+here = Path(__file__).parent
+source = here / 'receive_packet.py'
+
+def bind(path):
+    raw = path.read_bytes()
+    return {'path': str(path), 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+
+command = [sys.executable, '-I', '-B', str(source)]
+before = [bind(Path(__file__)), bind(source)]
+started = datetime.datetime.now(datetime.timezone.utc).isoformat(); t0 = time.monotonic()
+with (here / 'review.stdout.log').open('xb') as stdout, (here / 'review.stderr.log').open('xb') as stderr:
+    child = subprocess.run(command, stdout=stdout, stderr=stderr, check=False)
+receipt = {'schema': 'r002f-independent-metadata-readback-process/1', 'command': command,
+    'startedUtc': started, 'finishedUtc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    'actualProducerExitCode': child.returncode, 'elapsedSeconds': time.monotonic() - t0,
+    'sourceInputsBefore': before, 'sourceInputsAfter': [bind(Path(__file__)), bind(source)],
+    'stdout': bind(here / 'review.stdout.log'), 'stderr': bind(here / 'review.stderr.log'),
+    'scope': 'Exact265 vote receiving and separate structural-tool source review only; no product/helper/normalizer/structural runtime, shared edit or final acceptance.'}
+with (here / 'review.receipt.private.json').open('x') as stream:
+    json.dump(receipt, stream, indent=2); stream.write('\n')
+print(json.dumps({'actualReadbackExitCode': child.returncode, 'elapsedSeconds': receipt['elapsedSeconds'], 'receipt': bind(here / 'review.receipt.private.json')}))
+raise SystemExit(child.returncode if child.returncode >= 0 else 128 - child.returncode)

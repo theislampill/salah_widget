@@ -1,0 +1,151 @@
+SOURCE 476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031 MODEL 3c7c8c4c38247fe5aa51914c65c39f81c06c94d0c838e39281497037787275b9 RENDER d75f59875a738d452be5f3df87b0754d2d997b1e81e63a2ab6eb876242d5417b
+MUTANT wall-minutes 1187ea659ffa1bcdc1ba01bc96141c46249913a0ca52654f68c21b6ebfdb6229 / elapsed-24h 2338c54ca7869e28a5cb42e5a93a82c8818d9477473bb16047cfa29edab35c1c rejected
+MUTANT sec-only 7601c031144842aadea564857d32edf8aa0c55b28a0e00fd1c31a0bb549ed5ec rejected by actual late-prefetch consumer
+TAP version 13
+# Subtest: spring reaches actual model and countdown assignments
+ok 1 - spring reaches actual model and countdown assignments
+  ---
+  duration_ms: 92.85497
+  type: 'test'
+  ...
+# Subtest: fall first 01:30 reaches actual model and countdown assignments
+ok 2 - fall first 01:30 reaches actual model and countdown assignments
+  ---
+  duration_ms: 55.081855
+  type: 'test'
+  ...
+# Subtest: ordinary control reaches actual model and countdown assignments
+ok 3 - ordinary control reaches actual model and countdown assignments
+  ---
+  duration_ms: 54.130303
+  type: 'test'
+  ...
+# Subtest: fall 00:30 additional control reaches actual model and countdown assignments
+ok 4 - fall 00:30 additional control reaches actual model and countdown assignments
+  ---
+  duration_ms: 54.099902
+  type: 'test'
+  ...
+# Subtest: fall second 01:30 reaches actual model and countdown assignments
+ok 5 - fall second 01:30 reaches actual model and countdown assignments
+  ---
+  duration_ms: 144.435964
+  type: 'test'
+  ...
+# Subtest: fractional offset control reaches actual model and countdown assignments
+ok 6 - fractional offset control reaches actual model and countdown assignments
+  ---
+  duration_ms: 104.775574
+  type: 'test'
+  ...
+# Subtest: overnight uses the actual next-day date across spring; missing/wrong-day data stays unavailable then recovers
+ok 7 - overnight uses the actual next-day date across spring; missing/wrong-day data stays unavailable then recovers
+  ---
+  duration_ms: 95.265448
+  type: 'test'
+  ...
+# Subtest: gap endpoint is withheld by actual render
+ok 8 - gap endpoint is withheld by actual render
+  ---
+  duration_ms: 55.360994
+  type: 'test'
+  ...
+# Subtest: fold endpoint is withheld by actual render
+ok 9 - fold endpoint is withheld by actual render
+  ---
+  duration_ms: 52.262058
+  type: 'test'
+  ...
+# Subtest: exact boundary selects the following event and ordinary wall progress is retained
+ok 10 - exact boundary selects the following event and ordinary wall progress is retained
+  ---
+  duration_ms: 47.97287
+  type: 'test'
+  ...
+# Subtest: year boundary resolves next-day Fajr without adding 24 elapsed hours
+ok 11 - year boundary resolves next-day Fajr without adding 24 elapsed hours
+  ---
+  duration_ms: 84.659901
+  type: 'test'
+  ...
+# Subtest: leap boundary resolves next-day Fajr without adding 24 elapsed hours
+ok 12 - leap boundary resolves next-day Fajr without adding 24 elapsed hours
+  ---
+  duration_ms: 80.472689
+  type: 'test'
+  ...
+# Subtest: finite model defense precedes normalization {"Fajr":"--:--"}
+ok 13 - finite model defense precedes normalization {"Fajr":"--:--"}
+  ---
+  duration_ms: 14.7596
+  type: 'test'
+  ...
+# Subtest: finite model defense precedes normalization {"Sunset":"Infinity:00"}
+ok 14 - finite model defense precedes normalization {"Sunset":"Infinity:00"}
+  ---
+  duration_ms: 50.941595
+  type: 'test'
+  ...
+# Subtest: finite model defense precedes normalization {"Sunset":"1e300:00"}
+ok 15 - finite model defense precedes normalization {"Sunset":"1e300:00"}
+  ---
+  duration_ms: 52.930938
+  type: 'test'
+  ...
+# Subtest: ordinary baseline control reaches real render without tomorrow
+ok 16 - ordinary baseline control reaches real render without tomorrow
+  ---
+  duration_ms: 47.70286
+  type: 'test'
+  ...
+# Subtest: actual repeated model consumer reuses the same day profile
+ok 17 - actual repeated model consumer reuses the same day profile
+  ---
+  duration_ms: 51.770264
+  type: 'test'
+  ...
+# Subtest: invalid explicit model exits before nonfinite wall projection
+ok 18 - invalid explicit model exits before nonfinite wall projection
+  ---
+  duration_ms: 44.670577
+  type: 'test'
+  ...
+# Subtest: wall-minute subtraction and today-plus-24h mutants are caught while ordinary control survives
+ok 19 - wall-minute subtraction and today-plus-24h mutants are caught while ordinary control survives
+  ---
+  duration_ms: 195.365793
+  type: 'test'
+  ...
+# Subtest: finite equal/reordered polar records remain usable
+ok 20 - finite equal/reordered polar records remain usable
+  ---
+  duration_ms: 132.612385
+  type: 'test'
+  ...
+# Subtest: actual held prefetch restores the frozen overnight countdown on the dirty visible frame
+ok 21 - actual held prefetch restores the frozen overnight countdown on the dirty visible frame
+  ---
+  duration_ms: 102.559776
+  type: 'test'
+  ...
+# Subtest: sec-only loop mutant cannot paint a late countdown in a frozen scene
+ok 22 - sec-only loop mutant cannot paint a late countdown in a frozen scene
+  ---
+  duration_ms: 88.164066
+  type: 'test'
+  ...
+# Subtest: actual config generation cancels a held old-zone prefetch before the recovered countdown
+ok 23 - actual config generation cancels a held old-zone prefetch before the recovered countdown
+  ---
+  duration_ms: 139.095219
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1857.344003

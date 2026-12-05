@@ -42,7 +42,7 @@ function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
   phaseQuantum:support.phaseQuantum(g.phaseDiameter),physicalFraction:support.canonicalFraction(moon.frac,g.phaseDiameter)};
  let table,calendar;
  const scene=headDirectedScene(owner,capture,support.profile),result=support.initial.render(scene,(surface,token)=>{table=surface;calendar=token;});
- const r=preview.raster,E=r.effectiveExposure,sky=r.skyBackgroundLinear??r.backgroundLinear,stars=r.stellarLinear,diffuse=r.diffusePhysicalLinear;
+ const r=preview.raster,E=r.effectiveExposure,sky=r.skyBackgroundLinear??r.backgroundLinear,stars=r.stellarLinear,diffuse=r.diffusePhysicalLinear,diffuseGain=r.diffusePresentationGain??1;
  const W=g.width,H=g.height,linear=new Float64Array(W*H*3),covered=new Uint8Array(W*H);
  const ss=result.surfaceSize/(.96*result.surfaceExtent),ox=result.surfaceSize/2-.5*ss,oy=ox;
  const stepX=ss/(g.w*g.dpr),stepY=ss/(g.h*g.dpr),startX=((g.left/g.dpr-g.x)/g.w)*ss+ox,startY=((g.top/g.dpr-g.y)/g.h)*ss+oy;
@@ -54,7 +54,7 @@ function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
   const gas=support.sampleField(sky,r.width,r.height,px,py),direct=support.sampleField(stars,r.width,r.height,px,py),d=support.sampleField(diffuse,r.width,r.height,px,py);
   // Same native detail join: gas stays foreground; opaque lunar coverage
   // removes direct catalogue/diffuse light even during calendar emphasis.
-  linear.set(support.joinLunarPixel({gas,direct:direct.map((v,k)=>v+d[k]),premult:sp,coverage:a,opacity,cloud:[0,0,0,0],exposure:E}),3*i);
+  linear.set(support.joinLunarPixel({gas,direct:direct.map((v,k)=>v+diffuseGain*d[k]),premult:sp,coverage:a,opacity,cloud:[0,0,0,0],exposure:E}),3*i);
  }
  const rgba=support.encode(linear,E);for(let i=0;i<covered.length;i++)rgba[4*i+3]=covered[i]?255:0;
  return {visible:true,moon,presentation,snapshot,capture,scene,result,geometry:g,rgba,quality:'initial-v5'};

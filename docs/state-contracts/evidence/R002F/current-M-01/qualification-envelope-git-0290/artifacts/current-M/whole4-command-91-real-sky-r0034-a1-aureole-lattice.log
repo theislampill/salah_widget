@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: every non-deep-night solar altitude decomposes on the worker background lattice (step 8 and step 6)
+ok 1 - every non-deep-night solar altitude decomposes on the worker background lattice (step 8 and step 6)
+  ---
+  duration_ms: 21.834122
+  type: 'test'
+  ...
+# Subtest: lattice is independent of solar azimuth, anchor position and registration activity
+ok 2 - lattice is independent of solar azimuth, anchor position and registration activity
+  ---
+  duration_ms: 27.0199
+  type: 'test'
+  ...
+# Subtest: every replaced field comes from the single worker-lattice decomposition
+ok 3 - every replaced field comes from the single worker-lattice decomposition
+  ---
+  duration_ms: 1.048861
+  type: 'test'
+  ...
+# Subtest: host decomposition nodes coincide with the worker background nodes (solar daytime path)
+ok 4 - host decomposition nodes coincide with the worker background nodes (solar daytime path)
+  ---
+  duration_ms: 1097.108953
+  type: 'test'
+  ...
+# Subtest: preview keeps its own lattice: [24,40] normally, [12,20] for fast clocks
+ok 5 - preview keeps its own lattice: [24,40] normally, [12,20] for fast clocks
+  ---
+  duration_ms: 363.014106
+  type: 'test'
+  ...
+# Subtest: deep night (below -20 degrees) still uses the worker-prepared lunar display and no host decomposition
+ok 6 - deep night (below -20 degrees) still uses the worker-prepared lunar display and no host decomposition
+  ---
+  duration_ms: 1.10152
+  type: 'test'
+  ...
+# Subtest: owner scene: no lattice crosshatch near the physical Sun in the accepted refined display
+ok 7 - owner scene: no lattice crosshatch near the physical Sun in the accepted refined display
+  ---
+  duration_ms: 327.079902
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1965.784903

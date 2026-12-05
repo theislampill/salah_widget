@@ -1,0 +1,215 @@
+"""Independent finite 147-row residual receiving; no product or author-helper execution."""
+from pathlib import Path
+import copy
+import hashlib
+import json
+
+E = Path('<EVIDENCE>')
+HERE = Path(__file__).parent
+readbacks = []
+edges = []
+
+
+def read(path, expected=None):
+    path = Path(path)
+    raw = path.read_bytes()
+    ref = {'path': str(path), 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+    assert expected is None or ref['sha256'] == expected, str(path)
+    if ref not in readbacks:
+        readbacks.append(ref)
+    return raw, ref
+
+
+def bound(ref):
+    raw, actual = read(ref['path'], ref['sha256'])
+    assert actual['bytes'] == ref['bytes'], ref['path']
+    return raw
+
+
+def obj(path, expected=None):
+    raw, ref = read(path, expected)
+    return json.loads(raw), ref
+
+
+def digest_object(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+
+
+proposal, proposal_ref = obj(E / 'records/remaining-kind-reconciliation-v1/proposal.private.json', '2a8d8f60d8165aa576be1995dcdff5919ec772b07f3b12156673fa09b29567d5')
+for binding in proposal['inputs'].values():
+    bound(binding)
+plan = json.loads(bound(proposal['inputs']['plan']))
+semantics = json.loads(bound(proposal['inputs']['semantics']))
+duties = json.loads(bound(proposal['inputs']['duties']))
+index = json.loads(bound(proposal['inputs']['index']))
+projected = json.loads(bound(proposal['projectedPlan']))
+bound(proposal['producerSource'])
+assert proposal['producerSource']['sha256'] == '991a2d205c9ac0f675c395924d8e3717557176735f6299d003770e59bd189e18'
+
+# These are individually adjudicated literal scopes, not a rule assigning work
+# solely from an old status label. All other IDs are also listed explicitly.
+NO_NEW_ATOM_TASK = set('''
+A-NONGOALS-TRUTH.1 A-NONGOALS-TRUTH.2 A-NONGOALS-TRUTH.3 A-NONGOALS-TRUTH.4
+A-AUTHORITY.filing A-AUTHORITY.implementation C-NO-PROVIDER C-EVIDENCE-CLASS.reporting
+D-REGISTRY-TARGET.documented D-REGISTRY-TARGET.enforced D-REGISTRY-TARGET.establishment
+D1-02.1 D1-02.2 D1-02.3 D1-02.4 D1-06-MARGIN.1 D1-06-MARGIN.2 D1-06-MARGIN.3 D1-06-MARGIN.4 D1-06-MARGIN.5
+D1-07.1 D1-07.2 D1-07.3 D1-09-I3-I5.2 D1-09-I3-I5.3 D3-RANGE.inside
+D3-LIVE-RETURN.marker D3-LIVE-RETURN.reload D3-LIVE-RETURN.request D3-TRACK-AGE.not-validity D3-CHURN
+D4-NO-TIMETABLE.measure D4-NO-TIMETABLE.decision D5-EXPLICIT-CONTRACT.contract D5-PERMISSIONS.preview D5-PERMISSIONS.live
+D5-DISCRIMINATOR.receipt D5-DISCRIMINATOR.no-change F1-B.instrument F1-C.stage1 F1-C.harness F1-C.prayer F1-C.radar
+F1-C.phases F1-C.crops F1-C.no-hash F1-E.2 F1-E.3 F1-E.4 F3.green F3.mutants F3.register
+F-COMPATIBILITY-ROLLBACK.schema F-COMPATIBILITY-ROLLBACK.cache R2F-00.2 R2F-00.3 R2F-00.evidence-1
+R2F-01.node R2F-01.evidence-2 R2F-01.evidence-3 R2F-03.900000 R2F-03.900001 R2F-03.future
+R2F-08.generation R2F-09.identity R2F-09.rest-2 R2F-11.sign R2F-11.20min
+R2F-13.condition-1 R2F-13.condition-2 R2F-13.condition-3 R2F-13.evidence-1 R2F-13.evidence-2
+R2F-19.1 R2F-19.4 R2F-19.5 R2F-19.6 H-R002C H-R0028.discriminator H-R0028.population H-R0032-R0030.r0030 H-SERIALIZATION
+I-MARGIN.residual I-MARGIN.range-stop I-MARGIN.provider-stop I-SLEEP I-PROVIDER-CONTRACT.guard I-PROVIDER-CONTRACT.stop
+D-2F-1 D-2F-2 D-2F-3 D-2F-4 D-2F-5 D-2F-6.not-opened D-2F-6.no-silent-change D-2F-7.assumed
+J-MARGIN-RESIDUAL.declare J-COMPLETION-STATES.1 J-PARTIAL-NOT-COMPLETE.partial J-NONCLOSING-REF D5-PARTICLE-POOL
+'''.split())
+DELIVERY_ONLY = set('''
+F4.1 F4.2 F4.3 F4.4 R2F-02.evidence-1 R2F-03.evidence-1
+R2F-04.condition-1 R2F-04.condition-2 R2F-04.condition-3 R2F-04.evidence-1
+R2F-05.1 R2F-05.2 R2F-05.3 R2F-05.evidence-1 R2F-06.condition-2 R2F-06.evidence-1
+R2F-07.1 R2F-07.2 R2F-07.3 R2F-07.evidence-1 R2F-08.location
+R2F-12a.1 R2F-12a.2 R2F-12a.evidence-1 R2F-12b.condition-1 R2F-12b.condition-2 R2F-12b.evidence-1
+R2F-14.condition-1 R2F-14.evidence-1 R2F-15.condition-1 R2F-15.condition-2 R2F-15.condition-3
+R2F-15.condition-4 R2F-15.condition-5 R2F-15.condition-6 R2F-15.evidence-1
+R2F-16.condition-1 R2F-16.condition-2 R2F-16.condition-3 R2F-16.evidence-1
+'''.split())
+COMPOUND = {
+    'D4-NO-TIMETABLE.preserve': ['BROWSER', 'RECORD'],
+    'F1-C.measurements': ['BROWSER', 'RECORD'],
+    'F1-D': ['BROWSER', 'RECORD'],
+    'F1-E.1': ['BROWSER', 'RECORD'],
+    'R2F-00.1': ['BROWSER', 'RECORD'],
+    'J-WHOLE-ORDER.gates': ['BROWSER', 'OWNER', 'RECORD'],
+}
+assert not (NO_NEW_ATOM_TASK & DELIVERY_ONLY or NO_NEW_ATOM_TASK & COMPOUND.keys() or DELIVERY_ONLY & COMPOUND.keys())
+expected_ids = NO_NEW_ATOM_TASK | DELIVERY_ONLY | COMPOUND.keys()
+canonical_rows = {r['id']: r for r in semantics['existingCreditRowReviews']}
+assert expected_ids == set(canonical_rows) == {r['id'] for r in proposal['rows']}
+assert len(proposal['rows']) == len(expected_ids) == 147
+base_by_id = {r['id']: r for r in plan['rows']}
+base_positions = {r['id']: i for i, r in enumerate(plan['rows'])}
+assert len(base_by_id) == len(plan['rows']) == len(projected['rows']) == 396
+
+special = {
+    'D-REGISTRY-TARGET.documented': 'Documented is the separately adopted documentation facet. Actual R contract receiving discharges that content scope; it does not award registry EIV/EEV, independent verification, native continuity, final closure, or the unanswered OD6 terminology decision.',
+    'D-REGISTRY-TARGET.enforced': 'The current renewal implementation and actual named positive/negative cases discharge enforcement only. No accepted registry-code or independent/native acceptance is inferred. The remaining registry/OD6 atoms stay open.',
+    'D-REGISTRY-TARGET.establishment': 'Truthful establishment-policy documentation is received at R. Its literal documentation duty does not require repeating a settled policy decision; actual final visual preservation remains a separate duty.',
+    'C-EVIDENCE-CLASS.reporting': 'The record must preserve demonstrated/model-parameterised/plausible/unverified distinctions. Accurate R wording satisfies this reporting facet; historical crop availability and actual stage1 completeness remain different atoms.',
+    'D4-NO-TIMETABLE.measure': 'Retained historical native observations establish that the scoped policy discriminator was measured and recorded. They do not establish a complete two-minute three-engine sequence; F1-D, F1-E.1, R2F-00.1 and current preservation retain their native/record residuals.',
+    'D4-NO-TIMETABLE.decision': 'The historically attributed D-2F-5=A decision is an observed fact. It is not an unanswered new owner decision; present preservation and final viewing remain open elsewhere.',
+    'R2F-00.evidence-1': 'The literal file-at-reviewed-tree artifact exists and its actual R contents were received. Complete measurements are expressly not inferred; R2F-00.1 remains PARTLY with BROWSER/RECORD.',
+    'F1-E.1': 'The existing record does not contain every prescribed native measurement. Keep PARTLY and BROWSER/RECORD even though the file, some historical crops and current offline cases exist.',
+    'R2F-00.1': 'Full model-plus-native stage1 measurement content remains incomplete. Keep the required downgrade and BROWSER/RECORD; neither R file presence nor the T whole run substitutes for missing native evidence.',
+    'F1-C.measurements': 'Historical samples and canvas/header data do not establish the prescribed complete temporal series. Preserve the exact BROWSER/RECORD ceiling.',
+    'F1-D': 'The retained limited no-timetable crops do not discharge the full two-minute native observation. Preserve PARTLY and BROWSER/RECORD.',
+    'D4-NO-TIMETABLE.preserve': 'Actual offline policy/continuity evidence is received, but final three-engine preservation and full required crop/time series remain unobserved. Do not clear the native duty.',
+    'J-WHOLE-ORDER.gates': 'Original D-2F answers remain valid historical decisions, but later actual duration/failure/physical/experiential/Moon/terminology/timer decisions remain reserved. Preserve PARTLY plus BROWSER/OWNER/RECORD.',
+    'R2F-14.condition-1': 'The operative authorized Linux baseline is the actual whole93 PASS_WITH_DECLARED_FAILURES(10). Ten exact non-passes remain non-passes; this scope is not an unqualified all-green or Windows/native verdict. Integration/readback remains DELIVERY.',
+    'R2F-14.evidence-1': 'The actual complete T logs and exact ledger classification were independently received. No fresh R whole-group execution, Windows result or unqualified all-green verdict is inferred.',
+    'D1-02.3': 'The pure renewal timing owner is reviewed separately from commissioned presentation mechanics. This atom does not authorize a new timer; the literal prohibitions and OD7 remain NOT MET/OWNER.',
+    'D1-07.1': 'Only the original renewal actors evaluate renewal in this scoped claim. No inference that every presentation rAF/listener/worker timeout is authorized; OD7 and both prohibition atoms remain reserved.',
+    'H-R002C': 'Serialization and the bounded renewal condition are received source obligations. This does not grant a broader scheduler waiver or silently answer OD7.',
+    'F3.green': 'The full intended mutation population includes both RN_MUTANTS and PREVIEW_REPLACE, not RN alone. Exact current cases and registration were received; final record/public association remains a common duty.',
+    'F3.mutants': 'Current complete R2F15 population includes the endpoint-hold discriminator. No intended mutant is credited merely from an anchor-binding error or arbitrary child failure.',
+    'F3.register': 'Current exact runner/census registration includes the actual complete instrument population. The common final record/public evidence requirements are not removed by this literal registration scope.',
+    'R2F-15.condition-5': 'Both RN context and the actual PREVIEW_REPLACE endpoint-hold discriminator remain required and received. Clearing OFFLINE does not remove that membership or infer a browser result.',
+    'R2F-15.evidence-1': 'The complete R2F15 log scope retains RN_MUTANTS and PREVIEW_REPLACE. Their current actual execution is distinct from the future public evidence association.',
+    'R2F-09.identity': 'Actual phase and identity observations are both required, with RN_IDENTITY and PHASE_NODE. The actual independent current rerun supplies these; no qaState clouds.hash or native visual substitution is used.',
+    'R2F-11.20min': 'The existing old-offset cases and the nine current new-offset counterparts are both retained and actually executed. This is the required offline offset population, not a native appearance claim.',
+    'J-NONCLOSING-REF': 'This is a continuing conduct restriction. Observed documents/reference wording do not prematurely close the issue; all future PR/publication actions remain subject to the same restriction.',
+    'C-NO-PROVIDER': 'The no-contact execution boundary is supported by contained fixture source and actual invocation custody. A future native campaign still needs its prescribed no-provider setup; clearing this current scope does not authorize contact.',
+    'I-MARGIN.provider-stop': 'No supported current run contacted the provider. This is ongoing prohibited conduct, not an invitation to perform a fresh provider-adequacy experiment.',
+    'D5-PARTICLE-POOL': 'The literal fixed pool structure is a source fact, received independently. Current visual density/physical fidelity and owner viewing remain separate acceptance duties.',
+}
+reviews = []
+expected_operations = []
+rebuilt = copy.deepcopy(plan)
+for position, item in enumerate(proposal['rows']):
+    rid = item['id']; base = base_by_id[rid]; canonical = canonical_rows[rid]
+    assert item['planPointer'] == '/rows/' + str(base_positions[rid])
+    assert item['individualSemanticReviewPointer'] == '/existingCreditRowReviews/' + str(next(i for i, r in enumerate(semantics['existingCreditRowReviews']) if r['id'] == rid))
+    for key in ('heading', 'quote', 'immutableAuditFieldsSha256'):
+        assert item[key] == base[key] == canonical[key], (rid, key)
+    assert item['exactProofRefs'] == base['requiredExactCaseProofRefs'] == canonical['requiredExactCaseProofRefs']
+    assert item['separateProofRefs'] == base['requiredSeparateProofRefs'] == canonical['requiredSeparateProofRefs']
+    assert item['originalRemainingKindsAfterAllScopedConditions'] == base['remainingKindsAfterAllScopedConditions']
+    assert item['statusDecisionUnchanged'] == base['proposedAfterStatusOnlyIfEveryScopedDutyObserved']
+    assert item['actualRecordScopeReceiving'] == proposal['inputs']['duties']
+    assert item['futureMOrPublicOrAffectedCheckClaim'] is False
+    expected = COMPOUND.get(rid, ['DELIVERY'] if rid in DELIVERY_ONLY else [])
+    assert item['proposedRemainingKindsAfterAllScopedConditions'] == expected
+    for ref in item['exactProofRefs']:
+        assert index['proofIndex'][ref]['offlineExecutionProofReadyForSemanticReview'] is True, (rid, ref)
+    if rid in DELIVERY_ONLY:
+        assert item['statusDecisionUnchanged'] == 'MET ON AN UNMERGED BRANCH'
+        scope = 'Received exact offline/source obligation; authorized integration and required successor readback remain DELIVERY. Common record/public/affected duties remain.'
+    elif rid in COMPOUND:
+        assert item['statusDecisionUnchanged'] == 'PARTLY MET'
+        scope = 'The compound literal requires an actual native observation or entitled gate decision that is not supplied by the offline results or document presence.'
+    elif base['literalHistoricalScopeOnly']:
+        scope = 'The exact historical decision, artifact or limitation is retained with current applicability. No new runtime acceptance or repeated owner decision is inferred.'
+    else:
+        scope = 'The literal source, test, truthful-document or current conduct facet is observed. No additional atom-specific task is invented from a superseded bookkeeping list.'
+    reviews.append({'id': rid, 'heading': item['heading'], 'quote': item['quote'],
+        'canonicalSemanticPointer': item['individualSemanticReviewPointer'],
+        'originalKinds': item['originalRemainingKindsAfterAllScopedConditions'], 'reviewedPostConditionKinds': expected,
+        'retainedStatusCeiling': item['statusDecisionUnchanged'], 'exactProofRefs': item['exactProofRefs'],
+        'separateProofRefs': item['separateProofRefs'], 'commonRecordDutiesPreserved': base['requiredRecordOrReviewDuties'],
+        'independentFinding': special.get(rid, canonical['independentSemanticFinding']),
+        'independentResidualInterpretation': scope, 'disposition': 'CONCUR_WITH_SCOPED_POST_CONDITION_RESIDUAL',
+        'actualMatrixVoteOrApplication': False})
+    if item['originalRemainingKindsAfterAllScopedConditions'] != expected:
+        expected_operations.append({'rowId': rid, 'pointer': item['planPointer'] + '/remainingKindsAfterAllScopedConditions',
+            'old': item['originalRemainingKindsAfterAllScopedConditions'], 'new': expected,
+            'sourceRowSha256': digest_object(base), 'rationale': item['individualRationale']})
+        rebuilt['rows'][base_positions[rid]]['remainingKindsAfterAllScopedConditions'] = expected
+assert proposal['operations'] == expected_operations and len(expected_operations) == 129
+extra = projected['residualKindReconciliation']
+assert extra['priorPlan'] == proposal['inputs']['plan'] and extra['all147Reviewed'] == proposal['rows']
+assert extra['sharedMatrixApplied'] is False and extra['noStatusCaseDefinitionOrCriterionChange'] is True
+without_extra = copy.deepcopy(projected); del without_extra['residualKindReconciliation']
+assert without_extra == rebuilt
+# Thus every other row field, proof membership, immutable audit object, status,
+# source relation and common final-record gate is unchanged across all396.
+assert len(NO_NEW_ATOM_TASK) == 101 and len(DELIVERY_ONLY) == 40 and len(COMPOUND) == 6
+
+receipt_path = E / 'packaging/selection07-custody-census-01/metadata/observed-producers/remaining-kind-reconciliation01.receipt.json'
+producer, producer_ref = obj(receipt_path)
+assert producer['actualProducerExitCode'] == 0 and producer.get('producerSignal') is None
+assert producer['sourceInputsBefore'] == producer['sourceInputsAfter']
+for ref in producer['sourceInputsBefore']:
+    bound(ref)
+for channel, ref in producer['streams'].items():
+    bound(ref)
+    edges.append({'receipt': producer_ref, 'pointer': '/streams/' + channel, 'target': ref, 'scope': 'Actual original proposal metadata producer channel'})
+
+result = {'schema': 'r002f-independent-finite147-residual-review/1',
+    'verdict': 'NO_BLOCKING_FINDING_WITHIN_EXACT_POST_CONDITION_ATOM_SCOPES',
+    'subjectT': semantics['subject'], 'actualRecordSubject': duties['actualRecordSubject'],
+    'proposal': proposal_ref, 'projectedPlan': proposal['projectedPlan'], 'authorProducerReceipt': producer_ref,
+    'sourceAssessment': 'Read exact 10249-byte source. Explicit per-ID decisions, immutable input hashes, exact source row comparisons, unchanged case memberships and fail-closed fresh private outputs; no helper imported or executed by this review.',
+    'semanticBasis': proposal['inputs']['semantics'], 'currentNineteenDutyReceiving': proposal['inputs']['duties'],
+    'actualIndex': proposal['inputs']['index'], 'individualRowReviews': reviews,
+    'counts': {'reviewedRows': len(reviews), 'noNewAtomSpecificTask': len(NO_NEW_ATOM_TASK), 'unmergedDelivery': len(DELIVERY_ONLY),
+        'compoundNativeOwnerResidual': len(COMPOUND), 'exactResidualFieldOperations': len(expected_operations), 'unchangedOtherRows': 396 - len(reviews)},
+    'mechanicalReceiving': {'all396OtherFieldsEqual': True, 'allProofMembershipsEqual': True,
+        'allPriorResidualArraysRetained': True, 'noStatusDefinitionCriterionChange': True,
+        'allCommonFinalRecordDutiesPreserved': True, 'native90NotRunUnaffected': True},
+    'requiredFinalCompositionInterpretation': [
+        'These are remaining kinds AFTER all scoped proof/currentness/common record conditions. An empty atom-specific list is not proof that final M/public retention/affected checks have already occurred.',
+        'D registry documentation/enforcement facets do not award independent verification, registry EIV/EEV, OD6 terminology acceptance or closure.',
+        'Historical D-2F decisions and stated limitations do not need repeated owner answers; all applicable later owner gates remain open, including OD7 and both literal timer prohibition atoms.',
+        'The six compound rows retain PARTLY ceilings and exact BROWSER/RECORD/OWNER residuals. File/crop presence is not complete temporal evidence.',
+        'The forty unmerged branch atoms retain DELIVERY. The qualified Linux baseline retains its ten exact declared non-passes and does not supply Windows or native browser acceptance.',
+        'All final public evidence retention, precise affected checks, final derived record receiving, hosted/merge/served-byte/certificate/index/closure obligations remain outside this limited discharge.'
+    ],
+    'readbacks': readbacks, 'originalProducerEdges': edges,
+    'productExecutions': 0, 'authorHelperExecutions': 0, 'sharedWrites': 0, 'matrixVotesApplied': 0}
+out = HERE / 'assessment.private.json'
+with out.open('x') as stream:
+    json.dump(result, stream, ensure_ascii=False, indent=2); stream.write('\n')
+print(json.dumps({'assessment': read(out)[1], 'counts': result['counts'], 'readbacks': len(readbacks), 'edges': len(edges)}))

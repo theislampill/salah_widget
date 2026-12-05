@@ -1,0 +1,319 @@
+{
+  "schema": "r002f-independent-timer-authority-v1",
+  "reviewer": "/root/r002f_independent_finalize",
+  "scope": "Exact allowed authority and source-only review of two literal no-new-timer atoms; no product execution or source mutation.",
+  "candidate": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+  "verdict": "OWNER_AMENDMENT_REMAINS_REQUIRED; CURRENT_EFFECTIVE_AMENDMENT_CLAIM_IS_UNSUPPORTED",
+  "inputs": {
+    "issueBody": {
+      "path": "<SCRATCH>/intake/issue96-body.md",
+      "bytes": 55186,
+      "sha256": "75b1233965ee095b791a5061da679d4f1fc75371c541248784b24451f918a17e"
+    },
+    "namedOwnerCommentOnly": {
+      "path": "<SCRATCH>/intake/owner-amendment-6901664735.md",
+      "bytes": 2488,
+      "sha256": "7e11f3b0d06429548e9a21c283a7d784bc8f034b8e291cfd0d6dd7fbc5ff6b1a"
+    },
+    "adoptedAudit": {
+      "path": "<SCRATCH>/intake/R002F-adopted-audit.html",
+      "bytes": 542780,
+      "sha256": "2d6bdcc484e16d563ffbe16c5651820ccb0d97dda2c14017c49987d6cb64cc9b"
+    },
+    "round8Commission": {
+      "path": "<SCRATCH>/upload/pro-prompts-20261201-round8(1).md",
+      "bytes": 27427,
+      "sha256": "964d2143409985d94eaf820a309377fe179babf957dbaa3b05bea351afa0dad5"
+    },
+    "agents": {
+      "path": "<REPO>/AGENTS.md",
+      "bytes": 28051,
+      "sha256": "ef61d38a5513ebff556b33fbd1e82884216fe622186e40a4186dd89d7563759d"
+    },
+    "matrixBeforeCorrection": {
+      "path": "<REPO>/docs/state-contracts/R002F-closure-matrix.json",
+      "bytes": 1480968,
+      "sha256": "7c3d3a7604e6878f5428c3a493f712bc1f40ceec2d36e91e73393537727c0cc8"
+    },
+    "reconciliationBeforeCorrection": {
+      "path": "<REPO>/docs/state-contracts/R002F-closure-reconciliation.md",
+      "bytes": 63106,
+      "sha256": "aaeb57b631b511c88917bad76a5bad933be51836e78e1aa1ef92c29e11a883bf"
+    },
+    "ownerSheetBeforeCorrection": {
+      "path": "<REPO>/docs/state-contracts/R002F-owner-decisions-proposed.md",
+      "bytes": 5942,
+      "sha256": "32eed555073053e400d7576e6b9c23a5b8c74f5ac241127cb92b216d5a9e0e5f"
+    },
+    "currentContract": {
+      "path": "<REPO>/docs/state-contracts/R002F.md",
+      "bytes": 97923,
+      "sha256": "1d8df4df972d2b857149309bbe599239dc89c0ceb41d7324e7a50b2299273a1c"
+    },
+    "currentDisplayDesign": {
+      "path": "<REPO>/docs/state-contracts/R002F-A2-displayed-state-design.md",
+      "bytes": 12811,
+      "sha256": "46047f76b5d09817641eaab81a170b575577fd3e6ec4c70ae92ba175261d80a7"
+    },
+    "nativeSource": {
+      "path": "<REPO>/src/native/index.html",
+      "bytes": 500402,
+      "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+    },
+    "displayClient": {
+      "path": "<REPO>/real-sky/native-display-client.mjs",
+      "bytes": 11256,
+      "sha256": "f6156975b55cd68982dcb1009edfcbcce65ce2130f944d22443174fa9e8e2f8a"
+    },
+    "reviewSource": {
+      "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/review_timer_authority.py",
+      "bytes": 10335,
+      "sha256": "ea75956748a42224e1e397519dd8e8d05aa7867b6d8facebeb47c930888ef6aa"
+    }
+  },
+  "sourceReadbacks": [
+    {
+      "scope": "01-head",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "<REPO>",
+      "actualReturnCode": 0,
+      "elapsedSeconds": 0.003530870999384206,
+      "channels": {
+        "stdout": {
+          "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/01-head.stdout.log",
+          "bytes": 41,
+          "sha256": "eee86b06563ad40070385c5e6b0b6bd17647a7df6c7813c63ebabf7e170637eb"
+        },
+        "stderr": {
+          "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/01-head.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scope": "02-main-contract",
+      "argv": [
+        "git",
+        "show",
+        "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3:docs/state-contracts/R002F.md"
+      ],
+      "cwd": "<REPO>",
+      "actualReturnCode": 0,
+      "elapsedSeconds": 0.02137986500019906,
+      "channels": {
+        "stdout": {
+          "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/02-main-contract.stdout.log",
+          "bytes": 48226,
+          "sha256": "c4243f1691b073a3d3074c49592fc035c6d93b24574dfdb750fa8bd5047c88d5"
+        },
+        "stderr": {
+          "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/02-main-contract.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "scope": "03-parent-design",
+      "argv": [
+        "git",
+        "show",
+        "2794a648b9543fbc316b6d6776f287d80f4b8f01:docs/state-contracts/R002F-A2-displayed-state-design.md"
+      ],
+      "cwd": "<REPO>",
+      "actualReturnCode": 0,
+      "elapsedSeconds": 0.011708122001437005,
+      "channels": {
+        "stdout": {
+          "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/03-parent-design.stdout.log",
+          "bytes": 12811,
+          "sha256": "46047f76b5d09817641eaab81a170b575577fd3e6ec4c70ae92ba175261d80a7"
+        },
+        "stderr": {
+          "path": "<EVIDENCE>/final-review/timer-authority-independent-v1/03-parent-design.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "atoms": [
+    {
+      "id": "A-NONGOALS-OWNERS.3",
+      "heading": "A. Identity, classification and authority / Non-goals",
+      "quote": "no new timer/scheduler/clock manager (R000D D3)",
+      "bodyLine": 17,
+      "literalStatus": "NOT MET",
+      "remainingKinds": [
+        "OWNER",
+        "OFFLINE",
+        "RECORD"
+      ]
+    },
+    {
+      "id": "D1-09-I3-I5.1",
+      "heading": "D. Desired contract — explicit state machines / D.1 Machine RN — current-weather renewal (extends WX-001 / WX-003) / 9. Invariants",
+      "quote": "(I3) No timer, interval or clock manager is added.",
+      "bodyLine": 150,
+      "literalStatus": "NOT MET",
+      "remainingKinds": [
+        "OWNER",
+        "OFFLINE",
+        "RECORD"
+      ]
+    }
+  ],
+  "authorityFindings": [
+    {
+      "source": "issueBody",
+      "lines": [
+        17,
+        115,
+        148,
+        150,
+        191,
+        236,
+        248,
+        279
+      ],
+      "finding": "The literal clauses and preserved R000D obligations require owner amendment. The renewal-specific setTimeout mutant does not turn the separate global wording into a renewal-only clause."
+    },
+    {
+      "source": "adoptedAudit",
+      "atoms": [
+        "A-NONGOALS-OWNERS.3",
+        "D1-09-I3-I5.1"
+      ],
+      "finding": "Both original audit atoms are NOT MET and explicitly call for OWNER amendment plus offline evidence, acknowledging the factual bootstrap and bounded worker failure timers as real additions."
+    },
+    {
+      "source": "round8Commission",
+      "lines": [
+        19,
+        23,
+        32,
+        33,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ],
+      "finding": "The owner adopts the audit, expressly withholds authority to amend, requires undecided owner questions on the decision sheet, and asks to reconcile the bootstrap/listener/timeouts. No explicit timer exception is approved. Building the recommended option is permitted without converting it into acceptance."
+    },
+    {
+      "source": "namedOwnerCommentOnly",
+      "lines": [
+        5,
+        7,
+        9,
+        16,
+        19
+      ],
+      "finding": "The November 15 amendment is expressly a narrow exception to the retained atmospheric-presentation prohibition. It preserves existing request timing/freshness/retry guarantees and supplies no separate timer exception."
+    },
+    {
+      "source": "02-main-contract.stdout.log",
+      "lines": [
+        15,
+        65,
+        66,
+        67,
+        130,
+        131
+      ],
+      "finding": "Main records option D as a narrow retry-spacing amendment, and still states no timer, interval or clock manager. It does not authorize the later factual/bootstrap or display-worker exception."
+    },
+    {
+      "source": "03-parent-design.stdout.log",
+      "lines": [
+        3,
+        7,
+        9
+      ],
+      "finding": "The implementation-candidate design describes the commissioned structural display repair and quotes continuous sky/current bodies, but no quoted owner timer exception. Candidate implementation prose cannot override the adopted audit and current commission."
+    },
+    {
+      "source": "agents",
+      "lines": [
+        122,
+        123,
+        124,
+        125
+      ],
+      "finding": "Owner approval remains required for matters reserved by the work order; the broader coherence design standard does not amend those reservations."
+    }
+  ],
+  "observedSourceDepartures": [
+    {
+      "source": "nativeSource",
+      "lines": [
+        2463,
+        2464,
+        2465,
+        2466,
+        2467,
+        2468,
+        2469,
+        2470,
+        2471,
+        2472,
+        2473,
+        2474,
+        2476,
+        2477,
+        2478,
+        2479,
+        4723,
+        5050,
+        5051
+      ],
+      "finding": "One newly owned startup requestAnimationFrame chain and visibility listener publishes factual weather, and is cancelled/detached after the normal loop first setVis returns. Temporary refers to that lifecycle, not a proved fixed wall-time cap. Its existence conflicts with the literal global scheduler prohibition even though it performs no provider acquisition."
+    },
+    {
+      "source": "displayClient",
+      "lines": [
+        53,
+        54,
+        65,
+        75,
+        81,
+        84,
+        116,
+        149,
+        155
+      ],
+      "finding": "The display client adds startup and preparation setTimeout failure mechanisms, default 15000 ms with admitted configurable range 1..600000 ms. Completion/failure/upgrade/disposal cancel timers. These are actual new timers, not a provider-renewal scheduler."
+    }
+  ],
+  "classification": {
+    "requiredOwnerAction": "Explicitly adopt the narrow existing-mechanism exception, or retain the literal prohibition and require an alternative implementation.",
+    "branchRecordDefect": "Removing OWNER and claiming an already-effective timer scope amendment lacks authority in the allowed sources.",
+    "notNewProductFinding": "This authority review does not allege an unobserved behavioral defect in the reviewed mechanisms or require changing the recommended implementation before the owner decides."
+  },
+  "proposedDecision": {
+    "id": "OD-7",
+    "question": "Approve the explicit A2 exception to the two original no-new-timer clauses?",
+    "recommendedOption": "Approve only the one startup factual rAF/visibility owner until the normal loop first setVis returns, and the bounded display-worker startup/preparation failure timers in the exact reviewed candidate. No provider-renewal scheduler, interval, clock manager, acquisition authority, freshness extension or retry-policy change is authorized by this exception. Preserve handoff, hidden/disposal, bounded-failure and existing renewal controls; all native/owner/delivery gates remain.",
+    "alternativeOption": "Retain the literal prohibition. Replace these mechanisms through product design, then regenerate and requalify all affected source, timing/failure controls and browser observations; current exact-candidate approval cannot satisfy those literal clauses.",
+    "reason": "The present mechanisms address explicit immediate-facts and worker-failure requirements and already have scoped evidence; the exception must nevertheless be an entitled decision rather than an inferred waiver."
+  },
+  "requiredRecordCorrections": [
+    "Retain original quotes, audit NOT MET findings, all historical evidence and source departures. Restore OWNER to both atoms; literal current status remains NOT MET while the recommendation is undecided.",
+    "Keep completed offline source/control evidence separately credited, and distinguish proposed policy from effective authority.",
+    "Add OD-7 and update exact status/owner-question counts, currentness/proof plans, reconciliation, contract/report/PR/closure drafts that say the exception is already authorized.",
+    "Do not weaken the renewal-specific no-new-provider-timer assertion or its original mutation purpose."
+  ],
+  "noClaims": [
+    "No issue comment history was accessed beyond the one specifically permitted named comment.",
+    "No browser, Windows, product test, timer experiment, owner approval or final candidate qualification was performed by this assessment.",
+    "No shared repository file, reference, issue or pull request was modified.",
+    "The lost whole2 run remains without an observed terminal producer verdict."
+  ]
+}

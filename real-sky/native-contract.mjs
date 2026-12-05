@@ -61,9 +61,9 @@ export function nativeWeatherOnlyMove(a,b){
 }
 /** Native calendar mask removes only direct astronomical light, never atmospheric sky. */
 export function nativeCalendarComposite(raster,mask=null){
- const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;
+ const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,diffuseGain=raster.diffusePresentationGain??1;
  if(mask&&mask.length!==raster.width*raster.height)throw new RangeError('Calendar mask dimensions');
- for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+(diffuse?.[i]??0))*m;}return out;
+ for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+diffuseGain*(diffuse?.[i]??0))*m;}return out;
 }
 
 /** Map logical physics pixels through actual CSS bounds and the native SVG screen transform. */

@@ -1,0 +1,69 @@
+{
+  "schema": "r002f-census-metadata-producer/2",
+  "command": [
+    "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+    "-I",
+    "<EVIDENCE>/records/final-currentness-v3/bind_final_registered_proofs_v5.py",
+    "--root",
+    "<TMP>/native-checkout-de579e9-01",
+    "--results",
+    "<TMP>/final-whole-de579e9-native-768-02-output/results.json",
+    "--process",
+    "<EVIDENCE>/final-whole-de579e9-native-768-02.json",
+    "--catalog",
+    "<EVIDENCE>/records/final-native-768-02/prepared/R002F-proof-definitions-current.json",
+    "--output",
+    "<EVIDENCE>/records/final-native-768-02/R002F-final-registered-proof-index.json"
+  ],
+  "startedUtc": "2026-12-02T07:56:30.278438+00:00",
+  "sourceInputsBefore": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/final-currentness-v3/bind_final_registered_proofs_v5.py",
+      "bytes": 28210,
+      "sha256": "d0554528591c1227f17e6317b82d09a339bcfc74837b34794879db031aa19526"
+    }
+  ],
+  "productTestsRun": false,
+  "sharedSourceChanges": false,
+  "noProductOrNativeAcceptance": true,
+  "finishedUtc": "2026-12-02T07:56:33.113369+00:00",
+  "elapsedSeconds": 2.8346491390038864,
+  "actualProducerExitCode": 0,
+  "producerSignal": null,
+  "streams": {
+    "stdout": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/final-proof-binder-v5-01.stdout.log",
+      "bytes": 332,
+      "sha256": "afdc9f2af9c876ddfa88205dc2395f77f05743638414db6a15b95eef11e8c134"
+    },
+    "stderr": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/final-proof-binder-v5-01.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "sourceInputsAfter": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/final-currentness-v3/bind_final_registered_proofs_v5.py",
+      "bytes": 28210,
+      "sha256": "d0554528591c1227f17e6317b82d09a339bcfc74837b34794879db031aa19526"
+    }
+  ],
+  "rusageChildren": {
+    "userSeconds": 1.8851559999999998,
+    "systemSeconds": 0.7647079999999999,
+    "maxRssKiB": 100276,
+    "scope": "RUSAGE_CHILDREN observed by this fresh wrapper; no failure cause inferred"
+  },
+  "sourceInputsUnchanged": true
+}

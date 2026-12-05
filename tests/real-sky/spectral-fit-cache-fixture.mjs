@@ -230,6 +230,15 @@ parentPort.on('message',async m=>{try{let r;
 export function bundleRealm(source,name='native-worker.js'){
  const w=new Worker(REALM,{eval:true,workerData:{hook:HOOK_SOURCE,source,name}});
  let chain=Promise.resolve();
- const call=msg=>(chain=chain.then(()=>new Promise((res,rej)=>{w.once('message',m=>m.ok?res(m.r):rej(new Error(m.e)));w.once('error',rej);w.postMessage(msg);})));
+ // RPC listeners belong to the pending request, including its failure paths. Keeping a
+ // settled request's reject listener retains it for the lifetime of this Worker.
+ const call=msg=>(chain=chain.then(()=>new Promise((res,rej)=>{
+  const cleanup=()=>{w.off('message',onMessage);w.off('error',onError);w.off('exit',onExit);};
+  const onMessage=m=>{cleanup();m.ok?res(m.r):rej(new Error(m.e));};
+  const onError=error=>{cleanup();rej(error);};
+  const onExit=code=>{cleanup();rej(new Error('R0027 worker exited before replying (code '+code+')'));};
+  w.once('message',onMessage);w.once('error',onError);w.once('exit',onExit);
+  try{w.postMessage(msg);}catch(error){onError(error);}
+ })));
  return {eval:code=>call({op:'eval',code}),message:data=>call({op:'msg',data}),job:(code,id)=>call({op:'job',code,id}),close:()=>w.terminate()};
 }

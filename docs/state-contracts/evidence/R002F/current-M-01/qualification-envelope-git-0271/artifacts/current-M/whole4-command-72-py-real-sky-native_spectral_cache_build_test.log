@@ -1,0 +1,18 @@
+test_each_mutant_is_detected_by_an_assertion (native_spectral_cache_build_test.SpectralCacheTransformMutationControls.test_each_mutant_is_detected_by_an_assertion) ... MUTANT m7 transform without digest guard: killed by check_digest_guard: "R0027 spectral source drift" does not match "R0027 spectral output digest mismatch: the whitelisted delta changed" : trailing byte
+MUTANT m8 anchor drift silently accepted: killed by check_anchor_guard: ValueError not raised : absent sfCache=new Map(),sfFitCache=n
+MUTANT m10 constant collides with a bundle identifier: killed by check_identifiers: <re.Match object; span=(537, 546), match='sfWeights'> is not None : sfWeights collides with vendor/real-sky/src/spectral.mjs
+MUTANT m10b constant collides with another module: killed by check_identifiers: <re.Match object; span=(411, 416), match='clamp'> is not None : clamp collides with vendor/real-sky/src/astronomy.mjs
+MUTANT bypass generator invocation: killed by <lambda>: b"/**[640 chars]Map();\nfunction sfValidate(samples){if(!Array[5920 chars];}\n" != b"/**[640 chars]Map(),sfFitCacheLimit=12000;\n// R0027 retenti[6250 chars];}\n" : builder stages transform(vendor)
+ok
+test_anchor_drift_fails_closed (native_spectral_cache_build_test.SpectralCacheTransformTest.test_anchor_drift_fails_closed) ... ok
+test_digest_drift_and_second_application_fail_closed (native_spectral_cache_build_test.SpectralCacheTransformTest.test_digest_drift_and_second_application_fail_closed) ... ok
+test_generated_core_is_transform_of_vendor (native_spectral_cache_build_test.SpectralCacheTransformTest.test_generated_core_is_transform_of_vendor) ... ok
+test_introduced_identifier_cannot_collide_in_bundles (native_spectral_cache_build_test.SpectralCacheTransformTest.test_introduced_identifier_cannot_collide_in_bundles) ... ok
+test_real_builder_fails_closed_on_drift (native_spectral_cache_build_test.SpectralCacheTransformTest.test_real_builder_fails_closed_on_drift) ... ok
+test_real_builder_invokes_transform_and_keeps_horizon (native_spectral_cache_build_test.SpectralCacheTransformTest.test_real_builder_invokes_transform_and_keeps_horizon) ... ok
+test_transform_applies_exactly_once_with_whitelisted_diff (native_spectral_cache_build_test.SpectralCacheTransformTest.test_transform_applies_exactly_once_with_whitelisted_diff) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.506s
+
+OK

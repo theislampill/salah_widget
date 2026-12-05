@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Produce private guarded field proposals from per-row actual adjudications.
+
+No shared file is modified. No row is qualified merely because a suite passed.
+An explicit row decision, every exact-case proof, every separate non-case duty,
+and the corresponding retained artifact readbacks are required independently.
+"""
+from pathlib import Path
+import argparse
+import collections
+import datetime as dt
+import hashlib
+import json
+
+ROOT=Path('<REPO>')
+TIMER_OD7_IDS=frozenset(('A-NONGOALS-OWNERS.3','D1-09-I3-I5.1'))
+
+def read(p):return json.loads(p.read_text())
+def sha(b):return hashlib.sha256(b).hexdigest()
+def objsha(x):return sha(json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode())
+
+def record_ready(record):
+    if not isinstance(record,dict) or record.get('observationStatus')!='OBSERVED' or not record.get('observation') or not record.get('artifacts'):
+        return False,[]
+    checks=[]
+    for ref in record['artifacts']:
+        p=Path(ref.get('path','[missing]'))
+        ok=p.is_file() and ref.get('sha256')==sha(p.read_bytes())
+        checks.append({'path':str(p),'expectedSha256':ref.get('sha256'),'matches':ok})
+    return bool(checks) and all(x['matches'] for x in checks),checks
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--plan',type=Path,required=True);ap.add_argument('--proof-index',type=Path,required=True)
+    ap.add_argument('--matrix',type=Path,default=ROOT/'docs/state-contracts/R002F-closure-matrix.json')
+    ap.add_argument('--adjudications',type=Path);ap.add_argument('--output',type=Path,required=True)
+    a=ap.parse_args()
+    if a.output.exists():raise SystemExit('Retained proposals are immutable; use a new output')
+    if a.output.resolve().is_relative_to(ROOT.resolve()):raise SystemExit('No shared repository writes')
+    plan,index,matrix=read(a.plan),read(a.proof_index),read(a.matrix)
+    if index.get('schema')!='r002f-final-registered-proof-index-v2':raise SystemExit('Expected actual v2 proof index')
+    index_sha=sha(a.proof_index.read_bytes())
+    decisions=read(a.adjudications) if a.adjudications else {'schema':'r002f-private-row-adjudications-v2','proofIndexSha256':index_sha,'rows':[],'records':{}}
+    if decisions.get('schema')!='r002f-private-row-adjudications-v2' or decisions.get('proofIndexSha256')!=index_sha:
+        raise SystemExit('Adjudications must explicitly name this actual proof-index digest')
+    rows={r['id']:r for r in matrix['originalAtomicRows']};planned={r['id']:r for r in plan['rows']}
+    if len(rows)!=396 or set(rows)!=set(planned):raise SystemExit('Original396 population changed')
+    # This offline-only route has no owner-decision admission mechanism.
+    # Reject an obsolete plan instead of letting a source/test PASS erase OD-7.
+    for id in TIMER_OD7_IDS:
+        p=planned[id]
+        if p.get('proposedAfterStatusOnlyIfEveryScopedDutyObserved')!='NOT MET' or p.get('offlineOnlyStatusCeiling')!='NOT MET' or p.get('unamendedLiteralOwnerReservation') is not True or 'OD-7' not in p.get('requiredOwnerDecisionItems',[]) or not {'OWNER','RECORD'}.issubset(p.get('remainingKindsAfterAllScopedConditions',[])):
+            raise SystemExit('UNRESOLVED_TIMER_OWNER_RESERVATION_MISSING: '+id)
+    if len(matrix['campaignCells'])!=90 or any(c['status']!='NOT RUN' for c in matrix['campaignCells']):
+        raise SystemExit('This private offline-only proposal cannot adjudicate changed native cells')
+    votes={r['id']:r for r in decisions.get('rows',[])}
+    if len(votes)!=len(decisions.get('rows',[])) or set(votes)-set(rows):raise SystemExit('Duplicate or unknown row adjudication')
+    record_checks={k:record_ready(v) for k,v in decisions.get('records',{}).items()}
+    actions,dispositions=[],[]
+    next_status={id:r['afterWorkStatus'] for id,r in rows.items()}
+    remaining={id:r.get('remainingKinds',[]) for id,r in rows.items()}
+    for id,p in planned.items():
+        r=rows[id]
+        actual_immutable={k:r[k] for k in p['immutableAuditFields']}
+        if actual_immutable!=p['immutableAuditFields'] or objsha(actual_immutable)!=p['immutableAuditFieldsSha256']:
+            raise SystemExit('Original audit/before fields changed: '+id)
+        if r['afterWorkStatus']!=p['currentAfterWorkStatus']:
+            raise SystemExit('Concurrent status change requires regenerated plan: '+id)
+        vote=votes.get(id,{})
+        exact=p['requiredExactCaseProofRefs']
+        missing_exact=[k for k in exact if not index['proofIndex'].get(k,{}).get('offlineExecutionProofReadyForSemanticReview')]
+        separate=p['requiredSeparateProofRefs']+p['requiredRecordOrReviewDuties']
+        # ROW_SEMANTIC_REVIEW is individual, never a global certificate.
+        separate=[k for k in dict.fromkeys(separate) if k!='ROW_SEMANTIC_REVIEW']
+        missing_records=[k for k in separate if not record_checks.get(k,(False,[]))[0]]
+        row_record_ok,row_record_checks=record_ready(vote.get('rowReview'))
+        semantic=bool(vote.get('effectiveRequirementReviewed') is True and vote.get('immutableAuditFieldsSha256')==p['immutableAuditFieldsSha256'] and row_record_ok)
+        decision=vote.get('decision','PENDING')
+        ready=semantic and not missing_exact and not missing_records
+        why=[]
+        if decision=='QUALIFY_EXACT_SCOPE' and ready:
+            status=p['proposedAfterStatusOnlyIfEveryScopedDutyObserved']
+            # These are complete stage1 measurement-record deliverables, not
+            # file-existence atoms. This offline-only evaluator cannot import
+            # the still-unrun native61/63 sequence/120-second observation.
+            if id in ['F1-E.1','R2F-00.1'] and status in ['MET','MET ON AN UNMERGED BRANCH']:
+                raise SystemExit('Stage1 complete-measurement atom cannot be promoted from DOC_RECORD/DOC_TRUTH: '+id)
+            if id in TIMER_OD7_IDS and status!='NOT MET':
+                raise SystemExit('UNRESOLVED_TIMER_CLAUSE_CANNOT_BE_PROMOTED_OFFLINE: '+id)
+            if status not in ['MET','MET ON AN UNMERGED BRANCH','PARTLY MET','NOT MET','NOT APPLICABLE']:
+                raise SystemExit('Invalid planned status '+id)
+            # Every row must carry its own honest remaining text. A generic
+            # all-gates-pass assertion or empty residual cannot erase a native
+            # or owner duty that this plan explicitly retains.
+            desired_kinds=vote.get('remainingKinds')
+            if not isinstance(desired_kinds,list) or not set(p['remainingKindsAfterAllScopedConditions']).issubset(desired_kinds):
+                why.append('row does not preserve every planned remaining kind')
+                ready=False
+            if not isinstance(vote.get('remainingText'),str) or not vote['remainingText'].strip():
+                why.append('missing exact row remaining/scope text');ready=False
+            if ready:
+                evidence={'kind':'actual-final-offline-currentness-with-row-review',
+                  'subject':index['actualResultIdentity']['source'],
+                  'proofIndex':{'path':str(a.proof_index),'sha256':index_sha},
+                  'exactProofRefs':exact,'separateProofRefs':separate,
+                  'caseLocators':{k:{n:[{'id':c['id'],'command':c['command'],'state':c['parsedCase']['state'],'logSha256':c['logSha256'],'actualCommandExit':c['recordedExit']} for c in hits] for n,hits in index['proofIndex'][k]['namedCases'].items()} for k in exact},
+                  'rowReview':vote['rowReview'],
+                  'scope':vote['remainingText'],
+                  'nativeWindowsOwnerDeliveryAcceptedRecordCredit':False}
+                changes={'afterWorkStatus':status,'afterWorkEvidence':r.get('afterWorkEvidence',[])+[evidence],
+                  'remaining':vote['remainingText'],'remainingKinds':desired_kinds,
+                  'candidateValidation':'HISTORICAL FACT/SCOPE VERIFIED; NO CURRENT RUNTIME OR NATIVE CREDIT' if p['literalHistoricalScopeOnly'] else 'EXACT LISTED OFFLINE/SOURCE/RECORD SCOPE VERIFIED; ALL LISTED RESIDUALS RETAINED',
+                  'historicalCreditOnly':p['literalHistoricalScopeOnly'],
+                  'afterWorkStatusReason':'Per-row exact proof and separate semantic duty review; no status derived from aggregate PASS.'}
+                for field,new in changes.items():
+                    if r.get(field)!=new:actions.append({'selector':{'list':'originalAtomicRows','id':id},'field':field,'old':r.get(field),'new':new,'preconditionImmutableAuditFieldsSha256':p['immutableAuditFieldsSha256']})
+                next_status[id]=status;remaining[id]=desired_kinds
+        elif decision=='DEFER' and semantic:
+            if r['afterWorkStatus'] in ['MET','MET ON AN UNMERGED BRANCH'] and not p['literalHistoricalScopeOnly']:
+                status='PARTLY MET'
+                if not vote.get('remainingText'):raise SystemExit('A downgrade requires exact missing evidence: '+id)
+                for field,new in {'afterWorkStatus':status,'remaining':vote['remainingText'],
+                  'remainingKinds':vote.get('remainingKinds',r.get('remainingKinds',[])),
+                  'candidateValidation':'CURRENT CANDIDATE DUTY NOT YET OBSERVED; HISTORICAL BEFORE-WORK CREDIT PRESERVED',
+                  'afterWorkStatusReason':vote['remainingText']}.items():
+                    actions.append({'selector':{'list':'originalAtomicRows','id':id},'field':field,'old':r.get(field),'new':new,'preconditionImmutableAuditFieldsSha256':p['immutableAuditFieldsSha256']})
+                next_status[id]=status;remaining[id]=vote.get('remainingKinds',r.get('remainingKinds',[]))
+        elif decision not in ['PENDING','REJECT','QUALIFY_EXACT_SCOPE','DEFER']:
+            raise SystemExit('Unknown row decision '+id)
+        dispositions.append({'id':id,'heading':p['heading'],'quote':p['quote'],'decision':decision,
+          'actualStatusBeforeProposal':r['afterWorkStatus'],'proposedStatus':next_status[id],
+          'exactCaseProofsMissing':missing_exact,'separateRecordsMissing':missing_records,
+          'rowSemanticReviewObserved':semantic,'rowReviewReadback':row_record_checks,
+          'readyForScopedProposal':ready,'additionalBlockers':why,'remainingKinds':remaining[id]})
+    counts_before=dict(collections.Counter(r['afterWorkStatus'] for r in rows.values()))
+    counts_after=dict(collections.Counter(next_status.values()))
+    result={'schema':'r002f-private-guarded-row-proposal-v2','createdAtUtc':dt.datetime.now(dt.timezone.utc).isoformat(),
+      'status':'PROPOSED FIELD OPERATIONS ONLY; NO SHARED FILE MODIFIED','planSha256':sha(a.plan.read_bytes()),
+      'matrixSha256AtReadback':sha(a.matrix.read_bytes()),'proofIndexSha256':index_sha,
+      'actualCountsBeforeProposal':counts_before,'countsIfThisActuallyReviewedProposalIsApplied':counts_after,
+      'remainingKindRowCountsAfterProposal':dict(collections.Counter(k for kinds in remaining.values() for k in set(kinds))),
+      'recordReadbacks':{k:{'ready':v[0],'artifacts':v[1]} for k,v in record_checks.items()},
+      'rows':dispositions,'fieldOperations':actions,
+      'unchangedNativePopulation':{'cells':90,'status':'NOT RUN'},'originalRows':396,'originalNotApplicable':19,
+      'matrixStatusApplications':0,'noSpeculativeCeiling':True}
+    a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({'output':str(a.output),'sha256':sha(a.output.read_bytes()),'fieldProposals':len(actions),
+      'actualCountsBeforeProposal':counts_before,'reviewedProposalCounts':counts_after,'sharedWrites':0}))
+
+if __name__=='__main__':main()

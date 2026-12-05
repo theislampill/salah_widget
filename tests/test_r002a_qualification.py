@@ -788,7 +788,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         entries = [e for e in json.loads((ROOT / 'tests/expected-failures.json').read_bytes())['entries']
                    if e['status'] == 'active']
         names = sorted({e['command'] for e in entries} | set(_WINDOWS_COMPARISON_BASELINE_FAILURES))
-        names += ['synthetic-command-' + str(i) for i in range(92 - len(names))]
+        names += ['synthetic-command-' + str(i) for i in range(97 - len(names))]
         self.context = {'subjectHead': 'a' * 40, 'subjectTree': 'b' * 40,
                         'runnerSha256': 'c' * 64, 'populationSha256': 'd' * 64,
                         'ledgerSha256': 'e' * 64, 'expectedCommands': names,
@@ -846,7 +846,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
     def test_complete_candidate_is_admitted(self):
         result = self.compare()
         self.assertTrue(result['expectationMatched'], result)
-        self.assertEqual(result['expectedCommandCount'], 92)
+        self.assertEqual(result['expectedCommandCount'], 97)
         self.assertEqual(result['subjectVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
         self.assertEqual(result['comparisonProcessExitCode'], 0)
 
@@ -890,9 +890,9 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         self.context['qualificationRole'] = 'baseline'
         self.context['ledgerBlob'] = '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'
         self.receipt['identity']['source']['head'] = self.context['subjectHead']
-        self.context['expectedCommands'].pop()
-        self.receipt['plannedCommands'].pop()
-        self.receipt['commands'].pop()
+        del self.context['expectedCommands'][91:]
+        del self.receipt['plannedCommands'][91:]
+        del self.receipt['commands'][91:]
         self.receipt.update(status='FAIL', verdict='FAIL')
         for row in self.receipt['commands']:
             if row['name'] in _WINDOWS_COMPARISON_BASELINE_FAILURES:
@@ -925,28 +925,58 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
                 self.receipt['identity']['source']['head'] = self.context['subjectHead']
                 self.assertFalse(self.compare()['expectationMatched'])
         self.context, self.receipt = original_context, original_receipt
-        self.context['expectedCommands'].pop()
-        self.receipt['plannedCommands'].pop()
-        self.receipt['commands'].pop()
+        del self.context['expectedCommands'][91:]
+        del self.receipt['plannedCommands'][91:]
+        del self.receipt['commands'][91:]
         self.assertFalse(self.compare()['expectationMatched'], 'a coordinated 91-row candidate is incomplete')
 
-    def test_integrated_owner_expectations_match_the_actual_union(self):
-        path = ROOT / 'docs/state-contracts/R0028-windows-integrated-expected.json'
-        self.assertTrue(path.is_file(), 'integrated 92-command owner expectations are missing')
-        expected = json.loads(path.read_bytes())
-        manifest = json.loads((ROOT / 'tests/regression-population.json').read_bytes())
-        with mock.patch.object(sys, 'path', [str(ROOT / 'tools/cp9'), *sys.path]):
-            runner = runpy.run_path(str(ROOT / 'tools/cp9/run_native_regressions.py'))
-        names = [row[0] for row in runner['build_plan'](ROOT, manifest=manifest)]
+    @staticmethod
+    def planned_names(root):
+        manifest = json.loads((root / 'tests/regression-population.json').read_bytes())
+        with mock.patch.object(sys, 'path', [str(root / 'tools/cp9'), *sys.path]):
+            runner = runpy.run_path(str(root / 'tools/cp9/run_native_regressions.py'))
+        return [row[0] for row in runner['build_plan'](root, manifest=manifest)]
+
+    def test_integrated_owner_expectations_match_pinned_r0028(self):
+        historical = 'e8b20122e7dbabf91ee97e21db5ae82f87d050da'
+        path = 'docs/state-contracts/R0028-windows-integrated-expected.json'
+
+        def historical_blob(name):
+            return subprocess.check_output(['git', 'show', f'{historical}:{name}'], cwd=ROOT)
+
+        expected = json.loads(historical_blob(path))
+        self.assertEqual(json.loads((ROOT / path).read_bytes()), expected)
+        with tempfile.TemporaryDirectory(prefix='r0028-historical-plan-') as temp:
+            root = Path(temp)
+            # Only command identities are compared. The native glob is one command.
+            for name in ('tests/regression-population.json', 'tools/cp9/run_native_regressions.py',
+                         'tools/cp9/runtime_evidence.py'):
+                write(root, name, historical_blob(name))
+            names = self.planned_names(root)
         self.assertEqual([row['name'] for row in expected['commands']], names)
         self.assertEqual(len(names), 92)
         self.assertEqual(len(set(names)), 92)
-        self.assertEqual(expected['ledgerBlob'], '1769bbf05cc2faff981d37974db6908392b33309')
+        self.assertEqual(expected['commandCount'], 92)
+        self.assertEqual(expected['ledgerBlob'], git(ROOT, 'rev-parse', f'{historical}:tests/expected-failures.json'))
         aureole = next(row for row in expected['commands'] if row['name'] == 'real-sky-r0022-aureole-diagnostic')
         self.assertEqual((aureole['status'], aureole['exitCode'], aureole['declaredIds']), ('PASS', 0, []))
         self.assertEqual(expected['aggregateVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
         self.assertEqual(expected['historicalBaseline']['commandCount'], 91)
         self.assertEqual(expected['historicalBaseline']['ledgerBlob'], '914d03fd9f32edec4184e8e2a1fdd2ea3721279f')
+
+    def test_r002f_receiving_inventory_preserves_named_registrations(self):
+        profile = ROOT / 'docs/state-contracts/R0028-windows-integrated-expected.json'
+        historical = [row['name'] for row in json.loads(profile.read_bytes())['commands']]
+        r002f = [
+            'r002f-closure-pair', 'r002f-closure-current-stellar', 'r002f-closure-diffuse',
+            'r002f-closure-gas', 'r002f-closure-baseline-model',
+        ]
+        position = historical.index('r0040-phase1-rain')
+        required = historical[:position] + r002f + historical[position:]
+        required_names = set(required)
+        names = self.planned_names(ROOT)
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual([name for name in names if name in required_names], required)
 
     def test_invalid_candidate_facts_are_refused(self):
         original = copy.deepcopy(self.receipt)

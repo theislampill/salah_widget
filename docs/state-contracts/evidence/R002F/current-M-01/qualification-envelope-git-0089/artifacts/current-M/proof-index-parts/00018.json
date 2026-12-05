@@ -1,0 +1,2249 @@
+{
+  "schema": "r002f-complete-index-structural-part/1",
+  "sourceRawSha256": "c6127b34011df1967599b8ea8e9d99d95153cfe292348b6f8fa518bc5f67d85b",
+  "sourceRawBytes": 3547831,
+  "topLevelKey": "commands",
+  "containerKind": "dict",
+  "start": 0,
+  "end": 20,
+  "total": 93,
+  "value": {
+    "native-runner-contract": {
+      "actualArgv": [
+        "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "tests": 46
+      },
+      "log": "native-runner-contract.log",
+      "logSha256": "ab82fcc32fbdee664cf5095f2a86800edd5bffe1d1a4a7e5cca487dd1d565f01",
+      "parsedCaseCount": 0,
+      "namedCaseStates": {},
+      "outputComplete": false,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete unittest terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/test_native_regression_runner.py",
+          "recordedSha256": "73c70d8ca13d44bb5497407a404dfe3894dd16cbc627677860c77dd5718caca1",
+          "currentSha256": "73c70d8ca13d44bb5497407a404dfe3894dd16cbc627677860c77dd5718caca1",
+          "matches": true
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "recordedSha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4",
+          "currentSha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "native-test-glob": {
+      "actualArgv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/builder-preview-publication-mutations.test.cjs",
+        "tests/builder-preview-publication.test.cjs",
+        "tests/builder-reverse-admission-mutations.test.cjs",
+        "tests/builder-reverse-admission.test.cjs",
+        "tests/cache-retention.test.cjs",
+        "tests/config-effects-mutations.test.cjs",
+        "tests/config-effects-state.test.cjs",
+        "tests/hotfix-prayer-weather.test.cjs",
+        "tests/location-admission-mutations.test.cjs",
+        "tests/location-admission-outcomes.test.cjs",
+        "tests/moon-fixture-anchors.test.cjs",
+        "tests/native-appearance-currentness.test.cjs",
+        "tests/prayer-next-event-state.test.cjs",
+        "tests/prayer-presentation-residuals.test.cjs",
+        "tests/r0002-admission.test.cjs",
+        "tests/r0003-ownership.test.cjs",
+        "tests/r0004-boot-day.test.cjs",
+        "tests/r0004-currentness-controls.test.cjs",
+        "tests/r0005-adoption.test.cjs",
+        "tests/r0005-day-return.test.cjs",
+        "tests/r0006-recovery.test.cjs",
+        "tests/r0007-async-observation.test.cjs",
+        "tests/r0007-font-gate.test.cjs",
+        "tests/r0007-font-use.test.cjs",
+        "tests/r0007-recovery-precondition.test.cjs",
+        "tests/r000a-markers.test.cjs",
+        "tests/r000b-remaining.test.cjs",
+        "tests/r000c-weather.test.cjs",
+        "tests/r000d-weather.test.cjs",
+        "tests/r0017-adapters.test.cjs",
+        "tests/r0018-prayer-row-status.test.cjs",
+        "tests/r0024-cloud-expiry.test.cjs",
+        "tests/r0024-information.test.cjs",
+        "tests/r0024-particle-origin.test.cjs",
+        "tests/r0024-response-zone.test.cjs",
+        "tests/r0024-weather.test.cjs",
+        "tests/r0028-closure-index.test.cjs",
+        "tests/r002b-pages-payload.test.cjs",
+        "tests/r002f-closure-campaign.test.cjs",
+        "tests/r002f-closure-phase.test.cjs",
+        "tests/r002f-closure-preview.test.cjs",
+        "tests/r002f-closure-renewal.test.cjs",
+        "tests/r002f-closure-stellar.test.cjs",
+        "tests/r002f-closure-track-age.test.cjs",
+        "tests/r002f-cloud-presentation.test.cjs",
+        "tests/r002f-cloud-publication.test.cjs",
+        "tests/r002f-displayed-state.test.cjs",
+        "tests/r002f-generated-clear-scope.test.cjs",
+        "tests/r002f-moon-cloud-display.test.cjs",
+        "tests/r002f-native-steady.test.cjs",
+        "tests/r002f-preview-resume.test.cjs",
+        "tests/r002f-resume-celestial.test.cjs",
+        "tests/r002f-resume-prayer.test.cjs",
+        "tests/r002f-steady-parity.test.cjs",
+        "tests/r002f-transition-boundaries.test.cjs",
+        "tests/r002f-weather-decision-model.test.cjs",
+        "tests/r002f-weather-publication.test.cjs",
+        "tests/r0030-reset-authority-mutations.test.cjs",
+        "tests/r0030-reset-authority.test.cjs",
+        "tests/r0033-isolation-wiring.test.cjs",
+        "tests/r0033-isolation.test.cjs",
+        "tests/r0033-lunar-surface-gate.test.cjs",
+        "tests/r0033-moonlight-gate-controls.test.cjs",
+        "tests/r0036-acquisition-flags.test.cjs",
+        "tests/r0036-diagnostic-purity.test.cjs",
+        "tests/r0036-outcome-records.test.cjs",
+        "tests/r0036-v1-isolation.test.cjs",
+        "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+        "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+        "tests/r003a-cloud-wind-truth.test.cjs",
+        "tests/r003a-docs-truth.test.cjs",
+        "tests/r0041-presenter-census.test.cjs",
+        "tests/r0041-preview-clear.test.cjs",
+        "tests/radar-acquisition-scope.test.cjs",
+        "tests/render-liveness-containment.test.cjs",
+        "tests/site-elevation-binding.test.cjs",
+        "tests/timezone-authority-state.test.cjs",
+        "tests/v1_limitations.test.cjs",
+        "tests/vm-watchdog.test.cjs",
+        "tests/weather-effects-contract.test.cjs",
+        "tests/weather-no-timetable-handoff.test.cjs",
+        "tests/weather-no-timetable-withdrawal.test.cjs",
+        "tests/weather-preview-range.test.cjs",
+        "tests/weather-renewal-miss.test.cjs",
+        "tests/weather-renewal-mutations.test.cjs",
+        "tests/weather-renewal-state.test.cjs",
+        "tests/weather-retry-clock-mutations.test.cjs",
+        "tests/weather-retry-clock-state.test.cjs",
+        "tests/weather-withdrawal-authority.test.cjs",
+        "tests/weather-withdrawal-mutations.test.cjs"
+      ],
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "tests": 1806,
+        "pass": 1802,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "log": "native-test-glob.log",
+      "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+      "parsedCaseCount": 1806,
+      "namedCaseStates": {
+        "pass": 1802,
+        "not-executed": 4
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "INCOMPLETE",
+        "reason": "selected observations remain unexecuted; see caseExclusions",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/builder-preview-publication-mutations.test.cjs",
+          "recordedSha256": "91d6c95a283957c0ac7eb1cf7d3cdd24029504ecb84a5c473ed31a4039470259",
+          "currentSha256": "91d6c95a283957c0ac7eb1cf7d3cdd24029504ecb84a5c473ed31a4039470259",
+          "matches": true
+        },
+        {
+          "path": "tests/builder-preview-publication.test.cjs",
+          "recordedSha256": "bbeac573c7c265691fdf91ecd2ecde4555aed1d8f6f1a51bf1da4ac4349bbd9e",
+          "currentSha256": "bbeac573c7c265691fdf91ecd2ecde4555aed1d8f6f1a51bf1da4ac4349bbd9e",
+          "matches": true
+        },
+        {
+          "path": "tests/builder-reverse-admission-mutations.test.cjs",
+          "recordedSha256": "c6cd45f62b88e0c74bef4164782b08dad15f346602f3c87d7b7e72a7d49a3748",
+          "currentSha256": "c6cd45f62b88e0c74bef4164782b08dad15f346602f3c87d7b7e72a7d49a3748",
+          "matches": true
+        },
+        {
+          "path": "tests/builder-reverse-admission.test.cjs",
+          "recordedSha256": "4423fe14d4c483412c77ed64a70f944d8ab500d5bcbb9b0ee272fa576a90f4c0",
+          "currentSha256": "4423fe14d4c483412c77ed64a70f944d8ab500d5bcbb9b0ee272fa576a90f4c0",
+          "matches": true
+        },
+        {
+          "path": "tests/cache-retention.test.cjs",
+          "recordedSha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586",
+          "currentSha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586",
+          "matches": true
+        },
+        {
+          "path": "tests/config-effects-mutations.test.cjs",
+          "recordedSha256": "350bd636a2c9d2ebd52b74531db66c3df8746a0114d47bbd55637185b395fcd4",
+          "currentSha256": "350bd636a2c9d2ebd52b74531db66c3df8746a0114d47bbd55637185b395fcd4",
+          "matches": true
+        },
+        {
+          "path": "tests/config-effects-state.test.cjs",
+          "recordedSha256": "4f504f3f3600b6b988d29cacedf20848cef4ef08c9e8016445402d8ba58f837e",
+          "currentSha256": "4f504f3f3600b6b988d29cacedf20848cef4ef08c9e8016445402d8ba58f837e",
+          "matches": true
+        },
+        {
+          "path": "tests/hotfix-prayer-weather.test.cjs",
+          "recordedSha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2",
+          "currentSha256": "d027e840b5917631300f404bdc90e23136580ddc31e08de371f48294321969d2",
+          "matches": true
+        },
+        {
+          "path": "tests/location-admission-mutations.test.cjs",
+          "recordedSha256": "df4c08a87748da6eb2b610b407e0179c09b0d5506c37c337fb381409d49e1619",
+          "currentSha256": "df4c08a87748da6eb2b610b407e0179c09b0d5506c37c337fb381409d49e1619",
+          "matches": true
+        },
+        {
+          "path": "tests/location-admission-outcomes.test.cjs",
+          "recordedSha256": "772d488d66ff986ee39db46156f8c4d0f0b4117e1ad8cb16952f989c8831c45d",
+          "currentSha256": "772d488d66ff986ee39db46156f8c4d0f0b4117e1ad8cb16952f989c8831c45d",
+          "matches": true
+        },
+        {
+          "path": "tests/moon-fixture-anchors.test.cjs",
+          "recordedSha256": "79456cf5582d2c0d1133c0bf412a8b95991c1d2564fac5a441222a9d30eaa964",
+          "currentSha256": "79456cf5582d2c0d1133c0bf412a8b95991c1d2564fac5a441222a9d30eaa964",
+          "matches": true
+        },
+        {
+          "path": "tests/native-appearance-currentness.test.cjs",
+          "recordedSha256": "fd10db2bd4e04ce26bc7055dd3ee282b7aa99cfa8da9c73c9ff64ed0a5d184a4",
+          "currentSha256": "fd10db2bd4e04ce26bc7055dd3ee282b7aa99cfa8da9c73c9ff64ed0a5d184a4",
+          "matches": true
+        },
+        {
+          "path": "tests/prayer-next-event-state.test.cjs",
+          "recordedSha256": "3671ddda05287150269e58a1ebca5b94cfcbd908965e5db1425364c8c19ff696",
+          "currentSha256": "3671ddda05287150269e58a1ebca5b94cfcbd908965e5db1425364c8c19ff696",
+          "matches": true
+        },
+        {
+          "path": "tests/prayer-presentation-residuals.test.cjs",
+          "recordedSha256": "3aac9adbce9e74e0769d4313592ffc1d69c6771ca1dcf984aac47aa66fa21e0c",
+          "currentSha256": "3aac9adbce9e74e0769d4313592ffc1d69c6771ca1dcf984aac47aa66fa21e0c",
+          "matches": true
+        },
+        {
+          "path": "tests/r0002-admission.test.cjs",
+          "recordedSha256": "47f0d9ff7f9382e80308a53741a463ce8a465f13f71dc84995f534b98da6abe3",
+          "currentSha256": "47f0d9ff7f9382e80308a53741a463ce8a465f13f71dc84995f534b98da6abe3",
+          "matches": true
+        },
+        {
+          "path": "tests/r0003-ownership.test.cjs",
+          "recordedSha256": "279a581f1f79a6b084633cfc2e1b7221e1680f92641a7032c54b177fcb47c62e",
+          "currentSha256": "279a581f1f79a6b084633cfc2e1b7221e1680f92641a7032c54b177fcb47c62e",
+          "matches": true
+        },
+        {
+          "path": "tests/r0004-boot-day.test.cjs",
+          "recordedSha256": "92f4342c939c25f37f9af260f6cbfd356b660af23489adf5b08481a7e60a2c8b",
+          "currentSha256": "92f4342c939c25f37f9af260f6cbfd356b660af23489adf5b08481a7e60a2c8b",
+          "matches": true
+        },
+        {
+          "path": "tests/r0004-currentness-controls.test.cjs",
+          "recordedSha256": "20c4ebe2e13e78a45d3ee015af07e767095ebd50afc6f20cb5f8120ef3e47a56",
+          "currentSha256": "20c4ebe2e13e78a45d3ee015af07e767095ebd50afc6f20cb5f8120ef3e47a56",
+          "matches": true
+        },
+        {
+          "path": "tests/r0005-adoption.test.cjs",
+          "recordedSha256": "b773a31b6b98e6a6ff1e023ac1068f5395a5d3367e0a5fb972706a47159bdd12",
+          "currentSha256": "b773a31b6b98e6a6ff1e023ac1068f5395a5d3367e0a5fb972706a47159bdd12",
+          "matches": true
+        },
+        {
+          "path": "tests/r0005-day-return.test.cjs",
+          "recordedSha256": "ca9a47a1f249e7638e573f5e3681c353eb623a50cf3763dfc7279b59245055f2",
+          "currentSha256": "ca9a47a1f249e7638e573f5e3681c353eb623a50cf3763dfc7279b59245055f2",
+          "matches": true
+        },
+        {
+          "path": "tests/r0006-recovery.test.cjs",
+          "recordedSha256": "46e863b386bbfe2d0c983cc9a9425271a89211e457080cbc0613ae855512fc4e",
+          "currentSha256": "46e863b386bbfe2d0c983cc9a9425271a89211e457080cbc0613ae855512fc4e",
+          "matches": true
+        },
+        {
+          "path": "tests/r0007-async-observation.test.cjs",
+          "recordedSha256": "758ed6fdc5f0315b5acd895dac1c6bca52a74c4e613c26f494473da613985cdf",
+          "currentSha256": "758ed6fdc5f0315b5acd895dac1c6bca52a74c4e613c26f494473da613985cdf",
+          "matches": true
+        },
+        {
+          "path": "tests/r0007-font-gate.test.cjs",
+          "recordedSha256": "1513ffe1b378600e372a43b5b23b99f9d7dd4fed8ce5ce38070315352d054a39",
+          "currentSha256": "1513ffe1b378600e372a43b5b23b99f9d7dd4fed8ce5ce38070315352d054a39",
+          "matches": true
+        },
+        {
+          "path": "tests/r0007-font-use.test.cjs",
+          "recordedSha256": "61bed437e90b02120d17f419bfaec0624fd3d1d7c92f29b1159414740566c341",
+          "currentSha256": "61bed437e90b02120d17f419bfaec0624fd3d1d7c92f29b1159414740566c341",
+          "matches": true
+        },
+        {
+          "path": "tests/r0007-recovery-precondition.test.cjs",
+          "recordedSha256": "b80085e90afe68b94cea4d108206e0446e97796734abb828506084ccfa44a6f4",
+          "currentSha256": "b80085e90afe68b94cea4d108206e0446e97796734abb828506084ccfa44a6f4",
+          "matches": true
+        },
+        {
+          "path": "tests/r000a-markers.test.cjs",
+          "recordedSha256": "dcfa146688ff1d17b8803dc784928ed9546a4bf93bd09b77540b1479a5a741f2",
+          "currentSha256": "dcfa146688ff1d17b8803dc784928ed9546a4bf93bd09b77540b1479a5a741f2",
+          "matches": true
+        },
+        {
+          "path": "tests/r000b-remaining.test.cjs",
+          "recordedSha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9",
+          "currentSha256": "fc2eaa3691038bdcf07986c217f8d65e9a371a3275d68c1a191dfd125a1d9cd9",
+          "matches": true
+        },
+        {
+          "path": "tests/r000c-weather.test.cjs",
+          "recordedSha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923",
+          "currentSha256": "6ea03dec5b4bddaac3955dc4b4502fbddf8c7794c920389ec139f617d15d6923",
+          "matches": true
+        },
+        {
+          "path": "tests/r000d-weather.test.cjs",
+          "recordedSha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152",
+          "currentSha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152",
+          "matches": true
+        },
+        {
+          "path": "tests/r0017-adapters.test.cjs",
+          "recordedSha256": "ca4be8789b0beb127a2e3d226dd952face79ae8412f13d8b927f9236c9faaef8",
+          "currentSha256": "ca4be8789b0beb127a2e3d226dd952face79ae8412f13d8b927f9236c9faaef8",
+          "matches": true
+        },
+        {
+          "path": "tests/r0018-prayer-row-status.test.cjs",
+          "recordedSha256": "e41c4c8e271785d5e97ddc4f4e2099b4142b13623d8c8b4aa70dfbfe1ef9c58a",
+          "currentSha256": "e41c4c8e271785d5e97ddc4f4e2099b4142b13623d8c8b4aa70dfbfe1ef9c58a",
+          "matches": true
+        },
+        {
+          "path": "tests/r0024-cloud-expiry.test.cjs",
+          "recordedSha256": "a622ef6e49028222ea16b4c30f8ba399948dfe2fb7445f33460fc05657557520",
+          "currentSha256": "a622ef6e49028222ea16b4c30f8ba399948dfe2fb7445f33460fc05657557520",
+          "matches": true
+        },
+        {
+          "path": "tests/r0024-information.test.cjs",
+          "recordedSha256": "dec2c6bf6255cdf13ac13a70bcc710a2d9afd22688cfded7bead81ff7a262a75",
+          "currentSha256": "dec2c6bf6255cdf13ac13a70bcc710a2d9afd22688cfded7bead81ff7a262a75",
+          "matches": true
+        },
+        {
+          "path": "tests/r0024-particle-origin.test.cjs",
+          "recordedSha256": "9f8ca7b0e23caf4daa6efb4aa78522696167479ffd159509b3cf1f70361633cb",
+          "currentSha256": "9f8ca7b0e23caf4daa6efb4aa78522696167479ffd159509b3cf1f70361633cb",
+          "matches": true
+        },
+        {
+          "path": "tests/r0024-response-zone.test.cjs",
+          "recordedSha256": "a73d936c49de0ceaacf7434d199f2d92c5fcdc4c1e0dd2035f9b6345e2904555",
+          "currentSha256": "a73d936c49de0ceaacf7434d199f2d92c5fcdc4c1e0dd2035f9b6345e2904555",
+          "matches": true
+        },
+        {
+          "path": "tests/r0024-weather.test.cjs",
+          "recordedSha256": "540d9107540319a4ddb087a1db43f63a1f6f7532dd11ebd9c68776ecf05307ea",
+          "currentSha256": "540d9107540319a4ddb087a1db43f63a1f6f7532dd11ebd9c68776ecf05307ea",
+          "matches": true
+        },
+        {
+          "path": "tests/r0028-closure-index.test.cjs",
+          "recordedSha256": "f0d51188d8f42f393efc34613d8434dd47d84ddde4a260ded3771c351fbbb188",
+          "currentSha256": "f0d51188d8f42f393efc34613d8434dd47d84ddde4a260ded3771c351fbbb188",
+          "matches": true
+        },
+        {
+          "path": "tests/r002b-pages-payload.test.cjs",
+          "recordedSha256": "4bff2e0397b8d8771ca1fbe61d1110eaac49fbb079dc50339ea2f6a4f214a897",
+          "currentSha256": "4bff2e0397b8d8771ca1fbe61d1110eaac49fbb079dc50339ea2f6a4f214a897",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-closure-campaign.test.cjs",
+          "recordedSha256": "a2a7e21c8c4be2d4db77366d7ab60cfa334e85702a23e83071f4ea86d15535c4",
+          "currentSha256": "a2a7e21c8c4be2d4db77366d7ab60cfa334e85702a23e83071f4ea86d15535c4",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-closure-phase.test.cjs",
+          "recordedSha256": "e2f33fb5d488b353f2982740993ca3a98ca18ecb02196d243de32b377508c90a",
+          "currentSha256": "e2f33fb5d488b353f2982740993ca3a98ca18ecb02196d243de32b377508c90a",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-closure-preview.test.cjs",
+          "recordedSha256": "62a057b35e985b74c31e8aa42cd4e98cb0081f984f496021b7bf8f497ed18458",
+          "currentSha256": "62a057b35e985b74c31e8aa42cd4e98cb0081f984f496021b7bf8f497ed18458",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-closure-renewal.test.cjs",
+          "recordedSha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a",
+          "currentSha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-closure-stellar.test.cjs",
+          "recordedSha256": "fadc5f0e1f8b59e347b965d9f25f2ab7e02cbb40bcdb165a801ab74f1dc141ac",
+          "currentSha256": "fadc5f0e1f8b59e347b965d9f25f2ab7e02cbb40bcdb165a801ab74f1dc141ac",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-closure-track-age.test.cjs",
+          "recordedSha256": "0a10ae13c2ee8a41c3cf8218844c8cdd5d3d9a2c6a5ded84d1e7626480d9bf5d",
+          "currentSha256": "0a10ae13c2ee8a41c3cf8218844c8cdd5d3d9a2c6a5ded84d1e7626480d9bf5d",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-cloud-presentation.test.cjs",
+          "recordedSha256": "3a2092e22660a8f7547b04298f8f36d7e25dec8f01e143dccc14864228202a45",
+          "currentSha256": "3a2092e22660a8f7547b04298f8f36d7e25dec8f01e143dccc14864228202a45",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-cloud-publication.test.cjs",
+          "recordedSha256": "e99030c16e9e3bcc1c72518987a5beeed5e72d6574b3859d3b363c5125c908ba",
+          "currentSha256": "e99030c16e9e3bcc1c72518987a5beeed5e72d6574b3859d3b363c5125c908ba",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-displayed-state.test.cjs",
+          "recordedSha256": "47d813b58ed8c47ca5f461974de561b11493103a80854699547f33e36161d79f",
+          "currentSha256": "47d813b58ed8c47ca5f461974de561b11493103a80854699547f33e36161d79f",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-generated-clear-scope.test.cjs",
+          "recordedSha256": "bdf44ee701c6454b0a9bd9822e2e1600c457f69c4e18a2140a085aafc49e530e",
+          "currentSha256": "bdf44ee701c6454b0a9bd9822e2e1600c457f69c4e18a2140a085aafc49e530e",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-moon-cloud-display.test.cjs",
+          "recordedSha256": "77acd6998b1b7d40474e6cb89d0c47ed5243c8ce894f4996ca1308a4c845a9ea",
+          "currentSha256": "77acd6998b1b7d40474e6cb89d0c47ed5243c8ce894f4996ca1308a4c845a9ea",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-native-steady.test.cjs",
+          "recordedSha256": "99e53ff44a524a2dd9609b9984d57dbd5bc595b91f4ccbf458f38a5ca82e9da2",
+          "currentSha256": "99e53ff44a524a2dd9609b9984d57dbd5bc595b91f4ccbf458f38a5ca82e9da2",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-preview-resume.test.cjs",
+          "recordedSha256": "1fb93bf096732141844d62b2db88d08f3218f8f223f4f552b683594ba4bf04b7",
+          "currentSha256": "1fb93bf096732141844d62b2db88d08f3218f8f223f4f552b683594ba4bf04b7",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-resume-celestial.test.cjs",
+          "recordedSha256": "f9aabfdcf00af0d6d97833f0e3d3c3caa8111d7a9dfca3eb65845cc98b539b68",
+          "currentSha256": "f9aabfdcf00af0d6d97833f0e3d3c3caa8111d7a9dfca3eb65845cc98b539b68",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-resume-prayer.test.cjs",
+          "recordedSha256": "4b7a8a3b1370f7575741309fc13f5e1198c2daf0220a0d7a55e52678d7b731f3",
+          "currentSha256": "4b7a8a3b1370f7575741309fc13f5e1198c2daf0220a0d7a55e52678d7b731f3",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-steady-parity.test.cjs",
+          "recordedSha256": "5994570a3c4e43e10ac4eebeb7364d2288e9def2600d332e1e75fb309de6494f",
+          "currentSha256": "5994570a3c4e43e10ac4eebeb7364d2288e9def2600d332e1e75fb309de6494f",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-transition-boundaries.test.cjs",
+          "recordedSha256": "bae83882ac89a504b3e621763e9faf8f0c57ad793a7d228cc833afec21312113",
+          "currentSha256": "bae83882ac89a504b3e621763e9faf8f0c57ad793a7d228cc833afec21312113",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-weather-decision-model.test.cjs",
+          "recordedSha256": "a75b0994eea16891e57113d7debe0bf8f82eecbef376b5efe80ab0614b6c4bcd",
+          "currentSha256": "a75b0994eea16891e57113d7debe0bf8f82eecbef376b5efe80ab0614b6c4bcd",
+          "matches": true
+        },
+        {
+          "path": "tests/r002f-weather-publication.test.cjs",
+          "recordedSha256": "d38ebc46195e7d4a25bb2aca1d1362673d4e1789a1116e099b3b66f568b29e03",
+          "currentSha256": "d38ebc46195e7d4a25bb2aca1d1362673d4e1789a1116e099b3b66f568b29e03",
+          "matches": true
+        },
+        {
+          "path": "tests/r0030-reset-authority-mutations.test.cjs",
+          "recordedSha256": "c617811dd06d7f75298b2fb3551c69284d76fe20efa7db9b9febc6bbfd40070d",
+          "currentSha256": "c617811dd06d7f75298b2fb3551c69284d76fe20efa7db9b9febc6bbfd40070d",
+          "matches": true
+        },
+        {
+          "path": "tests/r0030-reset-authority.test.cjs",
+          "recordedSha256": "db02e8b22f1e44a65c13ac28c5d25f308276d52246e415f2dc26e5e51a8d81e7",
+          "currentSha256": "db02e8b22f1e44a65c13ac28c5d25f308276d52246e415f2dc26e5e51a8d81e7",
+          "matches": true
+        },
+        {
+          "path": "tests/r0033-isolation-wiring.test.cjs",
+          "recordedSha256": "b88ebfbeb7fb76b4b3dd2b9b98d7e1ccf186855a2dd667efd108628b9fad55db",
+          "currentSha256": "b88ebfbeb7fb76b4b3dd2b9b98d7e1ccf186855a2dd667efd108628b9fad55db",
+          "matches": true
+        },
+        {
+          "path": "tests/r0033-isolation.test.cjs",
+          "recordedSha256": "775c1f621044b664e139114f95f4cc94b5d5630e54f3f9966b305fb55d2b9f95",
+          "currentSha256": "775c1f621044b664e139114f95f4cc94b5d5630e54f3f9966b305fb55d2b9f95",
+          "matches": true
+        },
+        {
+          "path": "tests/r0033-lunar-surface-gate.test.cjs",
+          "recordedSha256": "8d179757ee5f8ad3d80bd5dd19084c6f7b7945791095e81c27b613feeefe2fc4",
+          "currentSha256": "8d179757ee5f8ad3d80bd5dd19084c6f7b7945791095e81c27b613feeefe2fc4",
+          "matches": true
+        },
+        {
+          "path": "tests/r0033-moonlight-gate-controls.test.cjs",
+          "recordedSha256": "7f3399b39c146e629f38ad48d9fc75f45432c55025df3ff1e23bcea49784f28d",
+          "currentSha256": "7f3399b39c146e629f38ad48d9fc75f45432c55025df3ff1e23bcea49784f28d",
+          "matches": true
+        },
+        {
+          "path": "tests/r0036-acquisition-flags.test.cjs",
+          "recordedSha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a",
+          "currentSha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a",
+          "matches": true
+        },
+        {
+          "path": "tests/r0036-diagnostic-purity.test.cjs",
+          "recordedSha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148",
+          "currentSha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148",
+          "matches": true
+        },
+        {
+          "path": "tests/r0036-outcome-records.test.cjs",
+          "recordedSha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2",
+          "currentSha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2",
+          "matches": true
+        },
+        {
+          "path": "tests/r0036-v1-isolation.test.cjs",
+          "recordedSha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376",
+          "currentSha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376",
+          "matches": true
+        },
+        {
+          "path": "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+          "recordedSha256": "eb4fc1f81c0e8f855852b5c94322ba1e05bf26ed318bf3c28d054d852975b203",
+          "currentSha256": "eb4fc1f81c0e8f855852b5c94322ba1e05bf26ed318bf3c28d054d852975b203",
+          "matches": true
+        },
+        {
+          "path": "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+          "recordedSha256": "c001125c7d837f6e92852a720e4cc9a3663640cc8ec34921b39ac5df041e27a8",
+          "currentSha256": "c001125c7d837f6e92852a720e4cc9a3663640cc8ec34921b39ac5df041e27a8",
+          "matches": true
+        },
+        {
+          "path": "tests/r003a-cloud-wind-truth.test.cjs",
+          "recordedSha256": "940ca7e303083785dc1d63006ba7ccb47f9df3217771c81d085bb639807c82d8",
+          "currentSha256": "940ca7e303083785dc1d63006ba7ccb47f9df3217771c81d085bb639807c82d8",
+          "matches": true
+        },
+        {
+          "path": "tests/r003a-docs-truth.test.cjs",
+          "recordedSha256": "3bfd6d6e1c15c7503022265445e7e8fe4945615ee885c6464521f9549953f75a",
+          "currentSha256": "3bfd6d6e1c15c7503022265445e7e8fe4945615ee885c6464521f9549953f75a",
+          "matches": true
+        },
+        {
+          "path": "tests/r0041-presenter-census.test.cjs",
+          "recordedSha256": "3a9e8e099eb3ee7f209b87423e5ef85d836e764bf51d66667b811a67a0fa5637",
+          "currentSha256": "3a9e8e099eb3ee7f209b87423e5ef85d836e764bf51d66667b811a67a0fa5637",
+          "matches": true
+        },
+        {
+          "path": "tests/r0041-preview-clear.test.cjs",
+          "recordedSha256": "d72ec892ef891d63581ac97c8fa17a71d174aa149f25999f9ff8402899599996",
+          "currentSha256": "d72ec892ef891d63581ac97c8fa17a71d174aa149f25999f9ff8402899599996",
+          "matches": true
+        },
+        {
+          "path": "tests/radar-acquisition-scope.test.cjs",
+          "recordedSha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e",
+          "currentSha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e",
+          "matches": true
+        },
+        {
+          "path": "tests/render-liveness-containment.test.cjs",
+          "recordedSha256": "35df341d50f4161f7846b1fba8873b57b55bdcdd3c39bd65715a4c479fb5641a",
+          "currentSha256": "35df341d50f4161f7846b1fba8873b57b55bdcdd3c39bd65715a4c479fb5641a",
+          "matches": true
+        },
+        {
+          "path": "tests/site-elevation-binding.test.cjs",
+          "recordedSha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918",
+          "currentSha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918",
+          "matches": true
+        },
+        {
+          "path": "tests/timezone-authority-state.test.cjs",
+          "recordedSha256": "351bf74f026962604915c8e15edb90c7e8a75d7a48ff1eceb8933375ba6e0110",
+          "currentSha256": "351bf74f026962604915c8e15edb90c7e8a75d7a48ff1eceb8933375ba6e0110",
+          "matches": true
+        },
+        {
+          "path": "tests/v1_limitations.test.cjs",
+          "recordedSha256": "d7d2e219c8db2f5def522335cecc425acacab499e74b1bfcdfb73c1a0bcf9e87",
+          "currentSha256": "d7d2e219c8db2f5def522335cecc425acacab499e74b1bfcdfb73c1a0bcf9e87",
+          "matches": true
+        },
+        {
+          "path": "tests/vm-watchdog.test.cjs",
+          "recordedSha256": "20a252bfeb1c10737da2a475b91afee481c65f4fec046abac0d63cbe413861ba",
+          "currentSha256": "20a252bfeb1c10737da2a475b91afee481c65f4fec046abac0d63cbe413861ba",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-effects-contract.test.cjs",
+          "recordedSha256": "f039d00f2abca177c85fd13f4f56aa4795beb004477afbe1c91228eef6a4c3c0",
+          "currentSha256": "f039d00f2abca177c85fd13f4f56aa4795beb004477afbe1c91228eef6a4c3c0",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-no-timetable-handoff.test.cjs",
+          "recordedSha256": "3ace309151acc8b93811c9f6f933d90bcc8280e34afa98f84f7ed71023e120b1",
+          "currentSha256": "3ace309151acc8b93811c9f6f933d90bcc8280e34afa98f84f7ed71023e120b1",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-no-timetable-withdrawal.test.cjs",
+          "recordedSha256": "474c1f1de4cd845607e2f6428772d3d846c88d034e2afd09f6d2910f72f8ff2c",
+          "currentSha256": "474c1f1de4cd845607e2f6428772d3d846c88d034e2afd09f6d2910f72f8ff2c",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-preview-range.test.cjs",
+          "recordedSha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb",
+          "currentSha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "recordedSha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb",
+          "currentSha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-renewal-mutations.test.cjs",
+          "recordedSha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201",
+          "currentSha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-renewal-state.test.cjs",
+          "recordedSha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610",
+          "currentSha256": "0d7d3bb2fee4cefbd31f41a94108e431d77501ecbca51f45e6b6f30bb3e44610",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-retry-clock-mutations.test.cjs",
+          "recordedSha256": "159da26d2846e02ac3dfcfa6905da14ec229ca7e48438b08615ac5bb6f971f1f",
+          "currentSha256": "159da26d2846e02ac3dfcfa6905da14ec229ca7e48438b08615ac5bb6f971f1f",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-retry-clock-state.test.cjs",
+          "recordedSha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac",
+          "currentSha256": "234f6abd32830cd46256e7349f60aff86816915c32e52c9ffab357a9a1ffb8ac",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-withdrawal-authority.test.cjs",
+          "recordedSha256": "3d88dafc9c6b7578e18ca872c939483dab6ec525db95f30632278344714cc846",
+          "currentSha256": "3d88dafc9c6b7578e18ca872c939483dab6ec525db95f30632278344714cc846",
+          "matches": true
+        },
+        {
+          "path": "tests/weather-withdrawal-mutations.test.cjs",
+          "recordedSha256": "7ead50e9343c3a0a7a5cacd926ff7a87f72428c9950fd1de47287af2190491a0",
+          "currentSha256": "7ead50e9343c3a0a7a5cacd926ff7a87f72428c9950fd1de47287af2190491a0",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [
+          {
+            "case": "R0003 join: obsolete acquisition cannot install/persist or clear successor attempt",
+            "id": "R28-L01"
+          },
+          {
+            "case": "R000D join: unresolving JSON and image bodies settle within accepted deadline",
+            "id": "R28-L02"
+          },
+          {
+            "case": "R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld",
+            "id": "R28-L03"
+          },
+          {
+            "case": "native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence",
+            "id": "R28-L04"
+          }
+        ],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0001-date-sinks": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0001-date-sinks.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "log": "r0001-date-sinks.log",
+      "logSha256": "12ae9ae96be716bdd843c68aa658f33d12ae1df63432cc11b30073b1150f92b9",
+      "parsedCaseCount": 13,
+      "namedCaseStates": {
+        "pass": 13
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0001-date-sinks.cjs",
+          "recordedSha256": "3bda3752f2dd7be658561ea327f570a00f9d6c048b4114d88432c6e4651e4b8e",
+          "currentSha256": "3bda3752f2dd7be658561ea327f570a00f9d6c048b4114d88432c6e4651e4b8e",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0007-countdown": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0007-countdown.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "r0007-countdown.log",
+      "logSha256": "1c51dafaa769c1b7924a37cb923b3190700a449a39fde9913bc322d1a000fc35",
+      "parsedCaseCount": 23,
+      "namedCaseStates": {
+        "pass": 23
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete TAP terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0007-countdown.cjs",
+          "recordedSha256": "ba08ccb04d8cca6c974dff58d63e989dcf5c34d2b80a1a81898e92c352c02ea5",
+          "currentSha256": "ba08ccb04d8cca6c974dff58d63e989dcf5c34d2b80a1a81898e92c352c02ea5",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0008-timezone": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0008-timezone.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "r0008-timezone.log",
+      "logSha256": "d4336d4b5bc5d561960a3b3b3c59ddf1cd6765bcf4bdfa0ae077eb0f84c03e4e",
+      "parsedCaseCount": 37,
+      "namedCaseStates": {
+        "pass": 37
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete TAP terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0008-timezone.cjs",
+          "recordedSha256": "726170cc98c4eecbf07b67d43c28f31177750a5b640b74ad273126884eba549c",
+          "currentSha256": "726170cc98c4eecbf07b67d43c28f31177750a5b640b74ad273126884eba549c",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0009-date-selection": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0009-date-selection.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "log": "r0009-date-selection.log",
+      "logSha256": "9d169122f8ea781e65ad86c7ec604abef225b67d490198035cb126dc53af8563",
+      "parsedCaseCount": 22,
+      "namedCaseStates": {
+        "pass": 22
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0009-date-selection.cjs",
+          "recordedSha256": "37d3d1d3ddee84314586035643302ad5b104e563359608af1266cc7b0668e16e",
+          "currentSha256": "37d3d1d3ddee84314586035643302ad5b104e563359608af1266cc7b0668e16e",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r000f-intent": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r000f-intent.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "log": "r000f-intent.log",
+      "logSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694",
+      "parsedCaseCount": 21,
+      "namedCaseStates": {
+        "pass": 21
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r000f-intent.cjs",
+          "recordedSha256": "273bdec89aea2f58921114ec14272f30703a40363afa3ec2ad3552058defe7e8",
+          "currentSha256": "273bdec89aea2f58921114ec14272f30703a40363afa3ec2ad3552058defe7e8",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r000f-reset": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r000f-reset.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "log": "r000f-reset.log",
+      "logSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e",
+      "parsedCaseCount": 9,
+      "namedCaseStates": {
+        "pass": 9
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r000f-reset.cjs",
+          "recordedSha256": "cc758ef59a7391e0276eac13e52a00b1d2ab0e8d87dd6a8b314981fb107b593c",
+          "currentSha256": "cc758ef59a7391e0276eac13e52a00b1d2ab0e8d87dd6a8b314981fb107b593c",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0010-preferences": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0010-preferences.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "log": "r0010-preferences.log",
+      "logSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f",
+      "parsedCaseCount": 9,
+      "namedCaseStates": {
+        "pass": 9
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0010-preferences.cjs",
+          "recordedSha256": "5345a1037c3442188f4f1ad977c0f7daab1f6dd33fda9147aa6d6f7601df091c",
+          "currentSha256": "5345a1037c3442188f4f1ad977c0f7daab1f6dd33fda9147aa6d6f7601df091c",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0011-storage": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0011-storage.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "log": "r0011-storage.log",
+      "logSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c",
+      "parsedCaseCount": 18,
+      "namedCaseStates": {
+        "pass": 18
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0011-storage.cjs",
+          "recordedSha256": "e5372c2ab6dc738a5fdf6df1701cd96b6b45ec47453cefd44d14cf831242b63d",
+          "currentSha256": "e5372c2ab6dc738a5fdf6df1701cd96b6b45ec47453cefd44d14cf831242b63d",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0012-clipboard": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0012-clipboard.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "log": "r0012-clipboard.log",
+      "logSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499",
+      "parsedCaseCount": 11,
+      "namedCaseStates": {
+        "pass": 11
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0012-clipboard.cjs",
+          "recordedSha256": "e141b31ea2c14d8c8eeccbc87821d4b34f5df51060b795c557254cc359776d15",
+          "currentSha256": "e141b31ea2c14d8c8eeccbc87821d4b34f5df51060b795c557254cc359776d15",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0012-effects": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0012-effects.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "log": "r0012-effects.log",
+      "logSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40",
+      "parsedCaseCount": 3,
+      "namedCaseStates": {
+        "pass": 3
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0012-effects.cjs",
+          "recordedSha256": "b8de4b709b5568b4d38bdc800754b7014f8010ceb8f1432b25dbfb3f717040e4",
+          "currentSha256": "b8de4b709b5568b4d38bdc800754b7014f8010ceb8f1432b25dbfb3f717040e4",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0017-cloud-visibility": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-cloud-visibility.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "log": "r0017-cloud-visibility.log",
+      "logSha256": "26f61d51a8dfa1e80c8018e7682a0d29e74d6a4b929141f48cc162399638516d",
+      "parsedCaseCount": 39,
+      "namedCaseStates": {
+        "pass": 39
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0017-cloud-visibility.cjs",
+          "recordedSha256": "b37fa7ef2e8ab11389b910b8f17b62b4adaa258ac7ec6121df6d55c3fc873df4",
+          "currentSha256": "b37fa7ef2e8ab11389b910b8f17b62b4adaa258ac7ec6121df6d55c3fc873df4",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0017-contract": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-contract.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "log": "r0017-contract.log",
+      "logSha256": "213f1a235f2980e27ea1b584afeae86c2379257e970fe3e39793649df56880e5",
+      "parsedCaseCount": 35,
+      "namedCaseStates": {
+        "pass": 35
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0017-contract.cjs",
+          "recordedSha256": "99bb97328b77c8aa7019989bc50e102ec1e13da6a0fd9f12396c7003d8f71dd3",
+          "currentSha256": "99bb97328b77c8aa7019989bc50e102ec1e13da6a0fd9f12396c7003d8f71dd3",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0017-transport": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "log": "r0017-transport.log",
+      "logSha256": "6679581ec9461e3132bb86f88bf71adbf5199d20383f94584fe1ba6f89ff693a",
+      "parsedCaseCount": 32,
+      "namedCaseStates": {
+        "pass": 32
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0017-transport.cjs",
+          "recordedSha256": "530c453f3d6a705ec3a10f47aad57764407184c6e45b75d713c64dbea74c9773",
+          "currentSha256": "530c453f3d6a705ec3a10f47aad57764407184c6e45b75d713c64dbea74c9773",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0017-weather": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-weather.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "log": "r0017-weather.log",
+      "logSha256": "e56bb884790ed5a964108c7d63500c559a3b1969b6b1779205b782ff86b410f3",
+      "parsedCaseCount": 6,
+      "namedCaseStates": {
+        "pass": 6
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0017-weather.cjs",
+          "recordedSha256": "cc69d9c23c4de3d7fc8dcf8e5734f7cccd02097c3a9267980ea7258cae8e26a3",
+          "currentSha256": "cc69d9c23c4de3d7fc8dcf8e5734f7cccd02097c3a9267980ea7258cae8e26a3",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0018-appearance": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-appearance.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "log": "r0018-appearance.log",
+      "logSha256": "d02ab49ba30da97025b8dc3bc478cabfb3eabd58403168384a34b37db891771e",
+      "parsedCaseCount": 17,
+      "namedCaseStates": {
+        "pass": 17
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0018-appearance.cjs",
+          "recordedSha256": "6c565d3c93ec793e2ef86ee63422bbac5a18de6f4443252d4fd0de4cb4563f94",
+          "currentSha256": "6c565d3c93ec793e2ef86ee63422bbac5a18de6f4443252d4fd0de4cb4563f94",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0018-timetable-contrast": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-timetable-contrast.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "log": "r0018-timetable-contrast.log",
+      "logSha256": "30bda94f1958cac803a08efb9638804f5992797939d121f6f657016f88d54e85",
+      "parsedCaseCount": 11,
+      "namedCaseStates": {
+        "pass": 11
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0018-timetable-contrast.cjs",
+          "recordedSha256": "6d25bbafd0d7755e91a19113ab062a5ed8a56bd182a40346e7fbb8860855fdb0",
+          "currentSha256": "6d25bbafd0d7755e91a19113ab062a5ed8a56bd182a40346e7fbb8860855fdb0",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [
+        {
+          "recorded": {
+            "locator": "ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html",
+            "available": true,
+            "blob": "e62cd75847e6d0db50ae3cd64b2f20bd158050f3",
+            "reason": null
+          },
+          "current": {
+            "locator": "ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html",
+            "available": true,
+            "blob": "e62cd75847e6d0db50ae3cd64b2f20bd158050f3",
+            "reason": null
+          },
+          "blobSha256": "d4e3f084aea7d264a5c790268a21aa015b5e565e1feb9ad853d953c1c8a7b26f",
+          "matches": true
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r0019-date-disclosure": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0019-date-disclosure.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "log": "r0019-date-disclosure.log",
+      "logSha256": "16eb22c3c332c480993c18d0e8d34ec6c77df027e7d4f872ae5a6c670ecc3c4c",
+      "parsedCaseCount": 16,
+      "namedCaseStates": {
+        "pass": 16
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete named result array",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r0019-date-disclosure.cjs",
+          "recordedSha256": "c859dc81a8bb6101e45e88bdec29eeef6fe46d3bc050ffa4239e762ef0a8d701",
+          "currentSha256": "c859dc81a8bb6101e45e88bdec29eeef6fe46d3bc050ffa4239e762ef0a8d701",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    },
+    "r001a-radio": {
+      "actualArgv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001a-radio.cjs"
+      ],
+      "status": "PASS",
+      "actualProducerExit": 0,
+      "executionState": "exited",
+      "counts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "log": "r001a-radio.log",
+      "logSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd",
+      "parsedCaseCount": 8,
+      "namedCaseStates": {
+        "pass": 8
+      },
+      "outputComplete": true,
+      "checks": {
+        "sourceFilesCurrent": true,
+        "historyCurrent": true,
+        "historyPopulationExact": true,
+        "outputReproducedExactly": true,
+        "actualExited": true,
+        "actualExitMatchesReported": true,
+        "terminalLifecycle": true,
+        "noUnexpectedLedgerDisposition": true,
+        "ledgerReadbackReproducedExactly": true,
+        "terminalClassificationFieldsReproducedExactly": true,
+        "commandAcceptableUnderDeclaredBaseline": true
+      },
+      "preLedgerClassification": {
+        "status": "PASS",
+        "reason": "complete case lines and matching JSON terminal",
+        "exitCode": 0,
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        },
+        "outOfPopulationCases": null,
+        "outOfPopulationCount": null,
+        "outOfPopulationReason": null,
+        "rowPopulationError": null
+      },
+      "inputReadback": [
+        {
+          "path": "tests/r001a-radio.cjs",
+          "recordedSha256": "54c1d5fc51d51dbd35e3d61799a9de1df578ab18cb21ac234d4d35c5f31493c1",
+          "currentSha256": "54c1d5fc51d51dbd35e3d61799a9de1df578ab18cb21ac234d4d35c5f31493c1",
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "recordedSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "currentSha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "recordedSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "currentSha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "matches": true
+        }
+      ],
+      "historicalInputReadback": [],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "noWholeCommandPassInferredFromDeclaredStatus": true
+    }
+  }
+}

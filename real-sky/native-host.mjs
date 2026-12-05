@@ -55,10 +55,11 @@ export function encodeNativeDisplayInto(linear,exposure,bytes,offset=0){
  * nativeForeground with the SAME captured cloud/Moon bytes and calendar mask;
  * the tail repeats the raw-frame encode. Gain 1 reproduces the displayed bytes
  * exactly. Inside the opaque calendar disc (mask 0) the stellar term is zero,
- * so no gain can put star light there. Atmosphere/diffuse are never scaled. */
-export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.height,cloudRGBA,moonRGBA}={}){
- const sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,stellar=raster.stellarLinear,raw=raster.linear,E=raster.effectiveExposure,split=raster.width*rows;
- if(!stellar||!sky||!raw||raw.length!==raster.width*raster.height*3||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA?.length!==split*4)throw new RangeError('Refined scintillation inputs');
+ * so no gain can put star light there. Scintillation never scales gas/diffuse;
+ * the separate current-diffuse presentation gain matches the composed frame. */
+export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.height,cloudRGBA,moonRGBA,cloudGain=1}={}){
+ const sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,diffuseGain=raster.diffusePresentationGain??1,stellar=raster.stellarLinear,raw=raster.linear,E=raster.effectiveExposure,split=raster.width*rows;
+ if(!stellar||!sky||!raw||raw.length!==raster.width*raster.height*3||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA?.length!==split*4||!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Refined scintillation inputs');
  return (indices,gains)=>{
   const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
   for(let j=0;j<n;j++)if(indices[j]<split)head++;
@@ -66,11 +67,11 @@ export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.h
   let h=0,t=0;
   for(let j=0;j<n;j++){
    const p=indices[j],g=gains[j];if(!Number.isFinite(g)||g<0)throw new RangeError('Scintillation gain');
-   if(p<split){const m=mask?mask[p]:1;for(let k=0;k<3;k++){const i=3*p+k;base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];}
+   if(p<split){const m=mask?mask[p]:1;for(let k=0;k<3;k++){const i=3*p+k;base[3*h+k]=sky[i]+(stellar[i]*g+diffuseGain*(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];}
     for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
    else{for(let k=0;k<3;k++){const i=3*p+k;tail[3*t+k]=raw[i]+(g-1)*stellar[i];}tailAt[t++]=j;}
   }
-  const headBytes=head?encodeNativeDisplay(nativeForeground(base,{cloudRGBA:cloud,moonRGBA:moon,atmosphereLinear:gas,exposure:E}).linear,E):null,tailBytes=t?encodeNativeDisplay(tail,E):null;
+  const headBytes=head?encodeNativeDisplay(nativeForeground(base,{cloudRGBA:cloud,moonRGBA:moon,atmosphereLinear:gas,exposure:E,cloudGain}).linear,E):null,tailBytes=t?encodeNativeDisplay(tail,E):null;
   for(let i=0;i<head;i++)out.set(headBytes.subarray(4*i,4*i+4),4*headAt[i]);
   for(let i=0;i<t;i++)out.set(tailBytes.subarray(4*i,4*i+4),4*tailAt[i]);
   return out;
@@ -177,18 +178,21 @@ export function startNativeSky(pack,workerSource,physical){
   // silently preserve a pair whose permission has already ended.
   compositionFailed(error,frame,job);
  }
- function publishComposition(solarMask,capture,resource){
+ function publishComposition(baseSolarMask,capture,resource){
   const {acceptedJob,shown,image,bottom,rows,presentation,joined,started,held}=capture;
   if(disposed)return false;
   const accepted=snapshot();
   if(accepted.presentationDeferred||!display.admissible(shown,acceptedJob,accepted,performance.now()))return false;
   const cloudStats={maxCloudAlpha:joined.diagnostics.maxCloudAlpha,meanCloudAlpha:joined.diagnostics.meanCloudAlpha*rows/530};
+  const baseCloudStats={maxCloudAlpha:joined.diagnostics.baseMaxCloudAlpha,meanCloudAlpha:joined.diagnostics.baseMeanCloudAlpha*rows/530};
   const pair={cloudRGBA:capture.cloudRGBA,resource,cloudAuthority:capture.pairCloudAuthority??capture.cloudAuthority,
-   cloudStats,cloudVisual:capture.cloudVisual,capturedAt:capture.pairCapturedAt??started,deadline:capture.pairDeadline??undefined};
+   cloudStats:baseCloudStats,cloudVisual:capture.cloudVisual,capturedAt:capture.pairCapturedAt??started,deadline:capture.pairDeadline??undefined,
+   gain:capture.cloudGain,contribution:capture.cloudContribution};
   if(!display.pairAdmissible(pair,accepted,performance.now(),{held}))return composeOverDisplayedPair(accepted,{force:true});
+  const solarMask=display.solarMask(pair);
   const wasComposed=card.classList.contains('real-sky-composed');card.classList.add('real-sky-composed');
-  const detailClouds=held||capture.detailClouds||capture.cloudVisual&&capture.cloudVisual!==host.cloudVisual?.()?
-   {rgba:capture.cloudRGBA,width:canvas.width,height:canvas.height,rows}:undefined;
+  const detailClouds=held||capture.detailClouds||capture.cloudGain!==1||capture.cloudVisual&&capture.cloudVisual!==host.cloudVisual?.()?
+   {rgba:capture.cloudRGBA,width:canvas.width,height:canvas.height,rows,gain:capture.cloudGain}:undefined;
   try{window.SalahMoonDetail?.compose(shown,encodeNativeDisplay,detailClouds);}
   catch(error){if(!wasComposed)card.classList.remove('real-sky-composed');throw error;}
   const published=snapshot(),now=performance.now();
@@ -204,8 +208,9 @@ export function startNativeSky(pack,workerSource,physical){
    presentation:shown.raster.displayPresentation??null,retained:false,stellarUtcMs:display.state.stellarUtcMs,prepared:!!shown.nativeDisplay,
    gasOriginUtcMs:display.state.gasOriginUtcMs,displayOnly:!!shown.nativeDisplay||held||!nativeResultCurrent(acceptedJob,published)};
   status.lease=!nativeResultCurrent(acceptedJob,published)?{reason:'weather successor preparation',authority:'none (display only)'}:null;
-  previousPresentation=presentation;previousSolarMask=solarMask;previousSolarResource=resource;status.presentationDraws++;
-  status.last??={};status.last.composition={...capture.native,...joined.diagnostics,...cloudStats,updatedRows:rows,totalRows:530};
+  previousPresentation=presentation;previousSolarMask=baseSolarMask;previousSolarResource=resource;status.presentationDraws++;
+  status.last??={};status.last.composition={...capture.native,...joined.diagnostics,...cloudStats,
+   baseMaxCloudAlpha:baseCloudStats.maxCloudAlpha,baseMeanCloudAlpha:baseCloudStats.meanCloudAlpha,updatedRows:rows,totalRows:530};
   card.classList.add('real-sky-composed');canvas.style.visibility='visible';lastCompose=performance.now();
   status.last.composition.lastComposeMs=lastCompose-started;
   if(image.height===canvas.height)repaintFull=false;
@@ -215,11 +220,13 @@ export function startNativeSky(pack,workerSource,physical){
  function buildComposition(shown,started,held=null,freshCapture=null){
   const acceptedJob=job,bottom=foreground.bottom(),rows=nativeForegroundRows(530,bottom,previousMoonBottom);
   const capture=freshCapture??foreground.capture(rows),geometry=calendarGeometry(rows);
+  const contribution=held?.contribution??display.contribution(snapshot(),started);
+  capture.cloudContribution=contribution;capture.cloudGain=contribution.gain;
   if(held){
    const clouds=new Uint8ClampedArray(capture.cloudRGBA.length);clouds.set(held.cloudRGBA.subarray(0,Math.min(held.cloudRGBA.length,clouds.length)));
    capture.cloudRGBA=clouds;capture.cloudVisual=held.cloudVisual??null;capture.native={...capture.native,heldCloudCapture:true};
   }
-  const presentation={frame:shown,rows,maskKey:geometry.key,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA,cloudAuthority:capture.cloudAuthority};
+  const presentation={frame:shown,rows,maskKey:geometry.key,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA,cloudAuthority:capture.cloudAuthority,cloudGain:capture.cloudGain};
   if(!held&&!repaintFull&&sameNativePresentation(previousPresentation,presentation))return {skip:true,capture,presentation,started};
   const raster=shown.raster,base=nativeCalendarRegion(raster,geometry.mask(),rows);
   const joined=nativeForeground(base,{...capture,atmosphereLinear:(raster.skyBackgroundLinear??raster.backgroundLinear).subarray(0,base.length),exposure:raster.effectiveExposure});
@@ -264,7 +271,7 @@ export function startNativeSky(pack,workerSource,physical){
   // foreground below; accepted-job replacement never owns this fast path.
   if(frame===captured.acceptedFrame&&job===captured.acceptedJob&&captured.shown===frame&&!frame.nativeDisplay&&
      now-captured.started<NATIVE_DISPLAY_PAIR_MS&&display.admissible(captured.shown,job,state,now)&&
-     display.pairAdmissible({...captured,resource,capturedAt:captured.started},state,now))return publishComposition(mask,captured,resource);
+     display.pairAdmissible({...captured,resource,capturedAt:captured.started,gain:captured.cloudGain,contribution:captured.cloudContribution},state,now))return publishComposition(mask,captured,resource);
   const shown=display.offer('refined',frame,job,state,now);if(!shown)return false;
   const rows=nativeForegroundRows(530,foreground.bottom(),previousMoonBottom),fresh=foreground.capture(rows);
   const matches=sameNativeCloudAlpha(fresh.cloudRGBA,captured.cloudRGBA);
@@ -293,10 +300,12 @@ export function startNativeSky(pack,workerSource,physical){
     if(solarPublication.pending){composeOverDisplayedPair(state);return;}
     const capture=buildComposition(shown,now);
     if(capture.skip){
-     window.SalahMoonDetail?.compose(shown,encodeNativeDisplay);
+     const actual=capture.capture,detailClouds=actual.cloudGain!==1?{rgba:actual.cloudRGBA,width:canvas.width,height:canvas.height,rows:capture.presentation.rows,gain:actual.cloudGain}:undefined;
+     window.SalahMoonDetail?.compose(shown,encodeNativeDisplay,detailClouds);
      const current=snapshot(),at=performance.now(),native=capture.capture.native;
      const pair={cloudRGBA:capture.capture.cloudRGBA,resource:previousSolarResource,cloudAuthority:capture.capture.cloudAuthority,
       cloudVisual:capture.capture.cloudVisual,cloudStats:{maxCloudAlpha:native.maxCloudAlpha,meanCloudAlpha:native.meanCloudAlpha},capturedAt:now};
+     pair.gain=actual.cloudGain;pair.contribution=actual.cloudContribution;
      if(!display.admissible(shown,job,current,at))return;
      if(!display.pairAdmissible(pair,current,at))return composeOverDisplayedPair(current,{force:true});
      // The bytes already installed are exactly this candidate's bytes. Their
@@ -304,7 +313,9 @@ export function startNativeSky(pack,workerSource,physical){
      // otherwise a zero-progress origin can wait forever behind a cache hit.
      display.commit('refined',shown,job,pair,current,at);
      status.presentationSkips++;lastCompose=performance.now();previousPresentation=capture.presentation;
-     if(status.last?.composition)Object.assign(status.last.composition,capture.capture.native,{lastComposeMs:lastCompose-now});
+     if(status.last?.composition)Object.assign(status.last.composition,native,{cloudGain:actual.cloudGain,
+      baseMaxCloudAlpha:native.maxCloudAlpha,baseMeanCloudAlpha:native.meanCloudAlpha,
+      maxCloudAlpha:native.maxCloudAlpha*actual.cloudGain,meanCloudAlpha:native.meanCloudAlpha*actual.cloudGain,lastComposeMs:lastCompose-now});
      card.classList.add('real-sky-composed');canvas.style.visibility='visible';return;
     }
     const reuse=previousSolarMask!==null&&previousPresentation?.rows===capture.rows&&sameNativeCloudAlpha(previousPresentation.cloudRGBA,capture.cloudRGBA);
@@ -386,7 +397,7 @@ export function startNativeSky(pack,workerSource,physical){
    // The calendar mask is a pure function of its geometry key: reuse it while the key holds.
    if(scintillationMask?.key!==geometry.key)scintillationMask={key:geometry.key,mask:geometry.mask()};
    const mask=scintillationMask.mask;
-   return {...scintillation.geometry(canvas,now),planKey:shown.maskKey??'none',sources:paintedFrame.sources??[],mask,maskRows:shown.rows,width:paintedFrame.raster.width,height:paintedFrame.raster.height,pixels:nativeRefinedScintillationPixels(paintedFrame.raster,{mask,rows:shown.rows,cloudRGBA:shown.cloudRGBA,moonRGBA:shown.moonRGBA}),put:(image,x,y,rects)=>{if(!patchCanvas||patchCanvas.width!==image.width||patchCanvas.height!==image.height){patchCanvas=document.createElement('canvas');patchCanvas.width=image.width;patchCanvas.height=image.height;}patchCanvas.getContext('2d').putImageData(image,0,0);if(!rects)ctx.drawImage(patchCanvas,x,y);else for(const [rx,ry,w,h] of rects)ctx.drawImage(patchCanvas,rx-x,ry-y,w,h,rx,ry,w,h);},createImageData:(w,h)=>new ImageData(w,h)};
+   return {...scintillation.geometry(canvas,now),planKey:shown.maskKey??'none',sources:paintedFrame.sources??[],mask,maskRows:shown.rows,width:paintedFrame.raster.width,height:paintedFrame.raster.height,pixels:nativeRefinedScintillationPixels(paintedFrame.raster,{mask,rows:shown.rows,cloudRGBA:shown.cloudRGBA,moonRGBA:shown.moonRGBA,cloudGain:shown.cloudGain}),put:(image,x,y,rects)=>{if(!patchCanvas||patchCanvas.width!==image.width||patchCanvas.height!==image.height){patchCanvas=document.createElement('canvas');patchCanvas.width=image.width;patchCanvas.height=image.height;}patchCanvas.getContext('2d').putImageData(image,0,0);if(!rects)ctx.drawImage(patchCanvas,x,y);else for(const [rx,ry,w,h] of rects)ctx.drawImage(patchCanvas,rx-x,ry-y,w,h,rx,ry,w,h);},createImageData:(w,h)=>new ImageData(w,h)};
   },
   // The refined sky stays: the next composition (forced now) repaints every row from the displayed frame.
   repaint(){repaintFull=true;lastCompose=-Infinity;},

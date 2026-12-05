@@ -82,6 +82,39 @@ function ancestry(frame) {
   return depth;
 }
 
+// Observe the real per-display operators without replacing their arithmetic or
+// returned objects. Numerical source-array custody supplies origin; endpoint
+// labels and display metadata never manufacture a measured origin. Per-instance
+// wrappers leave simultaneous fixture instances and module prototypes alone.
+function observeGasCustody(display, gasTimes) {
+  if (!display) return;
+  if (display.gasOperator?.at) {
+    const original = display.gasOperator.at;
+    display.gasOperator.at = function(input, weight) {
+      const a = gasTimes.get(input.from.gasLinear ?? input.from.gasRGBA);
+      const b = gasTimes.get(input.to.gasLinear ?? input.to.gasRGBA);
+      const value = original.call(this, input, weight);
+      const origin = weight === 0 ? a : weight === 1 ? b :
+        Number.isFinite(a) && Number.isFinite(b) ? Math.min(a, b) : undefined;
+      const borrowed = [input.from.gasLinear, input.from.gasRGBA, input.to.gasLinear, input.to.gasRGBA].includes(value.gasLinear);
+      if (!borrowed && !gasTimes.has(value.gasLinear) && Number.isFinite(origin)) gasTimes.set(value.gasLinear, origin);
+      return value;
+    };
+  }
+  if (display.lightJoin?.join) {
+    const original = display.lightJoin.join;
+    display.lightJoin.join = function(input) {
+      const origin = gasTimes.get(input.gasLinear ?? input.gasRGBA);
+      const value = original.call(this, input);
+      if (Number.isFinite(origin)) {
+        for (const array of [value.raster.skyBackgroundLinear, value.raster.backgroundLinear, value.raster.gasRGBA])
+          if (array && array !== input.gasLinear && array !== input.gasRGBA && !gasTimes.has(array)) gasTimes.set(array, origin);
+      }
+      return value;
+    };
+  }
+}
+
 async function hostRig({
   root = productRoot(), lanes = ['preview', 'refined'], weather = WEATHER.clear,
   alpha = 120, workerMs = 300, decodeMs = 0, displayMs = 0, gasScale = 1, reduced = false,
@@ -170,7 +203,7 @@ async function hostRig({
     stellarSamples.push({at:now,utcMs:job.observer.utcMs,atmosphere:{...optical},value});
     linear[p]=linear[p+1]=linear[p+2]=value;
     stellarTimes.set(linear,job.observer.utcMs);
-    return {linear,width:WIDTH,height:HEIGHT,drawn:1,sources:[],diagnostics:{utcMs:job.observer.utcMs}};
+    return {linear,width:WIDTH,height:HEIGHT,drawn:1,sources:[],sample:{identity:job.native.identity,utcMs:job.observer.utcMs,physicalState:_physical??null,atmosphere:optical},diagnostics:{utcMs:job.observer.utcMs,quality:'controlled fixture stars'}};
   }
   function render(job, value, scale=1) {
     const gas = gasOf(value)*scale, length=WIDTH*HEIGHT*3, sky=new Float64Array(length);
@@ -201,7 +234,7 @@ async function hostRig({
           const engine=Object.create(NativeDisplayEngine.prototype);
           Object.assign(engine,{endpoints:null,stars:null,samples:0,disposed:false,catalogue:{stars:[]},identity:{sha256:'controlled-catalogue',totalRecords:0},quality:'controlled-catalogue'});
           engine.sample=function(job,atmosphere){
-            const sampled=stars(job,null,null,atmosphere),sample={id:++this.samples,key:String(job.observer.utcMs),utcMs:job.observer.utcMs,atmosphere,
+            const sampled=stars(job,null,null,atmosphere),sample={id:++this.samples,identity:job.native.identity,key:String(job.observer.utcMs),utcMs:job.observer.utcMs,atmosphere,
               physicalState:{sun:{altDeg:30},moon:{altDeg:-10}},linear:sampled.linear,sources:[],drawn:1,sampleMs:0};
             this.stars=sample;return {sample,sampled:true};
           };
@@ -296,6 +329,7 @@ async function hostRig({
     const start=lane==='preview'?'startNativeSkyPreview()':'startNativeSky({}, "", true)';
     vm.runInContext(`(()=>{${executable}\n${start};})()`,sandbox,{filename:sourceFiles[lane]});
   }
+  observeGasCustody(windows.SalahSkyDisplay, gasTimes);
   const visible = lane => {
     const canvas=canvases.find(value=>laneOf(value)===lane&&!value.removed);
     return !!canvas&&canvas.style.visibility==='visible'&&(lane==='refined'?classes.has('real-sky-composed'):classes.has('real-sky-preview-ready')&&!classes.has('real-sky-composed'));
@@ -332,4 +366,4 @@ async function hostRig({
   await flush();return rig;
 }
 
-module.exports={hostRig,productRoot,WEATHER,UTC,WIDTH,HEIGHT,RGB_BYTES,gasOf,starValue,moonTag,retained,ancestry,flush};
+module.exports={hostRig,productRoot,WEATHER,UTC,WIDTH,HEIGHT,RGB_BYTES,gasOf,starValue,moonTag,retained,ancestry,flush,observeGasCustody};

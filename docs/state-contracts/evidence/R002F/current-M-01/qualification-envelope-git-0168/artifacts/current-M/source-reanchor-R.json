@@ -1,0 +1,1079 @@
+{
+  "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+  "main": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "candidateSourceSha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12",
+  "originalDistinctSReferences": 30,
+  "mappedSReferences": 30,
+  "missingSReferences": [],
+  "unexpectedSReferences": [],
+  "rows": [
+    {
+      "originalSReferences": [
+        "1369-1378"
+      ],
+      "semanticScope": "strict independent source/receipt eligibility",
+      "locators": {
+        "main": [
+          {
+            "line": 1511,
+            "anchor": "function weatherEligibility(",
+            "text": "function weatherEligibility(w,now=Date.now()){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1514,
+            "anchor": "function weatherEligibility(",
+            "text": "function weatherEligibility(w,now=Date.now(),target=currentWeatherTarget()){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1272-1279",
+        "1269-1279",
+        "1276"
+      ],
+      "semanticScope": "gate order and selected/current+track shortcut; preview shortcut is explicitly attributed",
+      "locators": {
+        "main": [
+          {
+            "line": 1352,
+            "anchor": "function retryGate(",
+            "text": "function retryGate(kind,now=Date.now(),elapsed=_RAFNOW()){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1355,
+            "anchor": "function retryGate(",
+            "text": "function retryGate(kind,now=Date.now(),elapsed=_RAFNOW()){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3875"
+      ],
+      "semanticScope": "unchanged ordinary elapsed poll opportunity",
+      "locators": {
+        "main": [
+          {
+            "line": 4398,
+            "anchor": "if(!ADVANCING && rt-_lastWx>30000)",
+            "text": "if(!ADVANCING && rt-_lastWx>30000){ _lastWx=rt; fetchWeather(); fetchRadar(); }    // refresh real weather ~½-min + radar (self-throttled ~10min); both held during a fast sweep"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4993,
+            "anchor": "if(!ADVANCING && rt-_lastWx>30000)",
+            "text": "if(!ADVANCING && rt-_lastWx>30000){ _lastWx=rt; fetchWeather(); fetchRadar(); }    // refresh real weather ~½-min + radar (self-throttled ~10min); both held during a fast sweep"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3880"
+      ],
+      "semanticScope": "per-frame authority reconciliation; visual continuation is separately amended",
+      "locators": {
+        "main": [
+          {
+            "line": 4404,
+            "anchor": "runRenderStage(\"cloud-publication\",",
+            "text": "runRenderStage(\"cloud-publication\",()=>reconcileCloudPublication()); // Also reaches expiry when reduced motion has no dirty painter yet."
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4999,
+            "anchor": "runRenderStage(\"cloud-publication\",",
+            "text": "runRenderStage(\"cloud-publication\",()=>reconcileCloudPublication()); // Also reaches expiry when reduced motion has no dirty painter yet."
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "2730-2747"
+      ],
+      "semanticScope": "authority withdrawal; current appearance code intentionally differs under A2",
+      "locators": {
+        "main": [
+          {
+            "line": 3004,
+            "anchor": "function withdrawCloudState(",
+            "text": "function withdrawCloudState(decision,reason,state=\"withdrawn-unavailable\"){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 3548,
+            "anchor": "function withdrawCloudState(",
+            "text": "function withdrawCloudState(decision,reason,state=\"withdrawn-unavailable\"){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3233",
+        "3222-3241"
+      ],
+      "semanticScope": "coverage establishment; final displayed-state easing differs under A2",
+      "locators": {
+        "main": [
+          {
+            "line": 3555,
+            "anchor": "function applyCloudState(",
+            "text": "function applyCloudState(A){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4119,
+            "anchor": "function applyCloudState(",
+            "text": "function applyCloudState(A){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "2700-2704",
+        "2703"
+      ],
+      "semanticScope": "own consumed record/evidence/target/mode and healthy-model handoff",
+      "locators": {
+        "main": [
+          {
+            "line": 2965,
+            "anchor": "function cloudAuthorityMatches(",
+            "text": "function cloudAuthorityMatches(decision,now=Date.now()){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 3365,
+            "anchor": "function cloudAuthorityMatches(",
+            "text": "function cloudAuthorityMatches(decision,now=Date.now()){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1573-1581",
+        "1556-1581"
+      ],
+      "semanticScope": "interpolator versus preview substitution and live-lane separation",
+      "locators": {
+        "main": [
+          {
+            "line": 1766,
+            "anchor": "function wxAt(",
+            "text": "function wxAt(ms){"
+          },
+          {
+            "line": 1783,
+            "anchor": "function syncWeather(",
+            "text": "function syncWeather(){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1771,
+            "anchor": "function wxAt(",
+            "text": "function wxAt(ms,T=weatherTrack,target=currentWeatherTarget()){"
+          },
+          {
+            "line": 1789,
+            "anchor": "function syncWeather(",
+            "text": "function syncWeather(){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1823"
+      ],
+      "semanticScope": "condition/provenance formatting; final factual publisher is separately mapped",
+      "locators": {
+        "main": [
+          {
+            "line": 2068,
+            "anchor": "function weatherHeader(",
+            "text": "function weatherHeader(decision,day){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 2090,
+            "anchor": "function weatherHeader(",
+            "text": "function weatherHeader(decision,day,information=weatherInformation(decision,day)){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1682-1688"
+      ],
+      "semanticScope": "forecast-only evidence and bounds",
+      "locators": {
+        "main": [
+          {
+            "line": 1906,
+            "anchor": "function weatherForecast(",
+            "text": "function weatherForecast(T,target,now){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1915,
+            "anchor": "function weatherForecast(",
+            "text": "function weatherForecast(T,target,now){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3482-3493"
+      ],
+      "semanticScope": "complete-model/no-timetable branch; current factual publisher is separately mapped",
+      "locators": {
+        "main": [
+          {
+            "line": 3855,
+            "anchor": "function render(",
+            "text": "function render(){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4405,
+            "anchor": "function render(",
+            "text": "function render(){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1293"
+      ],
+      "semanticScope": "900000 ms current TTL and six-hour storage retention",
+      "locators": {
+        "main": [
+          {
+            "line": 1435,
+            "anchor": "const _WX_CURRENT_TTL=",
+            "text": "const _WX_CURRENT_TTL=15*60*1000, _WX_CACHE_RETENTION=6*3600e3;"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1438,
+            "anchor": "const _WX_CURRENT_TTL=",
+            "text": "const _WX_CURRENT_TTL=15*60*1000, _WX_CACHE_RETENTION=6*3600e3;"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1346-1350"
+      ],
+      "semanticScope": "admission metadata/source interval",
+      "locators": {
+        "main": [
+          {
+            "line": 1477,
+            "anchor": "function admitWeatherRecord(",
+            "text": "function admitWeatherRecord(input,ctx,cached=false){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1480,
+            "anchor": "function admitWeatherRecord(",
+            "text": "function admitWeatherRecord(input,ctx,cached=false){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1446-1476"
+      ],
+      "semanticScope": "adoption, target/unit capture, current+track receipts and Option-D exception",
+      "locators": {
+        "main": [
+          {
+            "line": 1609,
+            "anchor": "async function fetchWeather(",
+            "text": "async function fetchWeather(renewal=null){            // renewal: only renewWeather's attempt record (R002F)"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1614,
+            "anchor": "async function fetchWeather(",
+            "text": "async function fetchWeather(renewal=null){            // renewal: only renewWeather's attempt record (R002F)"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1718-1745"
+      ],
+      "semanticScope": "decision cache and independent warrant expiry",
+      "locators": {
+        "main": [
+          {
+            "line": 1956,
+            "anchor": "function weatherDecision(",
+            "text": "function weatherDecision(now=Date.now()){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1996,
+            "anchor": "function weatherDecision(",
+            "text": "function weatherDecision(now=Date.now()){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3855-3884"
+      ],
+      "semanticScope": "contained single visible loop; factual bootstrap handoff is distinct",
+      "locators": {
+        "main": [
+          {
+            "line": 4373,
+            "anchor": "function startRenderLoop(",
+            "text": "function startRenderLoop(){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4967,
+            "anchor": "function startRenderLoop(",
+            "text": "function startRenderLoop(){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3766-3777",
+        "3772"
+      ],
+      "semanticScope": "main old live-return guard versus amended lane-aware final guard",
+      "locators": {
+        "main": [
+          {
+            "line": 4281,
+            "anchor": "if(live&&weather?.src===",
+            "text": "if(live&&weather?.src===\"forecast\"){weather=null;loadWx();fetchWeather();}"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4842,
+            "anchor": "const reloadLive=",
+            "text": "const reloadLive=live&&(weather?.src===\"forecast\"||SIM.wx==null&&(ADVANCING||_clockPreview));"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1380"
+      ],
+      "semanticScope": "live/preview selector; no-track policy now explicit",
+      "locators": {
+        "main": [
+          {
+            "line": 1521,
+            "anchor": "function selectedWeather(",
+            "text": "function selectedWeather(now=Date.now(),record=weather){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1524,
+            "anchor": "function selectedWeather(",
+            "text": "function selectedWeather(now=Date.now(),record=weather){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "2255"
+      ],
+      "semanticScope": "one-time particle pool construction",
+      "locators": {
+        "main": [
+          {
+            "line": 2518,
+            "anchor": "function buildWeather(",
+            "text": "function buildWeather(){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 2911,
+            "anchor": "function buildWeather(",
+            "text": "function buildWeather(){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "2882-2894"
+      ],
+      "semanticScope": "qualified profile threshold and accepted no/weak-profile fallback",
+      "locators": {
+        "main": [
+          {
+            "line": 3156,
+            "anchor": "function tieRainToClouds(",
+            "text": "function tieRainToClouds(){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 3728,
+            "anchor": "function tieRainToClouds(",
+            "text": "function tieRainToClouds(){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "3528"
+      ],
+      "semanticScope": "one strike per permitted 2600 ms bucket",
+      "locators": {
+        "main": [
+          {
+            "line": 3894,
+            "anchor": "const bk=Math.floor(simNow()/2600)",
+            "text": "runRenderStage(\"lightning\",()=>{ if($(\".c\").dataset.lightning===\"on\"){ const bk=Math.floor(simNow()/2600); if(bk!==_lastBolt){ _lastBolt=bk; const bp=document.querySelector(\".bolt path\"); if(bp) bp.setAttribute(\"d\",genLightning(bk)); } } });"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 4446,
+            "anchor": "const bk=Math.floor(simNow()/2600)",
+            "text": "runRenderStage(\"lightning\",()=>{ if($(\".c\").dataset.lightning===\"on\"){ const bk=Math.floor(simNow()/2600); if(bk!==_lastBolt){ _lastBolt=bk; const bp=document.querySelector(\".bolt path\"); if(bp) bp.setAttribute(\"d\",genLightning(bk)); } } });"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "2722-2729"
+      ],
+      "semanticScope": "actual factual effect withdrawal",
+      "locators": {
+        "main": [
+          {
+            "line": 2996,
+            "anchor": "function withdrawWeatherEffects(",
+            "text": "function withdrawWeatherEffects(decision,reason){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 3388,
+            "anchor": "function withdrawWeatherEffects(",
+            "text": "function withdrawWeatherEffects(decision,reason){"
+          }
+        ]
+      }
+    },
+    {
+      "originalSReferences": [
+        "1709-1714",
+        "1713"
+      ],
+      "semanticScope": "source permissions and current-model versus explicit-SIM strike authority",
+      "locators": {
+        "main": [
+          {
+            "line": 1914,
+            "anchor": "function reconcileWeatherEvidence(",
+            "text": "function reconcileWeatherEvidence({target,model,modelCategory,previewCategory=modelCategory,present,presentRejection=null,forecast=null,lane=\"live\"},now){"
+          }
+        ],
+        "candidate": [
+          {
+            "line": 1923,
+            "anchor": "function reconcileWeatherEvidence(",
+            "text": "function reconcileWeatherEvidence({target,model,modelCategory,previewCategory=modelCategory,present,presentRejection=null,forecast=null,lane=\"live\"},now){"
+          },
+          {
+            "line": 1965,
+            "anchor": "function deriveWeatherEvidence(",
+            "text": "function deriveWeatherEvidence(current,target,preview,synthetic,forecast,now){"
+          }
+        ]
+      }
+    }
+  ],
+  "limit": "All30 distinct S shorthand references aboveF and relevant DESIGN/README/build-tool owners are mapped. LaterH S1467 is independently scoped, giving31 full-body references. Preserve immutable external attribution and historical limitations. No provider/native/current-runtime/owner/delivery acceptance follows.",
+  "candidateCommit": "d6eae22503ab3650d3d235935b562985f4617afc",
+  "candidateTree": "c75a73da775bab7f2942a6d32ac1e2e3dc672493",
+  "verifiedAgainstCurrentInputs": true,
+  "additionalFileReferences": [
+    {
+      "file": "DESIGN.md",
+      "historicalLines": "281-285",
+      "semanticMeaning": "Continuity wording changed on main for renewal and again in the candidate for the accepted atmospheric amendment; preserve historical false-statement attribution.",
+      "locators": {
+        "historical": {
+          "commit": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73",
+          "sha256": "e4caec5d63d64bff58dec50d52c8ceeb7a3dc921631433f8febe07bdccd07c31",
+          "bytes": 55272,
+          "anchors": [
+            {
+              "line": 281,
+              "text": "- **Continuity**: the cloud field has a **stable identity** (`_cloudFieldSeed` = location + day + optional"
+            }
+          ],
+          "historicalRequestedSpan": {
+            "first": 281,
+            "last": 285
+          }
+        },
+        "main": {
+          "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+          "sha256": "c0453dfcb06576c7f2bd40d8a1b36e9e6b060be26032b8ac358f6af9c5f55e5d",
+          "bytes": 88845,
+          "anchors": [
+            {
+              "line": 377,
+              "text": "- **Continuity**: the cloud field is keyed by `_cloudFieldSeed` (location + the optional fragment `seed`); a"
+            }
+          ],
+          "historicalRequestedSpan": null
+        },
+        "candidate": {
+          "commit": "d6eae22503ab3650d3d235935b562985f4617afc",
+          "bytes": 95366,
+          "sha256": "383a9e24d856efc7fdbd008f3d8fdf6877ef38937bc774a9ef7ea5cb5aef0d5c",
+          "anchors": [
+            {
+              "line": 389,
+              "text": "- **Continuity**: the cloud field is keyed by `_cloudFieldSeed` (location + the optional fragment `seed`); a"
+            }
+          ],
+          "historicalRequestedSpan": null
+        }
+      }
+    },
+    {
+      "file": "DESIGN.md",
+      "historicalLines": "311-317",
+      "semanticMeaning": "Freshness prose retains independent ages; candidate describes factual expiry separately from bounded appearance.",
+      "locators": {
+        "historical": {
+          "commit": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73",
+          "sha256": "e4caec5d63d64bff58dec50d52c8ceeb7a3dc921631433f8febe07bdccd07c31",
+          "bytes": 55272,
+          "anchors": [
+            {
+              "line": 291,
+              "text": "### Weather truthfulness (critical)"
+            }
+          ],
+          "historicalRequestedSpan": {
+            "first": 311,
+            "last": 317
+          }
+        },
+        "main": {
+          "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+          "sha256": "c0453dfcb06576c7f2bd40d8a1b36e9e6b060be26032b8ac358f6af9c5f55e5d",
+          "bytes": 88845,
+          "anchors": [
+            {
+              "line": 408,
+              "text": "### Weather truthfulness (critical)"
+            }
+          ],
+          "historicalRequestedSpan": null
+        },
+        "candidate": {
+          "commit": "d6eae22503ab3650d3d235935b562985f4617afc",
+          "bytes": 95366,
+          "sha256": "383a9e24d856efc7fdbd008f3d8fdf6877ef38937bc774a9ef7ea5cb5aef0d5c",
+          "anchors": [
+            {
+              "line": 423,
+              "text": "### Weather truthfulness (critical)"
+            }
+          ],
+          "historicalRequestedSpan": null
+        }
+      }
+    },
+    {
+      "file": "README.md",
+      "historicalLines": "342-348",
+      "semanticMeaning": "README freshness wording changed; the executable pin and a new rendered successor are required.",
+      "locators": {
+        "historical": {
+          "commit": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73",
+          "sha256": "b5df3f58f87368077798c205ac6cd682dee09ac2492e1f89d0dd6f6ec940923d",
+          "bytes": 45556,
+          "anchors": [
+            {
+              "line": 342,
+              "text": "Freshness uses the model's source-valid `current.time` in the captured request"
+            }
+          ],
+          "historicalRequestedSpan": {
+            "first": 342,
+            "last": 348
+          }
+        },
+        "main": {
+          "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+          "sha256": "c2ad371391ca10cc59363b1ccd22a8082401ad6ba4ec017af447cb512678652b",
+          "bytes": 50510,
+          "anchors": [
+            {
+              "line": 349,
+              "text": "Freshness uses the model's source-valid `current.time` in the captured request"
+            }
+          ],
+          "historicalRequestedSpan": null
+        },
+        "candidate": {
+          "commit": "d6eae22503ab3650d3d235935b562985f4617afc",
+          "bytes": 51833,
+          "sha256": "b343e5e01d16328e5636aeae62f13aa055bcb5f76a76a569e77e06e4170d0a41",
+          "anchors": [
+            {
+              "line": 349,
+              "text": "Freshness uses the model's source-valid `current.time` in the captured request"
+            }
+          ],
+          "historicalRequestedSpan": null
+        }
+      }
+    },
+    {
+      "file": "README.md",
+      "historicalLines": "455-465",
+      "semanticMeaning": "No-timetable policy is retained; candidate distinguishes factual authority from display-only appearance.",
+      "locators": {
+        "historical": {
+          "commit": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73",
+          "sha256": "b5df3f58f87368077798c205ac6cd682dee09ac2492e1f89d0dd6f6ec940923d",
+          "bytes": 45556,
+          "anchors": [
+            {
+              "line": 459,
+              "text": "replacement weather without a timetable waits for a complete atmosphere"
+            }
+          ],
+          "historicalRequestedSpan": {
+            "first": 455,
+            "last": 465
+          }
+        },
+        "main": {
+          "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+          "sha256": "c2ad371391ca10cc59363b1ccd22a8082401ad6ba4ec017af447cb512678652b",
+          "bytes": 50510,
+          "anchors": [
+            {
+              "line": 492,
+              "text": "replacement weather without a timetable waits for a complete atmosphere"
+            }
+          ],
+          "historicalRequestedSpan": null
+        },
+        "candidate": {
+          "commit": "d6eae22503ab3650d3d235935b562985f4617afc",
+          "bytes": 51833,
+          "sha256": "b343e5e01d16328e5636aeae62f13aa055bcb5f76a76a569e77e06e4170d0a41",
+          "anchors": [
+            {
+              "line": 507,
+              "text": "weather without a timetable still waits for a complete atmosphere before establishing"
+            }
+          ],
+          "historicalRequestedSpan": null
+        }
+      }
+    },
+    {
+      "file": "tools/build_native.py",
+      "historicalLines": "69-71",
+      "semanticMeaning": "The CP9 eligibility-guarded elevation hook remains the single weather-region additive handoff; final build/parity receipt is still required.",
+      "locators": {
+        "historical": {
+          "commit": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73",
+          "sha256": "b7198e9e8ee115ad0fe416c4e51604f06bea95cda4afaeb6e1b15a62ea491e17",
+          "bytes": 10913,
+          "anchors": [
+            {
+              "line": 69,
+              "text": "elevation_line='    if(track&&attemptEligible(op,a)){ weatherTrack=track; _renderDirty=true; }'"
+            }
+          ],
+          "historicalRequestedSpan": {
+            "first": 69,
+            "last": 71
+          }
+        },
+        "main": {
+          "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+          "sha256": "dc1d1064add9725a4a19bc34e51c72c8f9472d62e5a5d536a7b84a1bc8d70701",
+          "bytes": 12622,
+          "anchors": [
+            {
+              "line": 89,
+              "text": "elevation_line='    if(track&&attemptEligible(op,a)){ weatherTrack=track; _renderDirty=true; }'"
+            }
+          ],
+          "historicalRequestedSpan": null
+        },
+        "candidate": {
+          "commit": "d6eae22503ab3650d3d235935b562985f4617afc",
+          "bytes": 14791,
+          "sha256": "c5a728cec1ba9d72d8e8217e50cc4abb4877bcaf5e32d57d5e1e8b2e0cd29c21",
+          "anchors": [
+            {
+              "line": 119,
+              "text": "elevation_line='    if(track&&attemptEligible(op,a)){ weatherTrack=track; _renderDirty=true; }'"
+            }
+          ],
+          "historicalRequestedSpan": null
+        }
+      }
+    }
+  ],
+  "externalHistoricalReferences": [
+    {
+      "source": "open-meteo/open-meteo",
+      "commit": "cef0e7d00a9eeeef05c419499c0c7fe5ff379d05",
+      "path": "Sources/App/Controllers/ForecastapiController.swift",
+      "lines": [
+        "18-21",
+        "116",
+        "182",
+        "520-527"
+      ],
+      "disposition": "Preserve exact upstream source attribution from issue body; not a salah_widget main line, not a fresh provider observation, no deployed-cadence adequacy claim."
+    },
+    {
+      "source": "open-meteo/open-meteo-website",
+      "commit": "8fbb311caa9d9f72d5bb127a7e0303e28bdfa62f",
+      "path": "src/routes/en/docs/+page.svelte",
+      "lines": [
+        "842-843"
+      ],
+      "disposition": "Preserve exact immutable documentation attribution from issue body; not a salah_widget main line or observed live provider measurement."
+    }
+  ],
+  "schema": "r002f-semantic-source-reanchor-v2",
+  "createdAtUtc": "2026-12-02T08:27:30.328225+00:00",
+  "inspectedHead": "d6eae22503ab3650d3d235935b562985f4617afc",
+  "inspectedTree": "c75a73da775bab7f2942a6d32ac1e2e3dc672493",
+  "currentFileBindings": {
+    "src/native/index.html": {
+      "bytes": 500402,
+      "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+    },
+    "DESIGN.md": {
+      "bytes": 95366,
+      "sha256": "383a9e24d856efc7fdbd008f3d8fdf6877ef38937bc774a9ef7ea5cb5aef0d5c"
+    },
+    "README.md": {
+      "bytes": 51833,
+      "sha256": "b343e5e01d16328e5636aeae62f13aa055bcb5f76a76a569e77e06e4170d0a41"
+    },
+    "tools/build_native.py": {
+      "bytes": 14791,
+      "sha256": "c5a728cec1ba9d72d8e8217e50cc4abb4877bcaf5e32d57d5e1e8b2e0cd29c21"
+    }
+  },
+  "sourceCustody": {
+    "historical": {
+      "bytes": 392804,
+      "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+    },
+    "main": {
+      "bytes": 456087,
+      "sha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce"
+    },
+    "candidate": {
+      "bytes": 500402,
+      "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+    }
+  },
+  "beforeFReferencePopulation": {
+    "distinct": 30,
+    "mapped": 30,
+    "references": [
+      "1269-1279",
+      "1272-1279",
+      "1276",
+      "1293",
+      "1346-1350",
+      "1369-1378",
+      "1380",
+      "1446-1476",
+      "1556-1581",
+      "1573-1581",
+      "1682-1688",
+      "1709-1714",
+      "1713",
+      "1718-1745",
+      "1823",
+      "2255",
+      "2700-2704",
+      "2703",
+      "2722-2729",
+      "2730-2747",
+      "2882-2894",
+      "3222-3241",
+      "3233",
+      "3482-3493",
+      "3528",
+      "3766-3777",
+      "3772",
+      "3855-3884",
+      "3875",
+      "3880"
+    ],
+    "scope": "Literal F1-A.1: every line above sectionF."
+  },
+  "optionalLaterHReferencePopulation": {
+    "distinct": 1,
+    "mapped": 1,
+    "scope": "Supplemental full-body source map; excluded from the30 aboveF count.",
+    "mapping": {
+      "originalSReferences": [
+        "1467"
+      ],
+      "semanticScope": "Eligible fetch admission updates site elevation and requests a render; main/candidate also bind elevation to captured lat/lon under the already landed R0032 source owner. Preserve the preceding attempt eligibility guard and distinguish this from currentValidAt acceptance/lastWxAt update. The generated CP9 elevation hook remains separately mapped in tools/build_native.py.",
+      "locators": [
+        {
+          "label": "historical",
+          "commit": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73",
+          "file": "src/native/index.html",
+          "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+          "line": 1467,
+          "text": "if((current||track)&&elevation!=null){ siteElev=elevation; _renderDirty=true; }",
+          "currentValidityContext": {
+            "line": 1470,
+            "text": "if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;"
+          },
+          "surroundingLines": [
+            {
+              "line": 1464,
+              "text": "    if(!attemptEligible(op,a)) return;                     // includes delayed-timer absolute expiry after normalization"
+            },
+            {
+              "line": 1465,
+              "text": "    // Publication must wake the native consumer even at a frozen clock or"
+            },
+            {
+              "line": 1466,
+              "text": "    // between the loader's completed paint and its first animation callback."
+            },
+            {
+              "line": 1467,
+              "text": "    if((current||track)&&elevation!=null){ siteElev=elevation; _renderDirty=true; }"
+            },
+            {
+              "line": 1468,
+              "text": "    if(current&&attemptEligible(op,a)&&(weatherEligibility(current,ctx.retrievedAt).eligible||!weatherEligibility(weather,ctx.retrievedAt).eligible)){"
+            },
+            {
+              "line": 1469,
+              "text": "      weather=current; _renderDirty=true;"
+            },
+            {
+              "line": 1470,
+              "text": "      if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;"
+            }
+          ],
+          "anchor": "if((current||track)&&elevation!=null){ siteElev=elevation; _renderDirty=true; }"
+        },
+        {
+          "label": "main",
+          "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+          "file": "src/native/index.html",
+          "sha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+          "line": 1632,
+          "text": "if((current||track)&&elevation!=null){ siteElev=elevation; _siteElevAt={lat:captured.lat,lon:captured.lon}; _renderDirty=true; }",
+          "currentValidityContext": {
+            "line": 1641,
+            "text": "if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;"
+          },
+          "surroundingLines": [
+            {
+              "line": 1629,
+              "text": "    if(!attemptEligible(op,a)){ wxAdmission(op,a,wxIneligible(op,a)); return; }   // includes delayed-timer absolute expiry after normalization"
+            },
+            {
+              "line": 1630,
+              "text": "    // Publication must wake the native consumer even at a frozen clock or"
+            },
+            {
+              "line": 1631,
+              "text": "    // between the loader's completed paint and its first animation callback."
+            },
+            {
+              "line": 1632,
+              "text": "    if((current||track)&&elevation!=null){ siteElev=elevation; _siteElevAt={lat:captured.lat,lon:captured.lon}; _renderDirty=true; }"
+            },
+            {
+              "line": 1633,
+              "text": "    // EARLY-RENEWAL MISS: an admitted, valid renewal answer for a step not after the held one. Not adopted; the"
+            },
+            {
+              "line": 1634,
+              "text": "    // spacing this attempt opened is restored (only if it is still this attempt's record), once per step."
+            },
+            {
+              "line": 1635,
+              "text": "    const miss=!!(renewal&&current&&renewal.outcome===null&&wxNumber(current.currentValidAt)!=null&&current.currentIntervalSec>0&&"
+            },
+            {
+              "line": 1636,
+              "text": "      current.currentValidAt<=renewal.step&&renewal.generation===op.generation&&attemptEligible(op,a));"
+            },
+            {
+              "line": 1637,
+              "text": "    if(miss){ renewal.outcome=\"early-renewal-miss\"; if(_wxRetry.weather&&_wxRetry.weather.startedAt===elapsed) _wxRetry.weather=priorSpacing; }"
+            },
+            {
+              "line": 1638,
+              "text": "    let adoptedCurrent=false;"
+            },
+            {
+              "line": 1639,
+              "text": "    if(current&&!miss&&attemptEligible(op,a)&&(weatherEligibility(current,ctx.retrievedAt).eligible||!weatherEligibility(weather,ctx.retrievedAt).eligible)){"
+            },
+            {
+              "line": 1640,
+              "text": "      weather=current; _renderDirty=true; adoptedCurrent=true;"
+            },
+            {
+              "line": 1641,
+              "text": "      if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;"
+            }
+          ],
+          "anchor": "if((current||track)&&elevation!=null){ siteElev=elevation; _siteElevAt={lat:captured.lat,lon:captured.lon}; _renderDirty=true; }"
+        },
+        {
+          "label": "candidate",
+          "commit": "d6eae22503ab3650d3d235935b562985f4617afc",
+          "file": "src/native/index.html",
+          "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12",
+          "line": 1637,
+          "text": "if((current||track)&&elevation!=null){ siteElev=elevation; _siteElevAt={lat:captured.lat,lon:captured.lon}; _renderDirty=true; }",
+          "currentValidityContext": {
+            "line": 1646,
+            "text": "if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;"
+          },
+          "surroundingLines": [
+            {
+              "line": 1634,
+              "text": "    if(!attemptEligible(op,a)){ wxAdmission(op,a,wxIneligible(op,a)); return; }   // includes delayed-timer absolute expiry after normalization"
+            },
+            {
+              "line": 1635,
+              "text": "    // Publication must wake the native consumer even at a frozen clock or"
+            },
+            {
+              "line": 1636,
+              "text": "    // between the loader's completed paint and its first animation callback."
+            },
+            {
+              "line": 1637,
+              "text": "    if((current||track)&&elevation!=null){ siteElev=elevation; _siteElevAt={lat:captured.lat,lon:captured.lon}; _renderDirty=true; }"
+            },
+            {
+              "line": 1638,
+              "text": "    // EARLY-RENEWAL MISS: an admitted, valid renewal answer for a step not after the held one. Not adopted; the"
+            },
+            {
+              "line": 1639,
+              "text": "    // spacing this attempt opened is restored (only if it is still this attempt's record), once per step."
+            },
+            {
+              "line": 1640,
+              "text": "    const miss=!!(renewal&&current&&renewal.outcome===null&&wxNumber(current.currentValidAt)!=null&&current.currentIntervalSec>0&&"
+            },
+            {
+              "line": 1641,
+              "text": "      current.currentValidAt<=renewal.step&&renewal.generation===op.generation&&attemptEligible(op,a));"
+            },
+            {
+              "line": 1642,
+              "text": "    if(miss){ renewal.outcome=\"early-renewal-miss\"; if(_wxRetry.weather&&_wxRetry.weather.startedAt===elapsed) _wxRetry.weather=priorSpacing; }"
+            },
+            {
+              "line": 1643,
+              "text": "    let adoptedCurrent=false;"
+            },
+            {
+              "line": 1644,
+              "text": "    if(current&&!miss&&attemptEligible(op,a)&&(weatherEligibility(current,ctx.retrievedAt).eligible||!weatherEligibility(weather,ctx.retrievedAt).eligible)){"
+            },
+            {
+              "line": 1645,
+              "text": "      weather=current; _renderDirty=true; adoptedCurrent=true;"
+            },
+            {
+              "line": 1646,
+              "text": "      if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;"
+            }
+          ],
+          "anchor": "if((current||track)&&elevation!=null){ siteElev=elevation; _siteElevAt={lat:captured.lat,lon:captured.lon}; _renderDirty=true; }"
+        }
+      ]
+    }
+  },
+  "completeBodySReferencePopulation": {
+    "distinct": 31,
+    "mapped": 31,
+    "missing": []
+  },
+  "mainReadbackScope": "Exact last observed GitHub main7aaf bytes read from retained Git objects. This private refresh makes no new remote-readback claim.",
+  "priorCrosswalk": {
+    "path": "<EVIDENCE>/records/R002F-source-reanchor-0aa9c20d.json",
+    "bytes": 25522,
+    "sha256": "057cf7b138f54c88fa06badf6c8e58811c2fc4b968778d64f17e6e53744ac776"
+  },
+  "scopeCorrection": {
+    "path": "<EVIDENCE>/final-review/records-0aa9c20d-source-population-scope-correction.json",
+    "bytes": 10384,
+    "sha256": "8dbf8b61703303a9952140f5a489d08bf4638fb159ee5a25a47f25f519c1d8e4"
+  },
+  "finalSemanticReview": "PENDING exact final record review; source anchors locate owners, not behavioral equivalence or final execution.",
+  "status": "PRIVATE EXACT COMMIT SOURCE READBACK; FINAL RECORD REVIEW PENDING"
+}

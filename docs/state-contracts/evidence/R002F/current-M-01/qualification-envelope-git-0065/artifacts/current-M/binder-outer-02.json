@@ -1,0 +1,63 @@
+{
+  "schema": "r002f-census-metadata-producer/2",
+  "command": [
+    "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+    "-I",
+    "<EVIDENCE>/records/binder-schema-successor-v1/qualify_controls.py",
+    "--out",
+    "<EVIDENCE>/records/binder-schema-successor-v1/controls-01",
+    "--case-source-sha256",
+    "bfca9aec8f44d3d664c1f75874fae0a5dd05a86073e7279fe2260ca863b317ee"
+  ],
+  "startedUtc": "2026-12-02T08:02:53.222711+00:00",
+  "sourceInputsBefore": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/binder-schema-successor-v1/qualify_controls.py",
+      "bytes": 5439,
+      "sha256": "88452e1e5d11cc1f17672e9740332a03ae4d4e91959916ef70646783499dae6a"
+    }
+  ],
+  "productTestsRun": false,
+  "sharedSourceChanges": false,
+  "noProductOrNativeAcceptance": true,
+  "finishedUtc": "2026-12-02T08:02:54.019786+00:00",
+  "elapsedSeconds": 0.79677931900369,
+  "actualProducerExitCode": 0,
+  "producerSignal": null,
+  "streams": {
+    "stdout": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/binder-v5-controls01.stdout.log",
+      "bytes": 281,
+      "sha256": "4795f62da0bdc0bcf286247a3aadcf45d002d20c2e1cb2cf11b3a3c319eb6a26"
+    },
+    "stderr": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/binder-v5-controls01.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "sourceInputsAfter": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/binder-schema-successor-v1/qualify_controls.py",
+      "bytes": 5439,
+      "sha256": "88452e1e5d11cc1f17672e9740332a03ae4d4e91959916ef70646783499dae6a"
+    }
+  ],
+  "rusageChildren": {
+    "userSeconds": 0.503332,
+    "systemSeconds": 0.29581199999999996,
+    "maxRssKiB": 17868,
+    "scope": "RUSAGE_CHILDREN observed by this fresh wrapper; no failure cause inferred"
+  },
+  "sourceInputsUnchanged": true
+}

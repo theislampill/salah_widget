@@ -129,7 +129,7 @@ export class NativeStarPreview {
    }
   }
   const stars=belowByteResolution?{linear:new Float64Array(325*530*3),width:325,height:530,drawn:0}:renderPreviewStars(sources,s=>flux.get(s),visible);
-  return {...stars,sources:sources.filter(s=>s.visible),diagnostics:{...this.identity,drawn:stars.drawn,belowByteResolution,summedFluxBound:sum,renderMs:performance.now()-started,utcMs:job.observer.utcMs,quality:'bright-catalogue-preview; registered diffuse and fainter catalogue pending',visibility:'shared apparent background/exposure; no solar threshold; native clouds/calendar once'}};
+  return {...stars,sources:sources.filter(s=>s.visible),sample:Object.freeze({identity:typeof job.native?.identity==='string'?job.native.identity:null,utcMs:job.observer.utcMs,physicalState:state,atmosphere:a}),diagnostics:{...this.identity,drawn:stars.drawn,belowByteResolution,summedFluxBound:sum,renderMs:performance.now()-started,utcMs:job.observer.utcMs,quality:'bright-catalogue-preview; registered diffuse and fainter catalogue pending',visibility:'shared apparent background/exposure; no solar threshold; native clouds/calendar once'}};
  }
 }
 
@@ -162,7 +162,12 @@ export function joinNativeStarPreview(preview,background,stars){
  // R0035: the drawn bright-catalogue sources (identity, position, altitude,
  // magnitude) for presentation-rate scintillation of this same raster.
  const scintillationSources=(stars.sources??[]).map(s=>({id:s.id,name:s.properName??s.name??null,vmag:s.vmag,x:s.x,y:s.y,altDeg:s.altDeg}));
- preparedFields.set(raster,{source,decode,scintillationSources});
+ // Retain only this actually computed bright sample, never enclosing producer
+ // positions. The display owner can read it without resampling or materializing
+ // any lazy gas plane; unprepared/registered wrappers have no such authority.
+ const stellarSample=stars.sample?Object.freeze({...stars.sample,quality:stars.diagnostics.quality,
+  linear:stellar,sources:freezeStarData(scintillationSources),drawn:stars.drawn}):null;
+ preparedFields.set(raster,{source,decode,scintillationSources,stellarSample});
  return {...preview,rgba,atmosphereRGBA:source,quality:'physical-background-and-bright-catalogue-preview',raster,diagnostics:{...preview.diagnostics,stars:stars.diagnostics}};
 }
 
@@ -184,6 +189,8 @@ export function nativeStarPreviewRegion(preview,mask,rows){
 /** R0035: drawn bright-catalogue sources of a joined preview, or [] when this
  * preview carries no star raster prepared by joinNativeStarPreview. */
 export function nativeStarPreviewSources(preview){return preparedFields.get(preview?.raster)?.scintillationSources??[];}
+/** Read the actual already-computed bright tuple; never infer one for a wrapper. */
+export function nativeStarPreviewSample(preview){return preparedFields.get(preview?.raster)?.stellarSample??null;}
 /** Admit the already-owned worker planes for the preview's sparse scintillation
  * join. No full raster is copied or sampled on this presentation path. */
 export function registerNativeStarPreview(preview){
@@ -199,14 +206,14 @@ export function registerNativeStarPreview(preview){
  * preview's nativeCloudDisplayFrame join with the SAME mask and captured bytes;
  * the tail repeats the joined raster bytes. Gain 1 is byte-identical to the
  * displayed preview; mask 0 (opaque calendar disc) keeps the atmosphere bytes. */
-export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA}={}){
+export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA,cloudGain=1}={}){
  const r=preview.raster,prepared=preparedFields.get(r),split=r.width*rows;
- if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4)throw new RangeError('Preview scintillation inputs');
- const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,{source,decode}=prepared;
+ if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4||!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Preview scintillation inputs');
+ const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,diffuseGain=r.diffusePresentationGain??1,{source,decode}=prepared;
  const code=(p,k,g)=>{const m=p<split&&mask?mask[p]:1,v=stellar[3*p+k];
   if(m===0)return preview.atmosphereRGBA[4*p+k];
   if(m===1&&(g===1||v===0))return preview.rgba[4*p+k];
-  return previewCode(decode[source[4*p+k]]+(v*g+(diffuse?.[3*p+k]??0))*m,E);};
+  return previewCode(decode[source[4*p+k]]+(v*g+diffuseGain*(diffuse?.[3*p+k]??0))*m,E);};
  return (indices,gains)=>{
   const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
   for(let j=0;j<n;j++)if(indices[j]<split)head++;
@@ -216,7 +223,7 @@ export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=pre
    if(p<split){for(let k=0;k<3;k++)region[4*h+k]=code(p,k,g);region[4*h+3]=255;for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];if(moon)moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
    else{for(let k=0;k<3;k++)out[4*j+k]=code(p,k,g);out[4*j+3]=255;}
   }
-  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
+  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon,cloudGain);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
   return out;
  };
 }

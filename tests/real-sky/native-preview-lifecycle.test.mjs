@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {NativeSolarMaskPublication,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask} from '../../real-sky/native-composition.mjs';
 import {nativeJob,nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove} from '../../real-sky/native-contract.mjs';
 import {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS} from '../../real-sky/native-displayed-state.mjs';
-import {registerNativeStarPreview} from '../../real-sky/native-star-preview.mjs';
+import {registerNativeStarPreview,nativeStarPreviewSample} from '../../real-sky/native-star-preview.mjs';
 
 // R0034 (issue 101) ISM-SKY-017 / ISM-SKY-030: the REAL preview host with
 // controlled DOM, foreground and astronomy. Counts every withdrawal side effect.
@@ -22,7 +22,7 @@ function fixture({snapshot={utcMs:0,generation:1,timeScale:1,sceneIdentity:null,
  const s={window:{SalahMoonDetail:detail},document:{querySelector:q=>q==='.c'?card:q==='#native-first-paint'?(n.headLookups++,null):null,createElement:canvas},
   Uint8ClampedArray,Float64Array,structuredClone,performance:{now:()=>now},requestAnimationFrame:fn=>(raf=fn,1),cancelAnimationFrame(){},
   ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h;}},
-  nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask,registerNativeStarPreview,
+  nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask,registerNativeStarPreview,nativeStarPreviewSample,
   NativeForegroundCapture:class{bottom(){return 0;}capture(){return {cloudRGBA:new Uint8ClampedArray(325*530*4),moonRGBA:new Uint8ClampedArray(325*530*4),native:{}};}prepareSolarMask(){return 'url("data:image/png;base64,fixture")';}},
   NativeSolarMaskPublication:Publication,nativeForegroundRows:()=>530,nativeCloudDisplayFrame:x=>x,encodeNativeFrame:()=>new Uint8ClampedArray(325*530*4),
   NativeStarPreview:class{},joinNativeStarPreview:x=>x,nativeStarPreviewRegion:()=>new Uint8ClampedArray(325*530*4),

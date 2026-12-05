@@ -1,0 +1,2121 @@
+{
+  "schema": "r002f-complete-index-structural-part/1",
+  "sourceRawSha256": "c6127b34011df1967599b8ea8e9d99d95153cfe292348b6f8fa518bc5f67d85b",
+  "sourceRawBytes": 3547831,
+  "topLevelKey": "proofIndex",
+  "containerKind": "dict",
+  "start": 60,
+  "end": 70,
+  "total": 91,
+  "value": {
+    "FULL_REGISTERED": {
+      "definition": {
+        "kind": "required_registered_result",
+        "supportsOnly": "Complete actual final registered population and named neighbor cases on the unchanged ledger under the owner-stated Linux declared baseline. Derive command count from current registration and actual terminal records; do not hard-code 88/89.",
+        "sourceAnchors": [
+          {
+            "file": "tools/cp9/run_native_regressions.py",
+            "lines": [
+              160
+            ],
+            "anchor": "def build_plan("
+          },
+          {
+            "file": "tests/expected-failures.json",
+            "lines": [
+              6
+            ],
+            "anchor": "R28-L01"
+          }
+        ],
+        "commandNames": [
+          "registered:full"
+        ],
+        "evidenceIds": [
+          "FULL",
+          "CASES"
+        ],
+        "requiredObservedRecordFields": [
+          "Actual terminal PASS_WITH_DECLARED_FAILURES with exactly ten applicable declared non-passes",
+          "Zero setup errors and unexpected failures; complete census and stable inputs",
+          "No new R002F exemption; exact command+case+kind+message match each retained ledger entry",
+          "Symlink-conditional exceptions inert on a capable Linux host; those tests execute and pass",
+          "Never describe this as all cases PASS"
+        ],
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT",
+        "sourceBindings": {
+          "tools/cp9/run_native_regressions.py": {
+            "bytes": 64180,
+            "sha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+          },
+          "tests/expected-failures.json": {
+            "bytes": 14522,
+            "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968"
+          }
+        }
+      },
+      "namedCases": {},
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "expected": {
+            "bytes": 64180,
+            "sha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+          },
+          "current": {
+            "available": true,
+            "bytes": 64180,
+            "sha256": "7607e9a9163f71cca3091f7d1180da50180d24ff3115077e16ee00f4b59382c4"
+          },
+          "matches": true
+        },
+        {
+          "path": "tests/expected-failures.json",
+          "expected": {
+            "bytes": 14522,
+            "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968"
+          },
+          "current": {
+            "available": true,
+            "bytes": 14522,
+            "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": false,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": false,
+      "remainingNonCaseRequirements": [
+        "Actual terminal PASS_WITH_DECLARED_FAILURES with exactly ten applicable declared non-passes",
+        "Zero setup errors and unexpected failures; complete census and stable inputs",
+        "No new R002F exemption; exact command+case+kind+message match each retained ledger entry",
+        "Symlink-conditional exceptions inert on a capable Linux host; those tests execute and pass",
+        "Never describe this as all cases PASS"
+      ],
+      "status": "NON-CASE PROOF: SEPARATE ACTUAL SOURCE/DOCUMENT/HISTORICAL/QUALIFICATION/REVIEW RECORD REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "JUMP_LOOP": {
+      "definition": {
+        "kind": "required_test_cases",
+        "file": "tests/r002f-closure-renewal.test.cjs",
+        "source": {
+          "bytes": 17060,
+          "sha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a"
+        },
+        "commandNames": [
+          "native-test-glob"
+        ],
+        "caseNames": [
+          "D1-11.3 actual loop: a wall-only jump over four boundaries issues one renewal and no backlog",
+          "D1-11.3 control rejects suppression of the actual renewal loop entrance",
+          "D1-11.3 control rejects a seeded catch-up reset that dispatches a second request"
+        ],
+        "definitionLines": [
+          237,
+          238,
+          244
+        ],
+        "assertionLocations": [
+          {
+            "file": "tests/r002f-closure-renewal.test.cjs",
+            "lines": [
+              207,
+              208,
+              212,
+              213,
+              215,
+              216,
+              218,
+              219,
+              220,
+              221,
+              224,
+              225,
+              228,
+              229,
+              230,
+              232,
+              240,
+              241,
+              242,
+              246,
+              248,
+              249
+            ]
+          }
+        ],
+        "supportsOnly": "Actual loop wall-only jump across four provider boundaries: one renewal, one owned pending body, twenty later frames without a catch-up backlog, current-step settlement and no replay; suppression and duplicate-dispatch mutants must reach the intended behavioral failure.",
+        "limitations": [
+          "Scoped Linux Node behavior only; no physical clock/browser/native continuity observation."
+        ],
+        "evidenceIds": [
+          "RENEWAL"
+        ],
+        "requiredMutantDiscriminator": "AssertionError: one renewal after the multi-boundary wall jump",
+        "sourceBindings": {
+          "tests/r002f-closure-renewal.test.cjs": {
+            "bytes": 17060,
+            "sha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "D1-11.3 actual loop: a wall-only jump over four boundaries issues one renewal and no backlog": [
+          {
+            "id": "native-test-glob:1079",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "D1-11.3 actual loop: a wall-only jump over four boundaries issues one renewal and no backlog",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "D1-11.3 control rejects suppression of the actual renewal loop entrance": [
+          {
+            "id": "native-test-glob:1080",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "D1-11.3 control rejects suppression of the actual renewal loop entrance",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "D1-11.3 control rejects a seeded catch-up reset that dispatches a second request": [
+          {
+            "id": "native-test-glob:1081",
+            "command": "native-test-glob",
+            "parsedCase": {
+              "name": "D1-11.3 control rejects a seeded catch-up reset that dispatches a second request",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-renewal.test.cjs",
+          "expected": {
+            "bytes": 17060,
+            "sha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a"
+          },
+          "current": {
+            "available": true,
+            "bytes": 17060,
+            "sha256": "b2429719e5f5756f79c55743e749c6077527de7498087129f66b93954c9c2c1a"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_CUSTODY": {
+      "definition": {
+        "caseNames": [
+          "C4 source custody: exact original authored blob and two unique owner regions"
+        ],
+        "assertionLines": [
+          58,
+          59,
+          301
+        ],
+        "scope": "Exact historical Git object, entire392804-byte source and both owner-region pins;19cells kept separate.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [
+          52,
+          54
+        ],
+        "assertionReadback": [
+          {
+            "line": 58,
+            "text": "assert.equal(part.length, region.bytes, region.name + ': byte length');"
+          },
+          {
+            "line": 59,
+            "text": "assert.equal(sha(part), region.sha256, region.name + ': exact source region');"
+          },
+          {
+            "line": 301,
+            "text": "assert.equal(8 + OFFSET_CELLS.length + TRACK_CELLS.length, 19, 'the nineteen original C.4 cells remain separate');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 source custody: exact original authored blob and two unique owner regions": [
+          {
+            "id": "r002f-closure-baseline-model:0001",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 source custody: exact original authored blob and two unique owner regions",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_PHASE_ZERO": {
+      "definition": {
+        "caseNames": [
+          "C4 phase 1s with publication lag 0s observes original withdrawal and replacement",
+          "C4 phase 10s with publication lag 0s observes original withdrawal and replacement",
+          "C4 phase 20s with publication lag 0s observes original withdrawal and replacement",
+          "C4 phase 29s with publication lag 0s observes original withdrawal and replacement"
+        ],
+        "assertionLines": [
+          165,
+          166,
+          167,
+          169,
+          170,
+          171,
+          175,
+          176,
+          177,
+          178
+        ],
+        "scope": "1/10/20/29s gap,2fetches each, direct inclusive B and ineligible B+1ms using original retained step, no replacement while selected.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 165,
+            "text": "assert.equal(observation.atBoundary.selected, true, 'inclusive 900000ms boundary');"
+          },
+          {
+            "line": 166,
+            "text": "assert.equal(observation.afterBoundary.selected, false, 'expiry withdraws at B+1ms before any later acquisition');"
+          },
+          {
+            "line": 167,
+            "text": "assert.equal(observation.afterBoundary.currentValidAt, T0, 'direct boundary observation uses the original retained step');"
+          },
+          {
+            "line": 169,
+            "text": "assert.equal(observation.gapSinceBoundaryMs, (phaseSec + (delayed ? 60 : 0)) * 1000, 'historical boundary gap respects actual 60s retry spacing');"
+          },
+          {
+            "line": 170,
+            "text": "assert.equal(observation.requests.length, delayed ? 3 : 2, 'count includes separate initial acquisition and old-step miss when present');"
+          },
+          {
+            "line": 171,
+            "text": "assert.ok(observation.polls.every(row => !row.fetched || !row.selectedBeforePoll), 'no replacement while historical current is still selected');"
+          },
+          {
+            "line": 175,
+            "text": "assert.equal(miss.currentValidAt, T0, 'lag returns the old provider step');"
+          },
+          {
+            "line": 176,
+            "text": "assert.equal(miss.selected, false, 'old response does not renew expired source authority');"
+          },
+          {
+            "line": 177,
+            "text": "assert.equal(blocked.gateBeforePoll, 'cooldown', '31s poll is blocked by the real retry owner');"
+          },
+          {
+            "line": 178,
+            "text": "assert.equal(blocked.fetched, false, 'blocked poll makes no request');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 phase 1s with publication lag 0s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0002",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 1s with publication lag 0s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 phase 10s with publication lag 0s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0003",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 10s with publication lag 0s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 phase 20s with publication lag 0s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0004",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 20s with publication lag 0s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 phase 29s with publication lag 0s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0005",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 29s with publication lag 0s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_PHASE_LAG": {
+      "definition": {
+        "caseNames": [
+          "C4 phase 1s with publication lag 5s observes original withdrawal and replacement",
+          "C4 phase 10s with publication lag 5s observes original withdrawal and replacement",
+          "C4 phase 20s with publication lag 5s observes original withdrawal and replacement",
+          "C4 phase 29s with publication lag 5s observes original withdrawal and replacement"
+        ],
+        "assertionLines": [
+          165,
+          166,
+          167,
+          169,
+          170,
+          171,
+          175,
+          176,
+          177,
+          178
+        ],
+        "scope": "Phase1 lag5:61s gap, initial+old-step miss+replacement3requests;31s poll blocked by actual60s retry;otherphases unchanged.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 165,
+            "text": "assert.equal(observation.atBoundary.selected, true, 'inclusive 900000ms boundary');"
+          },
+          {
+            "line": 166,
+            "text": "assert.equal(observation.afterBoundary.selected, false, 'expiry withdraws at B+1ms before any later acquisition');"
+          },
+          {
+            "line": 167,
+            "text": "assert.equal(observation.afterBoundary.currentValidAt, T0, 'direct boundary observation uses the original retained step');"
+          },
+          {
+            "line": 169,
+            "text": "assert.equal(observation.gapSinceBoundaryMs, (phaseSec + (delayed ? 60 : 0)) * 1000, 'historical boundary gap respects actual 60s retry spacing');"
+          },
+          {
+            "line": 170,
+            "text": "assert.equal(observation.requests.length, delayed ? 3 : 2, 'count includes separate initial acquisition and old-step miss when present');"
+          },
+          {
+            "line": 171,
+            "text": "assert.ok(observation.polls.every(row => !row.fetched || !row.selectedBeforePoll), 'no replacement while historical current is still selected');"
+          },
+          {
+            "line": 175,
+            "text": "assert.equal(miss.currentValidAt, T0, 'lag returns the old provider step');"
+          },
+          {
+            "line": 176,
+            "text": "assert.equal(miss.selected, false, 'old response does not renew expired source authority');"
+          },
+          {
+            "line": 177,
+            "text": "assert.equal(blocked.gateBeforePoll, 'cooldown', '31s poll is blocked by the real retry owner');"
+          },
+          {
+            "line": 178,
+            "text": "assert.equal(blocked.fetched, false, 'blocked poll makes no request');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 phase 1s with publication lag 5s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0006",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 1s with publication lag 5s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 phase 10s with publication lag 5s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0007",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 10s with publication lag 5s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 phase 20s with publication lag 5s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0008",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 20s with publication lag 5s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 phase 29s with publication lag 5s observes original withdrawal and replacement": [
+          {
+            "id": "r002f-closure-baseline-model:0009",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 phase 29s with publication lag 5s observes original withdrawal and replacement",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_OFFSET_BEHIND": {
+      "definition": {
+        "caseNames": [
+          "C4 hourly offset BEHIND-0MIN: exact requests and 120 post-poll selections",
+          "C4 hourly offset BEHIND-5MIN: exact requests and 120 post-poll selections",
+          "C4 hourly offset BEHIND-20MIN: exact requests and 120 post-poll selections"
+        ],
+        "assertionLines": [
+          202,
+          203,
+          204,
+          205,
+          207,
+          210,
+          211,
+          212
+        ],
+        "scope": "Exact120postpollsamples 0..3570s;4/4/60requests;120/120/0 selected;future remains ineligible,actualelapsedspacing.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 202,
+            "text": "assert.equal(observation.sampleCount, 120, 'exact one-hour post-poll sample population');"
+          },
+          {
+            "line": 203,
+            "text": "assert.equal(observation.selectedSamples, cell.selected, 'historical selected-sample numerator: ' + cell.id);"
+          },
+          {
+            "line": 204,
+            "text": "assert.equal(observation.requests.length, cell.requests, 'historical hourly request count: ' + cell.id);"
+          },
+          {
+            "line": 205,
+            "text": "assert.equal(Number(observation.selectedFraction.toFixed(2)), cell.filedApproximateFraction, 'filed rounded selected fraction');"
+          },
+          {
+            "line": 207,
+            "text": "assert.ok(observation.requests[index].elapsedMs - observation.requests[index - 1].elapsedMs >= 60000, 'actual requests retain elapsed retry spacing');"
+          },
+          {
+            "line": 210,
+            "text": "assert.ok(observation.polls.every(row => row.selected === false), 'persistent disagreement never becomes selected');"
+          },
+          {
+            "line": 211,
+            "text": "assert.ok(observation.requests.every((row, index) => row.elapsedMs === index * 60000), 'all sixty request starts, including elapsed zero');"
+          },
+          {
+            "line": 212,
+            "text": "assert.ok(observation.polls.every(row => cell.skewMs < 0 ? row.sourceAgeMs < 0 : row.sourceAgeMs > STEP), 'future and expired records remain distinct');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 hourly offset BEHIND-0MIN: exact requests and 120 post-poll selections": [
+          {
+            "id": "r002f-closure-baseline-model:0010",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 hourly offset BEHIND-0MIN: exact requests and 120 post-poll selections",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 hourly offset BEHIND-5MIN: exact requests and 120 post-poll selections": [
+          {
+            "id": "r002f-closure-baseline-model:0011",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 hourly offset BEHIND-5MIN: exact requests and 120 post-poll selections",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 hourly offset BEHIND-20MIN: exact requests and 120 post-poll selections": [
+          {
+            "id": "r002f-closure-baseline-model:0012",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 hourly offset BEHIND-20MIN: exact requests and 120 post-poll selections",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_OFFSET_AHEAD": {
+      "definition": {
+        "caseNames": [
+          "C4 hourly offset AHEAD-3SEC: exact requests and 120 post-poll selections",
+          "C4 hourly offset AHEAD-5MIN: exact requests and 120 post-poll selections",
+          "C4 hourly offset AHEAD-20MIN: exact requests and 120 post-poll selections"
+        ],
+        "assertionLines": [
+          202,
+          203,
+          204,
+          205,
+          207,
+          210,
+          211,
+          212
+        ],
+        "scope": "5/24/60requests;119/81/0 of120selected;fractions round .99/.68/0;expired distinct from future;actualelapsedspacing.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 202,
+            "text": "assert.equal(observation.sampleCount, 120, 'exact one-hour post-poll sample population');"
+          },
+          {
+            "line": 203,
+            "text": "assert.equal(observation.selectedSamples, cell.selected, 'historical selected-sample numerator: ' + cell.id);"
+          },
+          {
+            "line": 204,
+            "text": "assert.equal(observation.requests.length, cell.requests, 'historical hourly request count: ' + cell.id);"
+          },
+          {
+            "line": 205,
+            "text": "assert.equal(Number(observation.selectedFraction.toFixed(2)), cell.filedApproximateFraction, 'filed rounded selected fraction');"
+          },
+          {
+            "line": 207,
+            "text": "assert.ok(observation.requests[index].elapsedMs - observation.requests[index - 1].elapsedMs >= 60000, 'actual requests retain elapsed retry spacing');"
+          },
+          {
+            "line": 210,
+            "text": "assert.ok(observation.polls.every(row => row.selected === false), 'persistent disagreement never becomes selected');"
+          },
+          {
+            "line": 211,
+            "text": "assert.ok(observation.requests.every((row, index) => row.elapsedMs === index * 60000), 'all sixty request starts, including elapsed zero');"
+          },
+          {
+            "line": 212,
+            "text": "assert.ok(observation.polls.every(row => cell.skewMs < 0 ? row.sourceAgeMs < 0 : row.sourceAgeMs > STEP), 'future and expired records remain distinct');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 hourly offset AHEAD-3SEC: exact requests and 120 post-poll selections": [
+          {
+            "id": "r002f-closure-baseline-model:0013",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 hourly offset AHEAD-3SEC: exact requests and 120 post-poll selections",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 hourly offset AHEAD-5MIN: exact requests and 120 post-poll selections": [
+          {
+            "id": "r002f-closure-baseline-model:0014",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 hourly offset AHEAD-5MIN: exact requests and 120 post-poll selections",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 hourly offset AHEAD-20MIN: exact requests and 120 post-poll selections": [
+          {
+            "id": "r002f-closure-baseline-model:0015",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 hourly offset AHEAD-20MIN: exact requests and 120 post-poll selections",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_TRACK": {
+      "definition": {
+        "caseNames": [
+          "C4 admitted two-hour track MINUS-24H: actual wxAt interpolation or endpoint hold",
+          "C4 admitted two-hour track START: actual wxAt interpolation or endpoint hold",
+          "C4 admitted two-hour track PLUS-1.5H: actual wxAt interpolation or endpoint hold",
+          "C4 admitted two-hour track END-2H: actual wxAt interpolation or endpoint hold",
+          "C4 admitted two-hour track PLUS-720H: actual wxAt interpolation or endpoint hold"
+        ],
+        "assertionLines": [
+          228,
+          229,
+          234,
+          235,
+          236,
+          237,
+          238
+        ],
+        "scope": "Actual threepoint2htrack admission/wxAt at-24h,0,+1.5h,+2h,+720h;endpoint/interpolation/thunder100 withforecastorigin.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 228,
+            "text": "assert.equal(acquisition.selected, true, 'track fixture also admits healthy current');"
+          },
+          {
+            "line": 229,
+            "text": "assert.deepEqual(plain(h.owner.track.ep), [T0, T0 + HOUR, T0 + 2 * HOUR], 'three actual admitted track samples span two hours');"
+          },
+          {
+            "line": 234,
+            "text": "assert.equal(observation.result.temp, cell.temp, 'actual wxAt numeric interpolation: ' + cell.id);"
+          },
+          {
+            "line": 235,
+            "text": "assert.equal(observation.result.cloud, cell.cloud, 'actual wxAt cloud interpolation/endpoint: ' + cell.id);"
+          },
+          {
+            "line": 236,
+            "text": "assert.equal(observation.result.code, cell.code, 'actual wxAt categorical step/endpoint: ' + cell.id);"
+          },
+          {
+            "line": 237,
+            "text": "assert.equal(observation.result.src, 'forecast', 'historical sampled result retains forecast origin');"
+          },
+          {
+            "line": 238,
+            "text": "assert.equal(observation.requests.length, 1, 'track is obtained by one actual fetch/admission');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 admitted two-hour track MINUS-24H: actual wxAt interpolation or endpoint hold": [
+          {
+            "id": "r002f-closure-baseline-model:0016",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 admitted two-hour track MINUS-24H: actual wxAt interpolation or endpoint hold",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 admitted two-hour track START: actual wxAt interpolation or endpoint hold": [
+          {
+            "id": "r002f-closure-baseline-model:0017",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 admitted two-hour track START: actual wxAt interpolation or endpoint hold",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 admitted two-hour track PLUS-1.5H: actual wxAt interpolation or endpoint hold": [
+          {
+            "id": "r002f-closure-baseline-model:0018",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 admitted two-hour track PLUS-1.5H: actual wxAt interpolation or endpoint hold",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 admitted two-hour track END-2H: actual wxAt interpolation or endpoint hold": [
+          {
+            "id": "r002f-closure-baseline-model:0019",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 admitted two-hour track END-2H: actual wxAt interpolation or endpoint hold",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 admitted two-hour track PLUS-720H: actual wxAt interpolation or endpoint hold": [
+          {
+            "id": "r002f-closure-baseline-model:0020",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 admitted two-hour track PLUS-720H: actual wxAt interpolation or endpoint hold",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_DISCRIMINATION": {
+      "definition": {
+        "caseNames": [
+          "C4 original continuity RED: unmodified historical source fails the continuous-current counterfactual",
+          "C4 behavioral mutant spacing is rejected by its actual-source oracle",
+          "C4 behavioral mutant future-age is rejected by its actual-source oracle",
+          "C4 behavioral mutant interpolation is rejected by its actual-source oracle"
+        ],
+        "assertionLines": [
+          282,
+          283,
+          284,
+          286,
+          287,
+          289
+        ],
+        "scope": "Unmodified historical continuity counterfactual and three seeded semantic defects; actualchildexit1/noerror/nosignal/intendedassertion required.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 282,
+            "text": "assert.equal(child.error, undefined, 'control must launch and terminate normally');"
+          },
+          {
+            "line": 283,
+            "text": "assert.equal(child.signal, null, 'control cannot be killed or timed out');"
+          },
+          {
+            "line": 284,
+            "text": "assert.equal(child.status, 1, 'control must genuinely exit on its behavioral assertion');"
+          },
+          {
+            "line": 286,
+            "text": "assert.equal(result.status, 'ASSERTION_FAILED', 'setup failures do not kill a behavioral mutant');"
+          },
+          {
+            "line": 287,
+            "text": "assert.equal(result.error.code, 'ERR_ASSERTION');"
+          },
+          {
+            "line": 289,
+            "text": "assert.ok(result.error.message.startsWith(discriminator), 'expected behavioral assertion, not an unrelated failure');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "C4 original continuity RED: unmodified historical source fails the continuous-current counterfactual": [
+          {
+            "id": "r002f-closure-baseline-model:0022",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 original continuity RED: unmodified historical source fails the continuous-current counterfactual",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 behavioral mutant spacing is rejected by its actual-source oracle": [
+          {
+            "id": "r002f-closure-baseline-model:0023",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 behavioral mutant spacing is rejected by its actual-source oracle",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 behavioral mutant future-age is rejected by its actual-source oracle": [
+          {
+            "id": "r002f-closure-baseline-model:0024",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 behavioral mutant future-age is rejected by its actual-source oracle",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ],
+        "C4 behavioral mutant interpolation is rejected by its actual-source oracle": [
+          {
+            "id": "r002f-closure-baseline-model:0025",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "C4 behavioral mutant interpolation is rejected by its actual-source oracle",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    },
+    "C4_PROBE_HISTORY": {
+      "definition": {
+        "caseNames": [
+          "F1-A.2 unchanged original quarter-gap probe replays against the exact historical authored file"
+        ],
+        "assertionLines": [
+          323,
+          328,
+          333,
+          335,
+          336,
+          337
+        ],
+        "scope": "Historical replay of exact originalprobe andoriginalsource; retrospectiveboundaryqueries not directboundaryproof.",
+        "file": "tests/r002f-closure-baseline-model.cjs",
+        "fileSha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee",
+        "commandNames": [
+          "r002f-closure-baseline-model"
+        ],
+        "historicalSource": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+        "historicalSourceSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+        "currentCandidateQualification": "NOT OBSERVED HERE; bind final complete registered run and its immutable inputs",
+        "supportKind": "OFFLINE HISTORICAL-SOURCE BEHAVIOR; NO NATIVE OR PROVIDER CREDIT",
+        "sourceGuardLines": [],
+        "assertionReadback": [
+          {
+            "line": 323,
+            "text": "assert.equal(sha(probeBytes), PROBE_SHA, 'unchanged original probe bytes');"
+          },
+          {
+            "line": 328,
+            "text": "assert.equal(sha(fs.readFileSync(path.join(temporaryRoot, 'src', 'native', 'index.html'))), SOURCE_SHA, 'probe input exact byte custody');"
+          },
+          {
+            "line": 333,
+            "text": "assert.equal(child.error, undefined); assert.equal(child.signal, null); assert.equal(child.status, 0, 'original probe genuine exit');"
+          },
+          {
+            "line": 335,
+            "text": "assert.equal(result.fetches, 3); assert.equal(result.anyFetchWhileStillSelected, false);"
+          },
+          {
+            "line": 336,
+            "text": "assert.deepEqual(result.pollsFindingNoEligibleCurrent, ['06:30:20', '06:45:20']);"
+          },
+          {
+            "line": 337,
+            "text": "assert.deepEqual(result.boundaryCheck, [{ utc: '06:30:00.001', selected: false }, { utc: '06:45:00.001', selected: false }], 'retain original retrospective output without treating it as a fresh boundary observation');"
+          }
+        ],
+        "sourceBindings": {
+          "tests/r002f-closure-baseline-model.cjs": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "src/native/index.html": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "index.html": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "config.js": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        },
+        "result": "NOT OBSERVED FOR FINAL FREEZE BY THIS DEFINITION; BIND ACTUAL REGISTERED OUTPUT"
+      },
+      "namedCases": {
+        "F1-A.2 unchanged original quarter-gap probe replays against the exact historical authored file": [
+          {
+            "id": "r002f-closure-baseline-model:0021",
+            "command": "r002f-closure-baseline-model",
+            "parsedCase": {
+              "name": "F1-A.2 unchanged original quarter-gap probe replays against the exact historical authored file",
+              "state": "pass",
+              "message": ""
+            },
+            "logSha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42",
+            "recordedExit": 0,
+            "completeCommandOutput": true,
+            "actualProducerDetails": null,
+            "commandReadbackTrusted": true
+          }
+        ]
+      },
+      "missingExactNames": [],
+      "ambiguousExactNames": [],
+      "nonPassingExactNames": [],
+      "untrustedExactNames": [],
+      "sourceReadback": [
+        {
+          "path": "tests/r002f-closure-baseline-model.cjs",
+          "expected": {
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "current": {
+            "available": true,
+            "bytes": 22787,
+            "sha256": "23dfa4a09f12b52cbe0496674246226dbc8c1b09f989538246120af0e7c931ee"
+          },
+          "matches": true
+        },
+        {
+          "path": "src/native/index.html",
+          "expected": {
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "current": {
+            "available": true,
+            "bytes": 500402,
+            "sha256": "67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12"
+          },
+          "matches": true
+        },
+        {
+          "path": "index.html",
+          "expected": {
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "current": {
+            "available": true,
+            "bytes": 2094483,
+            "sha256": "476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031"
+          },
+          "matches": true
+        },
+        {
+          "path": "config.js",
+          "expected": {
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "current": {
+            "available": true,
+            "bytes": 30388,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          },
+          "matches": true
+        }
+      ],
+      "allDefinitionSourceBindingsCurrent": true,
+      "definitionHistoricalSourceReadback": [
+        {
+          "expected": {
+            "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+            "sha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8"
+          },
+          "recordedMatches": [
+            {
+              "recorded": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "current": {
+                "locator": "5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html",
+                "available": true,
+                "blob": "eafbd3d98f4f70a6b8646b31ddd555254f944ef7",
+                "reason": null
+              },
+              "blobSha256": "b09f51ed5d48f8b3978b5644e3661fee3935886744e4b320853a1c5bb815ffd8",
+              "matches": true
+            }
+          ],
+          "matches": true
+        }
+      ],
+      "observedAllExactCasesPass": true,
+      "requiredBehavioralEntryReadback": [],
+      "requiredAdditionalProofs": [],
+      "offlineExecutionProofReadyForSemanticReview": true,
+      "remainingNonCaseRequirements": [],
+      "status": "NAMED OFFLINE CASE OBSERVATION; SEMANTIC AND ROW REVIEW REQUIRED",
+      "noEmptySetQualification": true,
+      "matrixStatusAwarded": false,
+      "requiredAdditionalProofsReady": true
+    }
+  }
+}

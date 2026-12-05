@@ -1,0 +1,85 @@
+TAP version 13
+# Subtest: B-WAIT: old-job preparation publishes current real worker stars while keeping original gas and lease
+ok 1 - B-WAIT: old-job preparation publishes current real worker stars while keeping original gas and lease
+  ---
+  duration_ms: 4121.463441
+  type: 'test'
+  ...
+# Subtest: B-DONOR: 3500 ms delayed RPC uses genuinely newer producer light and disclosed optics
+ok 2 - B-DONOR: 3500 ms delayed RPC uses genuinely newer producer light and disclosed optics
+  ---
+  duration_ms: 4648.804618
+  type: 'test'
+  ...
+# {"boundedActualLightJoin":{"cached":true,"joins":3,"hits":0,"lastMs":52.71821900000032,"totalMs":163.43149299999823}}
+# Subtest: B-CONVERGE: repeated 3500 ms replies split usable gas from stale stars and converge
+ok 3 - B-CONVERGE: repeated 3500 ms replies split usable gas from stale stars and converge
+  ---
+  duration_ms: 24978.231443
+  type: 'test'
+  ...
+# {"trace":[{"at":1000,"gasOriginUtcMs":1788813000000,"gasTargetUtcMs":1788813001000,"stellarUtcMs":1788813001000,"workerUtcMs":null,"weight":0,"gasHash":"60a497db44b4ccd0b0433a8e5705ff966b20b75d060d6edbf8de603a095049ff","transition":{"startedAt":1000,"endAt":4000}},{"at":2000,"gasOriginUtcMs":1788813000000,"gasTargetUtcMs":1788813001000,"stellarUtcMs":1788813002000,"workerUtcMs":null,"weight":0.25925925925925924,"gasHash":"5ea9dc66c642699b99c58e0df8cf959bb481dd5411d6518cf380ac01ecffaa58","transition":{"startedAt":1000,"endAt":4000}},{"at":3000,"gasOriginUtcMs":1788813000000,"gasTargetUtcMs":1788813001000,"stellarUtcMs":1788813003000,"workerUtcMs":null,"weight":0.7407407407407407,"gasHash":"3ffd1a80ad8d8970210d33689976c8eefaf5dec695af544ca3c21c159f345045","transition":{"startedAt":1000,"endAt":4000}},{"at":4000,"gasOriginUtcMs":1788813004000,"gasTargetUtcMs":1788813004000,"stellarUtcMs":1788813004000,"workerUtcMs":null,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":4500,"gasOriginUtcMs":1788813004500,"gasTargetUtcMs":1788813004500,"stellarUtcMs":1788813004500,"workerUtcMs":1788813001000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":5000,"gasOriginUtcMs":1788813005000,"gasTargetUtcMs":1788813005000,"stellarUtcMs":1788813005000,"workerUtcMs":1788813001000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":6000,"gasOriginUtcMs":1788813006000,"gasTargetUtcMs":1788813006000,"stellarUtcMs":1788813006000,"workerUtcMs":1788813001000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":7000,"gasOriginUtcMs":1788813007000,"gasTargetUtcMs":1788813007000,"stellarUtcMs":1788813007000,"workerUtcMs":1788813001000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":8000,"gasOriginUtcMs":1788813008000,"gasTargetUtcMs":1788813008000,"stellarUtcMs":1788813008000,"workerUtcMs":1788813004000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":9000,"gasOriginUtcMs":1788813009000,"gasTargetUtcMs":1788813009000,"stellarUtcMs":1788813009000,"workerUtcMs":1788813004000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":10000,"gasOriginUtcMs":1788813010000,"gasTargetUtcMs":1788813010000,"stellarUtcMs":1788813010000,"workerUtcMs":1788813004000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":11000,"gasOriginUtcMs":1788813011000,"gasTargetUtcMs":1788813011000,"stellarUtcMs":1788813011000,"workerUtcMs":1788813004000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":11500,"gasOriginUtcMs":1788813011500,"gasTargetUtcMs":1788813011500,"stellarUtcMs":1788813011500,"workerUtcMs":1788813004000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null},{"at":12000,"gasOriginUtcMs":1788813012000,"gasTargetUtcMs":1788813012000,"stellarUtcMs":1788813012000,"workerUtcMs":1788813004000,"weight":1,"gasHash":"92089b9ae08b753f06b3bd3beb8f7d5f935be84299c1f45b4ff43a121b3fffe2","transition":null}]}
+# Subtest: B-BOUNDS: pending targets expire at original gas age and stale worker responses cannot cross a scene reset
+ok 4 - B-BOUNDS: pending targets expire at original gas age and stale worker responses cannot cross a scene reset
+  ---
+  duration_ms: 1281.977407
+  type: 'test'
+  ...
+# Subtest: B-RESUME: the actual restoring bright preview keeps its real quality and optics
+ok 5 - B-RESUME: the actual restoring bright preview keeps its real quality and optics
+  ---
+  duration_ms: 758.1451
+  type: 'test'
+  ...
+# Subtest: B-JOIN: current-only physical diffuse and ordinary gain-one byte order survive bounded cached recomposition
+ok 6 - B-JOIN: current-only physical diffuse and ordinary gain-one byte order survive bounded cached recomposition
+  ---
+  duration_ms: 103.519726
+  type: 'test'
+  ...
+# {"actualChannels":516750,"join":{"cached":true,"joins":2,"hits":1,"lastMs":26.087539000000106,"totalMs":68.81517000000167}}
+# Subtest: B-DEFECT: waiting request removed is detected
+ok 7 - B-DEFECT: waiting request removed is detected
+  ---
+  duration_ms: 344.52593
+  type: 'test'
+  ...
+# Subtest: B-DEFECT: old plane retagged with new producer UTC is detected
+ok 8 - B-DEFECT: old plane retagged with new producer UTC is detected
+  ---
+  duration_ms: 402.67327
+  type: 'test'
+  ...
+# Subtest: B-DEFECT: held gas re-dated to newer stellar sample is detected
+ok 9 - B-DEFECT: held gas re-dated to newer stellar sample is detected
+  ---
+  duration_ms: 340.70569
+  type: 'test'
+  ...
+# Subtest: B-DEFECT: available newer producer stars ignored is detected
+ok 10 - B-DEFECT: available newer producer stars ignored is detected
+  ---
+  duration_ms: 346.666693
+  type: 'test'
+  ...
+# Subtest: B-DEFECT: withheld worker prevents available actual gas progress is detected
+ok 11 - B-DEFECT: withheld worker prevents available actual gas progress is detected
+  ---
+  duration_ms: 1871.61039
+  type: 'test'
+  ...
+# Subtest: B-DEFECT: frozen gas target revives its old diffuse is detected
+ok 12 - B-DEFECT: frozen gas target revives its old diffuse is detected
+  ---
+  duration_ms: 365.038089
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39746.133854

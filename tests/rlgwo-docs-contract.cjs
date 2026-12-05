@@ -306,16 +306,21 @@ function mentions(name, tokens) {
       // R002F-A2 rebind (issue 96): immediate factual publication; pinned optic helper, clamp and call unchanged.
       // R002F-A2 displayed-state rebind: explicit cloud publication ownership and
       // current-body restoration; the optic helper, clamp and call remain exact.
+      // R002F closure preview policy, track age and producer-label repair: optic helper, clamp and call remain exact.
+      // Producer-label rebind observed from registered failure: previous body bc0fac32.
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
       // R0042 stage 1 (issue 183): prayer and calendar withdrawal at authority boundaries.
-      assert.equal(digest(body),"e472cbe3efe091d47e8ac1ff363c1d1f833830d60182576a8d6bfc85d53cd8aa",'delegated native script changed');
+      assert.equal(digest(body),"b3fa5a1d2140ebc22efa1d41599ea52d39a87a25dec3ef814c3a2225d7844460",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
+      // Round 8 producer-label rebind observed after the body gate: previous entry 9d2871e3.
+      // Round 8 A/B/C/D rebuild: native body and the executed optic predicates remain exact.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
-      assert.equal(digest(source),"bea956c267cf60efde162c8e0e97b066f41f10589a1d2dbede250a11f20cb187",'delegated current generated entry changed');
+      // R002F OD-7 obsolete-timeout fencing at 525a4cdb: rebuilt delegated entry.
+      assert.equal(digest(source),"87193ab2c7b5b7012243bb73add4823b8a0acb9dff1088ebe31098b1440a276f",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

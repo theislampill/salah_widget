@@ -1,0 +1,236 @@
+"""Bind the finite265 individually reviewed atom scopes to actual T and R evidence.
+
+This writer creates private decision inputs only. It does not import a verdict
+module, change a repository file, qualify public transport or predict M/S.
+"""
+from pathlib import Path
+import argparse
+import collections
+import datetime as dt
+import hashlib
+import json
+import subprocess
+
+E = Path('<EVIDENCE>')
+ROOT = Path('<REPO>')
+T = 'de579e9dcfb9f282744c0edf49c9da7fd792d7ab'
+R = 'd6eae22503ab3650d3d235935b562985f4617afc'
+T_MATRIX_SHA = '7c3d3a7604e6878f5428c3a493f712bc1f40ceec2d36e91e73393537727c0cc8'
+PATHS = {
+ 'plan': E/'records/remaining-kind-reconciliation-v1/row-plan-residual-successor.proposed.private.json',
+ 'residualProposal': E/'records/remaining-kind-reconciliation-v1/proposal.private.json',
+ 'index': E/'records/final-native-768-02/R002F-final-registered-proof-index.json',
+ 'semanticReview': E/'final-review/semantic-core-independent-v2/assessment.private.json',
+ 'currentDutyReview': E/'final-review/record-R-and-duties-independent-v2/assessment.private.json',
+ 'independentReplay': E/'final-review/r2f17-independent-receiving-v1/assessment.private.json',
+ 'wholeReview': E/'final-review/native-whole4-terminal-independent-v2/assessment.private.json',
+ 'binderReview': E/'final-review/binder-v5-independent-v2/assessment.private.json',
+ 'recordReceiving': E/'records/record-receiving-R-v1/assessment.private.json',
+ 'historical16': E/'final-review/historical-native-16-row-disposition-v1.json',
+ 'old107': E/'final-review/records-0aa9c20d-inherited-met-currentness.json',
+ 'sourceDutyReview': E/'final-review/exact-source-duty-review-de579e9/assessment.private.json',
+}
+EXPECTED = {
+ 'plan': '98addc15f7ab51f509f8e167c3ff2d23b8579eda2041fb12e4c504a801c8ac56',
+ 'residualProposal': '2a8d8f60d8165aa576be1995dcdff5919ec772b07f3b12156673fa09b29567d5',
+ 'index': 'c6127b34011df1967599b8ea8e9d99d95153cfe292348b6f8fa518bc5f67d85b',
+ 'semanticReview': '44a5807d049df8f673d47601f9054dadc72b9cd27492e0c57d8bfb5e7c68fd35',
+ 'currentDutyReview': '48b22f3ae39525bc5eced551b54dd95f7c56ae43f107bfc41b91ad527b6d214b',
+ 'independentReplay': '3ed46292524db13f6fcea8dc885ab28e4110e8bf08d53800a3defc5c21e05460',
+ 'wholeReview': 'e7256d0030a3dee6759831a6f2080fa8bfea90d23c1446a6484544d0db38f965',
+ 'binderReview': '7be5e95c853061bc7dc7346120991ce12da8d93eec18d21c303e670040dd89d8',
+ 'recordReceiving': '278d741b50285c30e413dabdef559d8190cb26a2b08c615863c5b9b3001830bd',
+ 'historical16': 'fb85144761ae0cfaa103177c32d6b11e7fe931c88e8c151bf8ec34b34259ed24',
+ 'old107': '987ae45681a627769b7bb6d67648d2b7cadd93932993d36fc553b43a6db99406',
+ 'sourceDutyReview': '40259b399c068007d9bdd4410754f43ff404baa5d326cd244c6a97448592ea3d',
+}
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+def bind(p):
+ b=p.read_bytes()
+ return {'path':str(p),'bytes':len(b),'sha256':sha(b)}
+def objsha(v): return sha(json.dumps(v,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode())
+def write(p,v):
+ if p.exists(): raise RuntimeError('Retained output exists: '+str(p))
+ p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n')
+
+def main():
+ ap=argparse.ArgumentParser(description=__doc__)
+ ap.add_argument('--residual-review',type=Path,required=True)
+ ap.add_argument('--residual-review-sha256',required=True)
+ ap.add_argument('--out',type=Path,required=True)
+ a=ap.parse_args()
+ if a.out.exists() or a.out.resolve().is_relative_to(ROOT.resolve()):
+  raise SystemExit('Fresh private output required')
+ refs={k:bind(p) for k,p in PATHS.items()}
+ if any(refs[k]['sha256']!=EXPECTED[k] for k in PATHS):
+  raise SystemExit('EXACT_REVIEWED_INPUT_CHANGED')
+ refs['residualReview']=bind(a.residual_review)
+ if refs['residualReview']['sha256']!=a.residual_review_sha256:
+  raise SystemExit('RESIDUAL_REVIEW_IDENTITY_CHANGED')
+ data={k:json.loads(p.read_text()) for k,p in PATHS.items()}
+ residual_review=json.loads(a.residual_review.read_text())
+ # The non-author verdict is an explicit operator-selected exact input. The
+ # proof of its proposal/subject association is retained in its full original
+ # receipt; no generic status field or numeric value is promoted here.
+ review_serial=json.dumps(residual_review,ensure_ascii=False)
+ if EXPECTED['residualProposal'] not in review_serial or EXPECTED['plan'] not in review_serial:
+  raise SystemExit('RESIDUAL_REVIEW_DOES_NOT_BIND_EXACT_PROPOSAL_AND_PLAN')
+ plan,sem,duties,index=(data[k] for k in ('plan','semanticReview','currentDutyReview','index'))
+ if sem['subject']['head']!=T or len(plan['rows'])!=396:
+  raise SystemExit('SUBJECT_OR_POPULATION_CHANGED')
+ if len(sem['existingCreditRowReviews'])!=147 or len(sem['conditionalNominationReviews'])!=118:
+  raise SystemExit('INDIVIDUAL_REVIEW_POPULATION_CHANGED')
+ reviewed={}
+ for key,finding_key in [('existingCreditRowReviews','independentSemanticFinding'),('conditionalNominationReviews','independentlyReviewedIndividualFinding')]:
+  for i,r in enumerate(sem[key]):
+   if r['id'] in reviewed: raise SystemExit('OVERLAPPING_REVIEW_MEMBERSHIP')
+   reviewed[r['id']]={'row':r,'pointer':'/'+key+'/'+str(i),'finding':r[finding_key],'family':key}
+ if len(reviewed)!=265: raise SystemExit('FINITE265_POPULATION_CHANGED')
+ residual={r['id']:r for r in data['residualProposal']['rows']}
+ if set(residual)!={r['id'] for r in sem['existingCreditRowReviews']}:
+  raise SystemExit('RESIDUAL_MEMBERSHIP_CHANGED')
+ current_duties={r['proofId']:(i,r) for i,r in enumerate(duties['nineteenDutyReviews'])}
+ if len(current_duties)!=19: raise SystemExit('NON_CASE_DUTY_POPULATION_CHANGED')
+ a.out.mkdir(parents=True)
+ git_calls=[]
+ def git(label,args):
+  cmd=['git','-C',str(ROOT),*args]
+  start=dt.datetime.now(dt.timezone.utc).isoformat()
+  r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+  out=a.out/(label+'.stdout');err=a.out/(label+'.stderr')
+  out.write_bytes(r.stdout);err.write_bytes(r.stderr)
+  git_calls.append({'label':label,'command':cmd,'startedAtUtc':start,'actualExitCode':r.returncode,'stdout':bind(out),'stderr':bind(err)})
+  if r.returncode!=0: raise RuntimeError('ACTUAL_GIT_READBACK_FAILED '+label)
+  return r.stdout
+ if git('01-head',['rev-parse','HEAD']).decode().strip()!=R or git('02-status',['status','--porcelain']):
+  raise SystemExit('ACTUAL_R_NOT_CLEAN_EXPECTED_SUBJECT')
+ t_matrix_bytes=git('03-T-matrix',['show',T+':docs/state-contracts/R002F-closure-matrix.json'])
+ if sha(t_matrix_bytes)!=T_MATRIX_SHA: raise SystemExit('ORIGINAL_T_MATRIX_CHANGED')
+ t_matrix=json.loads(t_matrix_bytes)
+ t_rows={r['id']:r for r in t_matrix['originalAtomicRows']}
+ if len(t_rows)!=396 or len(t_matrix['campaignCells'])!=90 or any(r['status']!='NOT RUN' for r in t_matrix['campaignCells']):
+  raise SystemExit('ORIGINAL_AUDIT_OR_NATIVE_POPULATION_CHANGED')
+ matrix_path=a.out/'T-matrix-exact.json';matrix_path.write_bytes(t_matrix_bytes)
+ common_pending=[
+  'Actual final derived M record composition and independent readback',
+  'Complete qualified public accepting evidence and Git retention',
+  'Precisely affected checks on the actual clean final record subject',
+  'Final source/evidence-only successor relation, transport and receiving',
+  'All prescribed browser/Windows/owner/merge/served/certificate/index/closure observations',
+ ]
+ def artifact(k,pointer=None):
+  r=dict(refs[k])
+  if pointer is not None:r['pointer']=pointer
+  return r
+ def observation(text,artifacts,**extra):
+  return {'observationStatus':'OBSERVED','observation':text,'artifacts':artifacts,
+   'qualificationBoundary':'Only the expressly reviewed T execution/source or actual R record scope. Future M/public/affected/native/owner/delivery is not observed by this record.',**extra}
+ records={}
+ for key,(i,r) in current_duties.items():
+  records[key]=observation(' '.join(r['findings']),[artifact('currentDutyReview','/nineteenDutyReviews/'+str(i)),artifact('sourceDutyReview',r['priorPointer'])],
+   currentDisposition=r['currentDisposition'],retainedBeyondScope=r['remaining'],
+   runtimeSubject=r['runtimeSubject'],recordSubject=r['recordSubject'])
+ aliases={'REGISTERED_FINAL':'FULL_REGISTERED','PARITY_CURRENT':'QUAL_PARITY','V1_CURRENT':'QUAL_V1','PINS_CURRENT':'QUAL_PINS','FINAL_INDEPENDENT':'INDEPENDENT_REVIEW'}
+ for key,target in aliases.items():
+  records[key]=observation(records[target]['observation'],records[target]['artifacts'],
+   sameObservationAs=target,retainedBeyondScope=records[target]['retainedBeyondScope'])
+ records['ORIGINAL_AUDIT_PRESERVED']=observation(
+  'Actual R and independent receiving recover every original field and evidence object of all396 T atoms; all90 native cells remain NOT RUN and only the four separately reviewed static downgrades have occurred. This vote writer independently reads the exact T matrix and makes no shared mutation.',
+  [artifact('recordReceiving'),artifact('currentDutyReview')])
+ records['FINAL_RECORD_SEMANTICS']=observation(
+  'All265 individual scope reviews are associated with the actual T proof index and current non-case duties; actual R text and its nineteen-input relation have been independently received. This common record admits only those already-observed scoped inputs to the private per-row decisions. The final M matrix, public-reference copy, affected checks and final delivery are explicitly pending and receive no credit through this key.',
+  [artifact('semanticReview'),artifact('currentDutyReview'),artifact('residualReview')],
+  futureFinalRecordObserved=False,commonFinalDutiesRetained=common_pending)
+ records['EXACT_AUTHORITY_OR_LIMIT_CURRENT_APPLICABILITY']=observation(
+  'The individually reviewed historical authority/policy/limit atoms preserve their original decisions and exact present applicability. No repeated decision or new model/browser campaign is invented to restate those facts; concrete reserved decisions, timer OD7 and registry OD6 remain unresolved in their own atoms.',
+  [artifact('semanticReview','/existingCreditRowReviews'),artifact('currentDutyReview'),artifact('residualReview')])
+ records['HISTORICAL16_EXACT_RETAINED_CUSTODY_AND_SCOPE']=observation(
+  'The exact sixteen historical dispositions and their individually corrected current scope are retained. Eleven narrow historical setup/artifact facts do not supply current native measurements. Missing prescribed61/63 continuous paired captures and full120-second no-timetable observations remain missing; complete-stage1 atoms remain PARTLY.',
+  [artifact('historical16'),artifact('semanticReview','/historicalEvidenceReview'),artifact('residualReview')])
+ policy_i=next(i for i,r in enumerate(sem['existingCreditRowReviews']) if r['id']=='R2F-13.condition-3')
+ records['NO_TIMETABLE_POLICY_DIFF']=observation(
+  'The individual R2F-13.condition-3 source-policy review binds the actual T no-timetable/handoff cases and unchanged accepted policy. This literal source atom supplies no native preservation or whole-renderer equivalence; D4-NO-TIMETABLE.preserve remains PARTLY with its required native observation.',
+  [artifact('semanticReview','/existingCreditRowReviews/'+str(policy_i)),artifact('currentDutyReview'),artifact('residualReview')])
+ votes=[]
+ for n,p in enumerate(plan['rows']):
+  id=p['id']
+  if id not in reviewed:continue
+  rev=reviewed[id];finding=rev['row'];r=t_rows[id]
+  immutable={k:r[k] for k in p['immutableAuditFields']}
+  if immutable!=p['immutableAuditFields'] or objsha(immutable)!=p['immutableAuditFieldsSha256']:
+   raise SystemExit('IMMUTABLE_ATOM_CHANGED '+id)
+  if p['immutableAuditFieldsSha256']!=finding['immutableAuditFieldsSha256'] or p['requiredExactCaseProofRefs']!=finding['requiredExactCaseProofRefs'] or p['requiredSeparateProofRefs']!=finding['requiredSeparateProofRefs']:
+   raise SystemExit('INDIVIDUAL_REVIEW_SCOPE_CHANGED '+id)
+  if any(not index['proofIndex'][k]['offlineExecutionProofReadyForSemanticReview'] for k in p['requiredExactCaseProofRefs']):
+   raise SystemExit('ACTUAL_EXACT_CASE_PROOF_MISSING '+id)
+  required=list(dict.fromkeys(p['requiredSeparateProofRefs']+p['requiredRecordOrReviewDuties']))
+  missing=set(required)-set(records)-{'ROW_SEMANTIC_REVIEW'}
+  if missing:raise SystemExit('SEPARATE_OBSERVATION_MISSING '+id+' '+repr(sorted(missing)))
+  status=p['proposedAfterStatusOnlyIfEveryScopedDutyObserved']
+  kinds=list(p['remainingKindsAfterAllScopedConditions'])
+  if status=='MET ON AN UNMERGED BRANCH' and 'DELIVERY' not in kinds:kinds.append('DELIVERY')
+  finding_text=rev['finding']
+  superseded_finding=None
+  if id in ('R2F-17.rerun','R2F-17.evidence-1','J-COMPLETION-STATES.4'):
+   superseded_finding={'state':'SUPERSEDED_PRE_REPLAY_FINDING; NOT_CURRENT_PENDING_WORK',
+    'exactValue':finding_text,'source':artifact('semanticReview',rev['pointer']),
+    'supersedingActualObservation':artifact('independentReplay')}
+   finding_text=('The required independent current R2F02-15 offline replay has actually completed on T: all136 required named Node cases passed exactly once with no skips/TODOs and the complete71-case documentation command passed, with genuine inner/resource/shell0 and unchanged inputs. Its exact receiving record resolves the OFFLINE execution residual. The separate browser clips/crops, complete native review and final record duties remain pending; preserve BROWSER/RECORD and PARTLY status. This is not inferred from root whole4 and does not grant complete R2F-17 or whole-order acceptance.')
+  if id=='D1-05-REQUEST.7':
+   finding_text+=' The unadvanced record in this finding is specifically CURRENT: other separately admitted hourly-track or site-elevation components retain their own source owners.'
+  if id in residual:
+   scoped_remaining=residual[id]['individualRationale']
+  elif status=='PARTLY MET':
+   scoped_remaining=finding_text+' '+p['minimumSemanticEvidence']
+  else:
+   scoped_remaining=finding_text+' The exact listed offline/source scope is observed on T; this implementation remains on an unmerged branch and requires authorized integration and successor receiving.'
+  if id in ('R2F-17.rerun','R2F-17.evidence-1','J-COMPLETION-STATES.4'):
+   scoped_remaining+=' The separate non-author actual136-case and full71-case documentation replay is now received; its OFFLINE execution residual is resolved. Required browser clips/crops, complete native review and final record duties remain open.'
+  if not kinds:
+   scoped_remaining+=' No additional task for this literal atom remains within that expressly observed scope.'
+  scoped_remaining+=' Common final public-retention, derived-record/affected-check and delivery duties remain outside this atom-level disposition; no native or entitled owner acceptance is inferred.'
+  row_artifacts=[artifact('semanticReview',rev['pointer']),artifact('currentDutyReview')]
+  if id in residual:row_artifacts.extend([artifact('residualProposal','/rows/'+str(next(i for i,x in enumerate(data['residualProposal']['rows']) if x['id']==id))),artifact('residualReview')])
+  if id in ('R2F-17.rerun','R2F-17.evidence-1','J-COMPLETION-STATES.4'):row_artifacts.append(artifact('independentReplay'))
+  votes.append({'id':id,'heading':p['heading'],'quote':p['quote'],
+   'immutableAuditFieldsSha256':p['immutableAuditFieldsSha256'],
+   'effectiveRequirementReviewed':True,'decision':'QUALIFY_EXACT_SCOPE',
+   'sourcePlanPointer':'/rows/'+str(n),'individualSemanticReviewPointer':rev['pointer'],
+   'exactProofPointers':['/proofIndex/'+k for k in p['requiredExactCaseProofRefs']],
+   'separateObservationKeys':[k for k in required if k!='ROW_SEMANTIC_REVIEW'],
+   'proposedStatusAfterScopedProof':status,'remainingKinds':kinds,'remainingText':scoped_remaining,
+   'rowReview':observation(finding_text,row_artifacts,
+    actualProofIndexSha256=EXPECTED['index'],reviewedQuotedAtomOnly=True,
+    currentCaseSourceSubject=T,actualRecordSubject=R,literalHistoricalScopeOnly=p['literalHistoricalScopeOnly'],
+    ownerOrNativeAcceptance=False,supersededHistoricalFinding=superseded_finding),
+   'historicalAndPriorEvidencePreserved':True,'sharedApplication':False})
+ if len(votes)!=265 or {r['id'] for r in votes}!=set(reviewed):raise SystemExit('ACTUAL265_VOTE_POPULATION_CHANGED')
+ if any(r['id'] in ('A-NONGOALS-OWNERS.3','D1-09-I3-I5.1') for r in votes):raise SystemExit('TIMER_OWNER_RESERVATION_INCORRECTLY_ADMITTED')
+ for id in ('F1-E.1','R2F-00.1'):
+  if next(r for r in votes if r['id']==id)['proposedStatusAfterScopedProof']!='PARTLY MET':raise SystemExit('STAGE1_CEILING_CHANGED')
+ output={'schema':'r002f-private-row-adjudications-v2','createdAtUtc':dt.datetime.now(dt.timezone.utc).isoformat(),
+  'state':'ACTUAL_PRIVATE265_SCOPE_DECISIONS; SHARED_APPLICATION_AND_PUBLIC_ASSOCIATION_PENDING',
+  'proofIndexSha256':EXPECTED['index'],'testedSubject':T,'actualRecordSubject':R,
+  'inputs':refs,'originalTMatrix':bind(matrix_path),'rowCount':265,'rows':votes,'records':records,
+  'commonFinalDutiesRetained':common_pending,'nativePopulation':{'cells':90,'status':'NOT RUN'},
+  'ownerDecisionState':'Nine proposed items; applicable decisions pending, OD5 conditional on actual accepting reliance. OD6/OD7 are not decided.',
+  'fourRequiredStaticDowngradesAlreadyAppliedInR':True,'newSharedMatrixApplications':0,
+  'qualificationKindsAreScopedObservationKeysNotWholeOrderCertificates':True,
+  'publicReferenceState':'PENDING exact qualified normalizer/structural-parts manifests; raw references remain immutable private custody',
+  'producerSource':bind(Path(__file__))}
+ out=a.out/'row-adjudications.json';write(out,output)
+ if git('04-head-after',['rev-parse','HEAD']).decode().strip()!=R or git('05-status-after',['status','--porcelain']):
+  raise SystemExit('SHARED_R_CHANGED_DURING_METADATA_OBSERVATION')
+ after={k:bind(p) for k,p in PATHS.items()}
+ if any(after[k]!=refs[k] for k in PATHS) or bind(a.residual_review)!=refs['residualReview']:
+  raise SystemExit('INPUT_CHANGED_DURING_OBSERVATION')
+ receipt={'schema':'r002f-finite265-row-vote-preparation/1','source':bind(Path(__file__)),
+  'inputsBefore':refs,'inputsAfter':{**after,'residualReview':bind(a.residual_review)},'actualReadOnlyGitCalls':git_calls,
+  'output':bind(out),'originalTMatrix':bind(matrix_path),'finiteRows':265,
+  'scopeDecisionCounts':dict(collections.Counter(r['proposedStatusAfterScopedProof'] for r in votes)),
+  'recordObservationKeys':sorted(records),'scope':output['state'],'sharedWrites':0,'productExecutions':0}
+ write(a.out/'result.private.json',receipt)
+ print(json.dumps({'output':bind(out),'receipt':bind(a.out/'result.private.json'),'rowCount':265,'sharedWrites':0,'productExecutions':0}))
+
+if __name__=='__main__':main()

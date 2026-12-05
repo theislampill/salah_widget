@@ -1,0 +1,3383 @@
+{
+  "schema": "r002f-independent-whole4-terminal-readback/1",
+  "reviewer": "/root/r002f_independent_finalize",
+  "observedAtUtc": "2026-12-02T07:51:51.260103+00:00",
+  "state": "EXACT_CURRENT_COMPLETE_REGISTERED_LINUX_BASELINE_RECEIVED; PER_ROW_AND_EXTERNAL_GATES_SEPARATE",
+  "source": {
+    "head": "de579e9dcfb9f282744c0edf49c9da7fd792d7ab",
+    "tree": "9934cf34aa7bf24986cc350eb649984e821b7263"
+  },
+  "coreRecords": [
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/result.private.json",
+      "bytes": 12879,
+      "sha256": "a03ba41f436ffc41b2df212e42eb80ebb0dc53819300a93f046ed7546e870729"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02.json",
+      "bytes": 7485,
+      "sha256": "fb2f4459e142fd3ebdae99464217944e71c94093feeab452e83b0d3e7bd4528d"
+    },
+    {
+      "path": "<TMP>/final-whole-de579e9-native-768-02-resource/result.private.json",
+      "bytes": 49041,
+      "sha256": "21b5cfeaa525d3e09fcab01b3ce6a17947797e05f36aaec71d445cbab953317e"
+    },
+    {
+      "path": "<TMP>/final-whole-de579e9-native-768-02-output/results.json",
+      "bytes": 540361,
+      "sha256": "d65f0773984344d78a0f5e1927cbf9e8df6a308bc55a9f95901af708fe883e9c"
+    },
+    {
+      "path": "<EVIDENCE>/native-preflight-de579e9-768-02.json",
+      "bytes": 7520,
+      "sha256": "488fd30ad862f0a016e54acd7c17d807b9c9f0df0fb4ee88fa5ab14a75a1ebb0"
+    },
+    {
+      "path": "<EVIDENCE>/native-whole4-shell-observation-v1/result.private.json",
+      "bytes": 2491,
+      "sha256": "34dd261486f4a6dca8703b6d902e4e872b3104c3fa6ec63bb1a119465f6d393f"
+    },
+    {
+      "path": "<EVIDENCE>/final-review/weather-renewal-diagnostic-recipe-v1/recipe.private.json",
+      "bytes": 16691,
+      "sha256": "a841f09200e22c56fa788e502ad9768da4a404cc6608cc0ceb30d568db295ed9"
+    }
+  ],
+  "genuineRecordedProcessOutcomes": {
+    "runner": 3,
+    "innerWrapper": 3,
+    "resourceObserver": 3,
+    "nativeLauncherShell": 3
+  },
+  "wholeVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "runnerElapsedSeconds": 2742.061,
+  "plannedCommands": 93,
+  "actuallyReturnedCommands": 93,
+  "partition": {
+    "PASS": 88,
+    "PASS_WITH_DECLARED_FAILURES": 5
+  },
+  "setupErrors": [],
+  "sourceUnchanged": true,
+  "exactInnerBeforeAfterInputCount": 19,
+  "exactOuterResourceBeforeAfterInputCount": 3,
+  "inputsMatchExactNativePreflight": true,
+  "interventions": [],
+  "remainingObservedLiveDescendants": [],
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.627931224000349,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 46
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/native-runner-contract.log",
+        "bytes": 8244,
+        "sha256": "ab82fcc32fbdee664cf5095f2a86800edd5bffe1d1a4a7e5cca487dd1d565f01"
+      }
+    },
+    {
+      "name": "native-test-glob",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "seconds": 1298.0544302299968,
+      "boundSeconds": 3000,
+      "counts": {
+        "tests": 1806,
+        "pass": 1802,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "every failure/unexecuted case is an exact ledger entry",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [
+          {
+            "case": "R0003 join: obsolete acquisition cannot install/persist or clear successor attempt",
+            "id": "R28-L01"
+          },
+          {
+            "case": "R000D join: unresolving JSON and image bodies settle within accepted deadline",
+            "id": "R28-L02"
+          },
+          {
+            "case": "R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld",
+            "id": "R28-L03"
+          },
+          {
+            "case": "native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence",
+            "id": "R28-L04"
+          }
+        ],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/native-test-glob.log",
+        "bytes": 437691,
+        "sha256": "4529242edf6d253ee6f52335a750f1f13fbfbafcd60af16408a966c49fef3fb1"
+      }
+    },
+    {
+      "name": "r0001-date-sinks",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.0231006760004675,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0001-date-sinks.log",
+        "bytes": 1615,
+        "sha256": "12ae9ae96be716bdd843c68aa658f33d12ae1df63432cc11b30073b1150f92b9"
+      }
+    },
+    {
+      "name": "r0007-countdown",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.9762588169978699,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0007-countdown.log",
+        "bytes": 5425,
+        "sha256": "1c51dafaa769c1b7924a37cb923b3190700a449a39fde9913bc322d1a000fc35"
+      }
+    },
+    {
+      "name": "r0008-timezone",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.8692276329966262,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0008-timezone.log",
+        "bytes": 7510,
+        "sha256": "d4336d4b5bc5d561960a3b3b3c59ddf1cd6765bcf4bdfa0ae077eb0f84c03e4e"
+      }
+    },
+    {
+      "name": "r0009-date-selection",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.322922513994854,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0009-date-selection.log",
+        "bytes": 4386,
+        "sha256": "9d169122f8ea781e65ad86c7ec604abef225b67d490198035cb126dc53af8563"
+      }
+    },
+    {
+      "name": "r000f-intent",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.4156460189988138,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r000f-intent.log",
+        "bytes": 1522,
+        "sha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694"
+      }
+    },
+    {
+      "name": "r000f-reset",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.3151616749964887,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r000f-reset.log",
+        "bytes": 756,
+        "sha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e"
+      }
+    },
+    {
+      "name": "r0010-preferences",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.4695668570057023,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0010-preferences.log",
+        "bytes": 702,
+        "sha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f"
+      }
+    },
+    {
+      "name": "r0011-storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.7668537780045881,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0011-storage.log",
+        "bytes": 1535,
+        "sha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c"
+      }
+    },
+    {
+      "name": "r0012-clipboard",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1653852849995019,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0012-clipboard.log",
+        "bytes": 849,
+        "sha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499"
+      }
+    },
+    {
+      "name": "r0012-effects",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11451177799608558,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0012-effects.log",
+        "bytes": 356,
+        "sha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40"
+      }
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21509780999622308,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0017-cloud-visibility.log",
+        "bytes": 42121,
+        "sha256": "26f61d51a8dfa1e80c8018e7682a0d29e74d6a4b929141f48cc162399638516d"
+      }
+    },
+    {
+      "name": "r0017-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16498293900076533,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0017-contract.log",
+        "bytes": 22806,
+        "sha256": "213f1a235f2980e27ea1b584afeae86c2379257e970fe3e39793649df56880e5"
+      }
+    },
+    {
+      "name": "r0017-transport",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.1177174270051182,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0017-transport.log",
+        "bytes": 5371,
+        "sha256": "6679581ec9461e3132bb86f88bf71adbf5199d20383f94584fe1ba6f89ff693a"
+      }
+    },
+    {
+      "name": "r0017-weather",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 7.791162125999108,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0017-weather.log",
+        "bytes": 10361,
+        "sha256": "e56bb884790ed5a964108c7d63500c559a3b1969b6b1779205b782ff86b410f3"
+      }
+    },
+    {
+      "name": "r0018-appearance",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.8704457669955445,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0018-appearance.log",
+        "bytes": 2763,
+        "sha256": "d02ab49ba30da97025b8dc3bc478cabfb3eabd58403168384a34b37db891771e"
+      }
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1147075449989643,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0018-timetable-contrast.log",
+        "bytes": 6817,
+        "sha256": "30bda94f1958cac803a08efb9638804f5992797939d121f6f657016f88d54e85"
+      }
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.1241805820027366,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0019-date-disclosure.log",
+        "bytes": 3022,
+        "sha256": "16eb22c3c332c480993c18d0e8d34ec6c77df027e7d4f872ae5a6c670ecc3c4c"
+      }
+    },
+    {
+      "name": "r001a-radio",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1668008220003685,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001a-radio.log",
+        "bytes": 591,
+        "sha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd"
+      }
+    },
+    {
+      "name": "r001d-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.5238994910032488,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001d-lifecycle.log",
+        "bytes": 1190,
+        "sha256": "01b0fc77ef1d24d05b1a79eaa63fcd6a4803eb45ac23d3c3fa3b1cb4eb730145"
+      }
+    },
+    {
+      "name": "r001f-deadline",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21532527499948628,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 13,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001f-deadline.log",
+        "bytes": 1087,
+        "sha256": "406bbbc897bb5c7f55d7dd1eb22028b7fab4791c7a9a9e2c638832e6e9d92889"
+      }
+    },
+    {
+      "name": "r0020-clock",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.968002809000609,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0020-clock.log",
+        "bytes": 10529,
+        "sha256": "22918db2c6fd896926831c9e080b0b783878e9ad33a5ba2ea996df6884916978"
+      }
+    },
+    {
+      "name": "r0021-reveal",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 3.28023550400394,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0021-reveal.log",
+        "bytes": 1835,
+        "sha256": "c4bb5b78c71af95863c4c7241a94015aad9c6721c9b8c286dc86f8f2d5b5f95f"
+      }
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 4.031105519003177,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0022-baseline-balance.log",
+        "bytes": 11886,
+        "sha256": "bb5ab51e319e3ab3f4492cb50c1e5e8a281b9a2cbede60a695fe42488b9f2878"
+      }
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "seconds": 3.8286448849976296,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 24,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "every failure/unexecuted case is an exact ledger entry",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [
+          {
+            "case": "glints release wash with held star projection",
+            "id": "R28-L08"
+          },
+          {
+            "case": "ordinary render refreshes star appearance while held projection stays fixed",
+            "id": "R28-L09"
+          }
+        ],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0022-lunar-consumers.log",
+        "bytes": 2258,
+        "sha256": "8f1e5407ebc75fe290aef69659973fabaf41816a9dd105a21c1bc3d57f3e0319"
+      }
+    },
+    {
+      "name": "r0023-metadata",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.9790457330018398,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 31,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0023-metadata.log",
+        "bytes": 2801,
+        "sha256": "51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f"
+      }
+    },
+    {
+      "name": "r0025-continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.0748955519957235,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0025-continuity.log",
+        "bytes": 1062,
+        "sha256": "dbfaf01849017220bd8bc7ac784cd372a4dd24c459be69722c79dc47c8334b58"
+      }
+    },
+    {
+      "name": "r0025-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.775022469999385,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 16,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0025-lifecycle.log",
+        "bytes": 1711,
+        "sha256": "72cc90f36e964c578826c1262b13c30542703698461881465d046cfb60ef2aa1"
+      }
+    },
+    {
+      "name": "r002f-closure-pair",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 6.99341464999452,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r002f-closure-pair.log",
+        "bytes": 24715,
+        "sha256": "423600cfca3b2146a220f598f816c5fa8f275e7ac25b496c11fe277ed294f205"
+      }
+    },
+    {
+      "name": "r002f-closure-current-stellar",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 39.84181895000074,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r002f-closure-current-stellar.log",
+        "bytes": 6523,
+        "sha256": "8477e3fce8d6b8284f41112295bfa507397100d6b771a1439a98e133e6db4511"
+      }
+    },
+    {
+      "name": "r002f-closure-diffuse",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 5.773059080995154,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r002f-closure-diffuse.log",
+        "bytes": 33971,
+        "sha256": "a1686d9057f2da0cae9f0bf0e5cffe28565c6ff75c2f7749af3e47b8e412db88"
+      }
+    },
+    {
+      "name": "r002f-closure-gas",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 75.32451793700602,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r002f-closure-gas.log",
+        "bytes": 28325,
+        "sha256": "ca75d638fb90202700654267faf64909b1f407c95e442571a4219939a82bc118"
+      }
+    },
+    {
+      "name": "r002f-closure-baseline-model",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.8170534900054918,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r002f-closure-baseline-model.log",
+        "bytes": 300429,
+        "sha256": "194eb3a21323fb399e39d748224efd1afacb0a40d1e7c1b25bb9c06b3be5fe42"
+      }
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 4.9839410510030575,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0040-phase1-rain.log",
+        "bytes": 14070,
+        "sha256": "d7e9cad22d548e99afd25f120eb88bb7509a741c49e962449fc0cfb6155640e8"
+      }
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.2648387980007101,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/native-test-glob-mjs.log",
+        "bytes": 4214,
+        "sha256": "d4d9ee22ca6f7fa93356d2d873abd3837f2d503b7cc2c66c66e14c25193ece42"
+      }
+    },
+    {
+      "name": "r0009-date-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 19.561398393998388,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 10,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0009-date-mutations.log",
+        "bytes": 19604,
+        "sha256": "f9c830523b827c0a7b5d210bc3eac3cf728e966c7c149db25eab7d1c2c32963f"
+      }
+    },
+    {
+      "name": "r000f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 3.0769127730018226,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r000f-mutations.log",
+        "bytes": 396,
+        "sha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167"
+      }
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.7661372110014781,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r000f-reset-mutations.log",
+        "bytes": 215,
+        "sha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc"
+      }
+    },
+    {
+      "name": "r0010-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.9228736030054279,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0010-mutations.log",
+        "bytes": 53,
+        "sha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1"
+      }
+    },
+    {
+      "name": "r0036-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 59.87230563600315,
+      "boundSeconds": 600,
+      "counts": {
+        "passCases": 28,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0036-mutations.log",
+        "bytes": 10093,
+        "sha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d"
+      }
+    },
+    {
+      "name": "r0011-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 6.102410952000355,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0011-mutations.log",
+        "bytes": 237,
+        "sha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c"
+      }
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21814273000200046,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0012-effects-mutations.log",
+        "bytes": 104,
+        "sha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e"
+      }
+    },
+    {
+      "name": "r0012-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.7684250439997413,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0012-mutations.log",
+        "bytes": 197,
+        "sha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558"
+      }
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5163528760022018,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0018-appearance-mutations.log",
+        "bytes": 2711,
+        "sha256": "4007ad785d5a74b6e076145a9a5e1ba8c5cd36280b8462d8cd5d6f6d72fb5a24"
+      }
+    },
+    {
+      "name": "r001a-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.31595765800011577,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001a-mutations.log",
+        "bytes": 110,
+        "sha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728"
+      }
+    },
+    {
+      "name": "r001d-diagnostics",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 4.0040907520015026,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001d-diagnostics.log",
+        "bytes": 1709,
+        "sha256": "cd1d560c1a124cfcdbefc1f783de6e43ef3457fa2a3cc885a3c5788acd706393"
+      }
+    },
+    {
+      "name": "r001d-mutations",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "seconds": 1.848286658001598,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "reason": "every failure/unexecuted case is an exact ledger entry",
+      "ledger": {
+        "expectedFail": [
+          {
+            "case": "omit held-position appearance refresh",
+            "id": "R28-L10"
+          }
+        ],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001d-mutations.log",
+        "bytes": 1173,
+        "sha256": "bc6e04402beddf4434a5d72b2eaae21df99e408b00c22f9f65949f82ce829563"
+      }
+    },
+    {
+      "name": "r001f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5214255840037367,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r001f-mutations.log",
+        "bytes": 59,
+        "sha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa"
+      }
+    },
+    {
+      "name": "r0022-native-navigation",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.2679101299945614,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 2,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0022-native-navigation.log",
+        "bytes": 1179,
+        "sha256": "32109919f9cd0eb344c0910d53a1e5e523572aebc784eb1baf1fdb9b0815fd3e"
+      }
+    },
+    {
+      "name": "r0023-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 8.651260966005793,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0023-mutations.log",
+        "bytes": 158,
+        "sha256": "b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020"
+      }
+    },
+    {
+      "name": "r0025-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 43.342862142999365,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0025-mutations.log",
+        "bytes": 2858,
+        "sha256": "f6494b4e004d063b893cc531278d1033d7187d42585b44def1cd9e663340dcd2"
+      }
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.41561581499991007,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete JSON case lines and summary",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/rlgwo-docs-contract.log",
+        "bytes": 28915,
+        "sha256": "1b9cc93df465373022c8a8023e19f5c21199a238898b1f230a1cb3241557cc6c"
+      }
+    },
+    {
+      "name": "v1_storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06479140299779829,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 10,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/v1_storage.log",
+        "bytes": 594,
+        "sha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348"
+      }
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "seconds": 4.278797877996112,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 24,
+        "failLines": 2
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "reason": "every failure/unexecuted case is an exact ledger entry",
+      "ledger": {
+        "expectedFail": [
+          {
+            "case": "glints release wash with held star projection",
+            "id": "R28-L15"
+          },
+          {
+            "case": "ordinary render refreshes star appearance while held projection stays fixed",
+            "id": "R28-L16"
+          }
+        ],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/r0022-lunar-consumers-direct.log",
+        "bytes": 2150,
+        "sha256": "a292222dd74c13a82269893aebabe884ecee5bf6cdbb8bb7e621bcaf70e3535f"
+      }
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16483616500045173,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete declared case lines",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/tools-qa-r0021-native-sanitize.log",
+        "bytes": 137,
+        "sha256": "015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43"
+      }
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 5.810531291994266,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-moon-projection-cache.log",
+        "bytes": 12570,
+        "sha256": "401ddd796a7d78ff51dc6a6c4c1f81b367ca7efe8433e71defee92f91a5a948d"
+      }
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.7705852809958742,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-native-lunar-boundaries.log",
+        "bytes": 903,
+        "sha256": "1a5297fa185468393cfa66137cb4fe680d8b336052b2931407494f7b3cdeac25"
+      }
+    },
+    {
+      "name": "real-sky-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 389.2518675539977,
+      "boundSeconds": 900,
+      "counts": {
+        "tests": 448,
+        "pass": 448,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-mjs.log",
+        "bytes": 106622,
+        "sha256": "05719859d2b1b77a02f0656ea27a6233d11c7904f5ec3be0878340b5e79dfdfb"
+      }
+    },
+    {
+      "name": "real-sky-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.1825748379997094,
+      "boundSeconds": 300,
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-cjs.log",
+        "bytes": 4094,
+        "sha256": "a880246092d333b5ee773d5f4753bb9d79173c7d27f87cd293ffa9800d920b13"
+      }
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11484283600293566,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete JSON case object",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-native-head-handoff.log",
+        "bytes": 1228,
+        "sha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8"
+      }
+    },
+    {
+      "name": "moon-tests-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 397.7407441480027,
+      "boundSeconds": 600,
+      "counts": {
+        "tests": 248,
+        "pass": 248,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/moon-tests-cjs.log",
+        "bytes": 61700,
+        "sha256": "8b72b9b1d8ce97642e28c5fa7ef028169c52c5112abeb2e426b3ead2052a11cd"
+      }
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1176283299937495,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-chromium_startup_defaults_test.log",
+        "bytes": 472,
+        "sha256": "08706775344d0e47f3e512068816a5a97a6333eeb2739f90f7df74727968dff4"
+      }
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16550504499900853,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-cp9_browser_runtime_test.log",
+        "bytes": 746,
+        "sha256": "b4e36e290b36967fe5f47d64c4a86a7986056b8139650467d80ca5c1a9670c9a"
+      }
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06474827200145228,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-first_complete_scene_test.log",
+        "bytes": 2066,
+        "sha256": "6d1ff9e623720e38f3b60a6e0bee8f30c53e5491c81748f47f3dce4f9b4e0398"
+      }
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 63.36274766299903,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-generator_atomicity_test.log",
+        "bytes": 1859,
+        "sha256": "7d54950a01785cae99e5a647c2f4c7d9d5d4ba0814c0d11e6b3066d07e6997ea"
+      }
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11615306400199188,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-geography_harness_test.log",
+        "bytes": 470,
+        "sha256": "e2a6611deb334eb112911980769c5f698fe180e8aefab622f9fa0fbb3cd58513"
+      }
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11450812600378413,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-initial_source_association_test.log",
+        "bytes": 1246,
+        "sha256": "406d4a2de10bc8d25db0e4b04e55f0c4dedd2c5d59e6ab15515a4cca47bd8974"
+      }
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21523365900065983,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-moon_build_guard_test.log",
+        "bytes": 3652,
+        "sha256": "0d40d0d1f6cb1d929f5ce49ed23fb57a51cf0b3c2d23ae8b9d48077419fd52fa"
+      }
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11442156299744966,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-moon_runtime_identity_test.log",
+        "bytes": 231,
+        "sha256": "3ef6eb2dc7a2ab48cc2cdbe98a3b21617af7e1bb17ddd0c648295aebad340a4f"
+      }
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.3767650779991527,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-native_entry_order_test.log",
+        "bytes": 283,
+        "sha256": "79e2a98efd2f6c870182e1bd922ba1cfb9a2e19ddf640bbfeaf47b432cf3db1d"
+      }
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06419122099759988,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-native_horizon_build_test.log",
+        "bytes": 233,
+        "sha256": "490a53b4a3ccb6a24a407f3f30921ac927b08dc7ed698473e2c156be6436e9b6"
+      }
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5688243979966501,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-native_spectral_cache_build_test.log",
+        "bytes": 2415,
+        "sha256": "d0a8b62d32c12252fc46aae8917a537d7bac1ea5a8f4bc25ae1047cd023fea69"
+      }
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11457002500537783,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-real-sky-platform_acceptance_test.log",
+        "bytes": 1760,
+        "sha256": "8517e8af2a05b3585401dbc8da20d54c012933a23d79b7550bc765027ecb49de"
+      }
+    },
+    {
+      "name": "py-moon-build",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.41561342700151727,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-moon-build.log",
+        "bytes": 258,
+        "sha256": "3bf93cc993a99b9a816f0372a6241dc83b48f08f3a811b62acf4df5394ac4659"
+      }
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11433189200033667,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_installer_preview_normal_profile.log",
+        "bytes": 1947,
+        "sha256": "b3c6c3c95c5ba3cee6a562c3cae9aa957f18ceb3a86b00f59634bf98178c5902"
+      }
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21749263499805238,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_install_select_asset.log",
+        "bytes": 892,
+        "sha256": "e956fdec0b445b44189d65476f053aae700a2ea10b5624b48d729c041123d538"
+      }
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.4151389170001494,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_r0007_native_qualification.log",
+        "bytes": 4531,
+        "sha256": "ffffd3790836667fd37e4aaddeaea2c3fa823daf47660c5d6abbf84d87b1f5b8"
+      }
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.8709618670036434,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_r0007_native_request.log",
+        "bytes": 4414,
+        "sha256": "13e3b9fedfaba7deef2070a7bf39294fbe3fdc80a9522c3c0853c5c317925c58"
+      }
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21510632200079272,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_r0007_operation_timing.log",
+        "bytes": 1171,
+        "sha256": "4d2e5df9f76381461aedda373154a75516fe2b6ed147a2eb34e479622e5b01fb"
+      }
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.41561605800234247,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_r0007_public_delivery.log",
+        "bytes": 4641,
+        "sha256": "0c6b0f84553042d4e305749f86717e0f85c43414e8f101a4c79811562f629dd3"
+      }
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11437031500099692,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_r000f_native_helpers.log",
+        "bytes": 933,
+        "sha256": "21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13"
+      }
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.911520963003568,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_r002a_qualification.log",
+        "bytes": 6656,
+        "sha256": "4930c85019a76ddfffb34d1d2a82f0cf0a9edf15dcf70f3bae23015ac6adc090"
+      }
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.2260191359964665,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 20,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_regression_ledger.log",
+        "bytes": 3275,
+        "sha256": "f99fb224d618079d5fd918b405723960a07d4616c040328742032a7fae1a803e"
+      }
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11469280899473233,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_solar_continuity.log",
+        "bytes": 1078,
+        "sha256": "f2edeb040a7613c998d1f5d0dd4ce36acb10f4ba46ce0e7648e8629055916ea8"
+      }
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.2237645470013376,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-test_verify_v1_pages.log",
+        "bytes": 2638,
+        "sha256": "1fa9e7ecfec58be9a82022f5f7d85d7b053546259a4c7e185feba5af69f96a40"
+      }
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21468023699708283,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 32,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-r0022-paint-cost.log",
+        "bytes": 4334,
+        "sha256": "181fe9052292a179d807b7bed5c12f5e4d5509454fe8f68f625519a65dcfa46f"
+      }
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11436073799995938,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-weather-no-timetable-assembly.log",
+        "bytes": 1444,
+        "sha256": "d24e7f55cad2c4db58ca9ca84cf8930b054ca071c730fc03f5e2259e982e0e14"
+      }
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 23.164379677997204,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 78,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/py-weather-no-timetable-native-oracles.log",
+        "bytes": 12811,
+        "sha256": "15df310552c888ae178618717b835c1eb26a921dd7ca508bb5cff6f6a6022e23"
+      }
+    },
+    {
+      "name": "vendor-scientific",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "seconds": 31.011948628001846,
+      "boundSeconds": 900,
+      "counts": {
+        "passCases": 422,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "reason": "every failure/unexecuted case is an exact ledger entry",
+      "ledger": {
+        "expectedFail": [
+          {
+            "case": "scientific-js: diffuse-off is bit-identical to all 12 captured CP6 cases",
+            "id": "R28-L13"
+          }
+        ],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/vendor-scientific.log",
+        "bytes": 51,
+        "sha256": "167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c"
+      }
+    },
+    {
+      "name": "real-sky-r0022-aureole-diagnostic",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 171.53391160700266,
+      "boundSeconds": 600,
+      "counts": {
+        "tests": 89,
+        "pass": 89,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-r0022-aureole-diagnostic.log",
+        "bytes": 19880,
+        "sha256": "c231ee86f4ab7cfb5d81d2d3b929742f5d8adc249a563680d2840f3793247d3e"
+      }
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.0293388579957536,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-r0034-a1-aureole-lattice.log",
+        "bytes": 1823,
+        "sha256": "a8418f7a004e56d7cba2253cda1a74885c99c58af8398f3d635846fe667ce906"
+      }
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.222771663000458,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 74,
+        "pass": 74,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "log": {
+        "path": "<TMP>/final-whole-de579e9-native-768-02-output/real-sky-r0035-scintillation.log",
+        "bytes": 16447,
+        "sha256": "4f3921ea412b4b181dadbcb0b9ea3de66ec04fe788e8b3b2b2e2f66392b21552"
+      }
+    }
+  ],
+  "fullChannelReadbacks": [
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02.log",
+      "bytes": 7941,
+      "sha256": "66cc1c3a4cbb7e3907a375f89a7c72bc5f6be8de554b120e7c070d89f7bb9a8b"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/node-version.stdout.txt",
+      "bytes": 9,
+      "sha256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/node-version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/python-version.stdout.txt",
+      "bytes": 15,
+      "sha256": "4c3569f5da09975434dd9fd9a91fadbc4367a91d8f3c3fab59e9241ab9ee4bd8"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/python-version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/scientific-imports.stdout.txt",
+      "bytes": 38,
+      "sha256": "ff6e1beb11ae7c324bf620f8ed2d0884a242ea1827443ff02bb2207c9b1709ec"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/scientific-imports.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/git-version.stdout.txt",
+      "bytes": 19,
+      "sha256": "0eff67955296e123526d7f9b9146fff8d8dc8d6dbf4f49ba5f838923d2b4af71"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/git-version.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/head-before.stdout.txt",
+      "bytes": 41,
+      "sha256": "eee86b06563ad40070385c5e6b0b6bd17647a7df6c7813c63ebabf7e170637eb"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/head-before.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/tree-before.stdout.txt",
+      "bytes": 41,
+      "sha256": "75af2d77df053042ae964b9f5c9a6732dafab4d48cff3ce25b5c5757a545fd6f"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/tree-before.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/status-before.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/status-before.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/native-history.stdout.txt",
+      "bytes": 24506,
+      "sha256": "9f63fb46e1c1f16432a638306755bf6aa0eff3055478fb5c7e33108ce6ee893d"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/native-history.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/resource-observer.stdout.txt",
+      "bytes": 33717,
+      "sha256": "cf81f7bd5469e031eb6e45fcc2c2b5285724592b7f2df333c56b62a40be05755"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/resource-observer.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/head-after.stdout.txt",
+      "bytes": 41,
+      "sha256": "eee86b06563ad40070385c5e6b0b6bd17647a7df6c7813c63ebabf7e170637eb"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/head-after.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/tree-after.stdout.txt",
+      "bytes": 41,
+      "sha256": "75af2d77df053042ae964b9f5c9a6732dafab4d48cff3ce25b5c5757a545fd6f"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/tree-after.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/status-after.stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<EVIDENCE>/final-whole-de579e9-native-768-02-launch/status-after.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<TMP>/final-whole-de579e9-native-768-02-resource/stdout.log",
+      "bytes": 7485,
+      "sha256": "fb2f4459e142fd3ebdae99464217944e71c94093feeab452e83b0d3e7bd4528d"
+    },
+    {
+      "path": "<TMP>/final-whole-de579e9-native-768-02-resource/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<SCRATCH>/r002f-full-02-shell-exit.txt",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    },
+    {
+      "path": "<EVIDENCE>/native-whole4-shell-observation-v1/actual-shell-exit.txt",
+      "bytes": 2,
+      "sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+    }
+  ],
+  "nativeGroup": {
+    "counts": {
+      "tests": 1806,
+      "pass": 1802,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 4
+    },
+    "exitCode": 0,
+    "seconds": 1298.0544302299968,
+    "weatherCases": [
+      {
+        "name": "R2F-02/03 renewal at the boundary: poll phase 1 s, zero lag \u2014 gap <= m + 2 frames, one request",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-02/03 renewal at the boundary: poll phase 10 s, zero lag \u2014 gap <= m + 2 frames, one request",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-02/03 renewal at the boundary: poll phase 25 s, zero lag \u2014 gap <= m + 2 frames, one request",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-03 freshness unchanged: 900 000 ms selected, 900 001 ms not; a +1 ms future record is ineligible",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-04 lag or device-ahead skew below m: one request, gap <= m + 2 frames",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-04 lag or device-ahead skew above m: early-renewal miss, then the ordinary poll proceeds (owner option D)",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-05 provider step contract guard: interval 3600 or an off-grid current.time falls back to the baseline poll",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-06 hidden card: no renewal request while hidden; one request on resume, not one per missed boundary",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-06 reduced motion: same renewal timing",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-07 SIM weather: renewal suppressed, zero renewal requests",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-07 fast-forward preview: renewal suppressed, zero renewal requests",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-07 frozen clock preview: renewal suppressed, zero renewal requests",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-08 location change while a renewal is in flight: late body rejected; the new generation starts without a due renewal",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-09 continuity of identity: cloud field seed, population and scene identity equal before and after the blink",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-11 (D-2F-3 option A) clock disagreement is diagnosed by sign; renewal adds no request; spacing stays R000D",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "R2F-15f no new timer: the renewal is evaluated by the existing loop line only",
+        "observedStatus": "ok"
+      },
+      {
+        "name": "diagnostics: the renewal readout names m, its assumed basis and the stage, as a pure read",
+        "observedStatus": "ok"
+      }
+    ]
+  },
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "active": 13,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": [
+      "R28-L01",
+      "R28-L02",
+      "R28-L03",
+      "R28-L04",
+      "R28-L08",
+      "R28-L09",
+      "R28-L10",
+      "R28-L13",
+      "R28-L15",
+      "R28-L16"
+    ]
+  },
+  "ledgerInterpretation": "Ten exact applicable Linux declarations in five command rows remain non-passes. The four native TODOs are declaredNotExecuted, not newly passed tests. The registered producer truthfully returns3.",
+  "preservedFailedWhole3": {
+    "path": "<EVIDENCE>/final-review/native-whole3-terminal-independent-v2/assessment.private.json",
+    "bytes": 107188,
+    "sha256": "167a624a60f8bdf7c37598359d9507cf944bbde20bdbe6a1f4e3f4dd705036d5"
+  },
+  "limits": [
+    "No product, test, observer or gate was rerun by this metadata receiver.",
+    "All93 actual parent command logs and original launcher/resource/shell channels are byte-bound. Nested temporary producer captures have their own finite intake requirement; this inventory does not infer their completeness.",
+    "This receives the required complete current Linux registered baseline, not a Windows run, native browser campaign, owner decision, deployment, Pages bytes, closure certificate or issue closure.",
+    "Per-case source/semantic membership and exact final proof-index association remain separate. The independently initiated R2F17 subset is a distinct actual invocation, pending here.",
+    "Earlier failed, interrupted and unknown-status attempts retain their original labels; this result neither identifies their causes nor converts them to successes.",
+    "Final record-only changes require the separately reviewed source-equivalence and actual affected-check disposition; no future tree is automatically covered."
+  ]
+}

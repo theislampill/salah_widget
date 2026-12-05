@@ -1,0 +1,65 @@
+{
+  "schema": "r002f-census-metadata-producer/2",
+  "command": [
+    "<PYTHON_RUNTIME>/dependencies/python/bin/python",
+    "-I",
+    "<EVIDENCE>/records/final-row-adjudications-v1/prepare_actual_votes_v3.py",
+    "--residual-review",
+    "<EVIDENCE>/final-review/remaining-kinds-independent-v1/assessment.private.json",
+    "--residual-review-sha256",
+    "a34ac71bef15006b25617cb814800a4b682f00a44d6cea2daa6d9fef03cacfde",
+    "--out",
+    "<EVIDENCE>/records/final-row-adjudications-v1/actual03"
+  ],
+  "startedUtc": "2026-12-02T08:54:16.737313+00:00",
+  "sourceInputsBefore": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/final-row-adjudications-v1/prepare_actual_votes_v3.py",
+      "bytes": 18553,
+      "sha256": "5eb4d3903003abb12af92fb60a21d71046897d8c15764532c4601226ba18f393"
+    }
+  ],
+  "productTestsRun": false,
+  "sharedSourceChanges": false,
+  "noProductOrNativeAcceptance": true,
+  "finishedUtc": "2026-12-02T08:54:17.155630+00:00",
+  "elapsedSeconds": 0.41746076199342497,
+  "actualProducerExitCode": 0,
+  "producerSignal": null,
+  "streams": {
+    "stdout": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/actual265-row-votes03.stdout.log",
+      "bytes": 493,
+      "sha256": "0b4bb0104e42e856fea50e7b807bd68db62821d13af52bd935004ea7a6390d79"
+    },
+    "stderr": {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/observed-producers/actual265-row-votes03.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "sourceInputsAfter": [
+    {
+      "path": "<EVIDENCE>/packaging/selection07-custody-census-01/metadata/run_metadata_command_v2.py",
+      "bytes": 2646,
+      "sha256": "4822fcc1df3e21067974859ea345b17765d26d0530907f2609c0d14b16a3e12b"
+    },
+    {
+      "path": "<EVIDENCE>/records/final-row-adjudications-v1/prepare_actual_votes_v3.py",
+      "bytes": 18553,
+      "sha256": "5eb4d3903003abb12af92fb60a21d71046897d8c15764532c4601226ba18f393"
+    }
+  ],
+  "rusageChildren": {
+    "userSeconds": 0.207014,
+    "systemSeconds": 0.235006,
+    "maxRssKiB": 41608,
+    "scope": "RUSAGE_CHILDREN observed by this fresh wrapper; no failure cause inferred"
+  },
+  "sourceInputsUnchanged": true
+}

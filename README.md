@@ -351,13 +351,16 @@ hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,clo
   Both source and retrieval ages must be between zero and **15 minutes, inclusive**;
   even a timestamp 1 ms in the future is ineligible. A new download cannot renew
   an old source record. Invalid or expired current data shows an em dash and blank
-  temperature and stops unsupported clouds, rain/snow particles and lightning.
+  temperature, withdraws its factual/accessibility claims and stops unsupported
+  rain/snow particles and lightning. A separately bounded atmospheric appearance
+  may continue in full motion during renewal or withdrawal. It carries no current
+  weather authority and never extends precipitation permissions; cloud population
+  and motion retain their existing lifecycle and reduced-motion rules.
   Optional missing precipitation alone does not invalidate an otherwise eligible
   model condition. Client clock skew can temporarily withhold useful data.
-  Model estimate freshness ends with each 15-minute provider step: at that moment
-  the condition, temperature, clouds and weather effects are withdrawn, and the
-  widget asks for the next record ≈3 seconds later (an assumed margin), so the gap
-  lasts about that margin plus the request time. If the provider is late or the
+  When model authority ends at the provider-step boundary, the widget asks for the
+  next record ≈3 seconds later (an assumed margin). The factual availability gap
+  normally lasts about that margin plus the request time. If the provider is late or the
   device clock runs ahead by more than the margin, that early request finds the old
   record; it is not used and does not delay the ordinary poll (about every 30
   seconds), so the gap is then exactly what it would be without the early request:
@@ -373,11 +376,22 @@ hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,clo
   The weather icon's existing condition name and hover title append current,
   nearby, approach and forecast information. Its accessible description exposes
   the same decision; in local mode it is also associated with the existing
-  settings button. Live local observations, nearby evidence and arrival intervals
-  are unavailable. Supported synthetic present/nearby/approach inputs are labelled
+  settings button. Its **Model estimate** label distinguishes current model
+  conditions from observed local precipitation. Live local observations, nearby
+  evidence and arrival intervals are unavailable. Supported synthetic
+  present/nearby/approach inputs are labelled
   SIM in owned previews. Forecast amounts retain their source, units and absolute
   target-zone interval. Missing probability is unavailable, not zero; the optional
   synthetic probability fixture requires an exact precipitation event/window.
+  Explicit forecast previews use the hourly track only within its admitted range.
+  Before its first point, after its last point, or with no usable track, forecast
+  weather is unavailable; retained current weather is not substituted. The preview
+  discloses the track's retrieval age inside and outside range, including old tracks.
+  That age is informational, not a new validity cutoff. Missing track/receipt
+  information is disclosed. Live weather and explicit simulated-weather inputs
+  keep their separate rules; returning to live reloads and requests when the gate permits.
+  The R002F-A2 continuity candidate's concrete duration, failure/recovery and final
+  appearance remain subject to [the recorded qualification and owner-viewing gates](docs/state-contracts/R002F.md#12-round-8-current-scope-and-documentation-reconciliation-2026-12-01).
 - **Weather-reactive color theme** — the palette shifts with the sky: warm gold under a
   clear day, deep indigo on a clear night, muted grey when cloudy, cool steel-blue for
   rain, icy for snow, and charcoal-violet for thunderstorms. Day vs. night is derived
@@ -486,11 +500,12 @@ hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,clo
   cannot replace it. A later eligible current response must pass admission
   before restoring the weather display. Open-Meteo recovery remains a model
   estimate, not proof of observed local precipitation.
-  Weather withdrawal does not depend on prayer availability. Expired clouds
-  are removed even when the next prayer timetable is unavailable. An already
-  displayed deck may remain only while its own record is current; fresh
-  replacement weather without a timetable waits for a complete atmosphere
-  before establishing clouds. Independent celestial output remains usable.
+  Factual weather withdrawal does not depend on prayer availability. An expired
+  cloud-authority receipt cannot support current weather or precipitation, even
+  when the next prayer timetable is unavailable. A compatible bounded atmospheric
+  appearance may remain separately without renewing that authority. Fresh replacement
+  weather without a timetable still waits for a complete atmosphere before establishing
+  authoritative clouds. Independently current celestial output remains usable.
   The weather cache's six-hour retention window is storage compatibility, not
   live authority. Retained legacy records without valid source metadata remain
   unavailable until a healthy eligible response arrives; failed refreshes cannot

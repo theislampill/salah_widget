@@ -250,3 +250,52 @@ for(const seed of [0x2f960b1,0x2f960b2])test('published invariants under a seede
     for(let step=0;step<3;step++){r.state.alpha=100+(next()%100);await r.step(100);check();}
   }
 });
+
+
+// The observer is qualified against the actual small-dimension operators.
+// Misleading UTC labels must not manufacture source-array custody.
+test('gas custody observer tracks actual operator arrays and refuses unmeasured inputs',async()=>{
+  const {pathToFileURL}=require('node:url');
+  const {observeGasCustody}=require('./r002f-display-fixture.cjs');
+  const [{NativeDisplayGas},{NativeDisplayLightJoin}]=await Promise.all([
+    'native-display-gas.mjs','native-display-light.mjs'
+  ].map(name=>import(pathToFileURL(path.join(productRoot(),'real-sky',name)).href)));
+  const owner={gasOperator:new NativeDisplayGas(),lightJoin:new NativeDisplayLightJoin()};
+  const untouched={gasOperator:new NativeDisplayGas(),lightJoin:new NativeDisplayLightJoin()};
+  const custody=new WeakMap(),from=Float64Array.of(.01,.02,.03),to=Float64Array.of(.04,.05,.06);
+  custody.set(from,100);custody.set(to,200);observeGasCustody(owner,custody);
+  const input={epoch:1,revision:1,width:1,height:1,
+    from:{utcMs:99999,exposure:10,gasLinear:from},to:{utcMs:88888,exposure:20,gasLinear:to}};
+  for(const weight of [0,.25,1]){
+    const actual=owner.gasOperator.at(input,weight),expected=untouched.gasOperator.at(input,weight);
+    assert.deepEqual(actual,expected,'Observation leaves the actual gas result unchanged');
+    assert.equal(custody.get(actual.gasLinear),weight===1?200:100,'Measured gas origin follows source arrays, never endpoint UTC labels');
+    assert.equal(owner.gasOperator.at(input,weight),actual,'Observation preserves actual cached result identity');
+    const join={width:1,height:1,gasLinear:actual.gasLinear,effectiveExposure:actual.exposure,
+      stellarLinear:new Float64Array(3),stellarUtcMs:300,stellarQuality:'controlled-observer',sources:[],physicalState:null,atmosphere:null,drawn:0};
+    const joined=owner.lightJoin.join(join),plain=untouched.lightJoin.join(join);
+    assert.deepEqual(joined,plain,'Observation leaves the actual light join unchanged');
+    for(const array of [joined.raster.skyBackgroundLinear,joined.raster.backgroundLinear,joined.raster.gasRGBA])
+      assert.equal(custody.get(array),weight===1?200:100,'Derived gas arrays retain measured source custody');
+  }
+  const oldEncoded=Uint8ClampedArray.of(70,80,90,255);custody.set(oldEncoded,50);
+  const fields={width:1,height:1,gasLinear:to,effectiveExposure:20,stellarLinear:new Float64Array(3),
+    stellarUtcMs:300,stellarQuality:'controlled-observer',sources:[],physicalState:null,atmosphere:null,drawn:0};
+  const aliased=owner.lightJoin.join({...fields,gasRGBA:oldEncoded});
+  assert.equal(aliased.raster.gasRGBA,oldEncoded,'Observation preserves supplied encoded array identity');
+  assert.equal(custody.get(aliased.raster.gasRGBA),50,'Supplied encoded gas retains its own older measured custody');
+  const unknownEncoded=new Uint8ClampedArray(oldEncoded),unmeasured=owner.lightJoin.join({...fields,gasRGBA:unknownEncoded});
+  assert.equal(unmeasured.raster.gasRGBA,unknownEncoded);
+  assert.equal(custody.has(unmeasured.raster.gasRGBA),false,'Known numerical gas cannot manufacture supplied encoded gas custody');
+  const unknownLinear=new Float64Array(to),inverseCase=owner.lightJoin.join({...fields,gasLinear:unknownLinear,gasRGBA:oldEncoded});
+  assert.equal(custody.has(inverseCase.raster.skyBackgroundLinear),false,'Known encoded gas cannot manufacture supplied numerical gas custody');
+  assert.equal(custody.get(inverseCase.raster.gasRGBA),50,'Independent encoded custody survives an unmeasured numerical input');
+  const unknown={...input,revision:2,from:{...input.from,gasLinear:new Float64Array(from)},to:{...input.to,gasLinear:new Float64Array(to)}};
+  const sampled=owner.gasOperator.at(unknown,.5);
+  assert.equal(custody.has(sampled.gasLinear),false,'Copied values without source custody remain unmeasured');
+  const joined=owner.lightJoin.join({width:1,height:1,gasLinear:sampled.gasLinear,effectiveExposure:sampled.exposure,
+    stellarLinear:new Float64Array(3),stellarUtcMs:300,stellarQuality:'controlled-observer',sources:[],physicalState:null,atmosphere:null,drawn:0});
+  assert.equal(custody.has(joined.raster.gasRGBA),false,'A light join cannot manufacture unknown gas custody');
+  const mixed=owner.gasOperator.at({...unknown,revision:3,from:input.from},.5);
+  assert.equal(custody.has(mixed.gasLinear),false,'A partial mixture with one unknown contributing array remains unmeasured');
+});

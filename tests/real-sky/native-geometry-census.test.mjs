@@ -11,11 +11,14 @@ import fs from 'node:fs';
 // Run: node --test tests/real-sky/native-geometry-census.test.mjs
 const ROOT=new URL('../../',import.meta.url),W=325,H=530;
 const CENSUS={ // file: [occurrences of 325, occurrences of 530]
- 'native-composition.mjs':[15,14],'native-contract.mjs':[1,1],'native-display-engine.mjs':[1,1],'native-engine.mjs':[1,1],'native-first-paint.mjs':[2,2],
- 'native-host-hooks.js':[1,1],'native-host.mjs':[13,15],'native-preview-host.mjs':[12,10],'native-preview.mjs':[8,11],'native-star-preview.mjs':[11,12]};
+ 'native-composition.mjs':[15,14],'native-contract.mjs':[1,1],'native-display-engine.mjs':[1,1],'native-display-gas.mjs':[2,2],'native-display-light.mjs':[1,1],'native-engine.mjs':[1,1],'native-first-paint.mjs':[2,2],
+ 'native-host-hooks.js':[1,1],'native-host.mjs':[13,16],'native-preview-host.mjs':[12,10],'native-preview.mjs':[8,11],'native-star-preview.mjs':[11,12]};
 // R002F-A2: the new display worker declares the same fixed plane once. The
 // hosts add encoded-tail/pair joins and preview dimension checks; star-preview
 // adds the prepared-plane registration check. All remain exactly325x530.
+// R002F follow-up: the gas helper has native defaults and maximum bounds; the
+// light join has the same maximum bounds. The refined base-alpha statistic
+// uses the existing full-card height alongside its effective-alpha statistic.
 // A literal is the bare number, including '325x530' / '325×530' prose and '325px'; never part of a longer number or identifier.
 const literal=n=>new RegExp(`(?:(?<![\\w.])|(?<=\\dx))${n}(?![\\d.])`,'g');
 const renderer=()=>fs.readdirSync(new URL('real-sky/',ROOT)).filter(f=>/^native-.*\.mjs$/.test(f)||f==='native-host-hooks.js').sort()

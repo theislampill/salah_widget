@@ -49,7 +49,7 @@ test('R2F-19 lightning permission: SIM thunder may strike; live model thunder an
   assert.equal(fc.h.run('weather.src'),'forecast'); assert.equal(fc.h.run('weatherDecision().visualPermissions.lightning'),false);
   assert(ff.every(f=>f.lightning==='off'),'forecast thunder in a preview never strikes');
 });
-test('R0040 no interval rejects live selection but keeps the rain category in a held preview',async()=>{
+test('R0040 no interval rejects live and no-track selection; admitted preview modes remain available',async()=>{
   const control=await F.scene({code:63,precipitation:1.25});
   assert.equal(control.h.run('weatherDecision().lane'),'live');
   assert.equal(control.h.run('weatherDecision().rainRateMmH'),5,'positive control with the admitted 900 s interval');
@@ -71,25 +71,50 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
 
   h.run('SalahClock.set({rate:0});');
   assert.equal(h.run('weatherDecision().lane'),'preview');
-  assert.equal(h.run('!ADVANCING && selectedWeather()===weather'),true);
+  // Owner no-track decision, 2026-12-01: explicit forecast preview cannot
+  // borrow a retained current model, including one with no presentation interval.
+  assert.equal(h.run('ADVANCING'),false);
+  assert.equal(h.run('selectedWeather()'),null);
   const label=h.run('weatherHeader(weatherDecision(),true).label');
-  assert.match(label,/^SIM weather preview: Showers\b/);
-  assert.equal(h.run('wxClass(weatherDecision().appearanceCode)'),'rain');
-  assert.equal(h.run('weatherDecision().model.quantity.value'),1.25);
-  assert.equal(h.run('weatherDecision().model.quantity.averageRateMmH'),null);
-  assert.equal(h.run('weatherDecision().rainRateMmH'),null,'held preview must publish no presentation rate');
-  assert.doesNotMatch(label,/mm\/h/i,'held-preview header must publish no rate text');
-  assert.equal(h.run('weatherDecision().permissions.rain'),true,'held preview retains categorical rain permission');
+  assert.match(label,/^Weather unavailable\b/);
+  assert.equal(h.run('weatherDecision().record'),null);
+  assert.equal(h.run('weatherDecision().rainRateMmH'),null,'unavailable preview supplies no presentation rate');
+  assert.doesNotMatch(label,/mm\/h/i,'unavailable preview supplies no rate text');
+  assert.equal(h.run('weatherDecision().permissions.rain'),false);
   assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
   assert.equal(h.run('atmosphere(model()).rainOp'),0);
+  assert.equal(h.run('qaState().weatherCandidate.conditionState'),'unavailable');
+  assert.equal(h.run('_lastWeatherHeader.conditionState'),'unavailable');
+  assert.equal(h.select('.c').dataset.precip,'off');
+
+  // Positive hourly authority is independent of the unusable current interval.
+  const hourly=await F.scene({code:80,precipitation:1.25,mutate(_h,body){delete body.current.interval;}});
+  assert.equal(hourly.h.run('selectedWeather()'),null,'missing interval is still rejected live');
+  hourly.h.run('SalahClock.set({rate:0,utcMs:weatherTrack.ep[1]});');
+  assert.equal(hourly.h.run('selectedWeather().src'),'forecast');
+  assert.equal(hourly.h.run('weatherDecision().model.quantity.kind'),'interpolated-preview-amount');
+  assert.equal(hourly.h.run('weatherDecision().model.quantity.averageRateMmH'),1.25);
+  assert.equal(hourly.h.run('weatherDecision().rainRateMmH'),1.25,'hourly amount uses its own hour');
+  assert.equal(hourly.h.run('weatherDecision().visualPermissions.rain'),true);
+  assert.match(hourly.h.run('weatherHeader(weatherDecision(),true).label'),/^SIM weather preview: Showers\b/);
+
+  const explicit=await F.scene({hash:'&simWx=80&simPrecip=1.25'});
+  explicit.h.run('weatherTrack=null;SalahClock.set({rate:0});');
+  assert.equal(explicit.h.run('selectedWeather().src'),'sim');
+  assert.equal(explicit.h.run('weatherDecision().model.quantity.kind'),'synthetic-preview-amount');
+  assert.equal(explicit.h.run('weatherDecision().model.quantity.averageRateMmH'),5);
+  assert.equal(explicit.h.run('weatherDecision().rainRateMmH'),5,'explicit SIM retains its separate reference interval');
+  assert.equal(explicit.h.run('weatherDecision().visualPermissions.rain'),true);
 
   const contract=fs.readFileSync(path.join(__dirname,'../docs/state-contracts/R0040.md'),'utf8');
   const limits=contract.split(/^## Known limits of phase 1\b[^\n]*\n/m)[1]?.split(/^## /m)[0]??'';
   const noInterval=limits.split(/^- /m).find(bullet=>/\bno interval\b/i.test(bullet))?.replace(/\s+/g,' ')??'';
   assert.match(noInterval,/live selection rejects a record with no interval before it can supply a weather label\b/i,
     'no-interval limit must describe live rejection before labelling');
-  assert.match(noInterval,/\bheld preview\b.*\bcurrent-model rain record\b.*\bqualifying positive amount and no interval\b.*\bthe record keeps its condition label and rain appearance\b.*\bno rain rate or particles\b/i,
-    'no-interval limit must qualify held-preview category, rate and particles');
+  assert.match(noInterval,/\bno usable hourly track\b.*\bweather unavailable\b.*\bretained current-model substitute\b/i,
+    'no-interval limit must state the owner-required no-track unavailability');
+  assert.match(noInterval,/\badmitted hourly preview\b.*\bexplicit simulated weather\b.*\bown presentation intervals\b/i,
+    'no-interval limit must retain independently authorized preview modes');
 });
 test('R2F-19 one strike path per 2.6 s bucket of the scene clock',async()=>{
   const s=await F.scene({phaseMs:25000,hash:'&simWx=95&simPrecip=5'}); await s.run(B-60000);
