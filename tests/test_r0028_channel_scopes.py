@@ -47,7 +47,7 @@ const sibling=new Worker(`const {parentPort}=require('node:worker_threads');
 parentPort.once('message',()=>{});parentPort.postMessage('ready');`,{eval:true});
 sibling.once('message',()=>{
   const result=spawnSync(process.execPath,['-e',CHILD_SOURCE]);
-  const request=process[Symbol.for('salah-runtime-evidence.children/1')].completed(result.pid);
+  const request=process[Symbol.for('salah-runtime-evidence.children/1')].completed(result);
   console.log(JSON.stringify(request));
   process.stdin.once('data',()=>{
     spawnSync(process.execPath,['-e','void 0']);
@@ -166,6 +166,51 @@ sibling.once('message',()=>{
         self.assertTrue(outer['complete'], outer['issues'])
         self.assertIsNone(runtime.verify_runtime_bytes(captured), 'unrelated suffix must not invalidate a completed child')
         self.assertTrue(all(record in outer['records'] for record in captured['records']))
+
+    def test_spawn_result_owns_one_scope_even_when_the_os_pid_repeats(self):
+        # Emulate Windows PID reuse at the native return boundary. This checks selection,
+        # while the real-child tests above prove the independent subprocess lifecycle.
+        shim = self.root / 'reuse.cjs'
+        shim.write_text("""const cp = require('node:child_process');
+cp.spawnSync = () => ({pid: 42117, status: 0, signal: null});
+globalThis.unobservedResult = cp.spawnSync();
+""", encoding='utf-8')
+        parent = self.root / 'parent.cjs'
+        parent.write_text("""const assert = require('node:assert/strict');
+const {spawnSync} = require('node:child_process');
+const observer = process[Symbol.for('salah-runtime-evidence.children/1')];
+const bridge = spawnSync('python', ['capture']);
+const old = spawnSync(process.execPath, ['-e', 'void 1']);
+const current = spawnSync(process.execPath, ['-e', 'void 2']);
+assert.equal(bridge.pid, current.pid);
+assert.equal(old.pid, current.pid);
+for (const other of [bridge, old, current.pid, {...current}, globalThis.unobservedResult]) {
+  assert.throws(() => observer.completed(other), /completed Node child identity/);
+}
+current.status = 1;
+assert.throws(() => observer.completed(current), /completed Node child identity/);
+current.status = 0;
+const request = observer.completed(current);
+assert.throws(() => observer.completed(current), /completed Node child identity/);
+console.log(JSON.stringify(request));
+""", encoding='utf-8')
+        argv, env, descriptor = runtime.prepare_runtime(
+            ['node', str(parent)], self.root / 'channel', os.environ,
+            bound_inputs={str(parent): runtime.sha256(parent.read_bytes()),
+                          str(shim): runtime.sha256(shim.read_bytes())})
+        env['NODE_OPTIONS'] = '--require "' + shim.as_posix() + '" ' + env['NODE_OPTIONS']
+        result = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        request = json.loads(result.stdout)
+        records = next(iter(self.stream_records(descriptor).values()))
+        launches = [record['data'] for record in records if record['event'] == 'child-launch']
+        ends = [record['data'] for record in records if record['event'] == 'child-end']
+        self.assertEqual([end['pid'] for end in ends], [42117] * 3)
+        self.assertEqual(len({end['launch'] for end in ends}), 3)
+        self.assertEqual(launches[-1]['argv'], ['-e', 'void 2'])
+        self.assertEqual(request['scope'], {'parentStream': records[0]['stream'],
+                                           'launch': launches[-1]['launch'], 'pid': 42117})
+        self.assertFalse(self.capture_scope(request)['complete'], 'emulated child must earn no raw runtime credit')
 
     def test_unrelated_partially_appended_stream_does_not_invalidate_completed_scope(self):
         _, request = self.active_parent()

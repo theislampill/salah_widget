@@ -55,7 +55,7 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
   const evaluations = new Map();
   const evaluationLaunches = new Map();
   const observedLaunches = new Map();
-  const completedProcesses = new Map();
+  let completedProcess = null;
   const workerParentKey = 'salah-runtime-evidence/1';
   const inheritedWorker = workers.getEnvironmentData(workerParentKey);
   const lineage = !workers.isMainThread && inheritedWorker?.token === token
@@ -388,12 +388,14 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
   }
 
   Object.defineProperty(process, Symbol.for('salah-runtime-evidence.children/1'), {
-    value: Object.freeze({ completed(pid) {
-      const matches = completedProcesses.get(pid);
-      if (!Number.isSafeInteger(pid) || !matches || matches.length !== 1) {
+    value: Object.freeze({ completed(result) {
+      const completion = completedProcess;
+      if (!completion || result !== completion.result || completion.ending.pid === null ||
+          result.pid !== completion.ending.pid || result.status !== completion.ending.code ||
+          result.signal !== completion.ending.signal) {
         throw new Error('completed Node child identity is absent or ambiguous');
       }
-      const ending = matches[0];
+      const ending = completion.ending;
       const launch = observedLaunches.get(ending.launch);
       if (!launch || launch.expectedRuntime !== 'node' || launch.mode !== 'spawnSync') {
         throw new Error('completed scope requires one observed synchronous Node launch');
@@ -408,9 +410,11 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       channel.boundInputs = JSON.parse(boundInputText);
       const state = ending.errorCode === 'ETIMEDOUT' ? 'timed-out' :
         !ending.launched ? 'unavailable' : ending.signal || !Number.isInteger(ending.code) ? 'interrupted' : 'exited';
-      return freezeTree({ descriptor: channel,
+      const request = freezeTree({ descriptor: channel,
         execution: { state, returnCode: state === 'exited' ? ending.code : null },
-        scope: { parentStream: stream, launch: ending.launch, pid } });
+        scope: { parentStream: stream, launch: ending.launch, pid: ending.pid } });
+      completedProcess = null;
+      return request;
     } }), configurable: false, writable: false,
   });
 
@@ -479,13 +483,9 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       errorCode: typeof facts.error?.code === 'string' ? facts.error.code : null,
       error: facts.error ? describe(facts.error, null).message : null };
     record('child-end', data);
-    if (data.kind === 'process' && data.mode === 'spawnSync' && data.pid !== null) {
-      const matches = completedProcesses.get(data.pid) || [];
-      matches.push(data);
-      completedProcesses.set(data.pid, matches);
-    }
     const evaluation = evaluationLaunches.get(id);
     if (evaluation) evaluation.end = data;
+    return data;
   }
 
   function preloadOptions(value) {
@@ -610,6 +610,9 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
   for (const mode of ['spawnSync', 'execFileSync', 'execSync']) {
     const original = children[mode];
     children[mode] = function runtimeEvidenceSync(...args) {
+      // Claim only this spawnSync return object before another synchronous launch.
+      // The OS can reuse a PID before the parent finishes its command population.
+      completedProcess = null;
       const optionIndex = mode === 'execSync' ? 1
         : Array.isArray(args[1]) || args.length > 2 && args[1] == null ? 2 : 1;
       const options = args[optionIndex];
@@ -623,10 +626,11 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       try {
         verifyLaunchPaths();
         const result = Reflect.apply(original, this, args);
-        end(id, 'process', mode, mode === 'spawnSync'
+        const ending = end(id, 'process', mode, mode === 'spawnSync'
           ? { launched: Boolean(result.pid), pid: result.pid, code: result.status,
               signal: result.signal, error: result.error }
           : { launched: true, code: 0 });
+        if (mode === 'spawnSync') completedProcess = { result, ending };
         return result;
       } catch (error) {
         end(id, 'process', mode, { launched: Boolean(error?.pid), pid: error?.pid,

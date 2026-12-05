@@ -1,0 +1,172 @@
+{
+  "schema": "r0040-qualification-lifetime-remediation-v1",
+  "scope": "Shared offline regression fixture repair only; no product/native/human/owner acceptance; final replacement-candidate gates pending.",
+  "parent": "29ff9e3ab900f542e92f156cd8915f28a4a57534",
+  "parentTree": "6f4b1cd369a690683d10bc807a9857a065077f4f",
+  "main": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "observedLocal": {
+    "status": "INTERRUPTED_AFTER_UNEXPECTED_TEST_PROCESS_SIGKILL",
+    "ownedInterruptionExitCode": 130,
+    "completedGroups": 56,
+    "plannedGroups": 99,
+    "failedGroup": "real-sky-mjs",
+    "failedGroupSeconds": 409.8252495409979,
+    "unchangedGroupBoundSeconds": 900,
+    "file": "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+    "signal": "SIGKILL",
+    "fileElapsedSeconds": 92.302839962,
+    "tests": 379,
+    "pass": 378,
+    "fail": 1,
+    "rawStatus": "RUNNING",
+    "rawWholeVerdict": null,
+    "wholePopulationCredit": false,
+    "rawReceiptSha256": "25d749843a846a1ca1091ba1ce58555805a550154c89eada5b0e2d82ba896ce1",
+    "interruptionReceiptSha256": "3425618990ea03fab4d648680b65e47d4e72b2806e14425b654848a3830bf700"
+  },
+  "independentSourceAssessmentOfParent": {
+    "verdict": "PASS",
+    "scope": "Exact offline source only; does not override the local failed qualification",
+    "reportSha256": "cd002b50705c1240ef76e3822bea4d666735ffc4ce08ed05cfd95b8f99ab9485",
+    "currentnessSha256": "5e708feb9e3439c0d8c6a50a0e816acb1bc5f84f3e8a560ca8cb48f65393d9df"
+  },
+  "hostedParent": {
+    "commit": "29ff9e3ab900f542e92f156cd8915f28a4a57534",
+    "runId": 46757120668,
+    "groups": 99,
+    "seconds": 1051.7,
+    "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+    "J2": "PASS_WITH_DECLARED_FAILURES (9)",
+    "J3": "PASS_WITH_DECLARED_FAILURES (1)",
+    "artifactId": 15548185642,
+    "artifactSha256": "d15f04c569016fe9fdbe5e3769b319bf059b45792efffb20e4b52f47f6fe78eb",
+    "suitesReceiptSha256": "e2199f16395dfe2fae8dfd4b38fe96574de2edbca52170be409c3bd004df6e67",
+    "runnerReceiptSha256": "4d59325dba35c2292d7ff9bbe55035e4a0d275ab82de0b5e7c2f05bce182f8ee",
+    "mediaReceiptSha256": "0911dec84d96643b8fa1178be5a28e596cc6cfc6718eef427dbc2ba08a90e813"
+  },
+  "diagnosis": {
+    "proved": "A completed RPC retains its error listener, rejection function, fulfilled Promise and result. Error/throw settlement can retain the other listener.",
+    "localKillActor": "UNPROVEN; no kernel OOM record or effective cgroup-limit observation was available.",
+    "notObserved": "No numerical comparison assertion failure was recorded for the killed file. The registered group did not exhaust its900-second bound.",
+    "node": "24.14.0",
+    "fixtureBeforeSha256": "6a970712f3b7ae8efeca86487dc9fca990317d804709ba1829dbd0c02f32d9d4",
+    "tinyProbeBefore": {
+      "errorListeners": 12,
+      "messageListeners": 0,
+      "liveCompletedResults": 12
+    },
+    "tinyProbeAfterRemovingListeners": {
+      "errorListeners": 0,
+      "messageListeners": 0,
+      "liveCompletedResults": 1
+    },
+    "tinyProbeLimit": "EventEmitter-only fake Worker,12 payloads of 1 KiB; no renderer execution. One latest chain result remains live by design.",
+    "retainedRasterPayloadFloorBytesPerScene": 190853000,
+    "retainedRasterPayloadFloorBytesForSixCompletedScenes": 1145118000,
+    "payloadEstimateLimit": "Conservative source-derived parent-buffer floor, not measured RSS; the local run did not prove all six scenes completed.",
+    "diagnosisReceiptSha256": "bcc42e43e654c89ae3218b13dfeb9fe0e75ef5e341da16f5df662080293cada3"
+  },
+  "countermeasure": {
+    "owner": "tests/real-sky/spectral-fit-cache-fixture.mjs bundleRealm",
+    "change": "Remove both per-call listeners before resolving or rejecting success, worker-declared failure, actual Worker error or synchronous postMessage throw.",
+    "preserved": [
+      "serialized call chain and returned values",
+      "worker transfer/copy semantics",
+      "all original generated-renderer assertions",
+      "all six scenes and cold/hit/recomputed comparisons",
+      "real-sky-mjs900-second bound",
+      "main72-file native glob and600-second bound",
+      "expected-failure ledger",
+      "product/generated/authored-native/AGENTS/V1/vendor bytes"
+    ],
+    "newInstrument": "tests/real-sky/spectral-fit-cache-lifecycle.test.mjs",
+    "registration": "Appended once to real-sky-mjs argv/inputs/covers; helper remains imported module, no duplicate input; no new group or runtime flag.",
+    "gcBoundary": "Only the tiny ownership control spawns the same Node with --expose-gc, a 10-second timeout and no recursive test registration."
+  },
+  "sourceControls": {
+    "baseline": {
+      "tests": 7,
+      "pass": 0,
+      "fail": 7,
+      "behaviourFailures": 6,
+      "unseedableMutationAnchor": 1,
+      "interpretation": "Six functional REDs; the seventh is an absent new cleanup-mutation anchor, not another behavioural baseline failure.",
+      "logSha256": "13e2dd4c6fa8f3605d632bcf2c82928ac75920de0ad946d9b0c88c26a4c45181",
+      "receiptSha256": "6eb18830abdbca5c316cda8da53cc390a02c5a5890f8bfeb302b42e6cd8bd053"
+    },
+    "repaired": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "ab286ddc39b87e37e274eff1b066851a3901af68000a61a8c3be634205217577",
+      "receiptSha256": "13cac5903e9b74e64a9ad0da5652e1963da18c66c3604ce54fb0c9360b39e04a"
+    },
+    "seededDefect": "Cleanup removal is killed by two retained error listeners after two successful responses.",
+    "limit": "Synthetic source controls, not actual generated-worker qualification or a whole-population verdict."
+  },
+  "affectedRealComparison": {
+    "status": "PASS_INTEGRATED_WORKTREE_PREFLIGHT",
+    "scope": "Original generated-worker tests and new lifecycle controls; not whole-population or native browser qualification.",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+      "tests/real-sky/spectral-fit-cache-lifecycle.test.mjs"
+    ],
+    "tests": 11,
+    "pass": 11,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "seconds": 101.60372108000229,
+    "logSha256": "c71910004bb587b8d88e5ea9782b26852881097a9d436dd32dbd810caef0b576",
+    "scenes": 6,
+    "comparedBytes": 1084652340,
+    "maxListenersWarnings": 0,
+    "completedChildrenMaxRssKiB": 1233860,
+    "memoryMetricLimit": "RUSAGE_CHILDREN.ru_maxrss for completed child processes in this wrapper; no historical-before peak comparison or proof of SIGKILL cause."
+  },
+  "replacementCandidateQualification": "PENDING_EXACT_HEAD_LOCAL_HOSTED_AND_INDEPENDENT_ASSESSMENT",
+  "nativeCampaignRun": false,
+  "ownerDecisionOrWaiver": false,
+  "failureLedgerChanged": false,
+  "patchSha256": "93d4741161e5054135d09fe17428e8a4ce08d7cc84b7dbe6734f5e0cad940ee5",
+  "isolatedPatchReviewSha256": "4976fc9cb0bb8c67dc56040cc0d016f79ac0efb28a5de41eb2861d1bb5318aa6",
+  "isolatedRepairProposalSha256": "f507759603ae9fc43164ba5387fcb619e085913b67326ba1f9a245e2f45eae68",
+  "sourceFiles": [
+    {
+      "path": "tests/real-sky/spectral-fit-cache-fixture.mjs",
+      "sha256": "01daff99ae4f4420300c1070c52429ed208758a533e0c692edb28f0ba999d35f"
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-lifecycle.test.mjs",
+      "sha256": "dba9088d04b37d68e2a6a641c91510fafa0f290c3625d8b42d1a40a726570366"
+    },
+    {
+      "path": "tests/regression-population.json",
+      "sha256": "3554fbff8af2e205f5abd06f0a0c0d1c9512531ea9372a4073bf211f87dd01d9"
+    }
+  ],
+  "registrationCensus": {
+    "verdict": "PASS",
+    "tests": 46,
+    "setupErrors": [],
+    "sourceUnchanged": true,
+    "receiptSha256": "24eada2407621aaff01359c2fb4f9506cff45e3392550be6cf06f6e0ac5cf499",
+    "logSha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638",
+    "groupsRemain": 99
+  },
+  "integratedSourceHashes": {
+    "tests/real-sky/spectral-fit-cache-fixture.mjs": "01daff99ae4f4420300c1070c52429ed208758a533e0c692edb28f0ba999d35f",
+    "tests/real-sky/spectral-fit-cache-lifecycle.test.mjs": "dba9088d04b37d68e2a6a641c91510fafa0f290c3625d8b42d1a40a726570366",
+    "tests/regression-population.json": "3554fbff8af2e205f5abd06f0a0c0d1c9512531ea9372a4073bf211f87dd01d9",
+    "tests/real-sky/spectral-fit-cache-generated.test.mjs": "7674b1cf5d07c72143a1a779b82441821122c9892d213d602e81e52c9d90d3c8"
+  },
+  "integratedPreflightReceiptSha256": "ba07a182292ea7b745d7b317e4395783ec38c205ce2eeba97e28c9577e65fb4e"
+}

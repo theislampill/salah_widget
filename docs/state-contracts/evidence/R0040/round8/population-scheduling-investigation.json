@@ -1,0 +1,142 @@
+{
+  "schema": "r0040-population-scheduling-investigation-v1",
+  "sourceCheckpoint": "52dc033a0127e169aac84705e0a0af3984d9f3f3",
+  "baseCommit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "scope": "Linux source-control runtime and checkout-preparation diagnosis; not native qualification",
+  "originalRuntime": {
+    "node": "24.22.3",
+    "python": "3.12.14"
+  },
+  "runs": [
+    {
+      "label": "first-full",
+      "outcome": "INCOMPLETE",
+      "observedTopLevelCases": 1555,
+      "observedUnexpectedFailures": 6,
+      "retainedLogSha256": "cc04a963845d962db20a95e29f3789d20052db1f3a9b2b10989a5de1baca70f0",
+      "green": false
+    },
+    {
+      "label": "second-full",
+      "outcome": "INCOMPLETE",
+      "observedTopLevelCases": 1543,
+      "observedUnexpectedFailures": 5,
+      "retainedLogSha256": "1560e785bb2181ed11d914813f50fb0da8a7f56a045ae80c64c5fb678134195d",
+      "green": false
+    },
+    {
+      "label": "unchanged-main-members",
+      "outcome": "TERMINAL_EXIT_1",
+      "observedTopLevelCases": 1485,
+      "observedUnexpectedFailures": 5,
+      "retainedLogSha256": "0bb3c5264572f16081382033e31cdba3b012dd78e1f74a5564b83605159b8d2f",
+      "green": false
+    }
+  ],
+  "unchangedMainMemberControl": {
+    "members": 72,
+    "allMemberBlobsMatchBase": true,
+    "productBytesMatchBase": true,
+    "wholeCheckoutIsPristineMain": false,
+    "boundSeconds": 600,
+    "elapsedSeconds": 579.581,
+    "exitCode": 1,
+    "tests": 1485,
+    "pass": 1476,
+    "fail": 5,
+    "todo": 4,
+    "skipped": 0,
+    "green": false
+  },
+  "measuredAddedBlock": {
+    "files": 11,
+    "cases": 109,
+    "secondRunDurationSeconds": 29.139,
+    "sumWithBaselineControlSeconds": 608.72
+  },
+  "diagnosis": "The unchanged sequential population uses most of the existing bound on this host. Added source controls exceed the measured margin. No new R0040 hang was found. Sparse historical R002B inputs and the separately diagnosed Node proxy startup caused real failures; no failed run is reclassified.",
+  "checkoutCountermeasure": {
+    "trackedR002BReceiptFilesMaterialized": 30,
+    "testOrLedgerChange": false,
+    "previousDirectoryOnlySparseInclusionWasInsufficient": true
+  },
+  "schedulingCountermeasure": {
+    "nativeGlobMembers": 72,
+    "nativeGlobBoundSeconds": 600,
+    "newR0040FilesMovedToExplicitSourceControlCommand": 11,
+    "sourceControlBoundSeconds": 120,
+    "researchPackSeparateBoundSeconds": 300,
+    "omittedCases": 0,
+    "changedExpectedFailures": 0,
+    "requiredReviewRepairsAddControlsSeparately": true,
+    "renamedFiles": [
+      {
+        "from": "tests/r0040-campaign.test.cjs",
+        "to": "tests/r0040-campaign.cjs",
+        "sha256AtRename": "b670372c24b7f7f1f004107fddc8d38a9b4a3397dbc30076305d4b1c17273b7b"
+      },
+      {
+        "from": "tests/r0040-d3-cells.test.cjs",
+        "to": "tests/r0040-d3-cells.cjs",
+        "sha256AtRename": "7368ff76937cc24b80577f3b62e8dd83f91cde337b4599af793513a196b2ae78"
+      },
+      {
+        "from": "tests/r0040-lean-comparison.test.cjs",
+        "to": "tests/r0040-lean-comparison.cjs",
+        "sha256AtRename": "fb33df6e62cf8945a88cb99c56d4902f891a8ddeae88755a4e640d11eda4f923"
+      },
+      {
+        "from": "tests/r0040-live-producers.test.cjs",
+        "to": "tests/r0040-live-producers.cjs",
+        "sha256AtRename": "9d69d57a97928752e8bc8d31f28ae22059943f61f9f6c024cda5a4c5df0e79a8"
+      },
+      {
+        "from": "tests/r0040-lossless-acquisition.test.cjs",
+        "to": "tests/r0040-lossless-acquisition.cjs",
+        "sha256AtRename": "bc15e204f31056136659b35208fa071d2e05d4b2367836c2c6c717659405af8c"
+      },
+      {
+        "from": "tests/r0040-native-fixtures.test.cjs",
+        "to": "tests/r0040-native-fixtures.cjs",
+        "sha256AtRename": "e3646ed2462f787a0347d6753d3fd234e584b1ee4e3fac81473c308e3d1449fe"
+      },
+      {
+        "from": "tests/r0040-native-worker.test.cjs",
+        "to": "tests/r0040-native-worker.cjs",
+        "sha256AtRename": "51cc6eb62638631347c1745e6533f1f28dda95260eb6c1c3e90442eb9997eba2"
+      },
+      {
+        "from": "tests/r0040-observation.test.cjs",
+        "to": "tests/r0040-observation.cjs",
+        "sha256AtRename": "14205083a1dcc10cb9670262573f0a3291dc5178467f97bc0c6b6bb40dec60b9"
+      },
+      {
+        "from": "tests/r0040-parameter-ledger.test.cjs",
+        "to": "tests/r0040-parameter-ledger.cjs",
+        "sha256AtRename": "5e68a08fa2bdf5d036889fad43d6243b8d3264d8f48bbf69ef15b01b40b971c9"
+      },
+      {
+        "from": "tests/r0040-png.test.cjs",
+        "to": "tests/r0040-png.cjs",
+        "sha256AtRename": "ea638467b429a8eac98d7f11035daeb9c78f222dfd0af6b2a959d8784c0f0ee5"
+      },
+      {
+        "from": "tests/r0040-retained-readout.test.cjs",
+        "to": "tests/r0040-retained-readout.cjs",
+        "sha256AtRename": "10c776295e4603107d25ac369220289228295363620d83e9149184d1f600d7dd"
+      }
+    ]
+  },
+  "finalRuntimePreparation": {
+    "node": "24.14.0",
+    "matchesHostedWorkflowPin": true,
+    "archiveUrl": "https://nodejs.org/dist/v24.14.0/node-v24.14.0-linux-x64.tar.xz",
+    "sha256": "41cd79bb7877c81605a9e68ec4c91547774f46a40c67a17e34d7179ef11729df",
+    "verifiedAgainst": "https://nodejs.org/dist/v24.14.0/SHASUMS256.txt",
+    "startup": "NODE_USE_ENV_PROXY=0"
+  },
+  "finalCandidatePopulationVerdict": "PENDING_EXACT_CANDIDATE_RUN",
+  "nativeQualified": false,
+  "humanQualified": false,
+  "ownerAccepted": false
+}

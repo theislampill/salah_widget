@@ -1,0 +1,177 @@
+{
+  "schema": "r0040-generator-fixture-remediation-v1",
+  "scope": "Offline shared test-fixture ownership and temporary-storage correction only. No product, browser, human, owner or closure acceptance. Replacement exact-candidate assessment/local/hosted gates pending.",
+  "parent": "744cc428e77af71a8520c0758c4360401f3079ba",
+  "parentTree": "e9d21b59be76e4fb3d56b3444abf6ac9a2fce027",
+  "main": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "exactParentLocal": {
+    "verdict": "FAIL",
+    "groups": 99,
+    "seconds": 1965.323,
+    "sourceUnchanged": true,
+    "setupErrors": [],
+    "unexpectedGroup": "py-real-sky-generator_atomicity_test",
+    "unexpectedCases": {
+      "passCases": 9,
+      "failCases": 3,
+      "notExecutedCases": 0
+    },
+    "provenChildSigkills": 2,
+    "otherFailure": "Nonzero child and missing expected unreadable-inventory stderr; its exact returncode is not retained.",
+    "groupBoundSeconds": 180,
+    "groupSeconds": 59.33968540599744,
+    "suiteReceiptSha256": "850c5bea27c74506aab46b994d5195525e043a3ffb88ff8f61c3b6746e8ae153",
+    "rawRunnerSha256": "b5e262374cc457f354687b289a2ca1cd74360fea52664c078afeb6e771eaa081",
+    "failedLogSha256": "ba8be8e642a92b5add460ceee79a826fcdb97b6f5ff4e7604e1615f10a125019",
+    "killCause": "SIGKILL sender/OOM not proved.",
+    "jobVerdicts": {
+      "J2": "PASS_WITH_DECLARED_FAILURES (9)",
+      "J3": "FAIL"
+    },
+    "otherGates": {
+      "parity": "PASS",
+      "v1": "PASS",
+      "pins": "PASS"
+    },
+    "wholePopulationCredit": false
+  },
+  "parentSourceAssessment": {
+    "verdict": "PASS",
+    "scope": "Exact offline source only; does not override terminal local FAIL.",
+    "reportSha256": "cddbb068de211c3594f181df9d64e575d25c8a7a45995ea29ce1ed58aed897e0",
+    "currentnessSha256": "0778f79f9c46b3e4a2cb9f2ab95d49ebedee5ef34107e9233e18d79d709fe82c"
+  },
+  "parentHosted": "PENDING_PUBLICATION; no hosted result exists for this parent.",
+  "diagnosis": {
+    "proved": "Completed GeneratorAtomicity cases retained full cloned input/output trees until class teardown. The original temporary venue was tmpfs.",
+    "logicalBytesPerTree": 232515700,
+    "filesPerTree": 212,
+    "maximumOriginalTrees": 5,
+    "maximumOriginalLogicalBytes": 1162578500,
+    "maximumRepairedTrees": 3,
+    "maximumRepairedLogicalBytes": 697547100,
+    "resourceBoundary": "Logical file-content and lifetime bounds, not measured RSS or proof of an OOM event. Same-case fault and clean control trees must remain live through their final filesystem-manifest comparison.",
+    "historicalKillAttribution": "UNPROVEN; two parent-run builder SIGKILLs are proved. The third parent failure has no retained precise return code. The subsequent tmpfs preflight proves one additional builder SIGKILL, without identifying its sender.",
+    "receiptSha256": "2a5329927a846bbae32e1707ef6746f8410c824f1cfc8441946a707af8f8615b",
+    "footprintReceiptSha256": "67e28d6acb3af93fdbfe695b8452385261c9d7daeff5926b8c7ba137356e0751",
+    "lifetimeProbeSha256": "d368208a2043391a155d9ba53ccd28b775220a98eec19e68636b095ff809a066"
+  },
+  "countermeasure": {
+    "owner": "tests/real-sky/generator_atomicity_test.py GeneratorAtomicity.fresh",
+    "change": "Exclusively claim each new destination, register unittest case cleanup before copying, and release only that owned clone after its case. Both parity trees remain live through their common case.",
+    "preserved": [
+      "all 12 original test bodies and assertions byte-for-byte and AST-identically",
+      "all builder and product bytes",
+      "fresh nested destination behavior",
+      "pristine and unrelated files",
+      "preexisting destination refusal",
+      "same-case real filesystem manifest comparison",
+      "visible genuine cleanup errors",
+      "registered population and exact expected-failure ledger",
+      "180-second generator group bound"
+    ],
+    "sourceBeforeSha256": "c81b1cc35236e580fd9d7dcf4d4aabc8745ebd2040bd6bda9d88f8a1affba60e",
+    "sourceAfterSha256": "ebbca4532d93f37d5571a6fe747e6f18bb5f29551cfa6763d9493050862e8f32",
+    "patchSha256": "e0b29b3310013ee40b9416b59d974cacc7b26e0290a609a9da26c147285553e3",
+    "originalBodiesProofSha256": "c7b2485305e0e997961069fa339252180392482f703ef224172627904edcf4fd",
+    "registration": "Ten controls appended within the existing registered instrument; no new path, command, exclusion or module. The population remains 99 groups."
+  },
+  "smallSourceControls": {
+    "before": {
+      "pass": 3,
+      "behavioralFailures": 6,
+      "unseedableMutationAnchor": 1,
+      "receiptSha256": "5f55bcab0deb50a5cf12de1260e0c976e8ed8302d537f91c216c8bf124d2f240"
+    },
+    "after": {
+      "pass": 10,
+      "fail": 0,
+      "receiptSha256": "baec5425c7a9c600eb0da7cc85c6ae18f2968a9d994bcf4f843a9ef574d4b9bf"
+    },
+    "mutant": "Removing the actual addCleanup statement leaves its clone alive and is rejected by the same release discriminator.",
+    "limit": "Small fixture-ownership controls only; no original builder execution."
+  },
+  "firstActualTmpfsPreflight": {
+    "sourceSha256": "ebbca4532d93f37d5571a6fe747e6f18bb5f29551cfa6763d9493050862e8f32",
+    "status": "FAIL_OR_INCOMPLETE",
+    "exitCode": 1,
+    "seconds": 71.39690233099827,
+    "maxDescendantRssKiB": 1105140,
+    "verdict": "FAIL",
+    "sourceUnchanged": true,
+    "setupErrors": [],
+    "rawSha256": "24b131194ac77ad5a613212a561fe3fcd0c99872938c4a5e8213e614c94d417b",
+    "runnerLogSha256": "ef0a96f5e6da3ee341e5a8b5aabd61bfafe04a6e8ed3194e9cdc20c9ce829740",
+    "commands": [
+      {
+        "name": "py-real-sky-generator_atomicity_test",
+        "status": "FAIL",
+        "seconds": 70.87099799399584,
+        "boundSeconds": 180,
+        "counts": {
+          "passCases": 21,
+          "failCases": 1,
+          "notExecutedCases": 0
+        }
+      }
+    ],
+    "onlyFailure": "test_publish_fault_reports_replaced_paths_and_rerun_restores_parity: clean-control builder returncode -9",
+    "scopeCorrection": "The location record described intended registration coverage, but repeated --select arguments selected only the generator group. This attempt supplies no new 46-case census result.",
+    "memoryMetricLimit": "RUSAGE_CHILDREN.ru_maxrss, not a combined RSS+tmpfs peak or OOM diagnosis."
+  },
+  "diskBackedActualPreflight": {
+    "sourceSha256": "ebbca4532d93f37d5571a6fe747e6f18bb5f29551cfa6763d9493050862e8f32",
+    "status": "PASS",
+    "exitCode": 0,
+    "seconds": 73.69088263400045,
+    "maxDescendantRssKiB": 1104460,
+    "verdict": "PASS",
+    "sourceUnchanged": true,
+    "setupErrors": [],
+    "rawSha256": "ffe7557a205858a6b64a5ff6de97af97fe29d6bcb112721afe85ed785676a0dc",
+    "runnerLogSha256": "bd40ef4456a6424c305e0f7eaf1fcf31c5939375020dedea0f35d95070fc6dd0",
+    "commands": [
+      {
+        "name": "native-runner-contract",
+        "status": "PASS",
+        "seconds": 3.1367464659997495,
+        "boundSeconds": 180,
+        "counts": {
+          "tests": 46
+        }
+      },
+      {
+        "name": "py-real-sky-generator_atomicity_test",
+        "status": "PASS",
+        "seconds": 68.93665984900144,
+        "boundSeconds": 180,
+        "counts": {
+          "passCases": 22,
+          "failCases": 0,
+          "notExecutedCases": 0
+        }
+      }
+    ],
+    "filesystem": "ext4",
+    "freeBytesAtStart": 731054080,
+    "minObservedFreeBytes": 31174656,
+    "freeBytesAtEnd": 730955776,
+    "memoryMetricLimit": "RUSAGE_CHILDREN.ru_maxrss, not a combined RSS+page-cache peak or universal budget."
+  },
+  "diskVenueBoundary": {
+    "change": "Use a fresh disk-backed fixture/output venue. The runner and builder commands, test bodies, inputs and time bounds are unchanged. A full-run wrapper may exclusively route only this group temporary directory to a task-owned disk volume before its launch.",
+    "measuredFocusedResult": "46 registration controls and 22 generator cases passed; no setup error or source change.",
+    "notEstablished": [
+      "historical SIGKILL sender",
+      "kernel OOM cause",
+      "universal maximum RSS",
+      "complete replacement-candidate qualification"
+    ]
+  },
+  "failureHistoryPolicy": "The 99-group parent FAIL and 21/22 tmpfs FAIL remain failures. The subsequent 68-case focused PASS does not replace either or qualify a future commit.",
+  "replacementCandidateQualification": "PENDING_EXACT_HEAD_INDEPENDENT_ASSESSMENT_LOCAL_AND_HOSTED_GATES",
+  "nativeCampaignRun": false,
+  "ownerDecisionOrWaiver": false,
+  "failureLedgerChanged": false,
+  "productChanged": false
+}

@@ -750,6 +750,7 @@ Original audit: **new (independent review omission)** · Lane papers: none (adde
 ### ISM-WX-001 — Weather acquisition, current/hourly records and persistent cache
 
 - **R0040 provider field semantics (issue 145).** The [Phase 2 literature reconciliation](docs/state-contracts/R0040-input-literature-reconciliation.md#2-provider-input-contract) documents the backward accumulation interval and the separate provider fields for large-scale rain and convective showers. Rate conversion uses the admitted record's own interval. The source is provider documentation, with no queried weather response or observed local precipitation.
+- **PROPOSED (R0040 round 8; codes unchanged).** The [offline receiving record](docs/state-contracts/R0040.md#round-8-offline-preparation-unmerged-no-acceptance) retains the record's own interval, distinguishes unavailable from zero, and supplies fixture/held-response tools for later native runs. No provider request, acquisition change or accepted evidence status is added. Private original research-pack custody still needs the owner's local checklist.
 
 Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *partly resolved*
 
@@ -795,6 +796,8 @@ Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weathe
 
 <a id="ism-wx-002"></a>
 ### ISM-WX-002 — Weather truth/decision, information text and header publication
+
+- **PROPOSED (R0040 round 8; codes unchanged).** [The diagnostic adapter](docs/state-contracts/R0040-retained-readout-proposed.md) prepares amount/regime/emission/expiry reporting under an explicit proposed policy; it is not wired into the product. T2 acquisition records original-clock authority separately from actual pixel evidence. Sampled paired-pixel controls and source tests do not prove complete native expiry or owner acceptance.
 
 Original audit: **N09** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *implemented but not fully verified*
 
@@ -1705,6 +1708,8 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 ### ISM-SKY-003 — Cloud population, motion integration, coverage and paint cache
 
+- **PROPOSED (R0040 round 8; codes unchanged).** Rain/cloud direction agreement is retained at azimuth 180°. The non-default-camera cloud mismatch remains with issue 124; [R0040's campaign](docs/state-contracts/R0040-campaign-runbook.md) records the mismatch and does not change cloud motion or use rain qualification to close it.
+
 Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *implemented but not fully verified*
 
 - **Scope and decision.** Procedural cloud deck: population identity, wind integration, coverage easing/withdrawal, raster and density.
@@ -1774,23 +1779,28 @@ Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 <a id="ism-sky-004"></a>
 ### ISM-SKY-004 — Precipitation population, cloud-origin gating and lightning bucket
 
+- **PROPOSED (R0040 round 8; codes unchanged).** [Offline preparation](docs/state-contracts/R0040.md#round-8-offline-preparation-unmerged-no-acceptance) preserves the eight phase-1 choices, below-horizon label-only fallback, immediate expiry and existing column gating. Fixed columns, full desired diagnostics and the one-frame horizon transition are not declared accepted. Both horizon directions and physical/fallback altitude paths are in the later native campaign; no native, human or panel result exists in this record.
+
 Original audit: **N16** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *implemented but not fully verified*
 
+- **R0040 rain column admission (issue 145).** The cloud painter owns the current profile. During rain, drizzle or thunder, a finite nonnegative profile with maximum density ≥2 allows only columns whose density ratio exceeds 0.16. CSS starts with drops hidden. Withdrawal, invalid profiles and paint failure clear readiness. A later qualifying paint reapplies the masks and restores readiness. Snow follows its existing rules. [Source contract](docs/state-contracts/R0040.md#state-and-authority) · [Source controls](tests/weather-effects-contract.test.cjs). Native pixel verification remains due.
 - **PROPOSED (R0040).** separate authority, rain light {day, none}, reduced motion, actual display and policy at expiry. Remaining, owner R0040 phase 3: the day/none switch is a one-frame particle on/off at solar altitude 0° (decided by the arc-fit altitude while the refined sky is unavailable), and the fixed 32-drop population. Expiry action stays with [R002F](docs/state-contracts/R002F.md); R0040 only consumes it. Existing threshold, cloud-column and expiry paths are described in [R0040](docs/state-contracts/R0040.md#state-and-authority).
 - **Scope and decision.** Which particles show and when lightning may flash.
 - **Sources.** `src/native/index.html` `buildWeather` ~L2255-2268, `tieRainToClouds` ~L2882-2894, `genLightning` ~L3460-3475, `paint` ~L3302-3305, `withdrawWeatherEffects` L2722-2729
-- **State dimensions.** particle pool; `_rainTiedFx`; per-particle `display`; `data-precip`, `data-lightning`; `_lastBolt`
+- **State dimensions.** particle pool, `_rainTiedFx`, `data-rain-profile` {absent, ready}, per-particle `display`, `data-precip`, `data-lightning`, `_lastBolt`
 - **Transitions.**
 
   | Event | Guard | Effect |
   |---|---|---|
-  | precipitation on | column max ≥ 2 | each particle shown only where density > 0.16 × max |
-  | precipitation off | — | inline display cleared once |
+  | rain, drizzle or thunder | finite nonnegative profile, max ≥ 2 | apply the per-column mask, then set rain profile ready |
+  | invalid or missing profile, cloud withdrawal or paint failure | — | clear rain readiness and hide drops through CSS |
+  | next category is outside rain, drizzle and thunder | — | clear rain readiness. Clear inline masks if the next category is also outside snow |
+  | snow with a qualifying column profile | column max ≥ 2 | apply the existing per-column mask |
   | lightning | `visualPermissions.lightning` and timetable branch | bucket = floor(simNow/2600) |
   | decision unavailable | — | `data-precip`/`data-lightning` off (L2722-2729) |
 
-- **Guards.** column density > 0.16 × max and max ≥ 2; lightning only with `visualPermissions.lightning`
-- **Actors and ownership.** `paint`
+- **Guards.** Column density > 0.16 × max and max ≥ 2 for an unmasked column. Categorical display, light and motion gates still apply. Lightning requires `visualPermissions.lightning`.
+- **Actors and ownership.** The cloud painter owns the profile and `tieRainToClouds` owns rain readiness. [ISM-SKY-032](#ism-sky-032) owns parameter mapping and links the filed parameter table.
 - **Effects.** particles, flash
 - **Invariants.** model thunder never authorises lightning
 - **Invalid, duplicate, stale or concurrent risks.** per-particle `style.left` parse each paint (bounded, 72 nodes)
@@ -2612,6 +2622,8 @@ R0034 owner-reported artifact; the cause was established afterwards (ISM-SKY-033
 
 <a id="ism-sky-032"></a>
 ### ISM-SKY-032 — Weather-to-sky driver projection and physical-input mapping
+
+- **PROPOSED (R0040 round 8; codes unchanged).** The [40-entry reconciliation](docs/state-contracts/R0040-parameter-ledger.md) binds the filed table and current main source, preserving explicit SIM's 900 s interval and the literal 900/3600 s D3 cells. Gain is reported as pre-cap multiplier, post-cap effective contrast and separate computed extinction. This exposes C1's owner question without amending it. Gust remains documented unused; absent research parameters are not a qualified implementation.
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **PEX / PEX / PEX** · Historical disposition: *new*
 

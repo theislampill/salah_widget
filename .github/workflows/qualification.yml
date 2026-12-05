@@ -98,6 +98,20 @@ jobs:
         shell: bash
         run: |
           python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes             -r tools/qualification/gate-requirements.txt
+      - name: Provision the hash-locked R0040 media tools
+        timeout-minutes: 8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const path = require('node:path');
+            const { provision } = require('./tools/qualification/r0040_media_tools.cjs');
+            const receipt = await provision({
+              runnerTemp: process.env.RUNNER_TEMP,
+              receiptDir: path.join(process.env.RUNNER_TEMP, 'gate', 'media-tools'),
+              gateSha: process.env.GATE_SHA,
+              addPath: (directory) => core.addPath(directory)
+            });
+            core.info(`R0040 media prerequisite ${receipt.status}: ${receipt.versions.ffmpeg.firstLine}; ${receipt.versions.ffprobe.firstLine}`);
       - name: Run the registered population under the exact ledger
         timeout-minutes: 35
         shell: bash

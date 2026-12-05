@@ -1,0 +1,110 @@
+{
+  "schema": "r0040-pack-role-source-repair-v1",
+  "baselineCommit": "5ed493c14d540a774c290c55ade016ed1aafdc52",
+  "finding": "F2 — valid older signed review-only packs refused",
+  "scope": "Source compatibility and custody only; synthetic imported media reader; no native, media process, physical, human or owner evidence",
+  "status": "FOCUSED_SOURCE_CONTROLS_PASS_NOT_CANDIDATE_QUALIFICATION",
+  "cause": "Shared row validator wrongly imposed current-attempt completion on terminal records. Completion requirements now follow explicit record roles; row/aggregate consistency is unchanged.",
+  "inputContract": {
+    "currentReviewAttempt": "acquisitionStatus complete is required; a terminal cannot substitute for this requirement.",
+    "currentTerminal": "acquisitionStatus remains optional. If attempt and terminal both explicitly declare this field, values must agree.",
+    "historicalAttempts": "Existing REVIEW omission and sparse FAIL/NOT RUN remain supported. No new retrospective completion requirement.",
+    "signedInputs": "The five outputs of the actual unchanged80ade995 sealer are reverified byte-identically; no re-signing or migration.",
+    "unchanged": "Status ordering, row identity/set checks, history admission blockers, hashes/signatures, exact signed envelope path and all scope flags."
+  },
+  "files": [
+    {
+      "path": "tools/qa/r0040/research-pack.cjs",
+      "beforeSha256": "810b30212b1f47da03c53391dc0ea1a0ed6aee8bc863008453465b1b31c0894d",
+      "afterSha256": "c2829b2f806730d535f974646fa2c4ca3e3708e04fbf3555c33b9c7b8409fe64",
+      "activeCheckoutStillBaseline": true
+    },
+    {
+      "path": "tests/r0040-research-pack-custody.cjs",
+      "beforeSha256": "9211bdbadc2bd4fdc03a75ef0fd5303ef8eb7d7939dd244d96047ad8b8b0e321",
+      "afterSha256": "a9e0f795c88b00ee3c7a06f18a1133b7d753f7417a1d59f5588633a7909242c8",
+      "activeCheckoutStillBaseline": true
+    }
+  ],
+  "controlResults": {
+    "red": {
+      "tests": 40,
+      "pass": 37,
+      "fail": 3,
+      "exitCode": 1
+    },
+    "sameTestsAfter": {
+      "tests": 40,
+      "pass": 40,
+      "fail": 0,
+      "exitCode": 0
+    },
+    "finalIncludingMutants": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "actualOldSignedCompatibility": {
+      "cases": 5,
+      "oldSealAndVerifyAccepted": 5,
+      "beforeVerified": 3,
+      "beforeRefused": 2,
+      "afterVerified": 5,
+      "signedBytesUnchanged": 5,
+      "generatedKeysDeleted": 5
+    }
+  },
+  "changedAssertions": [
+    {
+      "prior": "review requires completed current acquisition in both attempt and terminal",
+      "disposition": "DEFECT CORRECTION: retain and expand current-attempt requirement; replace unsupported missing-terminal rejection with acceptance; explicit inconsistent terminal claims refuse. This restores the filed documented contract, not an owner amendment."
+    },
+    {
+      "prior": "valid published-v1 root and outside-attempt envelopes remain verifiable after fresh semantic checks",
+      "disposition": "EXPANDED: preserves the original declared:true/idForm:false fixture and adds declared:false/idForm:true, each with PASS and attempt-only REVIEW at both root and outside-attempt outputs. The current-role matrix also covers every row-alias/declaration combination. Signed bytes remain unchanged and the review admission blocker remains."
+    }
+  ],
+  "newBehaviouralMutants": [
+    "Terminal role replaced by attempt role: valid legacy review verification fails INCOMPLETE_MATRIX.",
+    "Current attempt completion guard removed: incomplete review is wrongly accepted and refusal oracle fails.",
+    "Explicit terminal completion consistency guard removed: contradiction is wrongly accepted and refusal oracle fails."
+  ],
+  "originalMutantsRetained": 5,
+  "newInstruments": [],
+  "registration": "Existing research-pack-custody command remains correct; same argv/inputs/covers and 60-second bound. No registration change required for these two existing paths.",
+  "unchangedRealMediaTests": {
+    "path": "tests/r0040-research-pack.cjs",
+    "sha256": "26d86325b3b0d07211ef75ce42d0cb014ea9187095724d9825d5da24ba8ff2ee",
+    "tests": 20,
+    "executedInThisRepair": false
+  },
+  "runtime": {
+    "node": "v24.14.0",
+    "host": "Linux",
+    "NODE_USE_ENV_PROXY": "0",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUTF8": "1"
+  },
+  "artifactHashes": {
+    "baseline-identity.json": "62b8cdf64cd948c9e7c7d90aac342c674a3f1670e65833ba9dc9f2b2a153f536",
+    "baseline-actual-80a-summary.json": "75e93ed07cac97fa86445916d90f76056fda2f562717133ae7285a5e547cb9a5",
+    "baseline-actual-80a-stdout.json": "a6dd3b01eb31b2d20362ec939344e5445d48552702af29f891ab9ff407fb2398",
+    "actual-80ade995-research-pack.cjs": "fb1987b9f8f506204641ee46c8ba34993be2fbba6a75c49dc31ab6d27475b3e1",
+    "role-controls-red.tap": "fc434c66f126d116223cfcbcdc1a9e4e1bdb2c28b0ad187553cc08b1410ea8cf",
+    "role-controls-red.json": "68384dbc40301539149443846434d830667532fe60eb6f76c941ec07ba2000f2",
+    "role-controls-green.tap": "1a99daff62e280d529714f5c9464763043cc74113baea70b209fa77637cbce4c",
+    "role-controls-green.json": "e70bb13d52aede5b5a8c11584d6f8847c984a31b6eac98d1ad1c1df84be34475",
+    "role-controls-final.log": "5a236112854037fb190042621d3cf173b4c51973bda9cb5155f0291f70358b8f",
+    "role-controls-final-receipt.json": "b841778e4417a0e046127d4169fddd82c42ecd96d77a0b2cd2965c72832e772e",
+    "actual-old-retained-green.json": "3cc35c576dd2bbade5a3c241ecf5c4cbdd45872e63397194819652a7f5dcfda1",
+    "actual-old-retained-receipt.json": "77c68e34a80c853427cdba32e56d256257c4d750fc1d1467ce27e3cbd1c468ab",
+    "verify-retained-actual-old.cjs": "55a78eedc04498b2a5fd7542f4111e52e4343fc92855ab465117d907b0ebec9e",
+    "pack-role-compatibility.patch": "290bdc8ab843981d2b7dac6033f90fbef81732c27d70de539a16bfa2cc585009"
+  },
+  "remaining": "Root integration, exact-candidate independent assessment and full local/hosted gates; browser/Windows/native/human/owner/delivery obligations remain outstanding.",
+  "implementationOrdering": "Terminal row validation precedes completion-consistency comparison, preserving the existing malformed-record refusal boundary.",
+  "finalTestRefinement": "Restored the original legacy-positive input alongside the added legacy spelling/declaration form after root patch review. Production source and actual unchanged-old-sealer signed compatibility evidence are byte-identical; only the custody test suite was rerun."
+}

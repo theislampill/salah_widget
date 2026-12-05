@@ -1,0 +1,211 @@
+{
+  "schema": "r0040-source-repair-receipt-v1",
+  "finding": "5ed493c1 F1",
+  "status": "SOURCE_CONTROLS_PASS_NOT_CANDIDATE_QUALIFICATION",
+  "baselineCommit": "5ed493c14d540a774c290c55ade016ed1aafdc52",
+  "baselineTree": "235b96124d4eeecaf1de5910d18a1053a63d654a",
+  "recurrence": "third required-failure-retention recurrence; structural redesign required",
+  "cause": "The mutable aggregate report conflated a successful expected negative control with an independently observed required failure. The old publisher applied the control flag to the whole later failure.",
+  "design": {
+    "assessment": "immutable separate assessment snapshot; recordAssessment API",
+    "requiredFailure": "immutable typed phase-bound first event; observeFailure API",
+    "generalTransitions": "cannot publish FAIL",
+    "journal": "new v2 event digest and exact event-to-failure projection; existing exact request binding and payload digest retained",
+    "legacyV1": "validator body byte-identical after function-name normalization; unchanged valid v1 input accepted without rewrite",
+    "readers": "termination and resume already share readFailureJournal; campaign source unchanged",
+    "durability": "first required failure latches and synchronously writes before later clock/cleanup awaits; later metadata/outcomes do not replace first bytes",
+    "remainingScope": "source controls only; no browser, Windows, native, owner, full population, merge, delivery or closure verdict"
+  },
+  "sources": [
+    {
+      "path": "tools/qa/r0040/failure-journal.cjs",
+      "beforeSha256": "42af97b9618230a1a9b2cc2080a812627c21b198ec8f57cefe71a758492cf875",
+      "afterSha256": "604185826ba71bdcdfa398a480d138e58731a0bc596a4efed9ce0d2c87887cc6"
+    },
+    {
+      "path": "tools/qa/r0040/campaign-native.cjs",
+      "beforeSha256": "38a230c2a4015d1fad7f6b7b1738c24e517601a24208d063c13ae79f469eba5e",
+      "afterSha256": "f7888676f0de2787c9e909d2d31488aaf78785cc6b4fadd332e05ef5127be3fc"
+    },
+    {
+      "path": "tests/r0040-failure-provenance.cjs",
+      "beforeSha256": null,
+      "afterSha256": "55a4e195ee0f2e2b2f35b93ecf6a47225cafd25061fe69de5b6557868ceef011"
+    }
+  ],
+  "newInstrument": {
+    "path": "tests/r0040-failure-provenance.cjs",
+    "tests": 14,
+    "seededSourceDefectsKilled": 4,
+    "seededDefects": [
+      "ambient killed-control veto",
+      "event/projection consistency bypass",
+      "killed-assessment admission",
+      "late non-failure downgrade"
+    ],
+    "behaviours": [
+      "actual worker/controller ordinary-isolation versus killed-alone versus composed killed+isolation",
+      "synchronous durability before cleanup and after original-clock expiry",
+      "actual child kill with absent terminal, followed by resume preserving earlier failure",
+      "actual CPU restore, release and completion failure producers",
+      "separate killed-assessment plus CPU event composition without inventing a performance mutant cell",
+      "dedicated causal API refusal of killed assessment as failure",
+      "immutable first-event and assessment snapshots",
+      "unchanged legacy v1 valid alternatives and killed-control refusal",
+      "literal independently generated v2 events and semantic contradictions with recomputed digests"
+    ]
+  },
+  "execution": {
+    "platform": "Linux only",
+    "node": "24.14.0",
+    "environment": {
+      "NODE_USE_ENV_PROXY": "0",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONUTF8": "1"
+    },
+    "commands": [
+      "node --test --test-reporter=tap tests/r0040-failure-provenance.cjs",
+      "node --test --test-reporter=tap --test-name-pattern='F1 actual controller separates' tests/r0040-failure-provenance.cjs",
+      "node --test --test-concurrency=1 --test-reporter=tap tests/r0040-failure-provenance.cjs tests/r0040-native-worker.cjs tests/r0040-worker-boundaries.cjs tests/r0040-campaign.cjs"
+    ],
+    "initialRed": {
+      "tests": 10,
+      "pass": 1,
+      "fail": 9,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 5367.727593,
+      "artifact": "red.tap",
+      "sha256": "abb42fd4e9dded65d2253de3563b47a2eee629025a06e8d082acfa5409ca572f"
+    },
+    "specificComposedCounterexampleRed": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 487.273138,
+      "artifact": "red-composed-controller.tap",
+      "sha256": "4864da9ce0f3d477b2dbfd29be58a8c9c2ac7950eca32526eae28e8deb5c5c0a"
+    },
+    "initialGreen": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 5768.956221,
+      "artifact": "green-initial.tap",
+      "sha256": "f135b4443fbf0dd7125704a4f19df2273b1a48ab8cfe56de2fa833ad8d8cff2c"
+    },
+    "expandedGreenBeforeExactAssessmentSnapshotCheck": {
+      "tests": 74,
+      "pass": 74,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 10673.415654,
+      "artifact": "green-preserved-interfaces.tap",
+      "sha256": "9a4822b0e64e1970a0224e6e6c3829fe339485b6fb256c56a4d1e5380c1230ec"
+    },
+    "finalGreen": {
+      "tests": 74,
+      "pass": 74,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 18066.93144,
+      "artifact": "green-final.tap",
+      "sha256": "0f6fa92743291f379c58405426dbaab05a673c5f00061cb0d2b89e66a89ef23a"
+    }
+  },
+  "changedAssertions": {
+    "existingAssertionsChanged": 0,
+    "existingFixtureUpdates": 0,
+    "explanation": "Existing tests are byte-identical; the new instrument adds composition, schema-role, compatibility and seeded-defect controls. Initial new-control ordering was corrected so the RED exercises the actual composed controller verdict before the new-schema assertion; the child-control cleanup always aborts/awaits its owned child even when an assertion fails."
+  },
+  "preservedFiles": [
+    {
+      "path": "tools/qa/r0040/campaign.cjs",
+      "sha256": "e3adbe999581f852fbb5f339e61174d5589acc98750852fc342160dbe4d7281c"
+    },
+    {
+      "path": "tools/qa/r0040/performance.cjs",
+      "sha256": "032d3486ee68ff32cdeef3a73deb7af57379ab8366f472a2f8d7e0fc634cf320"
+    },
+    {
+      "path": "tools/qa/r0040/performance-selection.cjs",
+      "sha256": "88f828496560863b8c554035f16070921b9b6612de33ce175fe33c87dad29ab6"
+    },
+    {
+      "path": "tools/qa/r0040/display-acquisition.cjs",
+      "sha256": "f51540c52a60ea0a8fac8b140e1f326156f9115b25dbd1a2ce840dd7c95995b0"
+    },
+    {
+      "path": "tools/qa/r0040/verify-native-media.py",
+      "sha256": "04ee85142b5590fa11482f3693fe88155d6f4eb9e37940d12e2a05a125cacbd6"
+    },
+    {
+      "path": "tests/r0040-native-worker.cjs",
+      "sha256": "93b284fa83408dfb68abdbe3c84dc6e09f44486a81e092c59f15d264f3b77daf"
+    },
+    {
+      "path": "tests/r0040-worker-boundaries.cjs",
+      "sha256": "ffed9af97eaeb7584134f4da84e3e56b25f5ec809635673c64186b77c9045586"
+    },
+    {
+      "path": "tests/r0040-campaign.cjs",
+      "sha256": "10075686c6479a1d1b3b80c60c20fc93f8e8b846b818ff91fa43869d46531186"
+    },
+    {
+      "path": "tests/r0040-performance.cjs",
+      "sha256": "5dc676f1814451357bc711049a3933d2a3c90b83dbe685327d0b1384adf0531a"
+    },
+    {
+      "path": "tests/r0040-throttle-binding.cjs",
+      "sha256": "7c3be2dc262008f530824d18f3a8c7511e7fbb4bb4c8a6b2c36390b24f5dbbff"
+    },
+    {
+      "path": "tests/r0040-performance-selection.cjs",
+      "sha256": "ebb12d5bf6554a552735cbfa9e4924b9a2f9049dbd7227175dfd963bc3d8e54e"
+    }
+  ],
+  "registrationProposal": {
+    "command": "r0040-source-controls",
+    "appendOnceTo": [
+      "argv",
+      "inputs",
+      "covers"
+    ],
+    "path": "tests/r0040-failure-provenance.cjs",
+    "protocol": "auto",
+    "existingTimeoutSeconds": 120,
+    "newCommand": false,
+    "moduleOrExclusion": false,
+    "nativeTestGlobUnchanged": true,
+    "expectedFailureLedgerUnchanged": true
+  },
+  "artifacts": {
+    "patch": {
+      "name": "failure-provenance-redesign.patch",
+      "sha256": "270628e77bd0e6f8c305b32453b90ed18f1a0d0cf5d2a18bed1a74a383fc17f3"
+    },
+    "design": {
+      "name": "design.md",
+      "sha256": "279165d9e04ae523f724176009bfd97e8253e30c043fbc36162171fa2c967a44"
+    }
+  },
+  "qualification": {
+    "independentExactCandidateAssessment": false,
+    "localWholePopulation": false,
+    "hostedGates": false,
+    "nativeQualified": false,
+    "humanQualified": false,
+    "ownerAccepted": false
+  }
+}

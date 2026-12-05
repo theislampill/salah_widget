@@ -1,0 +1,43 @@
+# R0040 original evidence custody — local operator checklist
+
+**Prepared checklist; custody NOT OBSERVED. Refs #145.** The originals and keys are private on the owner's machine. This executor cannot recover or attest them. A new capture, a same-named folder, a reconstructed key or the public lossy derivatives is not an original. The resource proposal does not defer phase-0 preservation.
+
+## Objects that must be accounted for
+
+Use the original evidence root selected privately by the custodian. Record relative paths only in shareable receipts. Do not publish participant identities, machine paths, keys or unblinded mappings.
+
+| Object | Original contents and required disposition | Body's abbreviated manifest / key digest |
+|---|---|---|
+| `blind-pack/` | Exactly 90 original clips, its original `LIMITATION.md`, every existing auxiliary file, and its matching separately held key. INVALID for recognition because scene fixtures differed. Preserve every byte, including the limitation note, until R0040 is closed. | `73138cb4…6edf67` / `62a91be3…11231` |
+| `blind-pack-controlled/` | Exactly 144 original clips, original `SUPERSEDED.md`, all auxiliary files and its separately held matching key. Superseded because of undeclared gain; retain unchanged. | `563cdac2…c4eb62` / `4bfabf5d…b7559` |
+| `blind-pack-controlled-declared-gain/` | Exactly 180 original clips, all auxiliary files and its separately held matching key. Five held-scene blocks × six conditions × six presentations. This is still a lossy proxy, not eligible H1/H2 material. | `4da9a3b0…1664d3` / `06c33cc2…63babe` |
+| `HUMAN-TEST-PROTOCOL.md` | The exact protocol accompanying the current original pack, plus any earlier versions already retained. Preserve the association to each pack and the distinction between a historical protocol and a later amendment. | Full digest must be computed and recorded. |
+| Original study preregistration, if present | Preserve the exact bytes and original custody record; verify against the complete published digest below. Do not fill missing criteria from recollection. | `332328215a366db0fad03cb8daeab57fb8c9a7276b19349b90a796a530db16da` |
+
+The body does not disclose the key filenames or a complete per-file inventory. **The custodian must discover and enumerate those actual files**, not use guessed filenames. Each key must be associated to exactly one pack by its original record and verified mappings. An abbreviated digest matching a prefix/suffix is not enough to establish identity.
+
+## Ordered local checklist
+
+1. **Freeze originals before inspecting contents.** Stop writers and encoders, record the custody time in UTC and accountable role, and make a read-only working copy. Never repair, normalize line endings, rename files within or re-encode an original pack. Hash the originals before and after copying; preserve timestamps as provenance, not as identity proof.
+2. **Inventory every object.** Enumerate all regular files and directories under each pack and the matching key/protocol locations. Record each relative path, byte length, full 64-hex SHA-256, original role and pack association. Record symlinks/reparse points separately and do not silently follow them outside the selected root. Distinguish missing, unreadable, duplicate and empty files. Counts of video clips must be 90/144/180; auxiliary files are additional.
+3. **Recover full historical manifests and their serialization rule.** The body describes a manifest as SHA-256 of sorted per-file hashes, but does not give the complete digest or newline/path convention. Recover the original manifest bytes, builder version and the exact ordering/serialization from the original record. Recompute with that rule. Preserve the original manifest alongside a new explicit inventory; do not silently replace its scheme with a more convenient one.
+4. **Record new unambiguous integrity data.** A new receipt must identify SHA-256, UTF-8/LF, bytewise ordering of relative UTF-8 paths, case handling and whether paths enter the aggregate. Store each file digest, each original manifest digest, and the digest of the receipt's inventory bytes. If a historical aggregate cannot be reproduced, retain the evidence and mark ORIGINAL_MANIFEST_UNVERIFIED; a new valid inventory does not cure missing historical identity.
+5. **Verify notes and keys.** Open copies of `LIMITATION.md` and `SUPERSEDED.md`; confirm they describe the known confound/gain limitations and have the preserved original digests. With an independent custodian, check key cardinality, unique clip IDs and complete one-to-one coverage against the original clips. Record only a verification verdict and key digest in the public receipt. Do not release mappings to prospective participants or judges before responses are locked.
+6. **Seal keys separately.** Place the exact original keys and any original preregistration randomisation secrets in a separate access-controlled sealed archive. Record full ciphertext/package hash, original plaintext file hashes in the restricted custody record, sealing method, accountable custodian role, allowed access roles and recovery procedure. Retain the necessary decryption material privately with an independent recovery copy. An archive hash is not a plaintext-key hash.
+7. **Make and verify two retained copies.** Use either the excluded retained-evidence tree or a release asset, consistent with R002B and the owner's privacy choice. Private key material must remain private even when a manifest or non-sensitive evidence is retained publicly. Re-open both copies, verify every file digest and original aggregate, and record asset/commit identity, relative inventory, copy verification time and accountable role. Never rely on an upload success message alone. Do not send private originals or keys to this repository by default.
+8. **Publish only the safe receipt.** Include complete public pack/manifest hashes, counts, limitation-note hashes, the sealed-key package hash, permitted retained-object identities and clear results for every check. Store the restricted original-path/key mapping locally. A public receipt may say PRIVATE_RETAINED_VERIFIED, with the custody method and accountable role; it must not say the executor inspected files it did not inspect.
+9. **Protect until actual closure.** Make a final byte comparison before any later transfer and at closure. Editing or deleting the invalid pack is an Andon stop. Preserve failed/unreadable copies and the failure record. A closure draft or proposed amendment is not closure authority.
+
+## Receipt fields and outcomes
+
+Each object requires `objectId`, `role`, `relativeInventory`, `regularFileCount`, `clipCount`, `totalBytes`, `perFileSha256`, `originalManifestSha256`, `originalManifestAlgorithm`, `newInventorySha256`, `limitationNoteSha256`, `keyPlaintextSha256Restricted`, `sealedKeyPackageSha256`, `retentionIdentity`, `verificationUtc`, `custodianRole`, `independentVerifierRole` and `outcome`.
+
+Allowed object outcomes: VERIFIED_ORIGINAL; RETAINED_IDENTITY_UNVERIFIED; MISSING; UNREADABLE; HASH_MISMATCH; KEY_ASSOCIATION_UNVERIFIED; or IRRECOVERABLE_BY_DOCUMENTED_SEARCH. None means H1/H2 eligible. For a missing field, use an explicit reason, never a fabricated 64-hex value.
+
+## What counts as irrecoverable
+
+**Not irrecoverable:** unavailable to this executor; inaccessible while the owner's machine is offline; not in git; a private key withheld from publication; a temporarily unreadable drive; an old manifest whose serialization has not yet been recovered. These are unresolved access/custody states.
+
+**Irrecoverable may be concluded only after a bounded, recorded local recovery effort:** the custodian checks the original working folder, the known retained copies/backups, recorded release assets and original key/protocol locations; records which were checked and their results; attempts ordinary safe recovery of unreadable media without modifying the only copy; and obtains an independent confirmation that no exact-byte copy or usable key remains. The safe receipt gives relative locations/retention identities, UTC dates and methods, not private paths.
+
+A missing original, a key whose exact mapping cannot be recovered, or a changed limitation note cannot be recreated into historical identity. Retain whatever survives, mark the affected subobligation and report the first actionable cause. Only the owner can resolve the resulting acceptance conflict. New controls/new packs may support new research; they do not repair the historical custody requirement. The resource amendment, even if later adopted unchanged, contains no custody waiver.

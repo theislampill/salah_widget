@@ -1,0 +1,94 @@
+{
+  "schema": "r0040-source-review-remediation-v1",
+  "scope": "Linux source-controls; no native acquisition",
+  "blockedCheckpoint": {
+    "commit": "52dc033a0127e169aac84705e0a0af3984d9f3f3",
+    "tree": "c1ae8db80f5c4a118238a2ab9ce5d29ec2906697",
+    "verdict": "BLOCKED",
+    "findings": [
+      {
+        "id": "B1",
+        "finding": "Actual required FAIL could be downgraded or lost across deadline/cleanup interruption.",
+        "countermeasure": "Shared monotone first-failure journal bound to exact request, identity, cell and unique attempt; recovery before terminal interpretation."
+      },
+      {
+        "id": "B2",
+        "finding": "Horizon altitude crossing could proceed without actual quantitative rain authority or sunlit positive control.",
+        "countermeasure": "Admit only actual in-capture samples with correct altitude basis, finite positive admitted amount/rate, quantity-backed permission and a positive sunlit DOM readout; no pixel or continuity acceptance."
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "label": "independent-blocked-report",
+      "sha256": "e32b61094330a522b61f37e5c62879a7f4c80888bf4e72fb4eee89b7c111cf3e",
+      "totals": {}
+    },
+    {
+      "label": "independent-three-counterexamples",
+      "sha256": "e37d7624a5916d3a948372254faf0c13fe684e4bd9a931d36a940ffc41922966",
+      "totals": {
+        "tests": 3,
+        "pass": 0,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "repair-red",
+      "sha256": "3ea30e20431d7a8542503351978289939cf6be987219f15e5cfa9eeb8ccd3ab4",
+      "totals": {}
+    },
+    {
+      "label": "real-child-red",
+      "sha256": "499fed187b48e210e4e34b26f43624ef542bd126acc7bdfc86502a64812973c4",
+      "totals": {}
+    },
+    {
+      "label": "repair-green",
+      "sha256": "92bc0ec7afae219a59a218927b568ffadc2fbfebe282a7efd8acb20b10c2533a",
+      "totals": {}
+    },
+    {
+      "label": "repaired-source-group-node24.14",
+      "sha256": "645324589652a3c44683e401cb953e52c75f5c8c0ac617eb35a7b63136451949",
+      "totals": {
+        "tests": 117,
+        "pass": 117,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "materialized-r002b-controls-node24.14",
+      "sha256": "7f04940168944e41f3cb33690ba468c0d13ec38c1bce1cab05980f74bb4f4c54",
+      "totals": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "label": "working-tree-census-during-source-authoring",
+      "sha256": "9fbc6f3e9af4168841e401f5fb7b329a0dd3463ef9dc263988d7e8a1e0a39ec0",
+      "verdict": "INCOMPLETE",
+      "sourceUnchanged": false,
+      "identityError": "source identity changed or was unavailable during invocation",
+      "setupErrors": [],
+      "note": "46 runner-contract tests passed, but concurrent source/document writes changed invocation identity. No qualification credit; final whole run must use the frozen candidate."
+    }
+  ],
+  "replacementExactCandidateAssessment": "PENDING",
+  "nativeQualified": false,
+  "humanQualified": false,
+  "ownerAccepted": false,
+  "realChildControlBinding": "Same real worker/stalled cleanup/real parent kill topology as the independent counterexample; child consumes the actual parent request and parent supplies the fixture config/identity. An unrelated child request is correctly refused.",
+  "laterIndependentBlock": "source-review-remediation-80ade995.json"
+}

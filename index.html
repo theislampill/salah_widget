@@ -236,7 +236,7 @@ html.webfonts body{
    the whole card — so drops belong to the clouds overhead. Slants with the live wind via --rain-slant. */
 .wfx .drop{position:absolute;top:19%;width:1.5px;height:14px;border-radius:2px;display:none;will-change:transform;
   background:linear-gradient(#b9dcf500,#b9dcf5cc);animation:fall linear infinite}
-.c[data-rain-light=none] .wfx .drop{display:none!important}
+.c[data-rain-light=none] .wfx .drop,.c:not([data-rain-profile=ready]) .wfx .drop{display:none!important}
 .wfx .flake{position:absolute;top:19%;border-radius:50%;display:none;background:#eef4ff;box-shadow:0 0 3px #dfeaffaa;will-change:transform;animation:snowfall linear infinite}
 .wfx .flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;
   background:radial-gradient(115% 60% at 60% 9%,#eaecffe6,#c2b6ff77 26%,#9aa0ff22 44%,transparent 60%)}  /* localized on the upper cloud DECK, not the whole screen */
@@ -7176,6 +7176,8 @@ function withdrawCloudState(decision,reason,state="withdrawn-unavailable"){
   const changed=receipt!==previous||_cloudReady||S.covLow||S.covMid||S.covHigh||S.tgtLow||S.tgtMid||S.tgtHigh;
   if(changed){
     S.tgtLow=S.tgtMid=S.tgtHigh=S.covLow=S.covMid=S.covHigh=0;_cloudReady=false;
+    const card=$(".c");
+    if(card) delete card.dataset.rainProfile;
     if(_colDens)_colDens.fill(0);
     if(_cloudCtx&&_cloudCv)_cloudCtx.clearRect(0,0,_cloudCv.width,_cloudCv.height);
     _cloudDirty=true;
@@ -7259,6 +7261,15 @@ function _drawPuff(ctx,x,y,r,col,a){
 // clusters are active (broken → a few with gaps; overcast → many overlapping into a solid deck). Vertical shading
 // + sun/moon RIM light make them read as 3-D bodies. Drawn with ctx radial gradients (soft-but-defined edges).
 function paintClouds(t){
+  try{ paintCloudProfile(t); }
+  catch(error){
+    // A failed paint may leave a partial column profile behind.
+    const card=$(".c");
+    if(card) delete card.dataset.rainProfile;
+    throw error;
+  }
+}
+function paintCloudProfile(t){
   reconcileCloudPublication(); // Every actual painter use rechecks the existing weather authority.
   // Both sky and lunar joins read this small foreground each paint. CPU backing
   // avoids a GPU fence/readback before the first scene; painting is unchanged.
@@ -7324,17 +7335,33 @@ function paintClouds(t){
 // of sky. Drizzle keeps its CSS sparsity (nth-child) by clearing the inline display; clear columns are hidden.
 let _rainTiedFx="";
 function tieRainToClouds(){
-  const fx=$(".c")?$(".c").dataset.fx:"", raining=(fx==="rain"||fx==="drizzle"||fx==="thunder"||fx==="snow");
+  const card=$(".c"),fx=card?.dataset.fx||"";
+  const rain=fx==="rain"||fx==="drizzle"||fx==="thunder";
   const drops=document.querySelectorAll(".wfx .drop,.wfx .flake");
-  if(!raining){ if(_rainTiedFx){ for(const d of drops) d.style.removeProperty("display"); _rainTiedFx=""; } return; }
+  if(!rain&&card?.dataset.rainProfile) delete card.dataset.rainProfile;
+  if(!rain&&fx!=="snow"){ if(_rainTiedFx){ for(const d of drops) d.style.removeProperty("display"); _rainTiedFx=""; } return; }
   _rainTiedFx=fx;
-  const W=_colDens?_colDens.length:0; if(!W) return;
-  let mx=0; for(let i=0;i<W;i++) if(_colDens[i]>mx) mx=_colDens[i];
-  if(mx<2){ for(const d of drops) d.style.removeProperty("display"); return; }   // no real cloud profile → don't gate
+  const W=_colDens?.length||0;
+  if(!rain&&!W) return;
+  let valid=W>0&&(!rain||ArrayBuffer.isView(_colDens)), mx=0;
+  if(valid){
+    for(let i=0;i<W;i++){
+      const density=_colDens[i];
+      if(rain&&(!Number.isFinite(density)||density<0)){ valid=false; break; }
+      if(density>mx) mx=density;
+    }
+  }
+  if(!valid||mx<2){
+    if(rain) delete card.dataset.rainProfile;
+    // Clear stale inline masks for snow. The separate CSS gate still withholds rain.
+    if(W) for(const d of drops) d.style.removeProperty("display");
+    return;
+  }
   for(const d of drops){
     const lp=parseFloat(d.style.left)||50, col=Math.min(W-1,Math.max(0,(lp/100*W)|0));
     d.style.display = (_colDens[col]/mx > 0.16) ? "" : "none";
   }
+  if(rain&&card.dataset.rainProfile!=="ready") card.dataset.rainProfile="ready";
 }
 
 // ---- ATMOSPHERE STATE — the timecycle lattice -----------------------------------------------------------
@@ -7514,7 +7541,9 @@ function rainDisplacement(record,rate,code){
   const wind=wxNumber(record?.wind,0), direction=wxNumber(record?.windDir);
   if(rate==null||!wind||direction==null) return 0;
   const azimuth=q.has("skyAz")?Number(q.get("skyAz").trim()||NaN):180;
-  if(!Number.isFinite(azimuth)) return 0;
+  const altitude=q.has("skyAlt")?Number(q.get("skyAlt").trim()||NaN):45;
+  const roll=q.has("skyRoll")?Number(q.get("skyRoll").trim()||NaN):0;
+  if(![azimuth,altitude,roll].every(Number.isFinite)||Math.abs(altitude)>=90) return 0;
   const transverse=wind*Math.sin((azimuth-direction)*Math.PI/180);
   // Stratiform rate gives the Marshall–Palmer characteristic diameter. The
   // drizzle and convective form are distinct empirical distributions. The
@@ -7528,7 +7557,11 @@ function rainDisplacement(record,rate,code){
   const fallSpeed=diameter<0.5?small[i]+(small[i+1]-small[i])*(diameter*10-i):9.65-10.3*Math.exp(-0.6*diameter);
   if(!Number.isFinite(fallSpeed)||fallSpeed<=0) return 0;
   const fallDistance=142; // the existing keyframe moves from -10px to +132px
-  const displacement=fallDistance*transverse/fallSpeed;
+  // G-11a keeps the admitted crosswind at k=1. The zero-roll centre camera
+  // projects the downward velocity by cos(altitude); along-view wind is not
+  // represented by this retained animation. Rolled views keep the flat basis.
+  const verticalSpeed=roll===0?fallSpeed*Math.cos(altitude*Math.PI/180):fallSpeed;
+  const displacement=fallDistance*transverse/verticalSpeed;
   return Number.isFinite(displacement)?displacement:0;
 }
 function atmosphere(M){
