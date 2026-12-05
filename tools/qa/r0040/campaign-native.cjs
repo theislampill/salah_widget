@@ -176,9 +176,15 @@ function horizonIntervention({fallbackAltitude,crossingUtc}){
   return {kind:'declared-horizon-fixture',fallbackAltitude,t:performance.now(),fixture:window.__r40FixtureClock};
 }
 async function isolationProbe(){
-  return new Promise((resolve,reject)=>{const image=new Image(),timer=setTimeout(()=>reject(Error('blocked destination did not terminate')),3000);
-    image.onload=()=>{clearTimeout(timer);reject(Error('foreign isolation control unexpectedly loaded'));};
-    image.onerror=()=>{clearTimeout(timer);resolve({refused:true});};image.src='https://r0040-isolation.invalid/control.png';});
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),3000);
+  try{
+    await fetch('https://r0040-isolation.invalid/control.png',{mode:'no-cors',cache:'no-store',signal:ctrl.signal});
+    throw Error('foreign isolation control unexpectedly loaded');
+  }catch(error){
+    if(error?.message==='foreign isolation control unexpectedly loaded')throw error;
+    if(ctrl.signal.aborted)throw Error('blocked destination did not terminate');
+    return {refused:true};
+  }finally{clearTimeout(timer);}
 }
 
 function magnitudeComparison(f,initial){
