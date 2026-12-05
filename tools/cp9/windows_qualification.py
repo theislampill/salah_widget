@@ -28,7 +28,7 @@ BASELINE = 'f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5'
 # bytes without changing its 13 active debt predicates.
 SUBJECT_PROFILES = {
     'baseline': {'commandCount': 91, 'ledgerBlob': '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'},
-    'candidate': {'commandCount': 92, 'ledgerBlob': '1769bbf05cc2faff981d37974db6908392b33309'},
+    'candidate': {'commandCount': 97, 'ledgerBlob': '1769bbf05cc2faff981d37974db6908392b33309'},
 }
 BASELINE_FAILURES = frozenset({
     'r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
