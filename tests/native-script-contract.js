@@ -68,6 +68,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0040 PR #191 reconciled onto landed R0042 (#183) + owner-approved D01/D03 diagnostic rainPresentation readout.
+    'c10c843eb8c3ec36eab536abc1710ab84c2c17f62ac5ac7e7e0ba388da22114f':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'cee50227621ac90011eb3c3a3fc2669695dae55c343fa313124421828f7b6558',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    'df4689d4e423852dcef4095a044609cfc785f2c5f99b902a519c71660da4f8e9':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
     // R0040 G03 authored and generated legacy-Moon rebind.
     'f5753d665bcd0b25180d1100d43969b592db1d37cfa4143d5e758b0b5679a43b':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
@@ -85,12 +93,12 @@
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
-    'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
+    '7ca1b88dd793a8c759faa639b218be3d1065f34b03619430c48cab4fb38af5af':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
-    'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262':Object.freeze({
+    'f3d7bed47182c41d1bd5ad9eda4983c438e14bd69be378a23f5125667097504b':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
-      // R0041 changes the parent; this transform strips the entire changed body.
-      parentSha256:'ebee2730a4b95d27e6f6a775f0a06cf8b182daa4cb5a8f2b513cb600923a2c91',
+      // R0042 completion rebased onto landed R0041 (#143); this transform strips the entire changed Moon bundle.
+      parentSha256:'0ed375c37d8d54dc9304164dfc7f8cf1e01f096d81d79a3c9168bbe4244c7ec4',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.

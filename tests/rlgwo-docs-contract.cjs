@@ -305,15 +305,18 @@ function mentions(name, tokens) {
       // R0035 candidate rebind (issue 102): 006f87fa... -> f2c38ac2... (qaState/debugMotion star rows read the real-sky producer).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
       // R0042 stage 1 (issue 183): prayer and calendar withdrawal at authority boundaries.
-      assert.equal(digest(body),"33f55c177cd53a776bc29b394b4e1f40493525677de5314836f5d0adf68e93b5",'delegated native script changed');
+      // R0042 completion: prayer publication recovery, marker metadata, progress, badge and restoration.
+      // R0040 PR #191 reconciled with landed R0042 (#183) + owner-approved D01/D03 diagnostic rainPresentation readout.
+      assert.equal(digest(body),"e5ecd2d02e467c06ef8e119f0a36fa747d182084ddda45b5875f5c031d867dd4",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R0042 stage 1 (issue 183): rebuilt delegated entry.
-      // R0040 PR #191 rebased onto landed R0041 (#143): rebuilt from the same authored entry + R0041 initial Moon bundle.
-      assert.equal(digest(source),"7aee7bfc581511bf0e7c1e8989f7ac52f27b6aab7d3c206afcce86fd391d9dad",'delegated current generated entry changed');
+      // R0042 completion rebased onto landed R0041 (#143): rebuilt from the same authored entry + R0041 initial Moon bundle.
+      // R0040 PR #191 reconciled with landed R0042 (#183) + owner-approved D01/D03 diagnostic rainPresentation readout.
+      assert.equal(digest(source),"cee50227621ac90011eb3c3a3fc2669695dae55c343fa313124421828f7b6558",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

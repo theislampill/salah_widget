@@ -884,7 +884,7 @@ function calendarRecordDay(data){
   return g.date===day?day:null;
 }
 function selectCalendarDisplay(M){
-  const n=M?partsInTz(M.nowEpoch):null, requested=n?n.dateStr:null, loaded=calendarRecordDay(today);
+  const n=M?M.nowWall:null, requested=n?n.dateStr:null, loaded=calendarRecordDay(today);
   let nextDay=null;
   if(n){ const d=new Date(0); d.setUTCFullYear(n.y,n.mo-1,n.d+1); nextDay=`${pad(d.getUTCDate())}-${pad(d.getUTCMonth()+1)}-${String(d.getUTCFullYear()).padStart(4,"0")}`; }
   const usable=(data,day)=>!!(day && calendarRecordDay(data)===day && data.meta&&data.meta.timezone===tz && calendarFields(data.date.hijri,"hijri"));
@@ -919,14 +919,15 @@ function bindDateDisclosure(){
   dialog.addEventListener("close",()=>{ if(_dateInitiator&&_dateInitiator.isConnected) _dateInitiator.focus({preventScroll:true}); _dateInitiator=null; });
   _dateDisclosureBound=true;
 }
-function renderCalendarDates(projection){
+function writePrayerMarkup(el,value){ el.innerHTML=value; }
+function renderCalendarDates(projection,writeMarkup=writePrayerMarkup){
   _lastDateTruth=projection;
   const ceHtml=projection.gregorianText?`${escHtml(projection.gregorianText)}<span class="er">CE</span>`:"Gregorian date unavailable";
   const staleTag=_prayerStale?`<span class="staletag" title="Prayer times may be out of date — couldn't refresh for the new day">stale</span> `:"";
   const cue=projection.unavailableReason==="Sunset date update unavailable"?`<span class="date-unavailable">Sunset date update unavailable</span> `:"";
   const tail=projection.previewDay?` <span class="mph pre">| ${escHtml(projection.previewText.slice(0,-projection.previewDay.length))}${escHtml(projection.previewDay)}</span>`:"";
   const ahHtml=projection.hijriText?`${staleTag}${cue}<span class="er">ه</span>${escHtml(projection.hijriText)}${tail}`:`${staleTag}Hijri date unavailable`;
-  const html=(id,value)=>{ const el=$("#"+id); if(el.innerHTML!==value) el.innerHTML=value; };
+  const html=(id,value)=>{ const el=$("#"+id); if(el.innerHTML!==value) writeMarkup(el,value); };
   const text=(id,value)=>{ const el=$("#"+id); if(el.textContent!==value) el.textContent=value; };
   const attr=(id,key,value)=>{ const el=$("#"+id); if(el.getAttribute(key)!==value) el.setAttribute(key,value); };
   html("ce",ceHtml); html("ah",ahHtml);
@@ -961,15 +962,17 @@ let _anchorKind=FOLLOW_WALL_CLOCK?"wall":"fragment";
 // times. Reuse only its immutable zone/options; every call still projects the
 // supplied current UTC, including DST, seek and configuration changes.
 let _partsFormatter=null,_partsFormatterZone=null;
-function partsInTz(ms){
+function partsInTz(ms,allowHost=true){
   try{
     if(!_partsFormatter||_partsFormatterZone!==tz){
       _partsFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});_partsFormatterZone=tz;
     }
     const f=_partsFormatter;
     const p={}; for(const part of f.formatToParts(new Date(ms))) p[part.type]=part.value;
+    if(!allowHost && !Number.isFinite(utcFields(+p.year,+p.month,+p.day,(+p.hour)%24,+p.minute,+p.second))) return selectedPrayerParts(ms);
     return {y:+p.year,mo:+p.month,d:+p.day,h:(+p.hour)%24,mi:+p.minute,s:+p.second,dateStr:`${p.day}-${p.month}-${p.year}`};
   }catch(e){
+    if(!allowHost) return selectedPrayerParts(ms);
     const d=new Date(ms);
     return {y:d.getFullYear(),mo:d.getMonth()+1,d:d.getDate(),h:d.getHours(),mi:d.getMinutes(),s:d.getSeconds(),dateStr:`${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()}`};
   }
@@ -1002,25 +1005,28 @@ function zoneDay(y,mo,d,zone){
   const key=JSON.stringify([zone,y,mo,d]);
   if(_zoneDays.has(key)) return _zoneDays.get(key);
   const profile={formatter:null,minutes:null};
-  _zoneDays.set(key,profile); if(_zoneDays.size>4) _zoneDays.delete(_zoneDays.keys().next().value);
   try{
     const f=zoneFormatter(zone), u=utcFields(y,mo,d), minutes=Array.from({length:1440},()=>[]);
+    let supported=Number.isFinite(u);
     for(let ms=u-86400000;ms<=u+172800000;ms+=60000){
       const p=projectInZone(f,ms);
       if(!p) return profile;
       const offset=(utcFields(p.y,p.mo,p.d,p.h,p.mi,p.s)-ms)/60000;
-      if(!Number.isInteger(offset) || Math.abs(offset)>1440) return profile;
+      if(!Number.isInteger(offset) || Math.abs(offset)>1440){ supported=false; break; }
       if(p.y===y && p.mo===mo && p.d===d && p.s===0){
         const entry=minutes[p.h*60+p.mi]; if(!entry.includes(ms)) entry.push(ms);
       }
     }
-    profile.formatter=f; profile.minutes=minutes;
-  }catch(e){}
+    if(supported){ profile.formatter=f; profile.minutes=minutes; }
+  }catch(e){ return profile; }
+  // Incomplete projections are retried by a later sample. A completed
+  // day profile, including verified unsupported offsets, stays bounded.
+  _zoneDays.set(key,profile); if(_zoneDays.size>4) _zoneDays.delete(_zoneDays.keys().next().value);
   return profile;
 }
-function epochForTzTime(y,mo,d,h,mi,zone=tz){
+function epochForTzTime(y,mo,d,h,mi,zone=tz,sampledProfile=null){
   if(y<=0 || typeof zone!=="string" || !zone || !Number.isFinite(utcFields(y,mo,d,h,mi))) return NaN;
-  const profile=zoneDay(y,mo,d,zone), entry=profile.minutes && profile.minutes[h*60+mi];
+  const profile=sampledProfile||zoneDay(y,mo,d,zone), entry=profile.minutes && profile.minutes[h*60+mi];
   if(!entry || entry.length!==1) return NaN;
   const ms=entry[0], p=projectInZone(profile.formatter,ms);
   return p && p.y===y && p.mo===mo && p.d===d && p.h===h && p.mi===mi && p.s===0 ? ms : NaN;
@@ -1254,13 +1260,14 @@ const _prayerCooldown={current:null,prefetch:null};
 const _prayerAdmissions=new WeakMap();
 let _prayerDayZone=null, _prayerDayFormatter=null;
 let _renderDirty=false;
-function prayerCivilDay(zone=tz){
+function selectedPrayerParts(ms,zone=tz){
   let n=null; try{
     if(!_prayerDayFormatter || _prayerDayZone!==zone){ _prayerDayFormatter=zoneFormatter(zone); _prayerDayZone=zone; }
-    n=projectInZone(_prayerDayFormatter,simNow());
+    n=projectInZone(_prayerDayFormatter,ms);
   }catch(e){}
-  return n ? `${pad(n.d)}-${pad(n.mo)}-${String(n.y).padStart(4,"0")}` : null;
+  return n ? {...n,dateStr:`${pad(n.d)}-${pad(n.mo)}-${String(n.y).padStart(4,"0")}`} : null;
 }
+function prayerCivilDay(zone=tz){ return selectedPrayerParts(simNow(),zone)?.dateStr??null; }
 function prayerNextDay(day){
   if(typeof day!=="string" || !/^\d{2}-\d{2}-\d{4,}$/.test(day)) return null;
   const [d,mo,y]=day.split("-").map(Number), ms=utcFields(y,mo,d);
@@ -2575,13 +2582,14 @@ function prayerDayFields(record){
 // unique inverse supplies a precise epoch; profile bounds never become endpoints.
 function prayerEventCandidates(record,generation){
   const day=prayerDayFields(record), zone=record.meta.timezone;
+  const profile=zoneDay(day.y,day.mo,day.d,zone);
   return Object.freeze(prayers.map((key,rank)=>{
     const clock=record.timings[key], minute=mins(clock);
-    const epoch=epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone);
+    const epoch=epochForTzTime(day.y,day.mo,day.d,Math.floor(minute/60),minute%60,zone,profile);
     let lowerEpoch=epoch, upperEpoch=epoch, unavailableReason=null;
     if(!Number.isFinite(epoch)){
       lowerEpoch=-Infinity; upperEpoch=Infinity;
-      const profile=zoneDay(day.y,day.mo,day.d,zone), entry=profile.minutes && profile.minutes[minute];
+      const entry=profile.minutes && profile.minutes[minute];
       unavailableReason=entry && entry.length>1 ? "fold" : entry && !entry.length ? "gap" : "unsupported-inverse";
       if(entry && entry.length>1){ lowerEpoch=Math.min(...entry); upperEpoch=Math.max(...entry); }
       else if(entry && !entry.length){
@@ -2631,10 +2639,15 @@ function selectPrayerEvent(currentRecord,nextRecord,nowEpoch,wallParts){
   if(next.unresolved) return result("endpoint-unresolved",null,next.unresolved.key+":"+next.unresolved.unavailableReason,1);
   return next.target ? result("next-day-target",next.target,null,1) : result("endpoint-unresolved",null,"no-supported-future-event",1);
 }
-function model(){
+function prayerClockSample(){
+  const epoch=simNow();
+  return {epoch,wall:Number.isFinite(epoch)?partsInTz(epoch,false):null};
+}
+function model(clock=null){
   if(!today || !today.timings || _prayerRecordsGeneration!==_runtimeGeneration) return null;
-  const nowEpoch=simNow(); if(!Number.isFinite(nowEpoch)) return null;
-  const n=partsInTz(nowEpoch), nowMin=n.h*60+n.mi+n.s/60, t=today.timings;
+  const {epoch:nowEpoch,wall:n}=clock??prayerClockSample();
+  if(!n) return null;
+  const nowMin=n.h*60+n.mi+n.s/60, t=today.timings;
   const selection=selectPrayerEvent(today,tomorrow,nowEpoch,n);
   if(selection.state==="current-record-unavailable") return null;
   const list=prayers.map((k,rank)=>({k,m:mins(t[k]),rank})).sort((a,b)=>a.m-b.m || a.rank-b.rank);
@@ -2661,10 +2674,9 @@ function model(){
   if(!Number.isFinite(span) || span<=0) progressKind="decorative-degenerate";
   const nextEpoch=target?target.epoch:NaN;
   const leftMin=Number.isFinite(nextEpoch) && nextEpoch>nowEpoch ? (nextEpoch-nowEpoch)/60000 : NaN;
-  const doy=Math.floor((Date.UTC(n.y,n.mo-1,n.d)-Date.UTC(n.y,0,0))/86400000);
-  const decl=23.44*Math.PI/180*Math.sin(2*Math.PI*(doy-80)/365.25);   // solar declination (rad), from the date
+  const sun=prayerSolarDay(n,noon,mins(t.Sunrise),sunsetMin);
   return {
-    t, noon, decl, doy, sunrise:norm(mins(t.Sunrise)), sunset:norm(sunsetMin),
+    t, ...sun,
     nowMin, nowAbs:norm(nowMin), nowWall:{...n,dateStr:selection.currentCandidates[0].dateStr}, warmEnd:target?(tomorrowFlag?start+1440:norm(target.minute)):null,
     dots:prayers.map(k=>({k,abs:norm(target && k===target.key && tomorrowFlag?target.minute:mins(t[k]))})),
     currentKey:cur, nextKey:target?target.key:null, nextTime:target?target.clock:null,
@@ -2673,6 +2685,27 @@ function model(){
     previousEpoch:observedPrevious?previousCandidate.epoch:null, previousDateStr:observedPrevious?previousCandidate.dateStr:null,
     needTomorrow:tomorrowFlag
   };
+}
+
+function prayerSolarDay(day,noon,sunrise,sunset){
+  const start=noon-720;
+  const norm=x=>{ while(x<start)x+=1440; while(x>=start+1440)x-=1440; return x; };
+  const doy=Math.floor((Date.UTC(day.y,day.mo-1,day.d)-Date.UTC(day.y,0,0))/86400000);
+  const decl=23.44*Math.PI/180*Math.sin(2*Math.PI*(doy-80)/365.25);
+  return {noon,decl,doy,sunrise:norm(sunrise),sunset:norm(sunset)};
+}
+function prayerSolarRange(M){
+  const dayLen=M.sunset-M.sunrise, polar=dayLen<30||dayLen>1410;
+  const noonT=polar?M.noon:(M.sunrise+M.sunset)/2, start=M.noon-720;
+  const elev=a=>solarElevationDeg(M,a);
+  return {noonT,max:elev(noonT),min:Math.min(elev(start),elev(start+1440),elev(noonT+720),elev(noonT-720))};
+}
+function successorPrayerSolarRange(record){
+  const day=prayerDayFields(record), t=record?.timings;
+  if(!day || !t) return null;
+  const solarClocks=[t.Dhuhr,t.Sunrise,t.Sunset||t.Maghrib].map(mins);
+  if(solarClocks.some(m=>!Number.isFinite(m)||m<0||m>=1440)) return null;
+  return prayerSolarRange(prayerSolarDay(day,...solarClocks));
 }
 
 // draw the solar-prayer arc
@@ -2684,8 +2717,7 @@ function drawArc(M){
   // The curve is ONE continuous solar-elevation process, built from real solar motion — NOT from
   // prayer-to-prayer relationships. Prayer events are SAMPLED onto it. POLAR days (Aladhan returns a
   // degenerate Sunrise≈Sunset) only pick the transit as Dhuhr (avoids /0 in the declination refinement).
-  const dayLen=M.sunset-M.sunrise, polar=dayLen<30||dayLen>1410;
-  const noonT=polar?M.noon:(M.sunrise+M.sunset)/2;            // solar transit — true hour angle H=0 here, no warp
+  const range=prayerSolarRange(M), {noonT,max:maxRealE,min:minRealE}=range;  // true solar transit
   // Elevation comes from the SHARED solarElevationDeg(M,a) helper (same declination refinement from the day's own
   // length + the same true hour angle as sunAltAt → the sky physics and the rendered arc cannot drift; the apex
   // falls at the true transit so Dhuhr lands just past it). See the helper for the 27.5° clamp rationale.
@@ -2693,8 +2725,7 @@ function drawArc(M){
   // elevation → y, FILLING the frame (apex→Ad above the dashed horizon, deepest night→−An below it) with
   // a C¹ join at 0°: a piecewise day/night tanh whose first derivatives MATCH at the horizon, so there is
   // no slope kink where the curve crosses the dashed line. Sn is solved so the night slope equals the day slope.
-  const S=42, maxRealE=elevDeg(noonT);
-  const minRealE=Math.min(elevDeg(start), elevDeg(start+1440), elevDeg(noonT+720), elevDeg(noonT-720));
+  const S=42;
   const crosses = maxRealE>0 && minRealE<0;                   // does the sun actually cross the horizon?
   let ALT;
   if(crosses){
@@ -2755,15 +2786,18 @@ function drawArc(M){
   // onto it, never inserted into the polyline so they can't kink it).
   // Only accepted per-prayer numeric angles can support a reachability claim.
   // Interval/missing metadata is explicitly unknown, never coerced into degrees.
-  const params=today&&today.meta&&today.meta.method&&today.meta.method.params;
   const adjustment=k=>{
-    const angle=params&&params[k];
+    const usesSuccessor=M.needTomorrow && M.selection.target?.key===k;
+    const record=usesSuccessor?M.selection.target.sourceRecord:M.selection.currentCandidates[0].sourceRecord;
+    const angle=record?.meta?.method?.params?.[k];
+    const ownRange=usesSuccessor?successorPrayerSolarRange(record):range;
     if(typeof angle!=="number" || !Number.isFinite(angle) || angle<=0){
       const interval=typeof angle==="string" && /^\d+(?:\.\d+)?\s+min$/i.test(angle.trim());
-      return {status:"unknown",description:`${k}: adjustment classification unavailable for ${interval?"an interval-based":"an unsupported"} parameter`};
+      return {status:"unknown",range:ownRange,description:`${k}: adjustment classification unavailable for ${interval?"an interval-based":"an unsupported"} parameter`};
     }
-    const reached=minRealE<=-angle && -angle<=maxRealE;
-    return {status:reached?"reachable-angle":"unreachable-angle",angle,
+    if(!ownRange) return {status:"unknown",angle,description:`${k}: adjustment classification unavailable for the selected day's solar range`};
+    const reached=ownRange.min<=-angle && -angle<=ownRange.max;
+    return {status:reached?"reachable-angle":"unreachable-angle",angle,range:ownRange,
       description:`${k}: selected ${angle} degree depression is ${reached?"within":"outside"} the modeled solar range`};
   };
   let dots="";
@@ -2777,7 +2811,8 @@ function drawArc(M){
     const pabs = (p.k==="Dhuhr") ? Math.max(p.abs, noonT + 11) : p.abs;
     const cls = (p.k===M.nextKey ? "dot next" : "dot") + (adj?" adj":"") + (ring?" ring":"");
     const geometry=`<circle class="${cls}" cx="${X(pabs).toFixed(2)}" cy="${Y(pabs).toFixed(2)}" r="${R}" data-prayer-key="${p.k}"`;
-    dots+=classification?`${geometry} data-adjustment="${classification.status}"${classification.angle!=null?` data-angle="${classification.angle}"`:""} data-solar-min="${minRealE}" data-solar-max="${maxRealE}"><title>${classification.description}</title></circle>`:`${geometry}/>`;
+    const solar=classification?.range;
+    dots+=classification?`${geometry} data-adjustment="${classification.status}"${classification.angle!=null?` data-angle="${classification.angle}"`:""}${solar?` data-solar-min="${solar.min}" data-solar-max="${solar.max}"`:""}><title>${classification.description}</title></circle>`:`${geometry}/>`;
   }
   // "eye of a needle": the ring centre + tangent come from the SAME sample at iNow — pts[iNow] IS the
   // point at path-length Lnow, so the ring threads the one path with zero divergence. The grey rail
@@ -3856,7 +3891,9 @@ function genLightning(seed){
   return d;
 }
 let _lastBolt=-1, _lastRender=null;   // _lastRender: last actually-rendered state summary (observability, read by qaState)
-let _prayerResume=null;               // R002F-A2 S1: current resume prayer attempt (publishResumePrayer), read by qaState
+let _prayerResume=null;        // R002F-A2 S1: current resume prayer attempt, read by qaState
+let _prayerPublishRetry=false; // A failed prayer publication stays eligible on the existing visible loop.
+let _prayerProgressInterval=null; // Identity of the last published fill, cleared on withdrawal.
 // R002C stage containment (docs/state-contracts/R002C.md). Prayer publication runs first; every optional
 // stage after it (weather presentation, sky, Moon, stars, clouds, preview, telemetry) is contained, so its
 // failure can never block prayer, reject boot/apply or strand the render loop. A failure is never silent:
@@ -3887,11 +3924,26 @@ function recordRenderFault(name,error){
 function runRenderStage(name,fn){ try{ fn(); return true; }catch(e){ recordRenderFault(name,e); return false; } }
 function renderFaultSnapshot(){ const out={}; for(const [name,record] of _renderFaults) out[name]=record; return Object.freeze(out); }
 // The truthful no-timetable prayer publication (withdrawal and calendar), shared by the withdrawn branches.
-function withdrawnPrayerStage(keepFrame=false){ withdrawPrayerPresentation(keepFrame); renderCalendarDates(selectCalendarDisplay(null)); }
-function withdrawPrayerPresentation(keepFrame=false){
+function withdrawnPrayerStage(keepFrame=false,failedMarkup=null){
+  const writeMarkup=(el,value)=>{
+    if(el!==failedMarkup){
+      try{ writePrayerMarkup(el,value); return; }
+      catch(e){ recordRenderFault("prayer-withdrawal",e); }
+    }
+    // The primary setter has already failed for this element in this publication.
+    // Use a distinct DOM mutation and continue with the other withdrawal sinks.
+    el.replaceChildren();
+    if(value) el.insertAdjacentHTML("beforeend",value);
+  };
+  withdrawPrayerPresentation(keepFrame,writeMarkup);
+  renderCalendarDates(selectCalendarDisplay(null),writeMarkup);
+  _prayerPublishRetry=false;
+}
+function withdrawPrayerPresentation(keepFrame=false,writeMarkup=writePrayerMarkup){
+  $(".c").dataset.stale="";
   $(".cn").textContent="—";writePrayerStatus("—","Prayer times unavailable");
-  $(".arc").innerHTML="";$(".times").innerHTML=prayers.map(k=>`<div class="p" data-prayer-key="${k}"><b>${k}</b><span class="tm">—</span></div>`).join("");
-  const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";if(!keepFrame) _lastRender=null;
+  writeMarkup($(".arc"),"");writeMarkup($(".times"),prayers.map(k=>`<div class="p" data-prayer-key="${k}"><b>${k}</b><span class="tm">—</span></div>`).join(""));
+  const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";_prayerProgressInterval=null;if(!keepFrame) _lastRender=null;
 }
 function render(){
   _frameFaults.clear(); _frameRecorded=new WeakSet();         // this render's own fault set (P-3 receipt truth)
@@ -3941,9 +3993,13 @@ function publishPrayerStage(prefetch=true){
   // PRAYER STAGE FIRST (R002C P-1): nothing below reads optional-stage state, so the timetable, countdown,
   // rows and calendar are published before any optional producer can fail. If the prayer stage itself
   // fails (P-2), the truthful withdrawal replaces it — a frozen previous countdown never stays as if current.
-  let M=null, prayerPublished=false, modelDone=false;
+  let M=null, prayerPublished=false, modelDone=false, failedMarkup=null;
+  const publishMarkup=(el,value)=>{ failedMarkup=el; writePrayerMarkup(el,value); failedMarkup=null; };
   try{
-    M=model(); modelDone=true;
+    const paused=_anchorKind==="control" && !ADVANCING;
+    const clock=paused?prayerClockSample():null;
+    if(paused) runRenderStage("sim-clock",()=>updateSimClock(clock.wall,true));
+    M=model(clock); modelDone=true;
     if(M){
   if(prefetch) prefetchPrayerDay();                           // civil-day/owner/cooldown checks also allow late midnight reclassification
   $(".cn").textContent = M.currentKey;
@@ -3952,28 +4008,35 @@ function publishPrayerStage(prefetch=true){
   }else showError("Countdown unavailable");
   const progress=$(".bar>i"),width=(M.progress*100).toFixed(1)+"%";
   progress.style.visibility="";
-  // Hydrate the first prayer value directly. The clock bar is not a loader.
-  if(!progress.style.width){progress.style.transition="none";progress.style.width=width;void progress.offsetWidth;progress.style.transition="";}
+  const interval=[M.progressKind,M.prevMin,M.nextMin,M.previousDateStr,M.nextDateStr];
+  // Hydration and a different interval start at the current width of that interval.
+  if(!progress.style.width || interval.some((part,i)=>part!==_prayerProgressInterval?.[i])){
+    progress.style.transition="none";
+    try{ progress.style.width=width;void progress.offsetWidth; }
+    finally{ progress.style.transition=""; }
+  }
   else progress.style.width=width;
-  $(".arc").innerHTML = drawArc(M);
+  publishMarkup($(".arc"),drawArc(M));
   fitCn(M);
-  $(".times").innerHTML = prayers.map(k=>{
+  publishMarkup($(".times"),prayers.map(k=>{
     const on   = k===M.nextKey;                      // next supported event → coloured, using the selected record clock
     const now  = k===M.currentKey;                   // present → bordered (not coloured)
     const dim  = !now && !on && mins(M.t[k])<M.nowMin; // only elapsed events fade; row order does not imply time
     return `<div class="p ${on?"on":""} ${now?"now":""} ${dim?"past":""}" data-prayer-key="${k}"><b>${k}</b><span class="tm">${fmt(on?M.nextTime:M.t[k])}</span></div>`;
-  }).join("");
-  renderCalendarDates(selectCalendarDisplay(M));
+  }).join(""));
+  renderCalendarDates(selectCalendarDisplay(M),publishMarkup);
   // Stale presentation (R002E, G-E1 resolved by retention): "prayer" is reachable only when the wall clock steps back
   // across civil midnight between maintainPrayerDay() and this render (one frame); every other stale state has no model.
   $(".c").dataset.stale = _prayerStale ? "prayer" : "";
+  _prayerProgressInterval=interval;
     }else withdrawnPrayerStage();                             // no timetable: withdrawal and calendar precede every optional stage
     prayerPublished=true;
   }catch(e){
     recordRenderFault("prayer",e); _lastRender=null;
     // No receipt describes a frame that was not published. When the withdrawal itself was what failed, it is not retried this frame.
-    if(M || !modelDone) runRenderStage("prayer-withdrawal",withdrawnPrayerStage);
+    if(M || !modelDone) runRenderStage("prayer-withdrawal",()=>withdrawnPrayerStage(false,failedMarkup));
   }
+  _prayerPublishRetry=!prayerPublished;
   return {M,prayerPublished};
 }
 // R002F-A2 S1 (ISM-PRAY-010): prayer text validity across hide/resume has ONE owner. The task that clears the
@@ -4000,9 +4063,9 @@ function publishResumePrayer(){
   }
 }
 
-function updateSimClock(n){       // debug fast-forward read-out (only shown when timeScale is set)
+function updateSimClock(n,paused=false){
   const el=document.querySelector(".simclock");
-  if(el) el.textContent=`SIM ${n.dateStr} ${pad(n.h)}:${pad(n.mi)}:${pad(Math.floor(n.s))}  ×${TIMESCALE}`;
+  if(el) el.textContent=n?`SIM ${n.dateStr} ${pad(n.h)}:${pad(n.mi)}:${pad(Math.floor(n.s))}  ${paused?"paused":"×"+TIMESCALE}`:"SIM unavailable";
 }
 
 // QA frame-diff metrics (always exposed; &qa=1 resets boot weather timestamps): a state snapshot for measuring temporal LIFE — call window.qaState() at intervals
@@ -4311,6 +4374,7 @@ function buildSceneOnce(){
 }
 // clear per-location state so a runtime config change can't show the old place's data
 function resetForNewLocation(deferPrayer=false){
+  _prayerPublishRetry=false;
   today=null; tomorrow=null; lastDate=null; fetchingTomorrow=false;
   weather=null; weatherTrack=null; lastWxAt=0; lastWxTry=0;
   weatherRadar=null; lastRadarAt=0; _wxRetry.weather=null; _wxRetry.radar=null;
@@ -4392,6 +4456,7 @@ window.SalahClock=Object.freeze({set({rate=TIMESCALE,utcMs=null,live=false}={}){
   const c=$(".c"),sc=$(".simclock");c?.classList.toggle("fast",ADVANCING);if(sc)sc.style.display=live?"none":"block";
   maintainPrayerDay();
   try{ render(); }catch(e){ recordRenderFault("render",e); }
+  if(ADVANCING) runRenderStage("sim-clock",()=>updateSimClock(nowParts()));
   try{ window.SalahNativeSkyHost?.notify(); }catch(e){ recordRenderFault("real-sky",e); }
   return {utcMs:simNow(),rate:TIMESCALE,live:FOLLOW_WALL_CLOCK};
 }});
@@ -4475,6 +4540,37 @@ async function boot(){
   startRenderLoop();
 }
 
+// ISM-PRAY-010: persisted pagehide opens one restoration. The first resume or persisted
+// pageshow consumes its publication. The receipt stays through both document visibility
+// and card intersection. A later ordinary tab hide starts a distinct pause. Listeners
+// exist before readiness so an early restoration can publish or withdraw without a loop.
+const _prayerRestoration=(()=>{
+  let attempt=null,settleVisibility=null;
+  const begin=()=>({published:false,shown:false,documentReturned:false});
+  function resume(){
+    if(attempt?.published) return;
+    if(attempt) attempt.published=true;
+    runRenderStage("prayer-resume",publishResumePrayer);
+  }
+  function finishPresentation(on){
+    if(!attempt?.shown) return;
+    if(document.visibilityState!=="hidden") attempt.documentReturned=true;
+    if(on) attempt=null;
+  }
+  function beginVisibilityChange(){
+    if(attempt?.documentReturned && document.visibilityState==="hidden") attempt=null;
+  }
+  window.addEventListener?.("pagehide",e=>{ attempt=e.persisted?begin():null; });
+  window.addEventListener?.("pageshow",e=>{
+    if(!e.persisted) return;
+    attempt??=begin();
+    attempt.shown=true;
+    resume();
+    finishPresentation(settleVisibility?.()??document.visibilityState!=="hidden");
+  });
+  return {resume,finishPresentation,beginVisibilityChange,attachVisibility(fn){ settleVisibility=fn; }};
+})();
+
 // SINGLE rAF render clock, factored into a function so the settings-panel Apply can (re)start it.
 // Renders on each sim-second (≈1 Hz at timeScale 1; up to per-frame when fast), so the marker, sky,
 // prayer state and moon all advance from simTime. Decorative weather motion lives in CSS
@@ -4507,7 +4603,7 @@ function startRenderLoop(){
     if(!ADVANCING && rt-_lastWx>30000){ _lastWx=rt; fetchWeather(); fetchRadar(); }    // refresh real weather ~½-min + radar (self-throttled ~10min); both held during a fast sweep
     else runRenderStage("weather-renewal",()=>renewWeather());   // R002F: request once the record's provider step has ended (+ margin), via retryGate; no timer
     const sec=Math.floor(simNow()/1000);
-    if(sec!==_lastSec || _renderDirty){ _lastSec=sec; _renderDirty=false; runRenderStage("render",render); if(ADVANCING) updateSimClock(n); }
+    if(sec!==_lastSec || _renderDirty || _prayerPublishRetry){ _lastSec=sec; _renderDirty=false; runRenderStage("render",render); if(ADVANCING) updateSimClock(n); }
     // Cloud evolution uses bounded visual intervals, with CLOCK's preview rate. Reduced-motion
     // paints changed state at the same held axes, never a substitute epoch like 1000.
     runRenderStage("cloud-publication",()=>reconcileCloudPublication()); // Also reaches expiry when reduced motion has no dirty painter yet.
@@ -4530,10 +4626,24 @@ function startRenderLoop(){
   // runtime stays the one presenter (request() -> its own adopt()); this is the existing native read, made in this
   // task instead of the next frame. It runs last and any Moon fault is contained: the frame loop is already
   // scheduled, and prayer publication neither waits for nor depends on it (optional astronomy). Prayer text is
-  // published FIRST in that same task (R002F-A2 S1, publishResumePrayer), before any cloud, Moon or sky work.
-  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
-    if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); } } }
-  document.addEventListener("visibilitychange",setVis);
+  // published FIRST in that task, before any cloud, Moon or sky work.
+  function setVis(fromPageShow=false){
+    const on=visible(),resumed=on&&!!cEl&&cEl.classList.contains("paused");
+    if(resumed && !fromPageShow) _prayerRestoration.resume();
+    rebaseCloudMotion(!on);
+    if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); }
+    if(on) start(); else stop();
+    if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); } }
+    _prayerRestoration.finishPresentation(on);
+    return on;
+  }
+  document.addEventListener("visibilitychange",()=>{
+    _prayerRestoration.beginVisibilityChange();
+    setVis();
+  });
+  _prayerRestoration.attachVisibility(()=>{
+    return !visible() || !_wanted || cEl?.classList.contains("paused") ? setVis(true) : true;
+  });
   if("IntersectionObserver" in window && cEl)
     new IntersectionObserver(es=>{ _onScreen=es[0].isIntersecting; setVis(); },{threshold:0}).observe(cEl);
   if(ADVANCING){ const sc=document.querySelector(".simclock"); if(sc) sc.style.display="block"; updateSimClock(nowParts()); }

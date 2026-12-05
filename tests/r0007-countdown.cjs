@@ -170,7 +170,8 @@ test('actual held prefetch restores the frozen overnight countdown on the dirty 
   assert.equal(c.dom.querySelector('.nt').textContent,'5:00 AM');
 });
 test('sec-only loop mutant cannot paint a late countdown in a frozen scene', async()=>{
-  const predicate='if(sec!==_lastSec || _renderDirty)';
+  const predicate=lifecycle.includes('if(sec!==_lastSec || _renderDirty || _prayerPublishRetry)')
+    ?'if(sec!==_lastSec || _renderDirty || _prayerPublishRetry)':'if(sec!==_lastSec || _renderDirty)';
   assert.equal(lifecycle.split(predicate).length,2);
   const secOnly=lifecycle.replace(predicate,'if(sec!==_lastSec)');
   const c=await settleOvernight(heldOvernight(secOnly));

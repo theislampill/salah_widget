@@ -60,8 +60,8 @@ const MUTANTS={
   // place evidence carries. Dropping `provider` fails closed (an identical copy turns broad).
   m19_evidence_field_unclassified:[r=>edit(r,'["intent","source","accuracyM","acquiredAt","provider","area","bounds"]','["intent","source","accuracyM","acquiredAt","area","bounds"]'),
     raw=>F.admittedEvidenceSeam(raw),/every delivered evidence key is classified: place\/Nominatim/],
-  m20_resume_clears_render_dirty:[r=>edit(r,'if(resumed) runRenderStage("prayer-resume",publishResumePrayer);',
-      'if(resumed){ runRenderStage("prayer-resume",publishResumePrayer); _renderDirty=false; }'),
+  m20_resume_clears_render_dirty:[r=>edit(r,'if(resumed && !fromPageShow) _prayerRestoration.resume();',
+      'if(resumed && !fromPageShow){ _prayerRestoration.resume(); _renderDirty=false; }'),
     raw=>F.hiddenThenResumed({source:raw}),/first resumed frame refreshes the location label/],
 };
 for(const [name,[mutate,scenario,reason]] of Object.entries(MUTANTS))test("mutant "+name+" is killed",T,async()=>{
