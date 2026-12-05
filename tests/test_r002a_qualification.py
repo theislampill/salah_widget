@@ -788,7 +788,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         entries = [e for e in json.loads((ROOT / 'tests/expected-failures.json').read_bytes())['entries']
                    if e['status'] == 'active']
         names = sorted({e['command'] for e in entries} | set(_WINDOWS_COMPARISON_BASELINE_FAILURES))
-        names += ['synthetic-command-' + str(i) for i in range(92 - len(names))]
+        names += ['synthetic-command-' + str(i) for i in range(97 - len(names))]
         self.context = {'subjectHead': 'a' * 40, 'subjectTree': 'b' * 40,
                         'runnerSha256': 'c' * 64, 'populationSha256': 'd' * 64,
                         'ledgerSha256': 'e' * 64, 'expectedCommands': names,
@@ -846,7 +846,7 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
     def test_complete_candidate_is_admitted(self):
         result = self.compare()
         self.assertTrue(result['expectationMatched'], result)
-        self.assertEqual(result['expectedCommandCount'], 92)
+        self.assertEqual(result['expectedCommandCount'], 97)
         self.assertEqual(result['subjectVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
         self.assertEqual(result['comparisonProcessExitCode'], 0)
 
@@ -890,9 +890,9 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
         self.context['qualificationRole'] = 'baseline'
         self.context['ledgerBlob'] = '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'
         self.receipt['identity']['source']['head'] = self.context['subjectHead']
-        self.context['expectedCommands'].pop()
-        self.receipt['plannedCommands'].pop()
-        self.receipt['commands'].pop()
+        del self.context['expectedCommands'][91:]
+        del self.receipt['plannedCommands'][91:]
+        del self.receipt['commands'][91:]
         self.receipt.update(status='FAIL', verdict='FAIL')
         for row in self.receipt['commands']:
             if row['name'] in _WINDOWS_COMPARISON_BASELINE_FAILURES:
@@ -925,9 +925,9 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
                 self.receipt['identity']['source']['head'] = self.context['subjectHead']
                 self.assertFalse(self.compare()['expectationMatched'])
         self.context, self.receipt = original_context, original_receipt
-        self.context['expectedCommands'].pop()
-        self.receipt['plannedCommands'].pop()
-        self.receipt['commands'].pop()
+        del self.context['expectedCommands'][91:]
+        del self.receipt['plannedCommands'][91:]
+        del self.receipt['commands'][91:]
         self.assertFalse(self.compare()['expectationMatched'], 'a coordinated 91-row candidate is incomplete')
 
     @staticmethod
