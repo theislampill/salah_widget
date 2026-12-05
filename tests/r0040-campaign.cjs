@@ -1,5 +1,6 @@
 'use strict';
 const {stopTest}=require('./r0040-stop-fixture.cjs');
+const {stopWitness}=require('../tools/qa/r0040/owned-process-stop.cjs');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const {spawnSync}=require('node:child_process');
@@ -164,11 +165,12 @@ test('Windows console samples detach on refusal and stopped Job identities refus
     assert.equal(run.status,0,run.stderr);
   });
 
-test('Windows point job proves normal exit and drains an inert surviving descendant',
+stopTest(test,()=>__filename,'windows-point-job','Windows point job proves normal exit and drains an inert surviving descendant',
   async t=>{
     const {executeCell,planCells}=api(),root=temp(t);
     const cell=planCells({campaign:'observation',engines:['chromium']})[0];
     const observationCustody=new Set();
+    const stoppedPids=[];
     const consoleProbe=[
       'import ctypes as c, sys',
       'from ctypes import wintypes as w',
@@ -198,24 +200,16 @@ if(${JSON.stringify(mode)}==='healthy'){
 }
 if(${JSON.stringify(mode)}==='crash')process.exit(4);
 if(${JSON.stringify(mode)}==='orphan'){
-  const cleanEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>k!=='NODE_OPTIONS'&&!k.startsWith('SALAH_EVIDENCE_')));
-  const child=spawn(process.execPath,['-e',"require('node:fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000)",path.join(dir,'inert-ready')],{stdio:'ignore',windowsHide:true,detached:true,env:cleanEnv});
+  const child=spawn(process.execPath,['-e',"require('node:fs').writeFileSync(process.argv[1],String(process.pid));setInterval(()=>{},1000)",path.join(dir,'inert-ready')],{stdio:'ignore',windowsHide:true,detached:true});
   const timer=setInterval(()=>{if(fs.existsSync(path.join(dir,'inert-ready'))){clearInterval(timer);child.unref();}},10);
   setTimeout(()=>{if(!fs.existsSync(path.join(dir,'inert-ready')))process.exit(6);},500).unref();
 }
 if(${JSON.stringify(mode)}==='cancel')setInterval(()=>{},1000);
 fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',scope:'source-control',rowResults:[]}));`);
       const controller=new AbortController();
-      const savedEnv=mode==='cancel'?Object.fromEntries(Object.entries(process.env).filter(([k])=>k==='NODE_OPTIONS'||k.startsWith('SALAH_EVIDENCE_'))):null;
-      if(savedEnv)for(const k of Object.keys(savedEnv))delete process.env[k];
-      let result;
-      try{
-        const active=executeCell(cell,directory,{campaign:'observation',engines:['chromium'],observationCustody,signal:controller.signal},identity,{workerPath});
-        if(mode==='cancel')controller.abort();
-        result=await active;
-      }finally{
-        if(savedEnv)Object.assign(process.env,savedEnv);
-      }
+      const active=executeCell(cell,directory,{campaign:'observation',engines:['chromium'],observationCustody,signal:controller.signal},identity,{workerPath});
+      if(mode==='cancel')controller.abort();
+      const result=await active;
       assert.equal(result.status,mode==='healthy'?'PASS':'NOT RUN',mode+' '+JSON.stringify(result)+'\n'+
         fs.readFileSync(path.join(directory,'worker.log'),'utf8'));
       assert.equal(result.observationTeardown.activeProcesses,0);
@@ -231,6 +225,7 @@ fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',sc
         assert.equal(packet.workerCreationFiletime,result.observationTeardown.workerCreationFiletime);
         assert.equal(packet.stops[0].reason,mode==='orphan'?'post-worker-drain':'cancelled');
         const expectedPid=mode==='orphan'?Number(fs.readFileSync(path.join(directory,'inert-ready'),'utf8')):packet.workerPid;
+        stoppedPids.push(expectedPid);
         const member=packet.stops[0].members.find(row=>row.pid===expectedPid);
         assert.ok(member,`missing owned process ${expectedPid}`);
         assert.match(member.creationFiletime,/^[1-9][0-9]+$/);
@@ -240,6 +235,7 @@ fs.writeFileSync(path.join(dir,'terminal.json'),JSON.stringify({status:'PASS',sc
       }
       assert.equal(observationCustody.size,0);
     }
+    process[stopWitness]?.({mode:'windows-job-object',stoppedPids,gone:true});
   });
 }
 

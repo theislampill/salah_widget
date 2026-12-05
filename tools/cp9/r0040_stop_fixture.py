@@ -32,6 +32,8 @@ CASES = {
                        'operator interruption', 'r0040-worker-boundaries.cjs'),
     'failure-journal': ('failure-provenance', 'F1 killed control isolation survives actual child kill, absent terminal and later resume',
                         'operator interruption', 'r0040-failure-provenance.cjs'),
+    'windows-point-job': ('campaign', 'Windows point job proves normal exit and drains an inert surviving descendant',
+                          'windows-job-object', 'inert-worker.cjs'),
 }
 
 
@@ -84,6 +86,28 @@ def verify_stop(case, runtime, witness, owner, scratch, taskkill):
     parent = streams[root][0]
     require(parent['event'] == 'start' and Path(parent['data']['argv'][1]) == owner,
             'stop witness has a different parent script')
+
+    if case == 'windows-point-job':
+        require(os.name == 'nt', 'windows-point-job control is Windows-only')
+        stopped = witness.get('stoppedPids')
+        require(witness == dict(id=case, parentPid=parent['pid'], mode='windows-job-object',
+                                stoppedPids=stopped, gone=True)
+                and isinstance(stopped, list) and len(stopped) == 2
+                and all(type(p) is int and p > 0 and p != parent['pid'] for p in stopped)
+                and len(set(stopped)) == 2,
+                'windows-point-job witness disagrees with the fault contract')
+        missing = [items for items in streams.values()
+                   if items[0]['event'] == 'start' and not any(e['event'] == 'exit' for e in items)]
+        require(len(missing) == 2 and {items[0]['pid'] for items in missing} == set(stopped),
+                'stopped Job Object processes do not match missing-exit streams')
+        for items in missing:
+            argv = items[0]['data'].get('argv') or []
+            require(any(Path(arg).is_relative_to(scratch) for arg in argv[1:]),
+                    'stopped Job Object child escaped specimen scratch')
+        expected = Counter({'runtime-exit-missing': 2, 'runtime-child-unfinished': 1})
+        actual = Counter(item['code'] for item in required_runtime_issues(runtime))
+        require(actual == expected, f'raw runtime has an unrelated or missing obligation: {dict(actual)}')
+        return
 
     windows_tree = worker is not None and taskkill is not None
     mode = 'system-taskkill' if windows_tree else 'group-sigkill' if worker else 'child-sigkill'
@@ -186,7 +210,7 @@ def run_control(request):
     files = [owner, ROOT / 'tests/r0040-stop-fixture.cjs', ROOT / 'tools/qa/r0040/owned-process-stop.cjs',
              ROOT / 'tools/qa/r0040/campaign.cjs', ROOT / 'tools/qa/r0040/display-acquisition.cjs',
              Path(__file__).resolve(), Path(__file__).with_name('mutation_child_evidence.py')]
-    taskkill = system_taskkill() if worker and os.name == 'nt' else None
+    taskkill = system_taskkill() if worker and case != 'windows-point-job' and os.name == 'nt' else None
     if taskkill:
         files.append(taskkill)
     bound = {str(file): runtime_evidence.sha256(file.read_bytes()) for file in files}
