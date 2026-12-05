@@ -1,0 +1,86 @@
+Python independent hourly reference 0
+Python independent hourly reference 1000
+Python independent hourly reference 2000
+Python independent hourly reference 3000
+Python independent hourly reference 4000
+Python independent hourly reference 5000
+Python independent hourly reference 6000
+Python independent hourly reference 7000
+Python independent hourly reference 8000
+{
+  "scope": "Research only; regenerated after workspace loss from unchanged independent Python evaluator and exact recovered Schlyter minute grid",
+  "sampleCount": 8760,
+  "hourlyGrid": {
+    "filename": "hourly-model-comparison.f64.gz",
+    "rows": 8760,
+    "columns": [
+      "utcMs",
+      "nativeFraction",
+      "schlyterFraction",
+      "schlyterRatePerDay",
+      "meeusFraction",
+      "meeusRatePerDay",
+      "meeusSecondPerDay2"
+    ],
+    "encoding": "gzip of little-endian Float64, seven columns, no header",
+    "sha256": "7b99f0a379d1943eef9fb5c0080eda384cfc7a207c92de4253531a634ab0c71a"
+  },
+  "nativeVsMeeus": {
+    "absoluteFractionDifference": {
+      "min": 3.4415880967308965e-07,
+      "p50": 0.00375366614301878,
+      "p90": 0.011732400071750249,
+      "p95": 0.014580754925343973,
+      "p99": 0.018176392732887202,
+      "max": 0.01966204644812697,
+      "mean": 0.005033247280282701,
+      "rms": 0.006738498237167992
+    },
+    "angularProxyD104": {
+      "min": 3.643309537526562e-05,
+      "p50": 0.7499031990974854,
+      "p90": 1.62924380789547,
+      "p95": 1.8293709096803894,
+      "p99": 2.140408702970351,
+      "max": 2.2292233733772377,
+      "mean": 0.8130418717405362,
+      "rms": 0.9814775171017418
+    },
+    "worstFractionUtc": "2026-07-09T03:59:59.999Z",
+    "worstProxyUtc": "2026-07-10T00:59:59.999Z"
+  },
+  "schlyterVsMeeus": {
+    "absoluteFractionDifference": {
+      "min": 1.248631564809699e-08,
+      "p50": 8.450318868394313e-05,
+      "p90": 0.0002567063157585037,
+      "p95": 0.0003097069513228412,
+      "p99": 0.00036221347496462553,
+      "max": 0.0004306999208948392,
+      "mean": 0.0001104033629062108,
+      "rms": 0.0001467077807952521
+    },
+    "angularProxyD104": {
+      "min": 1.5827302366488993e-06,
+      "p50": 0.014695320391441946,
+      "p90": 0.03684438304451639,
+      "p95": 0.04540163915328315,
+      "p99": 0.058051118794357114,
+      "max": 0.07092169276620819,
+      "mean": 0.017610908594470637,
+      "rms": 0.02220175239002495
+    },
+    "worstFractionUtc": "2026-03-28T17:00:00.000Z",
+    "worstProxyUtc": "2026-11-26T09:00:00.000Z"
+  },
+  "sourceHashes": {
+    "independent_series.py": "b615a854dd3606ec5a56e15a551e8625e70f7393583a9c97855c89c849ba8e89",
+    "VSOP87D.ear": "8b160c859136d467f2be7fc29efa8a9652e95516dfbde00e4c739d7ddc90ca91",
+    "series_hourly_scan.json": "cef5aeecba3d368b3577b89c5affd21e3d5f10818036d5e5ffde660f5430fec4",
+    "horizons_comparison.json": "519f969a5e1b6db5e07e58a117dbba9e16ebdbdc3dd750a224182f61545b0ea2"
+  }
+}
+Meeus wrong-sign hours 0.043213773518800735 taper hours 511.9047399760607
+
+Root-reference correction: original series_results.json bracket centers, matching retained horizons_comparison.json series_jd_utc. Hourly fractions/rates unchanged.
+Meeus wrong-sign hours 0.04321363940834999
