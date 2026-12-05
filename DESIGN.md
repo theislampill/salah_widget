@@ -265,10 +265,12 @@ lighting; its former broad CSS background/veil layers are not painted twice.
   sundogs, sun pillar, the `.sun` bloom, `.wfx .godray` crepuscular shafts, `.sunhaze` — are registered to the
   **visible corner-sun** screen position (`--sunvx/--sunvy`, the corner-sun disc centre), so e.g. the halo arcs
   *around the sun you can see*. (Previously they bound to the arc-sun azimuth `--sunx/--suny`, which sweeps
-  mid-card, so the halo rendered detached center-screen — that was a bug.) Only the **diffuse, azimuthal** cues
-  stay on `--sunx`/`--antix`: the **horizon scatter** band (`.scatter`, pools under the sun's azimuth — left at
-  dawn, right at dusk) and the anti-solar **Belt of Venus** (`.belt`) / **anticrepuscular** rays. The anticrepuscular
-  element is computed and published but hidden by the generated stylesheet (see "Known approximations").
+  mid-card, so the halo rendered detached center-screen — that was a bug.) Horizon scatter and the Belt of Venus
+  retain their azimuthal coordinates. The hidden **anticrepuscular** fan uses `--antix = 100 − sm.x`, which
+  mirrors the prayer timetable arc's x coordinate. Its apex is below the card. This differs from the projected
+  physical antisolar direction and from screen-space opposition to the visible corner Sun. Gate C requires
+  registration to the visible corner Sun and includes anticrepuscular rays. The owner selected G-C option 3
+  on 2026-12-02, retaining the hide and Gate C. [Decision and evidence](docs/state-contracts/R003C-S3.md)
 - **Optical phenomena are condition-gated, never random** (ice-crystal vs water-droplet, low-sun + broken-cloud,
   etc.). See "Known approximations". *Known stylization:* the corner-sun body stays top-left in all states (the
   moon owns top-right and the header owns the centre); at dusk the warm directional glow correctly pools on the
@@ -374,6 +376,10 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   the wind-vector research).
 - **Lighting**: warm sun rim / silver lining on the sun-facing side, cool moonlit edges at night, leaden
   undersides in storm, lit tops / shaded bases for volume; rain/fog diffuse.
+  The solar rim is a broad sunward colour adjustment to painted puffs. In the physical lighting path
+  it scales with the positive camera-ray/Sun cosine through a screen-side selector. The painter has
+  no thin cloud-edge optical depth or particle scattering calculation. [R003C S4 V0](docs/state-contracts/R003C-S4.md)
+  records the decision to retain the existing rim.
 - **Continuity**: the cloud field is keyed by `_cloudFieldSeed` (location + the optional fragment `seed`); a
   scene's population adds the civil day on which that scene identity began. Neither is reseeded by a weather refresh, a renewal, a withdrawal or a render.
   Motion integrates **monotonic** elapsed frame time (`performance.now`): a **signed** frame interval moves the
@@ -898,13 +904,13 @@ normalize/serialize/load-save-clear-local/coarse-detect. (This deliberately rela
   (believable, not photometric)**; the moon's halo/pillar may show as partial arcs because the halo radius exceeds
   the (mostly in-frame) disc. The **corner-sun body stays top-left** in all states (a layout stylization — the moon
   owns top-right); the azimuthal horizon glow correctly moves left→right dawn→dusk.
-- **Anticrepuscular rays: computed, not shown (R003A).** `atmosphere()` computes `antiCrep = 0.5·ray` (forceable with
+- **Anticrepuscular rays are computed and hidden.** `atmosphere()` computes `antiCrep = 0.5·ray` (forceable with
   `debugOptic=anticrep` → 0.8) and `paint()` publishes `--anticrep = 0.8·antiCrep`, but the generated stylesheet rule
   `.atmo .anticrep{display:none!important}` (part of the hide list in `tools/build_native.py`, emitted in
   `real-sky/native-sky.css` and inlined in `offline.html`) hides the element in every shipped entry. The rule arrived
   with the CP9 integration (`7fe3ba1d`) under the comment "Broad sky radiance is now physical. Native discs and
-  discrete optical presentations stay native."; no record says hiding this discrete optic was intended. Whether it is
-  shown is decided in R003B (issue 125); if it is enabled, this sentence and the OPTICS.md heading change with it.
+  discrete optical presentations stay native." The owner selected disposition B on 2026-12-02. The hidden
+  diagnostic stays forceable and neither generated entry ships a fan presentation. [Dated decision](https://github.com/theislampill/salah_widget/issues/126#issuecomment-7373158128)
 - **Sky-stage approximations, classified (R003A).** Defect = demonstrated implementation defect; simplification =
   deliberate, accepted model simplification; limitation = affects a known observable; possibility = unverified,
   future improvement.

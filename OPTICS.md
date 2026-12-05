@@ -6,7 +6,7 @@ physically plausible inside a 2-D canvas/CSS widget, it is **removed from produc
 than left as a pretty lie. Gate formulas live in `atmosphere()` (index.html); DOM writes in `paint()`. The art is
 "realism-adjacent": believable and physics-gated, never random, never decorative.
 
-**What ships (R003A).** The anticrepuscular element is computed and published but hidden in every shipped entry by
+**What ships.** The anticrepuscular element is computed and published but hidden in every shipped entry by
 the generated stylesheet (`tools/build_native.py`; `real-sky/native-sky.css`, inlined in `offline.html`); see its
 section below. Approximations are classified in DESIGN.md › "Known approximations".
 
@@ -101,6 +101,12 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
   (`sl·max(0,sCos)·0.85`); moon rim is **physical-only** (`moonLit`); per-class transmittance attenuates *flux*,
   not colour; bounded top brightness; coverage eases (no reseed/slideshow); advection ~25–30%/min at moderate
   wind + slow morph.
+- **Solar rim approximation (R003C V0).** The shipped formula uses `sl = facing · sunUp` and
+  `rim = sl · max(0, sCos) · 0.85` to mix the puff colour toward the Sun colour. The physical
+  path uses the positive camera-ray/Sun cosine for `facing` and a projected screen-side direction
+  for `sCos`. The fallback uses the arc-Sun screen position. The coefficient scales the display
+  rim. A calibrated cloud phase weighting would require optical depth and particle inputs absent
+  from the painter. [R003C S4 V0](docs/state-contracts/R003C-S4.md) retains the shipped formula.
 - **NOT:** a scrolled static texture; a uniform grey blanket; pop-in on refresh; lamp-bright blobs; the moon
   showing through a heavy deck.  **Verdict:** keep (advection/continuity load-bearing).
 - *Improved (2026-06-16):* overcast now reads as a leaden ceiling — the sky tint behind the deck was neutralised +
@@ -141,15 +147,18 @@ arc-sun azimuth — a halo centred mid-screen away from the sun is a bug.
 - **Shape:** soft radial shafts from the visible sun, fading from source.  **NOT:** a hard conic sticker; a single
   diagonal slash; a lens flare.  **Verdict:** keep.
 
-### Anticrepuscular rays — *computed + `&debugOptic=anticrep`; hidden in the shipped build*
-- **Family:** the far end of the same shafts, converging by perspective at the antisolar point.
-- **Shipped:** computed and published; hidden by the generated stylesheet rule `.atmo .anticrep{display:none!important}`
-  (`tools/build_native.py`, from the CP9 integration `7fe3ba1d`, under a comment saying discrete optical presentations
-  stay native; no record states that hiding it was intended). Display decision: R003B (issue 125). Forcing it changes
-  `--anticrep` only, so the AGENTS evidence crop for anticrepuscular rays cannot be produced while hidden (recorded,
-  owner gate G3 a; AGENTS.md unchanged).
-- **Gate:** `antiCrep = ray·0.5` (inherits every crepuscular gate; strictly fainter), at `--antix=100−sm.x`.
-- **NOT:** brighter than crepuscular; centred on the sun; aurora/false-dawn-like.  **Verdict:** keep.
+### Anticrepuscular rays — *computed and hidden*
+
+- **Family.** Parallel lit and shadowed atmospheric paths can appear to converge toward the physical antisolar point.
+- **Display.** The generated stylesheet hides `.atmo .anticrep` in both entries. The owner selected disposition
+  B on 2026-12-02, retaining the hidden diagnostic. Appending `&debugOptic=anticrep` forces its computed value.
+  A visible fan crop would require a comparison build that exposes the layer. [Dated decision](https://github.com/theislampill/salah_widget/issues/126#issuecomment-7373158128)
+- **Gate.** The natural branch inherits the crepuscular gate and halves its scalar (`antiCrep = 0.5·ray`).
+  `paint()` publishes `--anticrep = 0.8·antiCrep`, with a natural ceiling of 0.20 and a forced value of 0.64.
+- **Geometry.** The fan uses mirrored timetable arc x (`--antix = 100 − sm.x`) and converges below the card.
+  That geometry differs from the physical antisolar projection and from screen-space opposition to the visible
+  corner Sun. Gate C still requires visible-corner-Sun registration for this optic. The owner selected G-C
+  option 3, retaining the hide and Gate C. [S3 decision and evidence](docs/state-contracts/R003C-S3.md)
 
 ### 22° sun halo — *production + `&debugOptic=halo`*
 - **Family:** ice-crystal refraction (cirrus).
